@@ -283,6 +283,26 @@ Fallen out: older Pokémon that newer, better ones push out of the top
 - `summary(fallen, grouped)`: lines for the plan / fallen.txt
 - `act(limit, recheck, tag, species, odd=None, gym_top20=None, iv_top=lambda n, c: None, …)`: send the grouped ones to the door
 
+## skills/shared/favorites.py
+A saved search (a favorite) put on the phone under a name, or replaced by a new one: Android only for now
+
+- `hold(fx, fy, bounds)`: a long press: the Manage Favorite Search box on a favorite, a save on a Recent search
+- `read()`
+- `guard(texts, bounds)`: a stray long press on the list selects a Pokémon, and a tap at the bottom then lands on TRANSFER: never
+- `header(texts)`: the panel's header: 'favorite', 'recent' or None (not the panel)
+- `view(want)`: the open panel on its Favorite or Recent page, keyboard down
+- `handle(q)`: a new favorite's label is the search's start ('369,377,44...'): this much of it finds it with find_label, also inside a row OCR read as one box
+- `keyed(q)`
+- `unnamed(texts, q)`: a favorite still named after q's start (not renamed yet)?
+- `manage(name, action)`: hold a favorite, tap Rename or Remove in its box
+- `remove(name)`
+- `rename(name, to)`
+- `save_recent(q, n)`: the newest Recent search must be q (its start, its count): hold it, and it's a favorite
+- `bar_ends(want)`: run nothing: tap the filled bar, jump to its end, read it sharp
+- `run_saved(name)`: tap a favorite with the keyboard down (savedsearch.run_shortcut keeps it up, and it hides the 3rd row)
+- `check(name, q, safe, n)`: name finds n, and the bar holds q's start and safe's end
+- `put(name, part, safe, only_check=False)`: the favorite name = part + safe, the old one replaced
+
 ## skills/shared/gamedata.py
 The game data every script reads: PokeMiners' game master (what the game itself ships), its English names, and PvPoke's league rankings (the meta list)
 
@@ -1032,6 +1052,15 @@ Tag CyrillJan's Tradeable saved search by what a trade to HashTagAJay is worth, 
 - `pile_tiles(suffix, shortcut=SHORTCUT)`: the pile + suffix, every tile read -> search.run_search's answer ([(name, cp)], the game's count)
 - `door_walk(suffix, limit, who, shortcut=SHORTCUT, gone=None)`: each one in the pile + suffix gets its final tag at the door (../shared/door.py, the same rules as /ivc's losers), or is left as it is and listed as not sure
 
+## skills/cleanup/transfersearch.py
+Each account's saved search Transfer: the Pokémon in its pile (HashTagAJay's Leftovers, CyrillJan's Tradeable), never tagged, that ../shared/verdict.py would give …
+
+- `taker_part()`: HashTagAJay's species that get Transfer as a plain one, every form agreeing -> the dex ranges
+- `giver_part()`: CyrillJan's species that get Transfer at any Candy count in giver_groups' last step -> the dex ranges
+- `query(who)`: -> (the dex ranges, the terms after them)
+- `cmd_plan(whos)`
+- `script(only_check=False)`
+
 ## skills/dex/dex.py
 /dex: read one Pokédex page and print a storage search of the Pokémon missing from it, for another account to paste
 
@@ -1084,22 +1113,7 @@ Tag CyrillJan's Tradeable saved search by what a trade to HashTagAJay is worth, 
 ## skills/dex/luckydex.py
 Put HashTagAJay's missing-lucky list into CyrillJan's saved search Luckydex
 
-- `hold(fx, fy, bounds)`: a long press: the Manage Favorite Search box on a favorite, a save on a Recent search
-- `read()`
-- `guard(texts, bounds)`: a stray long press on the list selects a Pokémon, and a tap at the bottom then lands on TRANSFER: never
-- `header(texts)`: the panel's header: 'favorite', 'recent' or None (not the panel)
-- `view(want)`: the open panel on its Favorite or Recent page, keyboard down
-- `handle(q)`: a new favorite's label is the search's start ('369,377,44...'): this much of it finds it with find_label, also inside a row OCR read as one box
-- `keyed(q)`
-- `unnamed(texts, q)`: a favorite still named after q's start (not renamed yet)?
-- `manage(name, action)`: hold a favorite, tap Rename or Remove in its box
-- `remove(name)`
-- `rename(name, to)`
-- `save_recent(q, n)`: the newest Recent search must be q (its start, its count): hold it, and it's a favorite
-- `bar_ends(want)`: run nothing: tap the filled bar, jump to its end, read it sharp
 - `script(only_check=False)`
-- `run_saved(name)`: tap a favorite with the keyboard down (savedsearch.run_shortcut keeps it up, and it hides the 3rd row)
-- `check(q, n)`: Luckydex finds n, and the bar holds q's start and SAFE's end
 - `main()`
 
 ## skills/dex/sizerecords.py

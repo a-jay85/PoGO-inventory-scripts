@@ -13,17 +13,22 @@ import datetime, itertools, os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.environ.pop("POGO_PHONE", None)
 sys.path.append(os.path.join(ROOT, "skills", "shared"))
+sys.path.append(os.path.join(ROOT, "skills", "cleanup"))
+os.environ["POGO_DB"] = "off"  # no Candy counts: transfersearch's species judged as if plenty
 
 import verdict as v  # noqa: E402
 from verdict import Facts, GIVER, TAKER  # noqa: E402
 import pvp  # noqa: E402
 import rules  # noqa: E402
 import tradeable as tr  # noqa: E402
+import transfersearch as ts  # noqa: E402
 from ivc import GYM_DEFENDERS  # noqa: E402
 
 TODAY = datetime.date(2026, 11, 4)
 CLEAN_TRADES = {GIVER: "!4*&!3*&traded&!favorite&!#", TAKER: "traded&!3*&!4*&!lucky&!favorite&!xxl&!#"}
 TRADEABLE = "!traded&!4*&!3*&!favorite&!xxl&!shiny&!shadow&!legendary&!ultra beasts&!#"
+LEFTOVERS = "!4*&!3*&!#&!favorite&!shiny&!lucky&!shadow&!legendary&!mythical&!ultrabeasts&!pvp&!age0-7&!xxl&!gigantamax"
+PILES = {TAKER: LEFTOVERS, GIVER: TRADEABLE}  # transfersearch.py's Transfer favorite is a part of these
 
 TABLES = {  # made up
     TAKER: {"to": TAKER, "why": {"MACHOP_NORMAL": ("Luckydex", "hole"), "NIDORAN_FEMALE_NORMAL": ("Luckydex", "hole"),
@@ -74,7 +79,9 @@ def term(t, f, tags=()):
         return f.gender == t
     if t in ("legendary", "mythical", "ultrabeast"):
         return t in kinds
-    if t == "ultra beasts":
+    if t == "pvp":
+        return False  # (a Pvp nickname: the made-up ones have none)
+    if t in ("ultra beasts", "ultrabeasts"):
         return "ultrabeast" in kinds
     if m := re.fullmatch(r"(year|age|distance|countcandyxl|countcandy)([\d-]+)", t):
         val = {"year": f.caught.year, "age": days, "distance": 500 if f.far else 5, "countcandyxl": f.candy_xl,
@@ -128,6 +135,17 @@ def cyrill_short():
     return _GIVER_SHORT
 
 
+def transfer_search(who):
+    """transfersearch.py's Transfer favorite, from TABLES -> the whole search, its pile's terms first"""
+    real = v.tables
+    v.tables = lambda to: TABLES[to]
+    try:
+        part, safe = ts.query(who)
+    finally:
+        v.tables = real
+    return PILES[who] + "&" + part + safe
+
+
 def grid():
     """made-up Pokémon: every species, with none, one or two of the odd facts, across the facts the searches look at"""
     for sid, n, size, caught, gender, (xl, candy), level, far, iv in itertools.product(
@@ -152,6 +170,7 @@ def main():
     bad += [f"rules.NEVER_TRADE lets {t} through" for t in ("xxl", "shiny", "traded", "shadow", "favorite", "4*", "3*", "#")
             if f"!{t}" not in safe]
     count = tagged = 0
+    transfer = {who: transfer_search(who) for who in (TAKER, GIVER)}
     for base in grid():
         count += 1
         f = v.replace(base, account=GIVER)
@@ -168,6 +187,14 @@ def main():
             want = v.final_tag(g, TABLES[v.TO[who]], today=TODAY)
             if want.kind != "tag" or want.tags != (got,) or want.star:
                 bad.append(f"{name} {who}: tags {got}, the rule book says {want.kind} {want.tags} ({want.why}): {g}")
+        for who, q in transfer.items():  # level left out (the user, 2026-11-21): only ones under level 26 count
+            g = v.replace(base, account=who)
+            if min(g.levels) >= rules.XLX_LEVEL or not fits(q, g):
+                continue
+            tagged += 1
+            want = v.final_tag(g, TABLES[v.TO[who]], today=TODAY)
+            if want.kind != "tag" or want.tags != (rules.TRANSFER,) or want.star or want.purify or want.name:
+                bad.append(f"transfersearch {who}: finds it, the rule book says {want.kind} {want.tags} ({want.why}): {g}")
     if bad:
         print("\n".join(bad[:25]))
         sys.exit(f"{len(bad)} differences ({count} Pokémon, {tagged} tagged)")

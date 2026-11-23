@@ -14,7 +14,9 @@ other side's pick, and confirms only a regular cost. Anything else: it backs out
 stops when 5 looks find none. With no POGO_PHONE (or both): the two phones, as below.
 
 HashTagAJay plays on the iPhone (iPhone Mirroring on the Mac), CyrillJan on the Android phone (adb). Each phone is
-driven by its own phone.py process. A touch on the Mac pauses the iPhone's side until the Mac has been idle 5 s (base.yield_to_user).
+driven by its own phone.py process. A run reads who is signed in on each phone first. Both on one account: the Pixel
+switches to the other one (account.py, Pixel only), so both on HashTagAJay puts CyrillJan on the Pixel, and both on
+CyrillJan puts HashTagAJay on the Pixel and the phones trade the other way round (the user, 2026-11-22). A touch on the Mac pauses the iPhone's side until the Mac has been idle 5 s (base.yield_to_user).
 
 Each round: both phones go to the other account's friend page (map -> profile -> FRIENDS -> SEARCH -> name -> X on
 the gift), both tap LOCAL TRADE, each picks the newest Pokémon of a search (the saved "0-100km" / "100+km"
@@ -33,10 +35,11 @@ and no 2XL any other day. A regular trade costs 80 Stardust on a Friday (20% off
 100 has no Friendship Friday (Niantic skips one now and then): nothing is traded, and the run (and the rest of the
 day's runs) goes on with the other days' rules. A run stops at midnight if that
 changes what it may trade.
-A lucky-trade event (EVENTS: its dates and piles) swaps GIV for its own pile on each phone, typed: Nov 24-30 2026,
-HashTagAJay's '#Old&age366-730' (caught 1-2 years ago, raising the lucky odds) for CyrillJan's '#Reroll'. The #Old
-pile leaves out every special trade it can search for (NOT_SPECIAL: shadow, purified, shiny, background, costume,
-Gigantamax, legendary, mythical, Ultra Beast).
+A lucky-trade event (EVENTS: its dates and each account's pile) swaps GIV for its own pile on each phone, typed: Nov
+24-30 2026, HashTagAJay's '#Old&age366-730' (caught 1-2 years ago, raising the lucky odds) for CyrillJan's '#Reroll'.
+The #Old pile leaves out every special trade it can search for (NOT_SPECIAL: shadow, purified, shiny, background,
+costume, Gigantamax, legendary, mythical, Ultra Beast). Each pile goes with its account, so with the phones the other
+way round each one types the other's pile.
 The same far-apart and needy-candy plans, and the run stops when either pile is out (no GIV then). A Friendship Friday
 inside one still trades 2XL; a Friday with no Friendship Friday trades the event's piles. A run stops when an event
 starts or ends.
@@ -62,37 +65,50 @@ from base import Stop, log
 from search import amp_as_8, result_count
 from home import main_menu, map_or_blank, profile as me_tab
 from session import TROUBLE
-import popups, pages
+import home, popups, pages, rules
 
 STATE = os.path.join(HERE, ".state.json")
 PER_DAY = 99  # the game allows 100: one is kept for a special trade made by hand
 PER_RUN = 48  # a run makes at most this many (--limit): two runs (96) stay under PER_DAY, one leaves trades for other friends
 NEED = "&countcandy0-2499"  # typed after a pile: only species this account has under 2,500 candy of
+BAR_A = 30  # the Pixel's bar shows about this many characters of a long search, from its start
+
+
+def needy(q):
+    """q with NEED: at the end, or right after the distance when q starts with it (a long Android pile)"""
+    if q.startswith("distance"):
+        head, rest = q.split("&", 1)
+        return f"{head}{NEED}&{rest}"
+    return q + NEED
 
 
 def set_piles(tags, saved, tags_a=None):
     """what this run trades: each phone's two piles (their saved searches, on both accounts, if they have them) and
-    PLANS. tags: the iPhone's pile (HashTagAJay), tags_a the Android's (CyrillJan; None: the same). NEAR_I, FAR_I and
-    NEAR_A, FAR_A: 0-100 km and 100+ km. RICH_I, RICH_A: the 0-100km ones of species this account has 2,500+ candy of.
+    PLANS. tags: the iPhone's pile, tags_a the Android's (None: the same). NEAR_I, FAR_I and NEAR_A, FAR_A: 0-100 km
+    and 100+ km. RICH_I, RICH_A: the 0-100km ones of species this account has 2,500+ candy of.
     A long search doesn't fit in the bar: the iPhone shows its end, the Pixel its first ~30 characters. So the candy
     part goes last on the iPhone and right after the distance on the Pixel: NEAR_A + NEED and NEAR_A +
-    "&countcandy2500-" look the same for 30 characters.
-    PLANS: (iPhone search, Android search, why), in order: the first with Pokémon left on both phones is traded. Each
-    account gets candy for the one it sends, so a needy search keeps the far-apart bonus for species that account needs.
+    "&countcandy2500-" look the same for 30 characters. An Android pile too long for that (the event's #Old one, when
+    the phones are the other way round) goes after the distance and NEED instead (needy), as RICH_A does.
+    PLANS: (iPhone search, Android search, why: {ios} and {android} are the phones' accounts), in order: the first
+    with Pokémon left on both phones is traded. Each account gets candy for the one it sends, so a needy search keeps
+    the far-apart bonus for species that account needs.
     0-100km with 0-100km trades the 2,500+ candy ones first: the needy 0-100km ones are kept for a far-apart pair later"""
     global NEAR_I, FAR_I, NEAR_A, FAR_A, SAVED, RICH_I, RICH_A, PLANS
     tags_a = tags_a or tags
     NEAR_I, FAR_I = f"{tags}&distance0-100", f"{tags}&distance100-"
     NEAR_A, FAR_A = f"{tags_a}&distance0-100", f"{tags_a}&distance100-"
+    if len(f"{tags_a}&distance100-&c") > BAR_A:  # the Pixel's bar would show the pile alone: the distance goes first
+        NEAR_A, FAR_A = f"distance0-100&{tags_a}", f"distance100-&{tags_a}"
     SAVED = {NEAR_I: SHORTCUTS[0], FAR_I: SHORTCUTS[1]} if saved and tags == tags_a else {}
     RICH_I = NEAR_I + "&countcandy2500-"
     RICH_A = f"distance0-100&countcandy2500-&{tags_a}"
-    PLANS = [(NEAR_I + NEED, FAR_A + NEED, "both need the candy"), (FAR_I + NEED, NEAR_A + NEED, "both need the candy"),
-             (NEAR_I + NEED, FAR_A, "HashTagAJay needs the candy"), (FAR_I + NEED, NEAR_A, "HashTagAJay needs the candy"),
-             (NEAR_I, FAR_A + NEED, "CyrillJan needs the candy"), (FAR_I, NEAR_A + NEED, "CyrillJan needs the candy"),
+    PLANS = [(needy(NEAR_I), needy(FAR_A), "both need the candy"), (needy(FAR_I), needy(NEAR_A), "both need the candy"),
+             (needy(NEAR_I), FAR_A, "{ios} needs the candy"), (needy(FAR_I), NEAR_A, "{ios} needs the candy"),
+             (NEAR_I, needy(FAR_A), "{android} needs the candy"), (FAR_I, needy(NEAR_A), "{android} needs the candy"),
              (RICH_I, RICH_A, "0-100km with 0-100km, both 2,500+ candy"),
-             (RICH_I, NEAR_A, "0-100km with 0-100km, HashTagAJay's 2,500+ candy"),
-             (NEAR_I, RICH_A, "0-100km with 0-100km, CyrillJan's 2,500+ candy"),
+             (RICH_I, NEAR_A, "0-100km with 0-100km, {ios}'s 2,500+ candy"),
+             (NEAR_I, RICH_A, "0-100km with 0-100km, {android}'s 2,500+ candy"),
              (NEAR_I, NEAR_A, "0-100km with 0-100km")]  # no far-apart bonus: the 100+km ones are kept for another day
 
 
@@ -103,25 +119,31 @@ SHORTCUTS = ("0-100km", "100+km")  # the saved GIV searches' labels, on both acc
 # #Old is tagged by age alone, so it holds special trades the confirm screen won't take (a stop, the user 2026-11-28):
 # NOT_SPECIAL leaves them out. It goes right after the tag: the iPhone bar shows a search's end, and the distance and
 # candy terms there tell the plans apart. A run stops when either pile runs out: no GIV in an event. A Friendship
-# Friday inside one still trades 2XL. (start, end, iPhone pile, Android pile), local time
+# Friday inside one still trades 2XL. (start, end, {account: its pile}), local time: each pile goes with its account,
+# on whichever phone that account is (sort_accounts)
 NOT_SPECIAL = "".join(f"&!{t}" for t in ("shadow", "purified", "shiny", "background", "costume", "gigantamax",
                                          "legendary", "mythical", "ultrabeast"))
 EVENTS = [(datetime.datetime(2026, 11, 24, 10, 0), datetime.datetime(2026, 11, 30, 20, 0),
-           "#Old&age366-730" + NOT_SPECIAL, "#Reroll")]
+           {rules.TAKER: "#Old&age366-730" + NOT_SPECIAL, rules.GIVER: "#Reroll"})]
 
 
 def event_now():
-    """the lucky-trade event on now: (iPhone pile, Android pile), or None"""
+    """the lucky-trade event on now: {account: its pile}, or None"""
     now = datetime.datetime.now()
-    return next(((ti, ta) for start, end, ti, ta in EVENTS if start <= now < end), None)
+    return next((piles for start, end, piles in EVENTS if start <= now < end), None)
 
 
-def plain_piles():
-    """a day with no Friendship Friday: the event's piles while one is on, else GIV on both. -> what's traded"""
+def plain_piles(ios=rules.TAKER, android=rules.GIVER):
+    """a day with no Friendship Friday: the event's piles while one is on, else GIV on both. -> what's traded.
+    ios, android: each phone's account (sort_accounts; one-phone mode keeps these defaults), so each phone types its
+    own account's event pile"""
     ev = event_now()
     if ev:
-        set_piles(ev[0], saved=False, tags_a=ev[1])
-        return f"the lucky-trade event: HashTagAJay's {ev[0]} for CyrillJan's {ev[1]}"
+        for acct in (ios, android):
+            if acct not in ev:
+                raise Stop(f"the lucky-trade event has no pile for {acct}")
+        set_piles(ev[ios], saved=False, tags_a=ev[android])
+        return f"the lucky-trade event: {ios}'s {ev[ios]} (iPhone) for {android}'s {ev[android]} (Android)"
     set_piles("giv", saved=True)
     return "GIV"
 
@@ -357,6 +379,21 @@ def both(fn, *argsets):
             if isinstance(e, kind):
                 raise e
     return out
+
+
+def sort_accounts(ios, android):
+    """each phone's account read off its profile, and set as its account and the other's friend. Both on one account
+    can't trade: the Pixel switches to the other one (account.py is Pixel only). So the iPhone keeps HashTagAJay, and
+    both on CyrillJan trade with HashTagAJay on the Pixel"""
+    who = both(lambda p: p.call(op="who")["who"], (ios,), (android,))
+    if who[0] == who[1]:
+        to = next(n for n in home.TRAINERS if n != who[0])
+        log(f"both phones are signed in as {who[0]}: the Pixel switches to {to}")
+        who[1] = android.call(op="switch", to=to)["who"]
+        log(f"{android.name}: Pokémon GO up, on {android.start()}")
+    ios.account, ios.friend = who
+    android.account, android.friend = who[1], who[0]
+    log(f"{ios.name}: {ios.account}, {android.name}: {android.account}")
 
 
 # ---------- reading screens ----------
@@ -1273,7 +1310,7 @@ def trade_once(ios, android, specials, fresh=False, rehearse=False):
     if not picked:
         return None  # both phones are left in the picker: nothing picked, nothing to undo
     qi, qa, why, got = picked
-    log(f"pair: {why}")
+    log(f"pair: {why.format(ios=ios.account, android=android.account)}")
     far = FAR_I == qi.replace(NEED, "") or FAR_A == qa.replace(NEED, "")  # 0-100km with 0-100km: any distance goes
     for skip in range(SKIPS + 1):
         reads = both(check_confirm, *[(p,) for p in phones])
@@ -1400,7 +1437,7 @@ def solo_piles(p):
     """what the script's phone offers, best first: its own piles, the species it needs candy of (under 2,500) first.
     The other side's pick can't be seen beforehand, so no far-apart planning: the distance is only logged"""
     near, far = (NEAR_A, FAR_A) if p.name == "android" else (NEAR_I, FAR_I)
-    return [near + NEED, far + NEED, near, far]
+    return [needy(near), needy(far), near, far]
 
 
 def find_request(p):
@@ -1604,6 +1641,7 @@ def main():
             return restart(phones)
         for p in phones:  # from wherever each phone is, Pokémon GO closed too
             log(f"{p.name}: Pokémon GO up, on {p.start()}")
+        sort_accounts(ios, android)
         if a.done is not None:
             set_made(a.done)
         friday = friendship_friday()
@@ -1612,7 +1650,7 @@ def main():
             COST, COST_READS = FRIDAY_COST, FRIDAY_READS
             log("Friendship Friday: only the ones tagged 2XL")
         else:
-            log(f"trading {plain_piles()}")
+            log(f"trading {plain_piles(ios.account, android.account)}")
         now = RUN_MODE = mode()
         made, n, specials, expired, fresh = made_today(), 0, {}, 0, False
         rehearsed, in_picker = 0, False
@@ -1630,7 +1668,8 @@ def main():
                 friday, fresh = False, True  # the next round backs both out of this confirm screen first
                 base.write_json(STATE, {**state(), "no_friday": today()})
                 COST, COST_READS = REGULAR_COST, REGULAR_READS
-                log(f"{e}: no Friendship Friday this week. Trading {plain_piles()} like any other day")
+                log(f"{e}: no Friendship Friday this week. "
+                    f"Trading {plain_piles(ios.account, android.account)} like any other day")
                 now = RUN_MODE = mode()
                 continue
             except DayChanged as e:

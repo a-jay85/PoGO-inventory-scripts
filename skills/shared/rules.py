@@ -15,6 +15,10 @@ EVO_FOR = "CyrillJan"  # the account that wants the XP: HashTagAJay transfers th
 # or when its holder has COSTLY_ENOUGH Candy of the family (the user, 2026-11-25: the trade is for the sender's candy)
 COSTLY_LINES = ("129,130,320,321,333,334,524,525,526,532,533,534,588,589,616,617,636,637,708,709,710,711,714,715,"
                 "759,760,767,768,840,841,842,848,849,854,855,872,873,1011,1012,1013,1019")
+# families kept for Max Battle candy (the user, 2026-11-29): Power Spots farm their candy, so one is never Transfer.
+# Where it would get Transfer, traded or not, it's a favorite instead (verdict.max_farm). Duraludon and Archaludon for
+# now; more to come as new Dynamax and Gigantamax species come out. Legendaries that can Dynamax: the same, see there
+MAX_FARM_DEX = {884, 1018}
 COSTLY_ENOUGH = 5000  # a costly line's holder with this much Candy of it needs no trade's candy (Magikarp)
 NAMES = {"xxs": "xxs"}  # search term -> nickname, as ivc.make_name spells them. An XXL one is kept instead: XXL_OFF
 # an XXL one, traded or not, isn't traded (it has value in showcases, the user 2026-11-04): a favorite, these come off
@@ -115,9 +119,9 @@ MEDAL_KG = {"Rattata": (0.5, 10), "Magikarp": (2, 30)}  # a weight outside this 
 # have rules of their own there, so they stay out of a tag search and go through the door one by one
 GYM_DEX = (113, 143, 202, 242, 289, 977)  # ivc.GYM_DEFENDERS: the gym rule needs its top 20
 ODD = ("lucky", "costume", "background")
-TAG_SKIP = "".join(f"&!{t}" for t in (*ODD, *GYM_DEX))  # NO_SPECIAL leaves out the others
+TAG_SKIP = "".join(f"&!{t}" for t in (*ODD, *GYM_DEX, *sorted(MAX_FARM_DEX)))  # (Max Battle candy lines: the door)  # NO_SPECIAL leaves out the others
 BULK_GUARD = NO_SPECIAL + TAG_SKIP
-DOOR_PICK = "&!xxl&" + ",".join(map(str, ("shiny", "gigantamax", *SPECIAL, *ODD, *GYM_DEX)))  # all but xxl: BULK_GUARD's
+DOOR_PICK = "&!xxl&" + ",".join(map(str, ("shiny", "gigantamax", *SPECIAL, *ODD, *GYM_DEX, *sorted(MAX_FARM_DEX))))  # all but xxl: BULK_GUARD's
 NEVER_TRADED = {999, 1000}  # Gimmighoul, Gholdengo: can't be traded, so never lucky
 LUCKY_YEARS = (2016, 2020)  # an untraded catch from these years is lucky once traded
 GUARANTEED = "GuaranteedLucky"

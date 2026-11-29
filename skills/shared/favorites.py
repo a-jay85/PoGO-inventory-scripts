@@ -126,6 +126,9 @@ def manage(name, action):
 def remove(name):
     texts, bounds = manage(name, "Remove")
     yes = ui.label(texts, "YES")
+    if not yes and ui.ANDROID:  # white YES on a light green button: the plain shot misses it, the sharp one reads it
+        texts = ui.ocr(ui.android.sharp())  # (CyrillJan 2026-11-28: only the question was read)
+        yes = ui.label(texts, "YES")
     if not (yes and "REMOVE THIS" in ui.joined(texts)):
         keep_capture("remove")
         raise Stop(f"no 'remove this search' box for {name!r}")

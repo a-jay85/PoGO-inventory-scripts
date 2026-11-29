@@ -119,9 +119,9 @@ MEDAL_KG = {"Rattata": (0.5, 10), "Magikarp": (2, 30)}  # a weight outside this 
 # have rules of their own there, so they stay out of a tag search and go through the door one by one
 GYM_DEX = (113, 143, 202, 242, 289, 977)  # ivc.GYM_DEFENDERS: the gym rule needs its top 20
 ODD = ("lucky", "costume", "background")
-TAG_SKIP = "".join(f"&!{t}" for t in (*ODD, *GYM_DEX))  # NO_SPECIAL leaves out the others
+TAG_SKIP = "".join(f"&!{t}" for t in (*ODD, *GYM_DEX, *sorted(MAX_FARM_DEX)))  # (Max Battle candy lines: the door)  # NO_SPECIAL leaves out the others
 BULK_GUARD = NO_SPECIAL + TAG_SKIP
-DOOR_PICK = "&!xxl&" + ",".join(map(str, ("shiny", "gigantamax", *SPECIAL, *ODD, *GYM_DEX)))  # all but xxl: BULK_GUARD's
+DOOR_PICK = "&!xxl&" + ",".join(map(str, ("shiny", "gigantamax", *SPECIAL, *ODD, *GYM_DEX, *sorted(MAX_FARM_DEX))))  # all but xxl: BULK_GUARD's
 NEVER_TRADED = {999, 1000}  # Gimmighoul, Gholdengo: can't be traded, so never lucky
 LUCKY_YEARS = (2016, 2020)  # an untraded catch from these years is lucky once traded
 GUARANTEED = "GuaranteedLucky"

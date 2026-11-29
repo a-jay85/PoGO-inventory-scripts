@@ -555,7 +555,7 @@ def profile(texts):
     j = ui.joined(texts)
     if pages.friend_page(texts):
         return False
-    if ("FRIENDS" in j or ui.gps_banner()) and ("TOTAL ACTIVITY" in j or "SCRAPBOOK" in j or "JOURNAL" in j):
+    if ("FRIENDS" in j or "FRIENDS" in ui.tab_words(texts) or ui.gps_banner()) and ("TOTAL ACTIVITY" in j or "SCRAPBOOK" in j or "JOURNAL" in j):
         return True
     words = {ui.norm(t[4]) for t in texts}
     return {"LEVEL", "BUDDY"} <= words and any(squash(n) in squash(" ".join(t[4] for t in texts)) for n in TRAINERS)

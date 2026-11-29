@@ -426,7 +426,7 @@ def classify(texts, path):
         return "gift"
     if "ADD FRIEND" in words or "INVITE" in words and "FRIENDS" in words:
         return "friends"
-    if "ME" in words and "FRIENDS" in words or me_tab(texts):
+    if "ME" in words and ("FRIENDS" in words or "FRIENDS" in ui.tab_words(texts)) or me_tab(texts):
         return "profile"  # (iPhone, right after Mirroring opens: 'GPS signal not found' can hide the tabs for a while.
         # The trainer name with LEVEL and BUDDY tells it then; FRIENDS gets its tap once the banner goes, 2026-11-12)
     if ui.full_list(texts):

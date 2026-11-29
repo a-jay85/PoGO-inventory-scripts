@@ -16,6 +16,11 @@ Order: the "iii" search (no gift from me, not played with today) before "lll" (o
 today). Inside each, the time zones farthest ahead first: lasia, leuro, latam, ea, ce, mo, then the rest. The list
 is sorted "Can receive a gift", arrow down: friends who can take a gift come first, so the first row with the grey
 already-sent badge ends that search. A friend with a Remote Trade sits on top whatever the sort (their row says Remote Trade, or shows its countdown), so their badge doesn't count.
+Both searches hold "giftable": only friends who can take a gift today, so the counts are the friends left to gift. Each
+pass searches its whole list first: nobody there skips its zones, and once everyone there is reached the zones left
+are skipped. On the Pixel the run goes from one friend's page straight to the next by the hidden next button (the
+spot a Pokémon page has, at the right edge level with the CP arc), back to the list only when the list ends or
+something goes wrong. The iPhone still goes back to the list each time (the button isn't tried there yet).
 
 Before each gift the friendship screen is checked. When the next heart is the 3rd, 4th or 5th, or it's the Forever
 Friends bar: 1 point to go -> no gift, nickname "WAIT <old>"; 2 points -> gift, nickname "SENT <old>".
@@ -78,6 +83,8 @@ NEVER = ("CHICAGO", "RALEIGH", "NORTH CAROLINA")  # cities never sent
 FIRST = "!?&!$&!WAIT&!OPEN&interactable&!EGG&"  # iii: no gift from me yet, not played with today
 THEN = "!WAIT&!OPEN&!interactable&!EGG&"  # lll: played with me today / opened my gift
 # (on a GIFT_WAIT account both go without their "!WAIT&": wait_ok())
+GIFTABLE = "giftable&"  # added to both: only friends who can take a gift today (Pixel, CyrillJan 2026-11-29: iii 461 -> 10,
+# lll -> 17). Not on --walk, the speed test on friends already gifted
 OPENS = "!OPEN&interactable&"  # the open pass: gifts to me from friends not played with today. OPEN is CyrillJan's
 # hand-made XP batch tag (opened by hand). ?, $, WAIT, SENT and EGG friends are in: their gifts get opened too
 OPEN_FROM = 23  # the hour (local) from which a run opens gifts after sending them, till midnight
@@ -249,6 +256,8 @@ def wait(*screens, timeout=10):
 
 TAP_REST = 0.03  # after a tap: a moment only, as the wait after it looks for the next screen (was 0.25-0.4 s)
 NAME_WAIT = 3.0  # seconds a friend page may take to show its trainer name
+NEXT_WAIT = 4.0  # seconds the next friend's page may take to show after the next tap (Pixel 2026-11-29: 2-3.4 s)
+CHAIN = ui.ANDROID  # the send pass goes friend to friend by the next tap (next_friend). The iPhone: not tried there yet
 ICON_WAIT = 5.0  # seconds a friend the list shows as able to take a gift may take to colour their SEND GIFT icon
 ROW_X, ROW_DY = 0.15, 0.025  # a friend row's tap: on their picture, left of and just under the name. The "Gift sent!" pill
 # in the middle swallows a tap on the name for a few seconds after a gift (the user, 2026-11-29). Both phones
@@ -1427,12 +1436,49 @@ def whose_page(row, done):
     return row, name
 
 
+def listed_nick(row):
+    """the nickname rename() checks the page's read against: the list's read, or for a friend reached by the next tap
+    (no list read) a fresh look at their page, after the friendship screen or the gift went by. Two reads of two
+    drawings, so a misread one still can't wipe a zone tag"""
+    if row["nick"] is not None:
+        return row["nick"]
+    look()
+    return page_nickname()[0] if classify() == "friend" else ""
+
+
+def next_friend():
+    """on a friend page, not scrolled: the hidden next button (taps.tap_next, the one a Pokémon page has) opens the
+    search list's next friend (Pixel, 2026-11-29: 17 of 17 in the list's order; on the last one the page stays put).
+    Their gift to me or a Lucky Trade request may pop up first: X. -> a row for the new page ({name, nick None, here}),
+    or None: the list's end, two taps that moved nothing, or any screen but a friend page"""
+    import taps
+    old = page_name() if look() == "friend" else None
+    if not old:  # (a rename scrolls the page: its name and the button go up with it)
+        return None
+    pops = ("giftpopup", "luckytrade")
+    for _ in range(2):  # (a dropped tap looks like the list's end: once more)
+        taps.tap_next(bounds)
+        if poll_until(lambda: classify() in pops or classify() == "friend" and bool(n := page_name()) and not like(n, old),
+                      NEXT_WAIT):
+            break
+    else:
+        return None
+    if classify() in pops:
+        close_popup("friend")  # (their gift: the open pass opens it later. A Lucky Trade request: left for the user)
+        poll_until(page_name, NAME_WAIT)
+    name = page_name() if classify() == "friend" else None
+    if not name or like(name, old):
+        return None
+    return {"name": name, "nick": None, "t": None, "badged": False, "trade": False, "here": True}
+
+
 def one_friend(row, check=False, done=None):
     """open the row's friend page, check, gift and/or tag. -> the gift sent, None (no gift, on purpose), "grey",
     "misread" (a friend already dealt with opened), "empty" or "raid".
-    check: on a grey SEND GIFT, tap it anyway to see whether my bag is empty. done: name_keys dealt with this run"""
+    check: on a grey SEND GIFT, tap it anyway to see whether my bag is empty. done: name_keys dealt with this run.
+    A row from next_friend ("here") is their page, open already"""
     t0 = time.time()
-    s = tap_into(row["t"], "friend", "giftpopup", "luckytrade", "raid", dy=ROW_DY, x=ROW_X)
+    s = "friend" if row.get("here") else tap_into(row["t"], "friend", "giftpopup", "luckytrade", "raid", dy=ROW_DY, x=ROW_X)
     if s == "raid":
         keep_capture("raid")
         log(f"  tapping {row['name']!r} opened a raid: left it")
@@ -1480,13 +1526,13 @@ def one_friend(row, check=False, done=None):
             log(f"{name} ({nick}): 1 point to level up: no gift, already tagged WAIT")
             return None
         log(f"{name} ({nick}): 1 point to level up: no gift, tagging WAIT")
-        rename("WAIT", nick, row["nick"])
+        rename("WAIT", nick, listed_nick(row))
         return None
     title = send_gift()
     log(f"{name} ({nick}): {'would send' if DRY else 'sent'} {title} ({time.time() - t0:.0f}s)")
     if n in (1, 2) and not is_tagged(tag := "WAIT" if n == 1 else "SENT", nick):  # (1: a GIFT_WAIT account)
         try:
-            rename(tag, nick, row["nick"])
+            rename(tag, nick, listed_nick(row))
         except base.Lost as e:  # (the gift went: count it, run_searches' to_list() takes it from wherever this is)
             keep_capture("lost_rename")
             log(f"  lost while tagging {tag} ({e}): tag it by hand")
@@ -1572,14 +1618,15 @@ class Done(Exception):
         self.why = why
 
 
-def walk(base_q, zq, n, act, done, retried, todo_ok, ends, end_note):
+def walk(base_q, zq, n, act, done, retried, todo_ok, ends, end_note, chain=False):
     """walk the list of the search just typed (base_q + zq, (n) friends) from its top, and act(row) on each friend
     todo_ok(row) lets through, top down, till the first one left ends(row) on a list as the search sorted it, or the
     list runs out. -> (finished, missed): finished, the whole list was dealt with; missed, a friend on it wasn't.
     act(row) -> "done" (sent or opened: their row keeps its place till a new search), None (nothing changed), "skip"
     (not opened: the list still shows), "missed" (try them another run) or "raid" (a raid popped up under the tap:
     they get one more try). It raises Done to end the pass. done: name_keys reached this pass. retried: name_keys
-    already given a 2nd try. end_note: why ends(row) ends the list, for the log"""
+    already given a 2nd try. end_note: why ends(row) ends the list, for the log. chain: after each friend, on to the
+    next by the next tap on their page (next_friend), back to the list only when it ends or goes wrong"""
     lost = 0  # act's lost screens in a row
     if arrow() != "down":
         set_sort()
@@ -1589,66 +1636,92 @@ def walk(base_q, zq, n, act, done, retried, todo_ok, ends, end_note):
     finished, missed, seen = False, False, set()  # missed: a friend here wasn't dealt with; seen: names on the list
     tapped = []  # where rows were tapped since the list last moved: done, whatever OCR reads there next
     pinned = set()  # rows skipped for their spot alone (logged once)
+    pending = None  # chain: the next friend's row, their page open
+    from_top, reached = False, 0  # chain: it began at a fresh search's top row; friends reached since a list tap
+
+    def chain_on():
+        try:
+            return next_friend()
+        except base.Lost as e:
+            log(f"  lost after the next tap ({e}): back to the list")
+            return None
+
     while True:
-        if not fresh and look() != "friends":  # a drag that landed as a tap opened something: back first
-            bounced += 1
-            if bounced >= MAX_BOUNCED:
-                raise Stop(f"{bounced} scrolls in a row left the friend list: {summary()}")
-            to_list()
-        fresh = False
-        if search_gone():
-            # with no search on, a scrolled list has no '(N)' and reads as the profile: every scroll would
-            # come back to the top of the same page, forever (2026-11-03). Type it again
-            log("  the search is gone: searching again")
-            n = search(base_q, zq)
-            if not n:
-                break
-            if arrow() != "down":
-                set_sort()
-            stale, fresh, top, tapped = 0, True, True, []
-            continue
-        on_screen = rows()
-        seen |= {r["name"] for r in on_screen}
-        todo = [r for r in on_screen if name_key(r["name"]) not in done and todo_ok(r)]
-        spot = [r for r in todo if any(abs(r["t"][1] - y) < 0.012 for y in tapped)]
-        for r in spot:  # (a row already tapped, its name read another way: not opened again, but not proven done)
-            if r["name"] not in pinned:
-                pinned.add(r["name"])
-                log(f"  {r['name']!r} sits where a friend was tapped: skipped as done")
-        missed = missed or bool(spot)
-        todo = [r for r in todo if r not in spot]
-        if todo and ends(todo[0]):
-            if top:
-                finished = True
-                break  # sorted with the friends to act on first, and the first one not done ends it: nobody left
-            # the list re-sorts only on a new search: the friends done this run keep their place, arrow
-            # and all. Search again, then look at the top
-            log(f"  {todo[0]['name']} {end_note}: searching again to re-sort")
-            n = search(base_q, zq)
-            if not n:
-                break
-            if arrow() != "down":
-                set_sort()
-            stale, fresh, top, tapped = 0, True, True, []
-            continue
-        if not todo:
-            before = [r["name"] for r in rows()]
-            # (a scroll leaves top alone: the sort holds below too. 2026-10-31: friends gifted this run sat
-            # unarrowed at the top after the new search, so every re-search scrolled past them to the same
-            # arrow, and searched again, forever)
-            drag(0.75, 0.4, settle=0.35)  # (a slow drag barely glides on: the list holds still soon)
-            tapped = []
-            look()
-            stale = stale + 1 if [r["name"] for r in rows()] == before else 0
-            if stale:
-                finished = len(seen) >= n  # (a drag that didn't move the list looks like the bottom too)
-                break  # the bottom of the list
-            fresh = classify() == "friends"
-            continue
-        row = todo[0]
+        if pending:  # a friend the next tap reached (next_friend): their page is open already
+            row, pending = pending, None
+            seen.add(row["name"])
+            reached += 1
+            if name_key(row["name"]) in done:  # (dealt with earlier this run, in another search: on past them)
+                log(f"  {row['name']}: dealt with already: on to the next")
+                pending = chain_on()
+                if not pending:
+                    if from_top and reached >= n:
+                        finished = True
+                        to_list()
+                        break
+                    fresh = False  # (the list part below goes back to the list)
+                continue
+        else:
+            if not fresh and look() != "friends":  # a drag that landed as a tap opened something: back first
+                bounced += 1
+                if bounced >= MAX_BOUNCED:
+                    raise Stop(f"{bounced} scrolls in a row left the friend list: {summary()}")
+                to_list()
+            fresh = False
+            if search_gone():
+                # with no search on, a scrolled list has no '(N)' and reads as the profile: every scroll would
+                # come back to the top of the same page, forever (2026-11-03). Type it again
+                log("  the search is gone: searching again")
+                n = search(base_q, zq)
+                if not n:
+                    break
+                if arrow() != "down":
+                    set_sort()
+                stale, fresh, top, tapped = 0, True, True, []
+                continue
+            on_screen = rows()
+            seen |= {r["name"] for r in on_screen}
+            todo = [r for r in on_screen if name_key(r["name"]) not in done and todo_ok(r)]
+            spot = [r for r in todo if any(abs(r["t"][1] - y) < 0.012 for y in tapped)]
+            for r in spot:  # (a row already tapped, its name read another way: not opened again, but not proven done)
+                if r["name"] not in pinned:
+                    pinned.add(r["name"])
+                    log(f"  {r['name']!r} sits where a friend was tapped: skipped as done")
+            missed = missed or bool(spot)
+            todo = [r for r in todo if r not in spot]
+            if todo and ends(todo[0]):
+                if top:
+                    finished = True
+                    break  # sorted with the friends to act on first, and the first one not done ends it: nobody left
+                # the list re-sorts only on a new search: the friends done this run keep their place, arrow
+                # and all. Search again, then look at the top
+                log(f"  {todo[0]['name']} {end_note}: searching again to re-sort")
+                n = search(base_q, zq)
+                if not n:
+                    break
+                if arrow() != "down":
+                    set_sort()
+                stale, fresh, top, tapped = 0, True, True, []
+                continue
+            if not todo:
+                before = [r["name"] for r in rows()]
+                # (a scroll leaves top alone: the sort holds below too. 2026-10-31: friends gifted this run sat
+                # unarrowed at the top after the new search, so every re-search scrolled past them to the same
+                # arrow, and searched again, forever)
+                drag(0.75, 0.4, settle=0.35)  # (a slow drag barely glides on: the list holds still soon)
+                tapped = []
+                look()
+                stale = stale + 1 if [r["name"] for r in rows()] == before else 0
+                if stale:
+                    finished = len(seen) >= n  # (a drag that didn't move the list looks like the bottom too)
+                    break  # the bottom of the list
+                fresh = classify() == "friends"
+                continue
+            row = todo[0]
+            tapped.append(row["t"][1])
+            from_top, reached = top and row is on_screen[0], 1  # (a chain from a fresh search's top row walks it all)
         bounced = 0
         done.add(name_key(row["name"]))  # (I and l, O and 0 alike: OCR reads them either way)
-        tapped.append(row["t"][1])
         try:
             got = act(row)
         except base.Lost as e:
@@ -1683,9 +1756,18 @@ def walk(base_q, zq, n, act, done, retried, todo_ok, ends, end_note):
             if name_key(row["name"]) not in retried:
                 retried.add(name_key(row["name"]))
                 done.discard(name_key(row["name"]))
-                tapped.pop()  # (its spot too: the second try taps it again)
+                if tapped and not row.get("here"):
+                    tapped.pop()  # (its spot too: the second try taps it again)
         if got == "done":
             top = False  # their row changes, but they keep their place until the next search
+        if chain and got != "raid":
+            pending = chain_on()  # (no list in between: the next friend's page straight from this one)
+            if pending:
+                continue
+            if from_top and reached >= n:  # the next tap went through the whole list and stayed on its last friend
+                finished = True
+                to_list()
+                break
         to_list()
         # the next friend is already known (rows keep their place until a new search): tap it the moment
         # the list shows. Only its rows may lag a moment behind the header
@@ -1698,12 +1780,13 @@ def walk(base_q, zq, n, act, done, retried, todo_ok, ends, end_note):
 def run_searches(limit):
     """the send pass -> (gifts sent, why it ended)"""
     done, retried = set(), set()  # retried: name_keys of friends already given a 2nd try
-    st = {"sent": 0, "greys": 0}
+    st = {"sent": 0, "greys": 0, "opened": 0}  # opened: friend pages opened
 
     def send(row):
-        if re.match(r"WAIT", row["nick"].strip()) and not wait_ok():
+        if re.match(r"WAIT", (row["nick"] or "").strip()) and not wait_ok():  # (a chained row: one_friend reads it)
             log(f"  {row['name']} ({row['nick']}): tagged WAIT, skipped")  # (1 point to level up: no gift)
             return "skip"
+        st["opened"] += 1
         # a grey SEND GIFT alone proves nothing (that friend may not take one now). Every 3rd grey in a row,
         # tap it anyway: the gift list opening, or send_gift's OutOfGifts, tells whether the bag is empty
         got = one_friend(row, check=st["greys"] % 3 == 2, done=done)
@@ -1737,13 +1820,31 @@ def run_searches(limit):
         for first, base_q in (("iii", FIRST), ("lll", THEN)):
             if wait_ok():
                 base_q = base_q.replace("!WAIT&", "")
+            if not WALK:
+                base_q += GIFTABLE
             prev = None
             # a whole "rest" search finished earlier today: it holds every zone, so go straight to it. Late in the day
             # most gifts are sent, and the zone order matters less than the time the zone searches take
             straight = f"{first} rest" in iii_finished()
             if straight:
                 log(f"{first} + rest: finished earlier today: its zones skipped, straight to {first} + rest")
+            else:
+                # the whole search first: with giftable most zones hold nobody, and each (0) costs ~20 s (its nudge).
+                # Nobody here: the zones are skipped. Everyone here reached cleanly: the zones left are too
+                t0, day = time.time(), today()
+                n_all = search(base_q, "")
+                prev = ""
+                log(f"{first}, every zone: ({n_all}) ({time.time() - t0:.0f}s)")
+                if not n_all:
+                    log(f"  nobody in {first} can take a gift: its zones skipped")
+                    iii_remember(f"{first} rest", day)
+                    continue
+            opened0, clean = st["opened"], True  # clean: every zone walked so far finished, nobody missed
             for zone, zq in ZONES:
+                if not straight and clean and st["opened"] - opened0 >= n_all:
+                    log(f"  all ({n_all}) in {first} reached: {first} + {zone} and the zones after it skipped")
+                    iii_remember(f"{first} rest", today())
+                    break
                 remembered = first == "iii" and zone != "rest"  # (rest: where a friend added today lands)
                 if straight and zone != "rest":
                     continue  # (prev stays: the box still holds that search)
@@ -1767,7 +1868,8 @@ def run_searches(limit):
                         log(f"  searched again: ({n})")
                 if not n:
                     continue
-                finished, missed = walk(base_q, zq, n, send, done, retried, todo_ok, ends, "has the arrow")
+                finished, missed = walk(base_q, zq, n, send, done, retried, todo_ok, ends, "has the arrow", chain=CHAIN)
+                clean = clean and finished and not missed
                 if finished and not missed and (remembered or zone == "rest"):
                     iii_remember(zone if remembered else f"{first} rest", day)  # (rest: still searched, its zones not)
     except Done as e:

@@ -3,7 +3,7 @@ detail page that's still open. No Nope.
 
   facts = Door(tag)          once a run, before the walk: who's signed in, the species lists, and one search each
                              for what the detail page can't show (traded; shiny; costume; background; caught 100 km+
-                             away; under 360 Candy XL), all within the tag. A medal one's XS (MEDAL_XS) is one more
+                             away; under 360 Candy XL), all within the tag
   facts.judge(...)           read the rest off the open page, ask verdict.final_tag, do what it says
   facts.judge_open(i, n, c)  open tile i of the list, appraise it, then judge it as above
   facts.listed()             Pokémon an earlier run left as not sure under today's rules: the walk passes over them
@@ -54,9 +54,6 @@ SEARCHES = {"costume": "costume"}  # the one fact the page and tile can't show. 
 RAID = "mythical&raid"  # a mythical caught in a raid can't be traded (verdict.special): typed only when the scope could
 # hold a mythical (a scope of dex numbers with none, like /ivc's #IVC&13, or a saved search with !mythical, skips it)
 # (2026-10-31: traded and the catch place off the page's bottom, Candy XL off its top, shiny and background off the tile)
-MEDAL_DEX = sorted(d for _, q, _ in rules.MEDALS if "xxs,xs" in q for d in search.dexes_of(q))  # (Rattata)
-MEDAL_XS = "xxs,xs&" + ",".join(map(str, MEDAL_DEX))  # an XS one has no badge on the page, and XS or not is a medal GIV
-# or not (verdict.MEDALS). Typed only for the medal rule's account and a scope that could hold one (backlog #19)
 SAID = {"traded": "traded", "shiny": "shiny", "background": "background", "far": "distance100-",
         "xl_under": UNDER_360_XL[1:]}  # a scope that already says one of these (#Nope&traded) is believed over the page
 Y1 = rules.LUCKY_YEARS[1]
@@ -174,8 +171,6 @@ class Door:
         if "!mythical" not in said and (dexes is None or dexes & {x["dex"] for x in vd.pvp.SPECIES.values()
                                                                    if "mythical" in (x.get("tags") or [])}):
             searches["raid"] = RAID
-        if vd.TO[self.account] == vd.GIVER and (dexes is None or dexes & set(MEDAL_DEX)):
-            searches["xs"] = MEDAL_XS
         self.typed = not all(empty(term) for term in searches.values())  # False: the screen wasn't touched
         if self.typed:
             search.to_search_list()
@@ -359,15 +354,7 @@ class Door:
         """-> (Facts, why not sure before any rule: '' when it's up to the rules)"""
         if gym_top20 is None:
             gym_top20 = self.gym_rank(sp, tile_cp or info["cp"], ivs, base.is_shadow(texts))
-        dex = {vd.pvp.SPECIES[s]["dex"] for s in sp if s in vd.pvp.SPECIES}
         size = {"XXL": "xxl", "XXS": "xxs"}.get(size, "")
-        medal = next((m for d, m in vd.MEDALS.items() if d in dex and m[0]), None)
-        if not size and medal and vd.TO[self.account] == vd.GIVER and medal[1](base.who(info)[2] or 0):
-            xs = self.has("xs", tile) if "xs" in self.sets else None  # an XS Rattata has no badge to read: the
-            # MEDAL_XS search says. XS or not is a medal GIV or not. Only the medal rule's account asks, and only for a
-            # light one: a heavy one is no medal at any size (2026-11-02). Search not read: None (size not read). An
-            # XXS one whose badge didn't read comes out xs: the medal rule takes both the same
-            size = None if xs is None else "xs" if xs else ""
         hp = ui.hp_line(texts)
         near = [ui.norm(t[4]) for t in texts if hp[1] < t[1] < hp[1] + 0.3]
         chips = tagsheet.tag_chips_sure(texts, (*vd.OWN_TAGS, *vd.TRADE_TAGS, *vd.REMOTE_TAGS, *vd.IGNORED_TAGS,

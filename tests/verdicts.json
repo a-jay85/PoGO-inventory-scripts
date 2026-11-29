@@ -1369,13 +1369,13 @@
   null,
   "no rule wants it"
  ],
- "H Rattata not small": [
+ "H medal Rattata, any size": [
   "tag",
   [
-   "Transfer"
+   "GIV"
   ],
   null,
-  "no rule wants it"
+  "medal: 2.1 kg"
  ],
  "H Rattata size not read": [
   "unsure",

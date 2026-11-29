@@ -106,8 +106,9 @@ DYNAMAX = "&dynamax&!traded"  # a real Dynamax one, never traded (a top one gets
 NEVER_TRADE = "&!#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&"  # the user's: Luckydex never trades these
 OLD, OLD_AGE = "Old", "&age300-"  # caught 300+ days ago: after Luckydex, before Reroll and GIV (verdict.py)
 # verdict.py, HashTagAJay only, after Old: medal ones (by weight, read on the detail page) -> GIV, for any other account.
-# The Youngster medal counts tiny Rattata (any region), the Fisherman medal big Magikarp
-MEDALS = [("Rattata", "&19&xxs,xs", lambda kg: kg <= 2.41), ("Magikarp", "&129", lambda kg: kg >= 13.13)]
+# The Youngster medal counts light Rattata (any region), the Fisherman medal heavy Magikarp. Weight only: the size
+# class doesn't count (the user, 2026-11-29)
+MEDALS = [("Rattata", "&19", lambda kg: kg <= 2.41), ("Magikarp", "&129", lambda kg: kg >= 13.13)]
 MEDAL_KG = {"Rattata": (0.5, 10), "Magikarp": (2, 30)}  # a weight outside this is a misread (a lost decimal point)
 
 # the bulk taggers (tradeable.py tag, cleantrades.py) only tag what's sure to get that same tag from verdict.py. These

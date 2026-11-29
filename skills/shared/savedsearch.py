@@ -200,24 +200,28 @@ def append(suffix, bounds=None, before=None):
     before: the search already in the bar. When the bar still ends with it, nothing landed (the iPhone has lost a
     whole typed piece now and then): it types the piece once more"""
     search.LAST["q"] = None  # (the bar won't hold start_search's last one)
+    if before and before.endswith("&") and suffix.startswith("&"):
+        suffix = suffix[1:]  # a typed search ends in '&' already (search.amp): no '&&'
+    suffix = search.amp(suffix)  # (its own end: no autocomplete chips over the top row either)
     bounds = bounds or look()[3]
     if not bar_end(bounds):
         return False
     want = same_l(suffix)
     if len(want) > 24:  # a long one doesn't fit in the bar: only its end shows
         want = want[-24:]
+    ends = (want, want[:-1])  # (OCR can drop the last '&': the rest showing is the piece landed)
     if not before and BAR_SEEN[0]:  # what the bar held when the panel opened: a saved search's. When nothing typed
         # lands, it still ends with that, and the piece is typed once more (iPhone 2026-11-19: no key of a Clean Trades
         # suffix landed, the panel up, and /cleantrades stopped on 'couldn't run the shortcut')
         box = ui.search_box(BAR_SEEN[0])
         before = box and ui.search_text(box)
-    old = same_l(before)[-16:] if before else None
+    old = same_l(before.rstrip("&"))[-16:] if before else None  # (its last '&' may not read)
     for attempt in range(2):
         base.type_text(suffix)
         for i in range(6):
             time.sleep(search.POLL)
             texts = ui.ocr(ui.android.sharp()) if ui.ANDROID and i % 2 else ui.ocr(ui.capture()[0])
-            if any(same_l(t[4]).endswith(want) for t in texts):
+            if any(same_l(t[4]).endswith(ends) for t in texts):
                 base.key("return")
                 return search.unblank(suffix, bounds)
         if attempt or not old or not any(same_l(t[4]).endswith(old) for t in texts):
@@ -243,7 +247,7 @@ def long_search(q):
     if len(q) <= 2 * HEAD_MAX:
         search_exact(q)
         return results()
-    terms = re.split(r"(?=&)", q)
+    terms = re.split(r"(?=&)", q.rstrip("&"))  # (no lone '&' piece: search_exact and append end each piece with one)
     head = terms.pop(0)  # (an AND's order doesn't matter: the terms that narrow it go first, then the count terms,
     terms = sorted(dict.fromkeys(terms), key=lambda t: (t.startswith("&!"), t.startswith("&count")))  # the `&!` ones
     # last, so an empty one stops early: a count term is often what empties it (specieswise, 2026-11-25: about 45 s a
@@ -252,14 +256,14 @@ def long_search(q):
         head += terms.pop(0)
     search_exact(head)
     n = results()
-    done = head
+    done = search.amp(head)  # (as typed)
     while terms and n:  # (0 stays 0: an AND only narrows it)
         piece = terms.pop(0)
         while terms and len(piece + terms[0]) <= PIECE_MAX:
             piece += terms.pop(0)
         if not append(piece, before=done):
             raise Stop(f"couldn't add {piece!r} to the search {q!r}")
-        done += piece
+        done += search.amp(piece[1:] if piece.startswith("&") else piece)  # (as append typed it)
         n2 = results()
         if n2 > n:
             raise Stop(f"adding {piece!r} showed {n2}, more than {n}: it didn't land as an AND")

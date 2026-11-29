@@ -641,6 +641,8 @@ In-game searches and list walking, shared by /ivc and /pvpc's fallen-out step
 - `bar_seen()`: the list's search bar, read over ~1s: OCR now and then misses it on one look
 - `search_screen()`: after a search the list can be short (no 'Search' word, under 6 CPs): any screen with the typed query on top
 - `amp_as_8(got, want)`: OCR reads a '&' right after a digit as an 8 ('4&3' as '483'), a 0 after letters as an o ('countcandyo-') and an l as a 1 or | ('countcandyx1360-'): put back what the …
+- `amp(q)`: q as it gets typed: ending in '&'
+- `last_is(q)`: the bar holds q, typed by start_search (LAST keeps it as typed: amp(q))
 - `same_query(got, want)`: OCR of the search bar vs what was typed
 - `x_button(bounds)`: the (x) at the right end of a typed search bar empties it (much quicker than closing the list)
 - `clear_search()`: typing only lands in an empty search bar, and the game empties it when the Pokémon screen reopens: close it with the X at the bottom, then Poké Ball -> POKÉMON

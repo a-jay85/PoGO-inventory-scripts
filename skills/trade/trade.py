@@ -62,7 +62,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "shared"))
 import ui
 import base
 from base import Stop, log
-from search import amp_as_8, result_count
+from search import amp, amp_as_8, result_count
 from home import main_menu, map_or_blank, profile as me_tab
 from session import TROUBLE
 import home, popups, pages, rules
@@ -525,7 +525,7 @@ def to_friend(p, ours=False):
         elif s in ("profile", "friends"):
             # a typed search hides ADD FRIEND, so a searched friend list reads as "profile": tap the row if it's there
             row = p.find(lambda t: t[4].strip().lower() == p.friend.lower() and t[0] > 0.2 and t[1] > 0.25)
-            bar = p.find(lambda t: t[4].strip().lower() == p.friend.lower() and t[1] <= 0.25)
+            bar = p.find(lambda t: re.sub(r"\s*&$", "", t[4].strip().lower()) == p.friend.lower() and t[1] <= 0.25)
             if row:
                 p.tap_text(row[0], dy=0.01)
             elif bar:
@@ -536,7 +536,7 @@ def to_friend(p, ours=False):
                     log(f"{p.name}: the search for {p.friend} shows nobody: an A and a delete")
                     p.tap_text(bar[0])
                     time.sleep(1.2)
-                    p.call(op="nudge", q=p.friend)
+                    p.call(op="nudge", q=amp(p.friend))
                     p.key("return")
                 elif empty >= 3:
                     x = p.find(lambda t: ui.norm(t[4]) == "X" and t[0] > 0.6 and abs(t[1] - bar[0][1]) < 0.03)
@@ -551,7 +551,7 @@ def to_friend(p, ours=False):
                 # does nothing (iPhone, after a trade left half-made: 45 taps in 90 s, 2026-11-18). Type in it
                 p.tap_text(box[0])
                 time.sleep(1.2)
-                p.type(p.friend)
+                p.type(amp(p.friend))  # (no autocomplete chips: search.amp)
                 p.key("return")
             elif s == "profile":
                 if friends := label(p, "FRIENDS"):  # (not read yet: the next look tries again)
@@ -562,7 +562,7 @@ def to_friend(p, ours=False):
                     raise Stop(f"{p.name}: friend list without SEARCH: {p.summary()}")
                 p.tap_text(search, dy=-0.035)
                 time.sleep(1.2)
-                p.type(p.friend)
+                p.type(amp(p.friend))  # (no autocomplete chips: search.amp)
                 p.key("return")
         elif s == "sortmenu":
             if recent := label(p, "RECENT"):  # closes it (sort_recent fixes the order later). Not read: look again
@@ -790,14 +790,15 @@ def in_bar(p, q):
     'distance100'), and reads a '&' after a digit as an 8 or a 0 as an o. A long search doesn't fit in the bar: the
     Pixel shows its first ~30 characters, the iPhone its last. Either counts once it's past where they all differ.
     A worse read still counts when it's clearly closest to q of this phone's searches (near_bar)"""
-    got, want = same_l(bar(p) or "").replace("-", ""), same_l(q).replace("-", "").lstrip("#")  # (a '#' can read as a 9)
-    if 0 < got.find(want[:3]) <= 2:
-        got = got[got.find(want[:3]):]  # (the magnifier can read as a letter or two in front)
-    for g in (got, got[1:]):
-        if amp_as_8(g, want) == want:
-            return True
-        if len(g) >= 22 and any(amp_as_8(g, w) == w for w in (want[:len(g)], want[-len(g):])):
-            return True
+    got = same_l(bar(p) or "").replace("-", "")
+    for q_ in dict.fromkeys((amp(q), q)):  # typed with its '&' (search.amp), a saved one without
+        want = same_l(q_).replace("-", "").lstrip("#")  # (a '#' can read as a 9)
+        g0 = got[got.find(want[:3]):] if 0 < got.find(want[:3]) <= 2 else got  # (the magnifier can read as a letter
+        for g in (g0, g0[1:]):  # or two in front)
+            if amp_as_8(g, want) == want:
+                return True
+            if len(g) >= 22 and any(amp_as_8(g, w) == w for w in (want[:len(g)], want[-len(g):])):
+                return True
     return near_bar(p, q)
 
 

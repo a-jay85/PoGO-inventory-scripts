@@ -634,6 +634,7 @@
    "bounds",
    "box_end",
    "box_from",
+   "box_tapped",
    "cancel_nickname",
    "classify",
    "clean",

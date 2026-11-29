@@ -585,18 +585,31 @@ def ends_query(t, q):
     return not want or ends_like(t, want) or ends_like(t[:-1], want)
 
 
+def box_tapped():
+    """after a tap on the search box: on the Pixel, type once the keyboard is up (0.2-0.5 s, 2026-11-29; the old
+    fixed rest was 1.2 s). The iPhone keeps the fixed rest: nothing reads its keyboard yet"""
+    import home
+    if not (ui.ANDROID and base.settle(home.keyboard_up, bool, 2.0)):
+        time.sleep(1.2)
+
+
 def commit_search():
     """the search is typed: commit it -> its result count, or None when none shows"""
-    time.sleep(0.5)
+    import home
     ok = None
-    if ui.ANDROID:
-        look()
-        ok = find(lambda t: ui.norm(t[4]) == "OK" and t[0] > 0.75 and 0.5 < t[1] < 0.65)
+    if ui.ANDROID:  # (the input strip's OK shows 0.6-0.8 s after the last key, 2026-11-29)
+        ok = base.settle(lambda: (look(), find(lambda t: ui.norm(t[4]) == "OK" and t[0] > 0.75
+                                              and 0.5 < t[1] < 0.65))[1], bool, 1.0)
+    else:
+        time.sleep(0.5)
     if ok:
         tap_text(ok[0])  # Android: the input strip's OK commits (Back would throw the text away)
     else:
         base.key("return")
-    time.sleep(0.8)  # (then the result count is polled)
+    # (Pixel: the keyboard is down 0.45-0.5 s after OK, and the count read then was already the new one, in full
+    # searches and zone swaps alike, 2026-11-29. The old fixed rest was 0.8 s)
+    if not (ui.ANDROID and base.settle(lambda: not home.keyboard_up(), bool, 2.0)):
+        time.sleep(0.8)  # (then the result count is polled)
     n = base.settle(lambda: count() if look() == "friends" else None, lambda n: n is not None, 6)  # (8 looks 0.5 s apart)
     if n is None and ui.gift_banner(texts):  # a friend's banner over the '(N)': wait it out, then read again
         base.banner_gone()
@@ -653,7 +666,7 @@ def search(*parts):
             tap_text(s, dy=-0.035)
         else:
             tap(0.45, 0.22)  # an empty box ("Trainer Nickname")
-        time.sleep(1.2)
+        box_tapped()
         typed = q
         base.type_text(q)
         n = commit_search()
@@ -688,7 +701,7 @@ def rerun_search(n):
     log(f"the search shows ({n}) and no rows: an A and a delete to run it again")
     box = search_line()
     tap_text(box) if box else tap(0.45, 0.22)
-    time.sleep(1.2)
+    box_tapped()
     nudged = nudge_bar(typed)
     n = commit_search()
     return n if nudged and whole(search_line(), typed) else None
@@ -708,7 +721,7 @@ def swap_zone(base_q, old, new):
     if not box or ui.norm(box[4]) == "TRAINER NICKNAME":
         return None
     tap_text(box)  # the cursor lands at the end (as for the ghost-rows space in search())
-    time.sleep(1.2)
+    box_tapped()
     for _ in tail:
         base.key("delete")
     if new:

@@ -1352,6 +1352,28 @@ def grey_check(t):
     return None
 
 
+othernames_kept = 0  # captures kept of a friend page whose name didn't match the list's (a few a run, to see why)
+
+
+def name_again(row, name):
+    """the page's name read isn't the list's: it can be the line under the name, read while the name was still
+    drawing or under the GPS banner (the nickname with its quotes lost, 'TaIwan' for FuFu7878; a buddy, 'Mew'.
+    Pixel, 2026-11-29: once a run, never seen on a second look). A few looks more, then under the banner -> the name"""
+    global othernames_kept
+    if othernames_kept < 3:
+        othernames_kept += 1
+        keep_capture("othername")
+    want = lambda n: bool(n) and like(n, row["name"])
+    again = base.settle(lambda: (look(), page_name())[1], want, timeout=None, tries=3)
+    if not want(again) and ui.gps_banner():
+        under = [clean(t[4]) for t in ui.under_gps_banner(path, 0.0, 0.05, 0.6, 0.16)]
+        again = next((n for n in under if want(n)), again)
+    if want(again):
+        log(f"  the page read {name!r} first, then {again!r}: the list's friend")
+        return again
+    return again or name
+
+
 def whose_page(row, done):
     """the friend page that opened from row's tap -> (row, name), name None when it's no one to go on with.
     A page that isn't the row's name but no one done yet is a friend from the same list (OCR garbles some rows'
@@ -1368,6 +1390,8 @@ def whose_page(row, done):
         poll_until(page_name, NAME_WAIT)
         name = page_name()
         log(f"  the name under the GPS banner reads {name!r}")
+    if name and not like(name, row["name"]):
+        name = name_again(row, name)
     if name and not like(name, row["name"]) and done is not None and name_key(name) not in done:
         log(f"  opened {name!r}, the list read {row['name']!r}: going on with them")
         row = dict(row, name=name, nick="")  # (the list's nickname is unknown: a rename is left to the user)

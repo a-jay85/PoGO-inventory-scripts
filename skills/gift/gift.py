@@ -20,7 +20,7 @@ Both searches hold "giftable": only friends who can take a gift today, so the co
 pass searches its whole list first: nobody there skips its zones, and once everyone there is reached the zones left
 are skipped. On the Pixel the run goes from one friend's page straight to the next by the hidden next button (the
 spot a Pokémon page has, at the right edge level with the CP arc), back to the list only when the list ends or
-something goes wrong. The iPhone still goes back to the list each time (the button isn't tried there yet).
+something goes wrong. The iPhone does the same (2026-11-29).
 
 Before each gift the friendship screen is checked. When the next heart is the 3rd, 4th or 5th, or it's the Forever
 Friends bar: 1 point to go -> no gift, nickname "WAIT <old>"; 2 points -> gift, nickname "SENT <old>".
@@ -258,8 +258,9 @@ TAP_REST = 0.03  # after a tap: a moment only, as the wait after it looks for th
 NAME_WAIT = 3.0  # seconds a friend page may take to show its trainer name
 ZONES_MIN = 30  # a whole search with fewer friends than this skips its zones: they'd all get a gift anyway, and each
 # zone search costs ~20 s (Pixel 2026-11-29: lll 17, its 4 zones read (0) for ~75 s)
-NEXT_WAIT = 4.0  # seconds the next friend's page may take to show after the next tap (Pixel 2026-11-29: 2-3.4 s)
-CHAIN = ui.ANDROID  # the send pass goes friend to friend by the next tap (next_friend). The iPhone: not tried there yet
+NEXT_WAIT = 4.0 if ui.ANDROID else 5.0  # seconds the next friend's page may take to show after the next tap (Pixel
+# 2026-11-29: 2-3.4 s. iPhone: 0.6-2.5 s, but Mirroring's picture can freeze, and a 2nd tap after a late page skips one)
+CHAIN = True  # the send pass goes friend to friend by the next tap (next_friend). iPhone 2026-11-29: 7 of 7 in list order
 ICON_WAIT = 5.0  # seconds a friend the list shows as able to take a gift may take to colour their SEND GIFT icon
 ROW_X, ROW_DY = 0.15, 0.025  # a friend row's tap: on their picture, left of and just under the name. The "Gift sent!" pill
 # in the middle swallows a tap on the name for a few seconds after a gift (the user, 2026-11-29). Both phones
@@ -632,17 +633,17 @@ def commit_search():
     # searches and zone swaps alike, 2026-11-29. The old fixed rest was 0.8 s)
     if not (ui.ANDROID and base.settle(lambda: not home.keyboard_up(), bool, 2.0)):
         time.sleep(0.8)  # (then the result count is polled)
-    if ui.ANDROID:
-        # a search that finds nobody shows no '(0)': only its box over a blank list (Pixel 2026-11-29, banner or not).
-        # One that finds friends showed its count and rows on the first look, 0.5 s after OK (4 of 4). So a blank
-        # that stays EMPTY_SURE (the next look) is the 0, not 6 s waited out for a count that never comes
-        n = base.settle(result, lambda n: n is not None, 6)
+    # a search that finds nobody shows no '(0)': only its box over a blank list (Pixel 2026-11-29, banner or not;
+    # iPhone the same, still blank 5 s on). One that finds friends showed its count and rows on the first look (Pixel
+    # 0.5 s after OK, 4 of 4; iPhone 0.2 s after Return, 3 of 3). So a blank that stays EMPTY_SURE is the 0, not 6 s
+    # waited out for a count that never comes
+    n = base.settle(result, lambda n: n is not None, 6)
+    if n == EMPTY:
+        n = base.settle(result, lambda n: n != EMPTY, EMPTY_SURE)
         if n == EMPTY:
-            n = base.settle(result, lambda n: n != EMPTY, EMPTY_SURE)
-            if n == EMPTY:
-                return 0
-        if n is not None:
-            return n
+            return 0
+    if n is not None:
+        return n
     n = base.settle(lambda: count() if look() == "friends" else None, lambda n: n is not None, 6)  # (8 looks 0.5 s apart)
     if n is None and ui.gift_banner(texts):  # a friend's banner over the '(N)': wait it out, then read again
         base.banner_gone()
@@ -662,7 +663,8 @@ def commit_search():
 
 
 EMPTY = "empty"  # result(): the box holds a search and the list under it is blank
-EMPTY_SURE = 0.5  # seconds a blank list must stay blank to be the search's 0: two looks in a row (Pixel, ~0.6 s a look)
+EMPTY_SURE = 0.5 if ui.ANDROID else 1.0  # seconds a blank list must stay blank to be the search's 0: two looks in a row
+# on the Pixel (~0.6 s a look), three on the iPhone (~0.35 s a look; Mirroring's picture can freeze)
 
 
 def blank_list():

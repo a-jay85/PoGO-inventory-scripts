@@ -260,7 +260,7 @@ ZONES_MIN = 30  # a whole search with fewer friends than this skips its zones: t
 # zone search costs ~20 s (Pixel 2026-11-29: lll 17, its 4 zones read (0) for ~75 s)
 NEXT_WAIT = 4.0 if ui.ANDROID else 5.0  # seconds the next friend's page may take to show after the next tap (Pixel
 # 2026-11-29: 2-3.4 s. iPhone: 0.6-2.5 s, but Mirroring's picture can freeze, and a 2nd tap after a late page skips one)
-CHAIN = True  # the send pass goes friend to friend by the next tap (next_friend). iPhone 2026-11-29: 7 of 7 in list order
+CHAIN = True  # the send pass goes friend to friend by the next tap (next_friend). iPhone 2026-11-29: 16 of 16 in list order
 ICON_WAIT = 5.0  # seconds a friend the list shows as able to take a gift may take to colour their SEND GIFT icon
 ROW_X, ROW_DY = 0.15, 0.025  # a friend row's tap: on their picture, left of and just under the name. The "Gift sent!" pill
 # in the middle swallows a tap on the name for a few seconds after a gift (the user, 2026-11-29). Both phones
@@ -635,7 +635,7 @@ def commit_search():
         time.sleep(0.8)  # (then the result count is polled)
     # a search that finds nobody shows no '(0)': only its box over a blank list (Pixel 2026-11-29, banner or not;
     # iPhone the same, still blank 5 s on). One that finds friends showed its count and rows on the first look (Pixel
-    # 0.5 s after OK, 4 of 4; iPhone 0.2 s after Return, 3 of 3). So a blank that stays EMPTY_SURE is the 0, not 6 s
+    # 0.5 s after OK, 4 of 4; iPhone 0.2 s after Return, 2 of 2). So a blank that stays EMPTY_SURE is the 0, not 6 s
     # waited out for a count that never comes
     n = base.settle(result, lambda n: n is not None, 6)
     if n == EMPTY:

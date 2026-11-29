@@ -21,7 +21,11 @@ costume, background, XXL, XXS, Gigantamax, caught 300+ days ago or in 2016-2020,
 another of the user's tags, and a species verdict.py isn't sure of (regionals and Spinda: by hand). A dex number whose
 forms disagree is searched form by form (37&alola, 37&!alola). Each species is judged as a Dynamax one too (a
 PokéChespin first place gets Reroll: verdict.py; the user, 2026-11-28): where that changes its tag, its plain ones
-and its Dynamax ones get searches of their own (&!dynamax, &dynamax).
+and its Dynamax ones get searches of their own (&!dynamax, &dynamax). --dynamax: only the Dynamax ones, every search
+with &dynamax (the user, 2026-11-28: the old Dynamax GIV and 2XL ones, after the PokéChespin rule; on CyrillJan with
+no --and, every dex that can Dynamax):
+  POGO_PHONE=android python3 specieswise.py GIV --dynamax
+  POGO_PHONE=android python3 specieswise.py GIV|2XL --as CyrillJan --dynamax
 
 Each group (one tag, one search) is tagged in bulk: long press, SELECT ALL, the new tag on, the pile's tag off
 (../shared/savedsearch.py tag_pile). A group whose answer is the pile's own tag isn't touched.
@@ -56,6 +60,7 @@ PILES = ("GIV", "Transfer", "Reroll")  # (Reroll: after a raid Reroll rule chang
 # groups(): which species a search holds, and the term it adds: all whose plain and Dynamax ones get one tag; or,
 # for those where it differs, the plain ones' or the Dynamax ones'
 SPLITS = {"both": "", "plain": "&!dynamax", "dmax": "&dynamax"}
+DMAX = SPLITS["dmax"]
 FAR = "&distance100-"  # caught 100 km+ away: GIV (far), which comes before Transfer
 GIVER_PILES = ("Reroll", "GIV", "2XL")  # (GIV: 2026-11-23, once GIV became "CyrillJan needs the trade's candy";
 # 2XL: 2026-11-28, once a Dynamax one needed a raid line or a PokéChespin first place)
@@ -252,9 +257,9 @@ def cyrill_tag(sid, t, open_facts, counts, vd, today):
     return seen.pop()
 
 
-def cyrill_groups(pile, dexes):
+def cyrill_groups(pile, dexes, dmax=False):
     """CyrillJan's pile, for these dex numbers -> [(tag, search part)] in the order to tag them, and [(sid, why)]
-    left for the walk (leftovers.py again)"""
+    left for the walk (leftovers.py again). dmax: Dynamax ones only (the steps that hold them, each with &dynamax)"""
     import verdict as vd
     t = vd.tables(vd.TO[GIVER])
     if "missing" in t:
@@ -268,7 +273,9 @@ def cyrill_groups(pile, dexes):
     # judged at level 20: a level 26+ one is GIV, so #GIV's Transfer searches take only CPs no level 26+ one has.
     # #Reroll goes without (levels don't count there, the user 2026-11-20)
     caps = {rules.TRANSFER: under26} if pile in ("GIV", "2XL") else None
-    for term, open_facts in GIVER_STEPS:
+    steps = [(t, dict(f, dynamax=(True,))) for t, f in GIVER_STEPS if True in f["dynamax"]] if dmax else GIVER_STEPS
+    for term, open_facts in steps:
+        mark = DMAX if dmax and term != DMAX[1:] else ""
         by = defaultdict(lambda: defaultdict(dict))  # the Candy terms -> dex -> {sid: tag or None}
         for sid in sids:
             cs, xs = candy_grid(sid, t)
@@ -291,7 +298,7 @@ def cyrill_groups(pile, dexes):
             parts, _, unsure = dex_parts(by_dex, pile, GIVER_CHUNK, caps=caps)
             walk += [(s, w) for s, w in unsure if by_dex[pvp.PLAIN[s]["dex"]].get(s)]
             for tag, qs in parts.items():
-                out += [(tag, "&".join(filter(None, (q, term, cterm))) + before) for q in qs]
+                out += [(tag, "&".join(filter(None, (q, term, cterm))) + mark + before) for q in qs]
         if term:
             before += f"&!{term}"
     return out, walk
@@ -304,13 +311,17 @@ def query(pile, part, who=WHO):
     return f"#{pile}&{part}{LEFT_OUT.replace(f'&!#{pile}', '')}"  # (the pile's own tag would leave out all of it)
 
 
-def plan_of(pile, who, dexes):
-    """-> ([(tag, search part)] in the order to tag them, [(sid, why) not sure], {tag: n species} or None)"""
+def plan_of(pile, who, dexes, dmax=False):
+    """-> ([(tag, search part)] in the order to tag them, [(sid, why) not sure], {tag: n species} or None). dmax: the
+    Dynamax ones only (every search with &dynamax)"""
     if who == GIVER:
-        got, unsure = cyrill_groups(pile, dexes)
+        got, unsure = cyrill_groups(pile, dexes, dmax)
         return got, unsure, None
     out, unsure, n = [], [], defaultdict(int)
     for split, mark in SPLITS.items():
+        if dmax and split == "plain":
+            continue
+        mark = DMAX if dmax else mark
         got, k, more = groups(pile, split)
         unsure += more
         for tag, c in k.items():
@@ -321,8 +332,8 @@ def plan_of(pile, who, dexes):
     return out, unsure, n
 
 
-def cmd_plan(pile, who, dexes):
-    got, unsure, n = plan_of(pile, who, dexes)
+def cmd_plan(pile, who, dexes, dmax=False):
+    got, unsure, n = plan_of(pile, who, dexes, dmax)
     for tag, q in got:
         print(f"{tag}: {query(pile, q, who)}")
     print(f"\n{len(got)} searches." + (f" Left as #{pile}: {n.get(pile, 0)} species." if n else "")
@@ -331,7 +342,7 @@ def cmd_plan(pile, who, dexes):
         print(f"  {sid}: {why}")
 
 
-def cmd_tag(pile, who, dexes):
+def cmd_tag(pile, who, dexes, dmax=False):
     import home, savedsearch
     base.new_run_dir(os.path.join(HERE, "runs"), suffix=f"specieswise-{pile.lower()}")
     now = home.trainer()
@@ -344,7 +355,7 @@ def cmd_tag(pile, who, dexes):
     home.start()
     import tradeable  # (before the species lists load: verdict.team_short's Team Future/Ideal bars read it)
     tradeable.count_team100(who)
-    got, unsure, _ = plan_of(pile, who, dexes)
+    got, unsure, _ = plan_of(pile, who, dexes, dmax)
     log(f"#{pile}: {len(got)} searches; {len(unsure)} species not sure, left as they are")
     for sid, why in unsure:
         log(f"  not sure: {sid}: {why}")
@@ -377,24 +388,29 @@ def step_probe(pile, who, savedsearch):
 
 
 def args(a):
-    """-> (plan?, pile, who, dexes or None) from [plan] PILE [--as CyrillJan] [--and DEXES], or None"""
+    """-> (plan?, pile, who, dexes or None, dmax?) from [plan] PILE [--as CyrillJan] [--and DEXES] [--dynamax], or
+    None. --dynamax on CyrillJan with no --and: every dex that can Dynamax"""
     plan = a[:1] == ["plan"]
     a = a[plan:]
     who = a[a.index("--as") + 1] if "--as" in a else WHO
+    dmax = "--dynamax" in a
     dexes = set(search.dexes_of(a[a.index("--and") + 1])) if "--and" in a else None
+    if dmax and who == GIVER and dexes is None:
+        import tradeable
+        dexes = set(tradeable.can_dynamax())
     piles = GIVER_PILES if who == GIVER else PILES
     if not a or a[0] not in piles or who not in (WHO, GIVER) or (who == GIVER) != (dexes is not None):
         return None
-    return plan, a[0], who, dexes
+    return plan, a[0], who, dexes, dmax
 
 
 if __name__ == "__main__":
     got = args(sys.argv[1:])
     if not got:
         sys.exit(__doc__)
-    plan, pile, who, dexes = got
+    plan, pile, who, dexes, dmax = got
     if plan:
-        cmd_plan(pile, who, dexes)
+        cmd_plan(pile, who, dexes, dmax)
     else:
         import session
-        session.main(cmd_tag, pile, who, dexes)
+        session.main(cmd_tag, pile, who, dexes, dmax)

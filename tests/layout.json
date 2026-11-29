@@ -215,6 +215,7 @@
    "CAP_TAGS",
    "CHUNK",
    "D",
+   "DMAX",
    "FAR",
    "GIVER",
    "GIVER_CHUNK",

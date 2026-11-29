@@ -462,7 +462,7 @@ def walk(q, limit, dry, free_only=False):
         if total and pos >= total:
             log(f"all {total} seen")
             break
-        if not taps.next_pokemon():
+        if not taps.next_pokemon(me):
             if not total:
                 log("the next button and the swipe didn't move: end of the list")
                 break

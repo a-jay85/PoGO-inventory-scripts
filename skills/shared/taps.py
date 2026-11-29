@@ -100,16 +100,29 @@ def page_who(texts):
     return w if None not in w[1:] else None
 
 
-def next_pokemon(now=None, poll=0.12):
-    """on to the next Pokémon by the hidden next button (a swipe on the last try). -> False at the list's end.
-    now: base.who of the page it's on (None, or one with HP, weight or height unread: read here). The page moved once
-    HP, weight and height are all read and base.same_pokemon says another. Never the name or tags: they read
-    differently look to look ('89 AC* X' / '89 A C* X', 'CPD' / '_CPD'), so a check on them saw moves that never
-    happened, and /mega ended its walk on a page it had already seen (2026-11-29)"""
-    if now is None or None in now[1:]:
-        now = base.steady(page_who, tries=10)[0] or now or base.who(base.detail_now())
-    return next_one(None, lambda t: (w := page_who(t)) is not None and not base.same_pokemon(now, w), poll=poll,
-                    tap=True)
+def moved_off(now, texts):
+    """does the detail page in texts show another Pokémon than now (base.who)? By weight and height only: HP and CP
+    change with a power-up, and the name and tags read differently look to look ('89 AC* X' / '89 A C* X', 'CPD' /
+    '_CPD'), so a check on them saw moves that never happened (/mega 2026-11-29). -> True / False, or None when
+    neither weight nor height is read on both"""
+    w = base.who(ui.detail_info(texts))
+    both = [(x, y) for x, y in zip(now[2:], w[2:]) if x is not None and y is not None]
+    return any(x != y for x, y in both) if both else None
+
+
+def next_pokemon(now=None, poll=0.12, bounds=None, unread=None):
+    """on to the next Pokémon by the hidden next button at the CP arc's end (a swipe on the last try): True once the
+    page shows another one (moved_off). -> False at the list's end. now: base.who of the page it's on (None, or one
+    with no weight or height read: read here). unread(texts): what decides when moved_off can't (None: not moved).
+    bounds: as next_one's"""
+    if now is None or now[2:] == (None, None):  # steady on weight and height only: CP flickers (Chandelure)
+        size = base.steady(lambda t: (w := base.who(ui.detail_info(t))[2:]) if w != (None, None) else None, tries=10)[0]
+        now = (None, None, *size) if size else now or base.who(base.detail_now())
+
+    def moved(t):
+        r = moved_off(now, t)
+        return r if r is not None else bool(unread and unread(t))
+    return next_one(bounds, moved, poll=poll, tap=True)
 
 
 def by_name_cp_hp(info):
@@ -117,14 +130,15 @@ def by_name_cp_hp(info):
 
 
 def details(key=by_name_cp_hp, read=None, poll=0.12, reswipe=False):
-    """open the list's tile 1, then yield (info, texts, bounds, seen) for each Pokémon, swiping on, until a swipe goes
-    nowhere or comes back to one already seen. key(info): what makes one "seen" (a renaming walk leaves out the name).
-    read() -> (info, texts, bounds): how a page is read (default: one wait_for; bounds None: next_one reads them).
-    The caller adds a changed one's new key to seen (a power-up changes its CP). reswipe: a read mid-swipe can look
-    like one already seen while the page hasn't moved, so one more swipe first. Closing the page stays the caller's"""
+    """open the list's tile 1, then yield (info, texts, bounds, seen) for each Pokémon, going on by the next button
+    (next_pokemon), until it goes nowhere or comes back to one already seen. key(info): what makes one "seen" (a
+    renaming walk leaves out the name). read() -> (info, texts, bounds): how a page is read (default: one wait_for;
+    bounds None: next_one reads them). The caller adds a changed one's new key to seen (a power-up changes its CP).
+    reswipe: a read mid-move can look like one already seen while the page hasn't moved, so one more go first.
+    Closing the page stays the caller's"""
     go("tile 1", "detail")
     seen, again = set(), False
-    moved = lambda t: key(ui.detail_info(t)) not in seen
+    unseen = lambda t: key(ui.detail_info(t)) not in seen  # (when weight and height don't read)
     while True:
         if read:
             info, texts, bounds = read()
@@ -132,17 +146,17 @@ def details(key=by_name_cp_hp, read=None, poll=0.12, reswipe=False):
             _, texts, _, bounds = wait_for("detail")
             info = ui.detail_info(texts)
         if key(info) in seen:
-            if reswipe and not again and next_one(bounds, moved, poll=poll):
+            if reswipe and not again and next_pokemon(base.who(info), poll, bounds, unseen):
                 again = True
                 continue
             if reswipe:
-                log("swiped back onto one already seen: end of the list")
+                log("back on one already seen: end of the list")
             return
         again = False
         seen.add(key(info))
         yield info, texts, bounds, seen
-        if not next_one(bounds, moved, poll=poll):
-            log(f"  swipes and the next button didn't move off {key(info)}: end of the list")
+        if not next_pokemon(base.who(info), poll, bounds, unseen):
+            log(f"  the next button and a swipe didn't move off {key(info)}: end of the list")
             keep_capture("end")
             return
 

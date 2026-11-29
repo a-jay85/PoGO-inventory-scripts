@@ -766,9 +766,10 @@ Shared taps: the swipe to the next Pokémon, SELECT ALL, an exact search, the St
 - `tap_next(bounds)`: on to the next Pokémon in the list by the hidden button at the CP arc's right end (NEXT_AT, NEXT_AT_IOS)
 - `next_one(bounds, moved, poll=0.12, tap=False)`: swipe on to the next Pokémon: True once a detail page shows one moved(texts) says is another
 - `page_who(texts)`: base.who of a detail page's texts, or None until its HP, weight and height are all read
-- `next_pokemon(now=None, poll=0.12)`: on to the next Pokémon by the hidden next button (a swipe on the last try)
+- `moved_off(now, texts)`: does the detail page in texts show another Pokémon than now (base.who)? By weight and height only: HP and CP change with a power-up, and the name and tags read …
+- `next_pokemon(now=None, poll=0.12, bounds=None, unread=None)`: on to the next Pokémon by the hidden next button at the CP arc's end (a swipe on the last try): True once the page shows another one (moved_off)
 - `by_name_cp_hp(info)`
-- `details(key=by_name_cp_hp, read=None, poll=0.12, reswipe=False)`: open the list's tile 1, then yield (info, texts, bounds, seen) for each Pokémon, swiping on, until a swipe goes nowhere or comes back to one already seen
+- `details(key=by_name_cp_hp, read=None, poll=0.12, reswipe=False)`: open the list's tile 1, then yield (info, texts, bounds, seen) for each Pokémon, going on by the next button (next_pokemon), until it goes nowhere or comes back to one …
 - `reopen_top()`: one that was changed drops out of the search, and the swipe stops working: back to the list, open the top one again
 - `select_all(button, n, poll=0.15)`: long press the first tile (multi-select), then SELECT ALL, and wait for '<button> (n)'
 - `top_select_all(path)`: SELECT ALL read again from the top band alone -> [its box, in whole-screen fractions] or []

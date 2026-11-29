@@ -5,7 +5,8 @@
   python3 mega.py [--limit N] [--dry-run]                      the iPhone
   POGO_PHONE=both python3 mega.py [--limit N] [--dry-run]      both phones at once
 
-Searches #TODO&mega&!#TODO4 (Mega-capable species only, so a Braixen never opens), opens the first one and swipes through them.
+Searches #TODO&mega&!#TODO4 (Mega-capable species only, so a Braixen never opens), opens the first one and goes on
+by the hidden next button at the CP arc's end (taps.next_pokemon: a swipe only when the button doesn't move).
 On each page it opens the Mega level page (the round Mega badge under the types) and Mega Evolves from there:
 
 - Only a tag that is exactly TODO (TODO4 is left alone).
@@ -44,7 +45,8 @@ import base
 from base import Stop, log, keep_capture, look, front
 import search
 import session
-from taps import Pass, exact, press, yes_no, next_one, settled_tiles, row_of
+import taps
+from taps import Pass, exact, press, yes_no, settled_tiles, row_of
 from tagsheet import search_exact
 
 TAG = "TODO"
@@ -423,17 +425,17 @@ def walk(q, limit, dry, free_only=False):
     # how many: a swipe that fails with more to come isn't the end of the list
     total = search.result_count(look()[1])
     base.go("tile 1", "detail")
-    seen, counts, t_start = set(), {"done": 0, "skip": 0}, time.time()
+    seen, counts, t_start = [], {"done": 0, "skip": 0}, time.time()
     pos = 1  # its tile number: the swipe order is the list order
     while True:
         page = base.wait_for("detail")
         texts = page[1]
         info = ui.detail_info(texts)
-        me = key(texts)
-        if me in seen:
-            log("swiped back onto one already seen: end of the list")
+        me = taps.page_who(texts) or base.steady(taps.page_who, tries=10)[0] or base.who(info)
+        if any(base.same_pokemon(me, s) for s in seen):
+            log("back on one already seen: end of the list")
             break
-        seen.add(me)
+        seen.append(me)
         label = f"{info['name']} CP{info['cp']}"
         try:
             if counts["done"] >= limit:
@@ -460,13 +462,12 @@ def walk(q, limit, dry, free_only=False):
         if total and pos >= total:
             log(f"all {total} seen")
             break
-        now = key(base.wait_for("detail")[1])
-        if not next_one(None, lambda t: key(t)[1] is not None and key(t) != now):
+        if not taps.next_pokemon():
             if not total:
-                log("the swipe didn't move: end of the list")
+                log("the next button and the swipe didn't move: end of the list")
                 break
             # a swipe can fail for 15 s with more to come (2026-11-05, at number 2 of 76)
-            log(f"the swipe didn't move, and there are {total}: back to the list for number {pos + 1}")
+            log(f"the next button and the swipe didn't move, and there are {total}: back to the list for number {pos + 1}")
             if not reopen(pos + 1):
                 break
         pos += 1
@@ -485,30 +486,20 @@ def reopen(pos):
     try:
         if open_tile(pos, showing):
             return True
-        log(f"the swipe to number {pos} didn't move: end of the list")
+        log(f"the next button to number {pos} didn't move: end of the list")
     except base.Lost:
         log(f"no tile {pos} on the list: end of the list")
     return False
 
 
 def open_tile(pos, showing):
-    """from the list, open its pos-th Pokémon. Past the tiles on the screen: open the last one showing and swipe on.
-    -> False if a swipe didn't move"""
+    """from the list, open its pos-th Pokémon. Past the tiles on the screen: open the last one showing and go on by the
+    next button (taps.next_pokemon). -> False if it didn't move"""
     base.go(f"tile {min(pos, showing)}", "detail")
     for _ in range(pos - showing):
-        now = key(base.wait_for("detail")[1])
-        if not next_one(None, lambda t: key(t)[1] is not None and key(t) != now):
+        if not taps.next_pokemon():
             return False
     return True
-
-
-def key(texts):
-    """one Pokémon page: name, weight, height, HP, tags. No CP: the flames and sparkles behind it make it read
-    differently look to look (Chandelure: 1846, 1816, 184), so the same page looked like a new one, and the walk
-    ended early. Weight and height read the same on 100 of 100 looks (2026-11-05)"""
-    d = ui.detail_info(texts)
-    _, hp, kg, m = base.who(d)
-    return d["name"], kg, m, hp, tuple(d["tags"])
 
 
 def settled_tiles_after(q):

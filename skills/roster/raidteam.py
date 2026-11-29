@@ -606,8 +606,7 @@ def open_tiles(c, q, todo, past):
             if base.wait_for("appraisal", "detail")[0] == "appraisal":  # read_copy appraised it: back to its page
                 base.go("dialog", "detail")
             now = base.who(base.detail_now())
-            if not taps.next_one(None, lambda t: not base.same_pokemon(now, base.who(ui.detail_info(t))),
-                                 poll=base.short_wait(0.12), tap=True):
+            if not taps.next_pokemon(now, poll=base.short_wait(0.12)):
                 return  # the list's end
             base.OPENED.clear()  # (a new Pokémon on the page: steady_detail's first read is it)
             info, texts, _ = base.steady_detail()

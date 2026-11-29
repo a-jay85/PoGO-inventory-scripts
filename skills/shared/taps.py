@@ -94,6 +94,24 @@ def next_one(bounds, moved, poll=0.12, tap=False):
     return False
 
 
+def page_who(texts):
+    """base.who of a detail page's texts, or None until its HP, weight and height are all read"""
+    w = base.who(ui.detail_info(texts))
+    return w if None not in w[1:] else None
+
+
+def next_pokemon(now=None, poll=0.12):
+    """on to the next Pokémon by the hidden next button (a swipe on the last try). -> False at the list's end.
+    now: base.who of the page it's on (None, or one with HP, weight or height unread: read here). The page moved once
+    HP, weight and height are all read and base.same_pokemon says another. Never the name or tags: they read
+    differently look to look ('89 AC* X' / '89 A C* X', 'CPD' / '_CPD'), so a check on them saw moves that never
+    happened, and /mega ended its walk on a page it had already seen (2026-11-29)"""
+    if now is None or None in now[1:]:
+        now = base.steady(page_who, tries=10)[0] or now or base.who(base.detail_now())
+    return next_one(None, lambda t: (w := page_who(t)) is not None and not base.same_pokemon(now, w), poll=poll,
+                    tap=True)
+
+
 def by_name_cp_hp(info):
     return info["name"], info["cp"], info["hp"]
 

@@ -1208,6 +1208,8 @@ Evolve every free trade evolution tagged Evo, as fast as the game lets it
 - `ends_query(t, q)`: t (box_end) ends with the last letters of q: its short zone and the 3 letters before it ('EGG' + 'EA'), one misread allowed
 - `box_tapped()`: after a tap on the search box: on the Pixel, type once the keyboard is up (0.2-0.5 s, 2026-11-29; the old fixed rest was 1.2 s)
 - `commit_search()`: the search is typed: commit it -> its result count, or None when none shows
+- `blank_list()`: the latest look: the box holds a search, and nobody is on the list under it (no friend's banner over it)
+- `result()`: one look after a search: its count, EMPTY (a blank list, no count), or None (not read yet)
 - `list_loaded()`: the friend list's header shows before its friends do
 - `search(*parts)`: type a search (its parts, joined) into the friend list -> its result count
 - `rerun_search(n)`: a search typed too fast can land with the box right and the list blank: (n) or nothing at all

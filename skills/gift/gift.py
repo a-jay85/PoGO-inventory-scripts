@@ -548,11 +548,14 @@ def box_end(box):
     """the search box's read, squeezed, without the clear X it can end with. A wide zone ('mo') runs under the X:
     the X and the letter under it read as one '›' right after a letter (2026-11-21 iPhone: '&!EGG&m›' four times,
     the list all Mo... friends, and the run stopped). That letter ends in HIDDEN. A bare X with nothing under it
-    reads as '\\' or 'X' and stays out"""
+    reads as '\\' or 'X' and stays out. Every search ends in the '&' search.amp adds, and the Pixel reads that '&' as
+    'd' ('...&!EGG&ead' for '...&!EGG&ea&', 4 times in a row, 2026-11-29): a last d or 8 is that '&' and goes too"""
     if not box:
         return ""
     t = ui.norm(box[4]).replace(" ", "").rstrip("X")
-    return t + HIDDEN if re.search(r"[A-Za-z][›>]$", box[4].replace(" ", "")) else t
+    if re.search(r"[A-Za-z][›>]$", box[4].replace(" ", "")):
+        return t + HIDDEN
+    return t[:-1] if re.search(r"[A-Za-z][dD8]$", box[4].replace(" ", "").rstrip("X")) else t
 
 
 def ends_like(t, want):

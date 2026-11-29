@@ -1201,6 +1201,7 @@ Evolve every free trade evolution tagged Evo, as fast as the game lets it
 - `sort_to_top()`: a new sort puts the list back at its top, so this beats dragging up through hundreds of friends (the user's tip, 2026-11-07): pick Name, then set_sort() picks sort_name …
 - `to_top()`
 - `whole(box, q)`: False when the box clearly holds less than the search: the box shows the last ~40 letters of a long search, so a short read (no '&' in it) is all there is
+- `full_box(box, q)`: the box shows only the start of a search too long for it, so its end can't be read: the read is q's start (its last 2 letters may be misread, or sit under the X) and …
 - `box_end(box)`: the search box's read, squeezed, without the clear X it can end with
 - `ends_like(t, want)`: t (box_end) ends with want, one misread allowed
 - `ends_zone(t, z)`: t (box_end) ends with the short zone z
@@ -1249,6 +1250,8 @@ Evolve every free trade evolution tagged Evo, as fast as the game lets it
 - `grey_check(t)`: tap a grey SEND GIFT anyway
 - `name_again(row, name)`: the page's name read is the list's nickname, with no nickname in quotes on the page, or the GPS banner is up: the line under the name was read as the name (the nickname …
 - `whose_page(row, done)`: the friend page that opened from row's tap -> (row, name), name None when it's no one to go on with
+- `listed_nick(row)`: the nickname rename() checks the page's read against: the list's read, or for a friend reached by the next tap (no list read) a fresh look at their page, after the …
+- `next_friend()`: on a friend page, not scrolled: the hidden next button (taps.tap_next, the one a Pokémon page has) opens the search list's next friend (Pixel, 2026-11-29: 17 of 17 in …
 - `one_friend(row, check=False, done=None)`: open the row's friend page, check, gift and/or tag
 - `wait_ok()`: a friend tagged WAIT gets a gift anyway on this account (GIFT_WAIT)
 - `whose()`: from the friend list: our trainer name on the ME tab -> trainer, and which gifts this account sends (San Francisco only when it can't be read)
@@ -1257,7 +1260,7 @@ Evolve every free trade evolution tagged Evo, as fast as the game lets it
 - `iii_finished()`: the "iii" zones this account has finished today, and "iii rest" / "lll rest" for a whole search finished
 - `iii_remember(zone, day)`: zone: an "iii" zone, or "iii rest" / "lll rest"
 - `class Done`: a pass is over: why (None: --limit)
-- `walk(base_q, zq, n, act, done, retried, todo_ok, ends, end_note)`: walk the list of the search just typed (base_q + zq, (n) friends) from its top, and act(row) on each friend todo_ok(row) lets through, top down, till the first one left …
+- `walk(base_q, zq, n, act, done, retried, todo_ok, ends, end_note, chain=False)`: walk the list of the search just typed (base_q + zq, (n) friends) from its top, and act(row) on each friend todo_ok(row) lets through, top down, till the first one left …
 - `run_searches(limit)`: the send pass -> (gifts sent, why it ended)
 - `open_time()`: late enough to open gifts: from OPEN_FROM till midnight
 - `box_from(*names)`: the gift box showing is from one of names (its sender's name sits under the city, Pixel 2026-11-25: 'alestarSK')

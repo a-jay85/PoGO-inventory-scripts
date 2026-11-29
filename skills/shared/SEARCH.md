@@ -155,7 +155,9 @@ The friend list has its own search box. `&` `,` `!` work as in storage. Nickname
 | `friendlevel{N}` | friendship level N | Range. 0 none, 1-5 good to forever. |
 | `remotetrade` | friends you can trade with remotely now | Not an active remote trade request. |
 
-Tried on the Pixel (HashTagAJay, 2026-11-13, about 603 friends): `giftable` (47), `interactable&giftable` (29), `giftable&!interactable` (18). `/gift`'s iii search (`!?&!$&!WAIT&!OPEN&interactable&!EGG&`) gave 491, and with `giftable&` added, 2. `/gift` doesn't use `giftable` yet. Its "Can receive a gift" sort already puts those friends on top, and a search that shows 0 is typed again to be sure, so empty searches would get slower. Only about 1 friend per run is opened and found with a grey SEND GIFT.
+Tried on the Pixel (HashTagAJay, 2026-11-13, about 603 friends): `giftable` (47), `interactable&giftable` (29), `giftable&!interactable` (18). `/gift`'s iii search (`!?&!$&!WAIT&!OPEN&interactable&!EGG&`) gave 491, and with `giftable&` added, 2. On CyrillJan (2026-11-29): iii 461 -> 10, lll + `giftable&` 17. `/gift` uses `giftable` in both searches since 2026-11-29. To keep empty searches cheap (a 0 is typed again to be sure, ~20 s), each pass searches its whole list first and skips its time zones when that reads 0.
+
+On a friend's page, the hidden next button (`taps.tap_next`, the Pokémon page's spot) opens the search list's next friend, in the list's order (Pixel, 17 of 17). On the last friend it stays put. A friend who sent me a gift shows their gift box first.
 
 ## Shortcut terms that eat text
 

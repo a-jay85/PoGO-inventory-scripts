@@ -259,7 +259,7 @@ def put(name, part, safe, only_check=False):
     path, bounds = ui.capture()
     search.leave_multiselect(ui.ocr(path), bounds)
     n0 = tagsheet.count_exact(part)  # part, checked whole on the bar
-    if not savedsearch.append(safe):  # safe, checked on the bar's end (the list scrolls out of it)
+    if not savedsearch.append(safe, before=search.amp(part)):  # safe, checked on the bar's end (the list scrolls out of it)
         raise Stop("couldn't add the safe terms to the search")
     n = savedsearch.results()
     log(f"the new search finds {n} ({part[:12]}... alone {n0})")

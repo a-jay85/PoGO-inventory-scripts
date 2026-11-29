@@ -115,6 +115,7 @@ def search_exact(q, gap_ok=False, edit=False, live=False):
     for a search that just counts: one that tags goes through savedsearch.long_search, which checks every piece.
     edit: when the bar holds the last search, edit its end instead of typing q whole (search.edit_tail).
     live: only the count matters: read it with the keyboard up when it can (search.count_live)"""
+    q = search.amp(q)  # (as start_search types it: strict checks the bar against that, and only q's views count)
     Q = re.sub(r"\s", "", q)
     _for[0] = q
     try:

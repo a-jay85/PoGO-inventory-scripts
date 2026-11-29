@@ -65,7 +65,7 @@ import ui
 import base
 from base import Stop, keep_capture
 import session, popups, pages
-from search import nudge_bar
+from search import amp, nudge_bar
 
 CITY = "SAN FRANCISCO"  # the only gifts sent: the rest (Chicago, North Carolina ...) are kept for sending by hand
 KEEP = re.compile(r"\b(lion|tree|(?<!mission )rock)", re.I)  # San Francisco gifts that are kept anyway (Lions, Trees, Rocky too; Mission Rock is sent)
@@ -372,7 +372,7 @@ def search_line():
     if any(0.18 < t[1] < 0.26 and ui.norm(t[4]) in ("ADD FRIEND", "INVITE") for t in texts):
         return None  # the button row: no search on, and under the picture sits the trainer's name or OFFLINE
     clear_x = any(0.18 < t[1] < 0.26 and t[0] > 0.75 and t[4].strip() in ("X", "x", "×") for t in texts)
-    tail = lambda t: len(t[4].strip()) >= 2 and typed.lower().endswith(t[4].strip().lower())
+    tail = lambda t: len(t[4].strip()) >= 2 and typed.lower().rstrip("&").endswith(t[4].strip().lower().rstrip("&"))
     for t in texts:
         if 0.18 < t[1] < 0.26 and t[0] < 0.25 and ui.norm(t[4]) not in ("ADD FRIEND", "SEARCH", "INVITE", "OFFLINE") \
                 and (re.search(r"[&!:?$]", t[4]) or ui.norm(t[4]) == "TRAINER NICKNAME" or clear_x or tail(t)):
@@ -631,7 +631,7 @@ def list_loaded():
 def search(*parts):
     """type a search (its parts, joined) into the friend list -> its result count"""
     global typed
-    q = "".join(parts)
+    q = amp("".join(parts))  # (no autocomplete chips over the list, once the friend box gets them: search.amp)
     zeros = 0
     for attempt in range(4):
         to_top()
@@ -696,8 +696,9 @@ def swap_zone(base_q, old, new):
     and type the next ('ce', or nothing for the rest), rather than clearing the box and typing it all again
     -> the result count, or None when it didn't take (then search() does it the long way)"""
     global typed
+    base_q = amp(base_q)  # (as search() typed it: the zone's own '&' goes with it, then the new one's)
     tail = typed[len(base_q):]
-    if not typed.startswith(base_q) or tail.strip() != old:
+    if not typed.startswith(base_q) or tail.strip().rstrip("&") != old:
         return None  # the box holds something else
     to_top()
     box = search_line()
@@ -708,8 +709,8 @@ def swap_zone(base_q, old, new):
     for _ in tail:
         base.key("delete")
     if new:
-        base.type_text(new)
-    typed = base_q + new
+        base.type_text(amp(new))
+    typed = amp(base_q + new)
     n = commit_search()
     box = search_line()
     t = box_end(box)

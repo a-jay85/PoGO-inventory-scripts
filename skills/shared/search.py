@@ -392,6 +392,19 @@ def amp_as_8(got, want):
     return out
 
 
+def amp(q):
+    """q as it gets typed: ending in '&'. While the last term is still open, the game shows autocomplete chips under
+    the bar, and they hide the top row's CPs (/pvpc's fallen-out step read 36 of 41 tiles with no CP, so an old
+    Corsola never fell, 2026-11-28). An AND with nothing after it changes nothing. Every typed search goes through
+    this, and so does every check of what the bar holds"""
+    return q if not q or q.endswith("&") else q + "&"
+
+
+def last_is(q):
+    """the bar holds q, typed by start_search (LAST keeps it as typed: amp(q))"""
+    return bool(q) and LAST.get("q") == amp(q)
+
+
 def same_query(got, want):
     """OCR of the search bar vs what was typed. OCR can drop or swap a symbol, but a leftover old query makes it much longer."""
     want = re.sub(r"\s", "", want).lower()  # (OCR drops the spaces in '@focus blast')
@@ -615,8 +628,9 @@ def late_keys(q, check):
 def type_into_panel(q, bounds, check=None):
     """the panel doesn't always put the cursor in the bar, and a tap on the bar doesn't always either.
     Tap the bar, type, wait for the letters to show. False if they come out wrong (the caller starts over).
-    check(got, q): does the bar's read show q (default bar_shows)"""
+    check(got, q): does the bar's read show q (default bar_shows). q gets its '&' (amp)"""
     check = check or bar_shows
+    q = amp(q)
     for attempt in range(4):
         if attempt:  # the tap that opened the panel already put the cursor in the bar: a 2nd tap can lose it
             click(random.uniform(0.35, 0.55), 0.183 + random.uniform(-0.003, 0.003), bounds, gap=BAR_GAP)
@@ -925,6 +939,7 @@ def edit_tail(prev, q, check):
     Android: also with nothing in common ('45' -> '186'): one adb call deletes it all, and that skips the X, the list
     reloading and the second tap on the bar (family searches 4.0-5.4 s -> 2.5-3.2 s, 2026-11-18). iPhone: only with
     half in common: an edit there took as long as a clear and type (3.3-3.5 s against 3.5 s), and one lost its keys"""
+    prev, q = amp(prev), amp(q)  # (the bar holds prev's '&': the deletes must take it too)
     k = len(os.path.commonprefix([prev, q]))
     if k < len(q) / 2 and not ui.ANDROID:  # little in common: typing it whole is as quick
         return None
@@ -1018,6 +1033,7 @@ def count_live(q, check):
     result is a tile above it, the count is sure without Return, and the next search edits this one in place (no
     Return, no tap on the bar, no clear). -> (path, texts, bounds), or None: the caller goes on the usual way, and if
     LIVE["q"] == q the search is typed, keyboard up, and only needs Return"""
+    q = amp(q)
     prev, LIVE["q"], LAST["q"] = LIVE["q"], None, None
     typed = False
     if prev:
@@ -1055,8 +1071,10 @@ def start_search(q, check=None, edit=False, nudges=2, live=False):
     """type one search (Return, SHOW EVOLUTIONARY LINE unticked). -> (path, texts, bounds) of the results, at the top.
     check(got, q): does the bar's read show q (default bar_shows; tagsheet.strict is stricter).
     edit: if the bar still holds the last search and its list didn't scroll, edit its end (edit_tail).
-    Blank results get nudged once (rerun_blank): only a 0 after that is a real 0. nudges: tries left if that goes wrong"""
+    Blank results get nudged once (rerun_blank): only a 0 after that is a real 0. nudges: tries left if that goes wrong.
+    q is typed with its '&' (amp): no autocomplete chips over the top row. LAST["q"] keeps it that way (last_is)"""
     check = check or bar_shows
+    q = amp(q)
     global scrolled
     t0 = time.time()
     typed = False
@@ -1334,7 +1352,7 @@ def read_results(q, path, texts, bounds, iv_only=False, resorted=False):
     global at_end
     at_end = False
     want = result_count(texts)
-    if want is None and LAST.get("nothing") and LAST["q"] == q and not ui.tiles(texts):  # start_search's nudge found nothing: the Pixel
+    if want is None and LAST.get("nothing") and last_is(q) and not ui.tiles(texts):  # start_search's nudge found nothing: the Pixel
         want = 0  # showed no (0), and the door threw the real 0 away as not read (Rattata xs, 2026-11-28)
     LAST["nothing"] = False
     if want == 0:

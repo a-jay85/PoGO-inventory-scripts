@@ -532,7 +532,7 @@ def settle_here(pool, n, c, known, rename, gate):
 
 def show(q):
     """the results of q, at the top: typed only if they aren't on screen already (the walk's own last search)"""
-    if search.LAST.get("q") == q:
+    if search.last_is(q):
         _, bounds = ui.capture()
         search.to_top(bounds)
     else:
@@ -624,7 +624,7 @@ def one_walk(limit):
             if gate is None:
                 gate = door.Door("PvpC", scope=",".join(map(str, dexes)) + "&pvp",
                                  account=DOOR.account if DOOR else None, rank_gym=True)
-            for q in sorted(dict.fromkeys(t["q"] for t in todo), key=lambda q: q != search.LAST.get("q")):
+            for q in sorted(dict.fromkeys(t["q"] for t in todo), key=lambda q: not search.last_is(q)):
                 if done < limit:  # (the search on screen first: no typing)
                     done += walk_line(q, [t for t in todo if t["q"] == q], tried, limit - done, gate, record)
         else:

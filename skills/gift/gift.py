@@ -256,6 +256,8 @@ def wait(*screens, timeout=10):
 
 TAP_REST = 0.03  # after a tap: a moment only, as the wait after it looks for the next screen (was 0.25-0.4 s)
 NAME_WAIT = 3.0  # seconds a friend page may take to show its trainer name
+ZONES_MIN = 30  # a whole search with fewer friends than this skips its zones: they'd all get a gift anyway, and each
+# zone search costs ~20 s (Pixel 2026-11-29: lll 17, its 4 zones read (0) for ~75 s)
 NEXT_WAIT = 4.0  # seconds the next friend's page may take to show after the next tap (Pixel 2026-11-29: 2-3.4 s)
 CHAIN = ui.ANDROID  # the send pass goes friend to friend by the next tap (next_friend). The iPhone: not tried there yet
 ICON_WAIT = 5.0  # seconds a friend the list shows as able to take a gift may take to colour their SEND GIFT icon
@@ -822,7 +824,8 @@ def sent_me_gift(t):
 
 def name_key(s):
     """a trainer name with the letters OCR mixes up made the same"""
-    return re.sub(r"[il1|Iİı]", "l", re.sub(r"[oO0]", "0", clean(s).replace("&", "8"))).lower()
+    return re.sub(r"[il1|Iİı]", "l", re.sub(r"[oO0]", "0", clean(s).replace("&", "8"))).lower().replace("и", "u")
+    # (и: OCR reads a u as Cyrillic и now and then: 'Xuuxu93' / 'Xuиxи93', Pixel 2026-11-29)
 
 
 def same_name(a, b):
@@ -1651,7 +1654,8 @@ def walk(base_q, zq, n, act, done, retried, todo_ok, ends, end_note, chain=False
     tapped = []  # where rows were tapped since the list last moved: done, whatever OCR reads there next
     pinned = set()  # rows skipped for their spot alone (logged once)
     pending = None  # chain: the next friend's row, their page open
-    from_top, reached = False, 0  # chain: it began at a fresh search's top row; friends reached since a list tap
+    from_top, reached = False, 0  # chain: the list was unscrolled at its list tap; the list's friends reached so far
+    scrolled = False  # the list was scrolled since the last search
 
     def chain_on():
         try:
@@ -1691,7 +1695,7 @@ def walk(base_q, zq, n, act, done, retried, todo_ok, ends, end_note, chain=False
                     break
                 if arrow() != "down":
                     set_sort()
-                stale, fresh, top, tapped = 0, True, True, []
+                stale, fresh, top, tapped, scrolled = 0, True, True, [], False
                 continue
             on_screen = rows()
             seen |= {r["name"] for r in on_screen}
@@ -1715,7 +1719,7 @@ def walk(base_q, zq, n, act, done, retried, todo_ok, ends, end_note, chain=False
                     break
                 if arrow() != "down":
                     set_sort()
-                stale, fresh, top, tapped = 0, True, True, []
+                stale, fresh, top, tapped, scrolled = 0, True, True, [], False
                 continue
             if not todo:
                 before = [r["name"] for r in rows()]
@@ -1723,6 +1727,7 @@ def walk(base_q, zq, n, act, done, retried, todo_ok, ends, end_note, chain=False
                 # unarrowed at the top after the new search, so every re-search scrolled past them to the same
                 # arrow, and searched again, forever)
                 drag(0.75, 0.4, settle=0.35)  # (a slow drag barely glides on: the list holds still soon)
+                scrolled = True
                 tapped = []
                 look()
                 stale = stale + 1 if [r["name"] for r in rows()] == before else 0
@@ -1733,7 +1738,9 @@ def walk(base_q, zq, n, act, done, retried, todo_ok, ends, end_note, chain=False
                 continue
             row = todo[0]
             tapped.append(row["t"][1])
-            from_top, reached = top and row is on_screen[0], 1  # (a chain from a fresh search's top row walks it all)
+            # the next tap goes on in the list's order, and rows keep their place till a new search: unscrolled, a
+            # chain from the i-th row on screen has reached i + 1 of the list's friends
+            from_top, reached = not scrolled, 1 + on_screen.index(row)
         bounced = 0
         done.add(name_key(row["name"]))  # (I and l, O and 0 alike: OCR reads them either way)
         try:
@@ -1759,7 +1766,7 @@ def walk(base_q, zq, n, act, done, retried, todo_ok, ends, end_note, chain=False
                 break
             if arrow() != "down":
                 set_sort()
-            stale, fresh, top, tapped = 0, True, True, []
+            stale, fresh, top, tapped, scrolled = 0, True, True, [], False
             continue
         lost = 0
         if got == "skip":
@@ -1853,8 +1860,13 @@ def run_searches(limit):
                     log(f"  nobody in {first} can take a gift: its zones skipped")
                     iii_remember(f"{first} rest", day)
                     continue
+                if n_all < ZONES_MIN:
+                    log(f"  only {n_all} in {first}: its zones skipped, straight to the whole list")
             opened0, clean = st["opened"], True  # clean: every zone walked so far finished, nobody missed
+            few = not straight and n_all < ZONES_MIN
             for zone, zq in ZONES:
+                if few and zone != "rest":
+                    continue  # (prev stays "": the box still holds the whole search)
                 if not straight and clean and st["opened"] - opened0 >= n_all:
                     log(f"  all ({n_all}) in {first} reached: {first} + {zone} and the zones after it skipped")
                     iii_remember(f"{first} rest", today())

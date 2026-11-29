@@ -631,6 +631,7 @@
    "WALK",
    "WATCH_FROM",
    "ZONES",
+   "ZONES_MIN",
    "amp",
    "arrow",
    "badged",

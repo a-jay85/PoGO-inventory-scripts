@@ -1055,8 +1055,8 @@ Tag CyrillJan's Tradeable saved search by what a trade to HashTagAJay is worth, 
 ## skills/cleanup/transfersearch.py
 Each account's saved search Transfer: the Pokémon in its pile (HashTagAJay's Leftovers, CyrillJan's Tradeable), never tagged, that ../shared/verdict.py would give …
 
-- `taker_part()`: HashTagAJay's species that get Transfer as a plain one, every form agreeing -> the dex ranges
-- `giver_part()`: CyrillJan's species that get Transfer at any Candy count in giver_groups' last step -> the dex ranges
+- `hashtag_part()`: HashTagAJay's species that get Transfer as a plain one, every form agreeing -> the dex ranges
+- `cyrill_part()`: CyrillJan's species that get Transfer at every count of 348+ Candy and 360+ Candy XL, in cyrill_groups' last step, every form agreeing -> the dex ranges
 - `query(who)`: -> (the dex ranges, the terms after them)
 - `cmd_plan(whos)`
 - `script(only_check=False)`

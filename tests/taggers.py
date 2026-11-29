@@ -27,7 +27,7 @@ from ivc import GYM_DEFENDERS  # noqa: E402
 TODAY = datetime.date(2026, 11, 4)
 CLEAN_TRADES = {GIVER: "!4*&!3*&traded&!favorite&!#", TAKER: "traded&!3*&!4*&!lucky&!favorite&!xxl&!#"}
 TRADEABLE = "!traded&!4*&!3*&!favorite&!xxl&!shiny&!shadow&!legendary&!ultra beasts&!#"
-LEFTOVERS = "!4*&!3*&!#&!favorite&!shiny&!lucky&!shadow&!legendary&!mythical&!ultrabeasts&!pvp&!age0-7&!xxl&!gigantamax"
+LEFTOVERS = "!4*&!3*&!#&!favorite&!shiny&!lucky&!shadow&!legendary&!mythical&!ultrabeasts&!pvp&age0-7&!xxl&!gigantamax"
 PILES = {TAKER: LEFTOVERS, GIVER: TRADEABLE}  # transfersearch.py's Transfer favorite is a part of these
 
 TABLES = {  # made up
@@ -47,7 +47,7 @@ PLAN = {"tags": {"Luckydex": ["&66", "&29&female"], "Reroll": ["&111", "&74,129,
 SIDS = ["PIDGEY_NORMAL", "MACHOP_NORMAL", "NIDORAN_FEMALE_NORMAL", "RHYHORN_NORMAL", "RHYDON_NORMAL", "GEODUDE_NORMAL", "MAGIKARP_NORMAL", "GOLEM_NORMAL", "TANDEMAUS_NORMAL", "BLISSEY_NORMAL",
         "HAUNTER_NORMAL", "MEWTWO_NORMAL", "MELTAN_NORMAL", "MEW_NORMAL", "NIHILEGO_NORMAL", "WOOLOO_NORMAL"]
 FLAGS = ["lucky", "shiny", "shadow", "costume", "background", "gigantamax", "dynamax"]
-DATES = [datetime.date(2019, 6, 1), datetime.date(2025, 6, 1), datetime.date(2026, 10, 1)]
+DATES = [datetime.date(2019, 6, 1), datetime.date(2025, 6, 1), datetime.date(2026, 10, 1), datetime.date(2026, 11, 1)]  # (the last: this week, in Leftovers)
 
 
 def term(t, f, tags=()):
@@ -171,6 +171,7 @@ def main():
             if f"!{t}" not in safe]
     count = tagged = 0
     transfer = {who: transfer_search(who) for who in (TAKER, GIVER)}
+    found = dict.fromkeys(transfer, 0)
     for base in grid():
         count += 1
         f = v.replace(base, account=GIVER)
@@ -192,9 +193,11 @@ def main():
             if min(g.levels) >= rules.XLX_LEVEL or not fits(q, g):
                 continue
             tagged += 1
+            found[who] += 1
             want = v.final_tag(g, TABLES[v.TO[who]], today=TODAY)
             if want.kind != "tag" or want.tags != (rules.TRANSFER,) or want.star or want.purify or want.name:
                 bad.append(f"transfersearch {who}: finds it, the rule book says {want.kind} {want.tags} ({want.why}): {g}")
+    bad += [f"transfersearch {who}: finds none of the made-up Pokémon, so nothing was checked" for who, n in found.items() if not n]
     if bad:
         print("\n".join(bad[:25]))
         sys.exit(f"{len(bad)} differences ({count} Pokémon, {tagged} tagged)")

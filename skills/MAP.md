@@ -765,6 +765,8 @@ Shared taps: the swipe to the next Pokémon, SELECT ALL, an exact search, the St
 - `swipe_next(bounds)`: swipe left across the Pokémon's picture: the next one in the list opens
 - `tap_next(bounds)`: on to the next Pokémon in the list by the hidden button at the CP arc's right end (NEXT_AT, NEXT_AT_IOS)
 - `next_one(bounds, moved, poll=0.12, tap=False)`: swipe on to the next Pokémon: True once a detail page shows one moved(texts) says is another
+- `page_who(texts)`: base.who of a detail page's texts, or None until its HP, weight and height are all read
+- `next_pokemon(now=None, poll=0.12)`: on to the next Pokémon by the hidden next button (a swipe on the last try)
 - `by_name_cp_hp(info)`
 - `details(key=by_name_cp_hp, read=None, poll=0.12, reswipe=False)`: open the list's tile 1, then yield (info, texts, bounds, seen) for each Pokémon, swiping on, until a swipe goes nowhere or comes back to one already seen
 - `reopen_top()`: one that was changed drops out of the search, and the swipe stops working: back to the list, open the top one again
@@ -1551,7 +1553,6 @@ Mega Evolve every Pokémon tagged TODO, once a day each
 - `walk(q, limit, dry, free_only=False)`
 - `reopen(pos)`: back to the list and open its pos-th Pokémon
 - `open_tile(pos, showing)`: from the list, open its pos-th Pokémon
-- `key(texts)`: one Pokémon page: name, weight, height, HP, tags
 - `settled_tiles_after(q)`
 - `script(limit, dry)`
 - `main()`

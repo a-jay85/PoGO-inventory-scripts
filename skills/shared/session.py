@@ -42,7 +42,8 @@ TROUBLE = ("IPHONE IN USE", "IPHONE IS LOCKED", "UNLOCK YOUR IPHONE",  # Mirrori
 
 NEEDS_GPS = {"gymfeed.py", "goplus.py", "trade.py",  # gyms, catching, nearby trades
              "phone.py",  # /trade's own process per phone: it runs home.start(), which turned location off
-             "tradeable.py", "specieswise.py",  # 'distance100-' measures from where the phone is now
+             "tradeable.py", "specieswise.py", "transfersearch.py",  # 'distance100-' measures from where the phone
+             # is now: with location off, '!distance100-' finds 0 (CyrillJan 2026-11-28: 0, and 86 with it on)
              "account.py"}  # a sign-in: the game may want the map
 BOX_WAIT = 3  # seconds the 'No location access' box gets to come up after location goes off (later: android.ready)
 opened = False  # this run opened the phone: main() closes it at the end

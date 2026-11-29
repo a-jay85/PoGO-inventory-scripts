@@ -557,29 +557,32 @@ def box_end(box):
 
 def ends_like(t, want):
     """t (box_end) ends with want, one misread allowed. A HIDDEN last letter matches any, but then the rest must
-    match exactly"""
+    match exactly. Or the X sat on the '&' search.amp adds, and every letter before it is there (2026-11-29 Pixel:
+    '...&!EGG&ce›' for '...&!EGG&ce&', 5 times in a row)"""
     if t.endswith(HIDDEN):
-        return len(t) >= len(want) and t[-len(want):-1] == want[:-1]
+        return (len(t) >= len(want) and t[-len(want):-1] == want[:-1]) or ends_like(t[:-1], want)
     return len(t) >= len(want) and sum(a != b for a, b in zip(t[-len(want):], want)) <= 1
 
 
 def ends_zone(t, z):
     """t (box_end) ends with the short zone z. One letter of two may be misread: OCR read 'mo' as 'mg'. One stray
-    l, I or | after it is the box's edge or cursor (2026-11-07: '&mo' read '&mol' four times and stopped the run)"""
+    letter after it is the box's edge or cursor (2026-11-07: '&mo' read '&mol' four times and stopped the run), or the
+    '&' search.amp adds, misread (2026-11-29 Pixel: '&ead' 4 times, then '&mop')"""
     if t.endswith(HIDDEN):
         return ends_like(t, z.upper())
     same = lambda t: len(t) >= len(z) and sum(a != b for a, b in zip(t[-len(z):], z.upper())) <= len(z) // 2
-    return same(t) or (t[-1:] in ("L", "I", "|", "1") and same(t[:-1]))
+    return same(t) or same(t[:-1])
 
 
 def ends_query(t, q):
     """t (box_end) ends with the last letters of q: its short zone and the 3 letters before it ('EGG' + 'EA'), one
     misread allowed. 2026-11-10 iPhone: the box lost its last keys and read '...&interactable&!EG' (the eastern
     zone gone, 486 friends, not ~20). The zone alone passed: 'EG' is one letter off 'EA'. Then the swap to 'ce'
-    left '...interactable&ce' with the '!EGG' gone, and that passed too"""
+    left '...interactable&ce' with the '!EGG' gone, and that passed too. One stray letter after it is allowed, as in
+    ends_zone"""
     want = ui.norm(q).replace(" ", "")
     want = want[-(len(ui.norm(q.rstrip("&").split("&")[-1]).replace(" ", "")) + 3):] if want else ""
-    return not want or ends_like(t, want) or (t[-1:] in ("L", "I", "|", "1") and ends_like(t[:-1], want))
+    return not want or ends_like(t, want) or ends_like(t[:-1], want)
 
 
 def commit_search():

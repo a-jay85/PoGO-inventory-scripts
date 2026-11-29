@@ -243,7 +243,7 @@ def cancel(box, bounds):
         texts = wait_for("detail")[1]
         if not any(re.match(r"POWER UP\s*:", t[4].strip(), re.I) for t in texts):
             return
-        time.sleep(0.15)
+        time.sleep(base.poll_gap(0.15))
 
 
 def fits(c, rows):

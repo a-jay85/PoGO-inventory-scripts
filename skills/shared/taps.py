@@ -166,7 +166,7 @@ def reopen_top():
     again. False when the list is empty now"""
     texts = go("close", "list")[1]
     if not ui.tiles(texts):
-        time.sleep(0.4)
+        time.sleep(base.short_wait(0.4))
         if not settled_tiles():
             return False
     go("tile 1", "detail")
@@ -181,7 +181,7 @@ def select_all(button, n, poll=0.15):
         cps = ui.tile_cps(texts)  # the CP labels: a name can fail to read (HashTagAJay's Pidgeys named '0', 2026-11-05)
         if cps:
             break
-        time.sleep(0.25)
+        time.sleep(base.poll_gap(0.25))
     else:
         names = tile_names(texts)
         if not names:
@@ -344,7 +344,7 @@ def purify(info, species=None):
         raise Again(f"{info['name']} CP{info['cp']} then {now.get('name')} CP{now.get('cp')}")
     press(pur[0], bounds)
     for _ in range(25):  # the YES/NO dialog
-        time.sleep(0.12)
+        time.sleep(base.poll_gap(0.12))
         _, texts, _, bounds = look()
         ask = " ".join(t[4] for t in texts if "purify" in t[4].lower() or t[4].strip().endswith("?"))
         yes = exact(texts, "YES")
@@ -365,7 +365,7 @@ def purify(info, species=None):
     press(yes[0], bounds)
     end = time.time() + 40
     while time.time() < end:  # done = no PURIFY, POWER UP back, CP changed (the first frame after YES is stale)
-        time.sleep(0.15)
+        time.sleep(base.poll_gap(0.15))
         try:
             screen, texts, _, _ = look()
         except ui.Refused:

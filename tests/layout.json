@@ -1685,6 +1685,8 @@
   "copies": {},
   "names": [
    "ALWAYS_KEEP",
+   "ANDROID_FLING_SETTLE",
+   "ANDROID_SHEET_SETTLE",
    "ANDROID_WAIT",
    "ASKED",
    "BADGES",
@@ -2843,6 +2845,7 @@
   "names": [
    "HERE",
    "IOS_PAGE_SETTLE",
+   "PAGE_DRAG_MS",
    "PAGE_SETTLE",
    "Stop",
    "WEIGHT_AT_TOP",
@@ -2863,6 +2866,7 @@
    "keep_capture",
    "log",
    "look",
+   "page_drag",
    "same_at_top",
    "scrolled_bottom",
    "search_exact",

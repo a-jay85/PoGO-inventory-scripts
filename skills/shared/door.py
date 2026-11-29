@@ -439,7 +439,7 @@ class Door:
         shots = [(texts, path)]  # the Candy XL row: at the top, or (a Dynamax one's Max Moves box) one drag down
         last = None  # the last look down there: back_to_top's first look (~0.7 s less, Pixel)
         try:
-            base.drag(0.08, 0.75, 0.08, 0.2, bounds, settle=tagsheet.IOS_PAGE_SETTLE, android_settle=tagsheet.PAGE_SETTLE)  # down the left edge: no buttons there
+            tagsheet.page_drag(0.08, 0.75, 0.08, 0.2, bounds)  # down the left edge: no buttons there
             _, t, p, _ = base.look()
             shots.append((t, p))
             last = t
@@ -523,7 +523,7 @@ class Door:
             now, texts, _ = base.steady_detail()  # (power_up still reads its Stardust and Candy off this page)
             if (known := cost_levels(texts, now["cp"] or tile_cp))[1]:
                 break
-            time.sleep(0.5)
+            time.sleep(base.poll_gap(0.5))
         try:  # (the walk checked the tile's CP)
             n = powerup.power_up({**info, "cp": now["cp"] or tile_cp}, texts, levels, known=known if known[1] else None)
             log(f"  powered up {n}x before Transfer")
@@ -531,7 +531,7 @@ class Door:
                 texts = base.look()[1]
                 if len(texts) > 5 and not any(re.match(r"[cC]\s*[pP].*\+\s*\d+\s*$", t[4].strip()) for t in texts):
                     break
-                time.sleep(0.5)
+                time.sleep(base.poll_gap(0.5))
             d = base.detail_now()
             base.moved({**d, "cp": d["cp"] or powerup.last_cp})  # its CP and HP moved: still the same one (the
             # GPS banner can hide the CP: the one the power-up reached)

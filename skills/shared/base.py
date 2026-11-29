@@ -234,7 +234,7 @@ def poll_gap(ios):
 
 LOOK_S = 0.35  # about how long one Android look takes (capture + OCR)
 LIST_REDRAW = 1.5  # seconds a list may take to draw its tiles after a close
-ANDROID_WAIT = 0.1  # Android: every fixed wait in a Pokémon's check and the list walk, the shortest one there was
+ANDROID_WAIT = 0.05  # (0.1 till 2026-11-29: 0 was no faster) Android: every fixed wait in a Pokémon's check and the list walk, the shortest one there was
 # (tap_gap's low end, settle's poll). Tried 2026-11-18 against 0.15-0.5 s ones: a look takes ~0.35 s anyway
 
 
@@ -322,7 +322,7 @@ def wait_for(*screens, timeout=10, capture=True, look=None, poll=None, catch=Tru
                 if size_title(texts):
                     close_size_record(texts, path, bounds)
                 else:
-                    time.sleep(0.3)  # still blank: its words and X are fading in
+                    time.sleep(poll_gap(0.3))  # still blank: its words and X are fading in
                 end = max(end, time.time() + 3)
                 continue
             if ui.gps_banner_solid() and session.unbanner():
@@ -925,6 +925,8 @@ SHEET_SETTLE = 0.3  # after a tag sheet drag (was 0.7-0.9 s). A look caught mid-
 
 
 FLING_SETTLE = 0.5  # after a fling to the sheet's end: the glide stops there
+ANDROID_SHEET_SETTLE, ANDROID_FLING_SETTLE = 0.0, 0.3  # the Pixel's (2026-11-29, were 0.3 and 0.5): adb's drag holds
+# still before it lifts, so a step's sheet is still at once. A fling glides on: its look waits a little
 
 
 def tag_sheet_step(up=False, big=False, before=None, fling=False):
@@ -935,7 +937,8 @@ def tag_sheet_step(up=False, big=False, before=None, fling=False):
     before = before or wait_for("tags")
     a, b = (0.3, 0.7) if big or fling else (0.4, 0.62)
     drag(0.3, *((a, 0.3, b) if up else (b, 0.3, a)), before[3], settle=FLING_SETTLE if fling else SHEET_SETTLE,
-         ms=random.randint(120, 170) if fling else None, fling=fling)
+         android_settle=ANDROID_FLING_SETTLE if fling else ANDROID_SHEET_SETTLE,
+         ms=random.randint(120, 170) if fling else random.randint(140, 190) if ui.ANDROID else None, fling=fling)
     after = wait_for("tags")
     return [t[4] for t in after[1]] != [t[4] for t in before[1]], after
 
@@ -1073,7 +1076,7 @@ def high_iv(ivs=None, raws=None):
                 _, texts, _, _ = wait_for("detail")
                 if not {"ATTACK", "DEFENSE"} & {ui.norm(t[4]) for t in texts}:
                     break
-                time.sleep(0.25)
+                time.sleep(poll_gap(0.25))
     top =[min(15, max(v, math.floor(r + 0.7))) for v, r in zip(ivs, raws or ivs)]
     if shadow:
         top = [min(15, v + 2) for v in top]
@@ -1291,7 +1294,7 @@ def clear_name(ok=lambda g: bool(g) and not re.match(r"P\S?p ?[LGU]|\d", g)):
     go("pencil", "rename")
     with changing("clearing the name"):
         tap("field")
-        time.sleep(0.3)
+        time.sleep(short_wait(0.3))
         for attempt in range(2):
             if attempt:  # the field's tap can miss the keyboard, so no key lands: tap it again, as do_rename does
                 tap("field")  # (iPhone /ivc, 2026-11-26: '93 all' stayed through both tries)
@@ -1346,14 +1349,14 @@ def do_rename(name, same=same_name):
     go("pencil", "rename")
     with changing("renaming"):
         tap("field")
-        time.sleep(0.25)  # field taking focus
+        time.sleep(short_wait(0.25))  # field taking focus
         for attempt in range(2):
             if attempt:  # the field's tap can miss the keyboard: the box stays up with no keys, and nothing types
                 tap("field")  # (iPhone /ivc, 2026-11-10: 'Grookey' stayed through both tries)
                 time.sleep(0.5)
             key("a", cmd=True)
             key("delete")
-            time.sleep(0.15)  # typing straight after cmd+a once dropped the first letter
+            time.sleep(short_wait(0.15))  # typing straight after cmd+a once dropped the first letter
             type_text(name)
             got = settle(field_text, lambda g: same(g, name), timeout=1.5)
             if same(got, name):  # the typing itself is exact keycodes; only the reading is fuzzy
@@ -1618,7 +1621,7 @@ def drag(fx, fy, tx, ty, bounds, ms=None, settle=0.7, android_settle=None, bring
     else:
         ui.sh(ui.HELPER, "drag", f"{x1:.1f}", f"{y1:.1f}", f"{x2:.1f}", f"{y2:.1f}", str(ms),
               *([str(int(hold or random.randint(20, 40))), "fling"] if fling else [str(int(hold))] if hold else []))
-    time.sleep(android_settle if ui.ANDROID and android_settle else settle)
+    time.sleep(android_settle if ui.ANDROID and android_settle is not None else settle)
 
 
 def open_tile(i):
@@ -1702,7 +1705,7 @@ def appraisal_species(detail_texts):
         m = re.search(r"\bThis (.+?) was\b", " ".join(t[4] for t in texts))
         if m:
             break
-        time.sleep(0.25)
+        time.sleep(poll_gap(0.25))
     else:
         raise Skip("species unclear: no 'This ... was' line on the appraisal")
     sp = ui.species_for(m.group(1), detail_texts)
@@ -1826,7 +1829,7 @@ def to_tags_tab():
         if x_taps < 2:
             x_taps += 1
             log("  a tag's list: its X, back to the Tags tab")
-            tap_x(bounds, fuzz=0.006, rest=0.8)
+            tap_x(bounds, fuzz=0.006, rest=short_wait(0.8))
             search.off_map()  # (the full list with its header misread: there this X closes the Pokémon screen)
             continue
         scroll(bounds, "drag", up=True)

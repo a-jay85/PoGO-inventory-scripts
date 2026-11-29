@@ -1654,8 +1654,7 @@ def walk(base_q, zq, n, act, done, retried, todo_ok, ends, end_note, chain=False
     tapped = []  # where rows were tapped since the list last moved: done, whatever OCR reads there next
     pinned = set()  # rows skipped for their spot alone (logged once)
     pending = None  # chain: the next friend's row, their page open
-    from_top, reached = False, 0  # chain: the list was unscrolled at its list tap; the list's friends reached so far
-    scrolled = False  # the list was scrolled since the last search
+    from_top, reached = False, 0  # chain: it began at a fresh search's top row; friends reached since a list tap
 
     def chain_on():
         try:
@@ -1695,7 +1694,7 @@ def walk(base_q, zq, n, act, done, retried, todo_ok, ends, end_note, chain=False
                     break
                 if arrow() != "down":
                     set_sort()
-                stale, fresh, top, tapped, scrolled = 0, True, True, [], False
+                stale, fresh, top, tapped = 0, True, True, []
                 continue
             on_screen = rows()
             seen |= {r["name"] for r in on_screen}
@@ -1719,7 +1718,7 @@ def walk(base_q, zq, n, act, done, retried, todo_ok, ends, end_note, chain=False
                     break
                 if arrow() != "down":
                     set_sort()
-                stale, fresh, top, tapped, scrolled = 0, True, True, [], False
+                stale, fresh, top, tapped = 0, True, True, []
                 continue
             if not todo:
                 before = [r["name"] for r in rows()]
@@ -1727,7 +1726,6 @@ def walk(base_q, zq, n, act, done, retried, todo_ok, ends, end_note, chain=False
                 # unarrowed at the top after the new search, so every re-search scrolled past them to the same
                 # arrow, and searched again, forever)
                 drag(0.75, 0.4, settle=0.35)  # (a slow drag barely glides on: the list holds still soon)
-                scrolled = True
                 tapped = []
                 look()
                 stale = stale + 1 if [r["name"] for r in rows()] == before else 0
@@ -1738,9 +1736,7 @@ def walk(base_q, zq, n, act, done, retried, todo_ok, ends, end_note, chain=False
                 continue
             row = todo[0]
             tapped.append(row["t"][1])
-            # the next tap goes on in the list's order, and rows keep their place till a new search: unscrolled, a
-            # chain from the i-th row on screen has reached i + 1 of the list's friends
-            from_top, reached = not scrolled, 1 + on_screen.index(row)
+            from_top, reached = top and row is on_screen[0], 1  # (a chain from a fresh search's top row walks it all)
         bounced = 0
         done.add(name_key(row["name"]))  # (I and l, O and 0 alike: OCR reads them either way)
         try:
@@ -1766,7 +1762,7 @@ def walk(base_q, zq, n, act, done, retried, todo_ok, ends, end_note, chain=False
                 break
             if arrow() != "down":
                 set_sort()
-            stale, fresh, top, tapped, scrolled = 0, True, True, [], False
+            stale, fresh, top, tapped = 0, True, True, []
             continue
         lost = 0
         if got == "skip":

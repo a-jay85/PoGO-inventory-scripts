@@ -27,14 +27,14 @@ TABLES = {  # made up
                                  "MAGIKARP_NORMAL": ("Reroll", "★100% hole"), "TANDEMAUS_NORMAL": ("Reroll", "family of 3")},
             "lucky": {"NIDORAN_FEMALE_NORMAL": "female"}, "evolved": {"GOLEM_NORMAL": "stage 2"}, "no_dmax": set(),
             "xl_full": set(), "raid": {"RHYHORN_NORMAL", "RHYDON_NORMAL"}, "raid_self": {"RHYDON_NORMAL"}, "strong": {"DRILBUR_NORMAL"},
-            "hard": {}, "by_hand": set(), "dmax": {"WOOLOO_NORMAL": 480, "DUBWOOL_NORMAL": 480},
+            "hard": {}, "by_hand": set(), "dmax": {"WOOLOO_NORMAL": 480, "DUBWOOL_NORMAL": 480}, "dmax_top": {"DUBWOOL_NORMAL": "PokéChespin first place: ideal NORMAL defend_vs"},
             "team_xl": {"BAGON_NORMAL": [1440, "SALAMENCE_NORMAL", 4], "TRAPINCH_NORMAL": None},
             "team_line": {"BAGON_NORMAL", "SHELGON_NORMAL", "SALAMENCE_NORMAL", "TRAPINCH_NORMAL", "VIBRAVA_NORMAL", "FLYGON_NORMAL"}},
     GIVER: {"to": GIVER, "why": {"RHYHORN_NORMAL": ("GIV", "PvP"),
                                  "BULBASAUR_NORMAL": ("Reroll", "Venusaur can mega")}, "lucky": {}, "evolved": {"GOLEM_NORMAL": "stage 2"},
             "no_dmax": set(), "xl_full": set(), "raid": {"RHYHORN_NORMAL", "RHYDON_NORMAL"}, "raid_self": {"RHYDON_NORMAL"}, "strong": {"DRILBUR_NORMAL"},
             "hard": {"GIBLE_NORMAL": "10 km egg (Gible)", "SMEARGLE_NORMAL": "hard to farm"}, "by_hand": {"SPINDA_00", "TAUROS_NORMAL"},
-            "dmax": {"WOOLOO_NORMAL": 480, "DUBWOOL_NORMAL": 480}, "team_xl": {"BAGON_NORMAL": [1800, "SALAMENCE_NORMAL", 5], "TRAPINCH_NORMAL": None}},
+            "dmax": {"WOOLOO_NORMAL": 480, "DUBWOOL_NORMAL": 480}, "dmax_top": {"DUBWOOL_NORMAL": "PokéChespin first place: ideal NORMAL defend_vs"}, "team_xl": {"BAGON_NORMAL": [1800, "SALAMENCE_NORMAL", 5], "TRAPINCH_NORMAL": None}},
 }
 
 
@@ -326,6 +326,13 @@ CASES = {
     "C can Dynamax, enough: Transfer": plain(sids=["DUBWOOL_NORMAL"], candy=3000, xl=900),
     "C can Dynamax, counts not read": plain(sids=["DUBWOOL_NORMAL"]),
     "C Dynamax, enough candy: GIV": plain(sids=["DUBWOOL_NORMAL"], dynamax=True, candy=3000, xl=900),
+    # a real Dynamax one: Reroll only as a PokéChespin first place, before 2XL; any other is judged like a plain one
+    # (the user, 2026-11-28)
+    "C Dynamax top, under 360 XL: Reroll": plain(sids=["DUBWOOL_NORMAL"], dynamax=True, candy_xl=0),
+    "H Dynamax top, under 360 XL: Reroll": plain(account=TAKER, sids=["DUBWOOL_NORMAL"], dynamax=True, candy_xl=0),
+    "C Dynamax not top, under 360 XL: no 2XL": plain(dynamax=True, candy_xl=0),
+    "C Dynamax not top, raid line: 2XL": plain(sids=["RHYDON_NORMAL"], dynamax=True, candy_xl=0),
+    "H Dynamax not top, under 360 XL: 2XL": plain(account=TAKER, dynamax=True, candy_xl=0),
     "H 10 km egg family: GIV": plain(account=TAKER, sids=["GIBLE_NORMAL"]),
     "H XLX beats the egg GIV": plain(account=TAKER, sids=["GIBLE_NORMAL"], levels=[26]),
     "H Smeargle: GIV": plain(account=TAKER, sids=["SMEARGLE_NORMAL"]),

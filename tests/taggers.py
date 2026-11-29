@@ -35,15 +35,15 @@ TABLES = {  # made up
                                  "RHYHORN_NORMAL": ("Reroll", "#1"), "GEODUDE_NORMAL": ("Reroll", "PvP"), "MAGIKARP_NORMAL": ("Reroll", "hole"),
                                  "TANDEMAUS_NORMAL": ("Reroll", "family of 3")},
             "lucky": {"NIDORAN_FEMALE_NORMAL": "female"}, "evolved": {"GOLEM_NORMAL": "stage 2"}, "no_dmax": set(), "xl_full": set(),
-            "raid": {"RHYHORN_NORMAL", "RHYDON_NORMAL"}, "raid_self": {"RHYDON_NORMAL"}, "hard": {}, "by_hand": set(), "dmax": {"WOOLOO_NORMAL": 480},
+            "raid": {"RHYHORN_NORMAL", "RHYDON_NORMAL"}, "raid_self": {"RHYDON_NORMAL"}, "hard": {}, "by_hand": set(), "dmax": {"WOOLOO_NORMAL": 480}, "dmax_top": {"WOOLOO_NORMAL": "PokéChespin first place: test"},
             "team_xl": {"PIDGEY_NORMAL": [1440, "PIDGEOT_NORMAL", 4]},
             "team_line": {"PIDGEY_NORMAL", "PIDGEOTTO_NORMAL", "PIDGEOT_NORMAL", "RHYHORN_NORMAL", "RHYDON_NORMAL", "RHYPERIOR_NORMAL"}},  # (a Team Future/Ideal line: 4 100s)
     GIVER: {"to": GIVER, "why": {"RHYHORN_NORMAL": ("GIV", "PvP")}, "lucky": {}, "evolved": {"GOLEM_NORMAL": "stage 2"},
             "no_dmax": {"WOOLOO_NORMAL"}, "xl_full": set(), "raid": {"RHYHORN_NORMAL", "RHYDON_NORMAL"},
-            "raid_self": {"RHYDON_NORMAL"}, "hard": {}, "by_hand": set(), "dmax": {"WOOLOO_NORMAL": 480}},
+            "raid_self": {"RHYDON_NORMAL"}, "hard": {}, "by_hand": set(), "dmax": {"WOOLOO_NORMAL": 480}, "dmax_top": {"WOOLOO_NORMAL": "PokéChespin first place: test"}},
 }
 PLAN = {"tags": {"Luckydex": ["&66", "&29&female"], "Reroll": ["&111", "&74,129,924"], "GIV": []}, "2xl": ["&111-112"],
-        "giv_evolved": ["&76", rules.DYNAMAX]}  # tradeable.build_plan's answer for TABLES[TAKER]
+        "dmax_reroll": ["&831"], "giv_evolved": ["&76"]}  # tradeable.build_plan's answer for TABLES[TAKER]
 SIDS = ["PIDGEY_NORMAL", "MACHOP_NORMAL", "NIDORAN_FEMALE_NORMAL", "RHYHORN_NORMAL", "RHYDON_NORMAL", "GEODUDE_NORMAL", "MAGIKARP_NORMAL", "GOLEM_NORMAL", "TANDEMAUS_NORMAL", "BLISSEY_NORMAL",
         "HAUNTER_NORMAL", "MEWTWO_NORMAL", "MELTAN_NORMAL", "MEW_NORMAL", "NIHILEGO_NORMAL", "WOOLOO_NORMAL"]
 FLAGS = ["lucky", "shiny", "shadow", "costume", "background", "gigantamax", "dynamax"]

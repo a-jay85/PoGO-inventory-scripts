@@ -2,7 +2,8 @@
 """The game data every script reads: PokeMiners' game master (what the game itself ships), its English names, and
 PvPoke's league rankings (the meta list). None of it is in the repo: it lives in ~/.config/pogo/gamedata/.
 
-  gamedata.py update   -> download all three again, then build species.json from them
+  gamedata.py update   -> download all three again, then build species.json from them, then PokéChespin's Max
+                          rankings (maxrank.py rank)
   gamedata.py build    -> build the species file again from the files already downloaded, and say where it went
   gamedata.py rename [--dry-run] -> once, after the switch to PokeMiners' names: rename the old PvPoke ids in pokemon.db,
                        every skills/*/runs/**.json and skills/*/.state.json (safe to run again)
@@ -48,6 +49,10 @@ def update():
              for t, path in RANK_LISTS.items()}
     jsonfile.write(RANKS, lists, indent=0)
     print(f"{len(load()['pokemon'])} species -> {built()}")
+    # PokéChespin's Max rankings (maxrank.py): its own process, since pvp.py, which it reads, runs this on "update".
+    # A failed one says so loudly and keeps its last good file; the game data above stands either way
+    import subprocess
+    subprocess.run([sys.executable, os.path.join(HERE, "maxrank.py"), "rank"])
 
 
 def raw():

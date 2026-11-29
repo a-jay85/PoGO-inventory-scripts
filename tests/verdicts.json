@@ -1158,10 +1158,10 @@
  "Dynamax": [
   "tag",
   [
-   "GIV"
+   "Transfer"
   ],
   null,
-  "untraded Dynamax"
+  "no rule wants it"
  ],
  "Tandemaus": [
   "tag",
@@ -1650,18 +1650,16 @@
  "H Dynamax, has one": [
   "tag",
   [
-   "GIV"
+   "Transfer"
   ],
   null,
-  "untraded Dynamax"
+  "no rule wants it"
  ],
  "H Dynamax, has none": [
-  "tag",
-  [
-   "GIV"
-  ],
+  "unsure",
+  [],
   null,
-  "untraded Dynamax"
+  "can Dynamax: Candy or Candy XL not read"
  ],
  "H Tandemaus": [
   "tag",
@@ -1944,10 +1942,10 @@
  "H Dynamax, enough candy: GIV": [
   "tag",
   [
-   "GIV"
+   "Transfer"
   ],
   null,
-  "untraded Dynamax"
+  "no rule wants it"
  ],
  "C can Dynamax, few candy: GIV": [
   "tag",
@@ -1974,10 +1972,50 @@
  "C Dynamax, enough candy: GIV": [
   "tag",
   [
-   "GIV"
+   "Reroll"
   ],
   null,
-  "untraded Dynamax"
+  "Dynamax, PokéChespin first place: ideal NORMAL defend_vs"
+ ],
+ "C Dynamax top, under 360 XL: Reroll": [
+  "tag",
+  [
+   "Reroll"
+  ],
+  null,
+  "Dynamax, PokéChespin first place: ideal NORMAL defend_vs"
+ ],
+ "H Dynamax top, under 360 XL: Reroll": [
+  "tag",
+  [
+   "Reroll"
+  ],
+  null,
+  "Dynamax, PokéChespin first place: ideal NORMAL defend_vs"
+ ],
+ "C Dynamax not top, under 360 XL: no 2XL": [
+  "tag",
+  [
+   "Transfer"
+  ],
+  null,
+  "no rule wants it"
+ ],
+ "C Dynamax not top, raid line: 2XL": [
+  "tag",
+  [
+   "2XL"
+  ],
+  null,
+  "under 360 Candy XL: a Friendship Friday trade"
+ ],
+ "H Dynamax not top, under 360 XL: 2XL": [
+  "tag",
+  [
+   "2XL"
+  ],
+  null,
+  "under 360 Candy XL: a Friendship Friday trade"
  ],
  "H 10 km egg family: GIV": [
   "tag",

@@ -226,6 +226,7 @@
    "HERE",
    "LEFT_OUT",
    "PILES",
+   "SPLITS",
    "Stop",
    "TIER",
    "TOP",
@@ -333,6 +334,7 @@
    "cyrill_species",
    "details",
    "dmax_need",
+   "dmax_tops",
    "door_walk",
    "dynamax_species",
    "evolved_giv",
@@ -2098,6 +2100,40 @@
    "path"
   ],
   "runs": []
+ },
+ "skills/shared/maxrank.py": {
+  "copies": {},
+  "names": [
+   "CLONE",
+   "DIR",
+   "DMAXTEAM_RUNS",
+   "GMAX",
+   "HERE",
+   "HOSTS",
+   "LISTS",
+   "ODD_IDS",
+   "OUT",
+   "REPO",
+   "TEAMS",
+   "TYPES",
+   "WRAP",
+   "_D",
+   "_GONE",
+   "deno",
+   "firsts",
+   "gone",
+   "load",
+   "problems",
+   "pull",
+   "run",
+   "sids",
+   "tops",
+   "update"
+  ],
+  "runs": [
+   "skills/roster/runs",
+   "skills/roster/runs/*-maxteam/teams.json"
+  ]
  },
  "skills/shared/pagefacts.py": {
   "copies": {},

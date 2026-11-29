@@ -3,7 +3,7 @@
 wife's account, which is further behind: good for any account, the user 2026-11-16).
 
   POGO_PHONE=android python3 leftovers.py [--limit N]   from either account
-  POGO_PHONE=android python3 leftovers.py again GIV|Transfer|Reroll [--as CyrillJan] [--and Q] [--limit N]
+  POGO_PHONE=android python3 leftovers.py again GIV|Transfer|Reroll|2XL [--as CyrillJan] [--and Q] [--limit N]
                                           re-judge a tag pile
 
 Signed in as someone else on the Pixel, it switches to HashTagAJay first (../shared/account.py) and goes on.
@@ -14,18 +14,19 @@ Trades one, so none is left here to open. --limit N goes to cleantrades too (at 
 HashTagAJay has 360+ Candy XL of most families, so only a trade worth something to the other side goes. Each one is
 opened once and gets its final tag at the door (../shared/door.py, ../shared/verdict.py's rules for HashTagAJay):
   regional or Spinda: left as it is, on the not-sure list (a likely special trade: the user tags it by hand)
-  GuaranteedLucky > Old > GIV (medal) > 2XL (HashTagAJay has under 360 Candy XL) > Reroll (a new 100 is worth having:
+  GuaranteedLucky > Old > GIV (medal) > Reroll (a Dynamax one, PokéChespin first place) > 2XL (HashTagAJay has under
+  360 Candy XL) > Reroll (a new 100 is worth having:
   the best mega of a type, DialgaDex top 6 against some 4-star+ raid boss (#2-#6 was GIV, the user 2026-11-19), Master
   League top 20) > IVC (xxs) > GIV (level 26+: a power-up costs 4 Candy+) > GIV (stage 2 or a hard
-  evolution, a 10 or 12 km egg's family, Smeargle, a gym defender's line (Slakoth, Wynaut...), a Dynamax one, a trade evolution, caught 100 km+ away, a costly line)
-  > GIV (one that can Dynamax, while this account has 1,000 Candy or less, or 360 + one Max Move's Candy XL or less) > Transfer
+  evolution, a 10 or 12 km egg's family, Smeargle, a gym defender's line (Slakoth, Wynaut...), a trade evolution, caught 100 km+ away, a costly line)
+  > GIV (one that can Dynamax, of a PokéChespin first-place family, while this account has 1,000 Candy or less, or 360 + one Max Move's Candy XL or less) > Transfer
 The species lists are tradeable.py's hashtag_species() (data: tradeable.py refresh).
 
 Leftovers is the user's: '!4*&!3*&!#&!favorite&!shiny&!lucky&!shadow&!legendary&!mythical&!ultrabeasts&!pvp&age0-7
 &!xxl&!gigantamax' (read off the iPhone 2026-11-16, !gigantamax added 2026-11-19). Its !# and !favorite drop each
 one judged (a tag or a star) out of it. --limit N stops after N opened.
 
-again GIV|Transfer|Reroll: HashTagAJay's #GIV, #Transfer or #Reroll pile (Reroll: the user, 2026-11-20), each one judged again under today's rules (the user,
+again GIV|Transfer|Reroll|2XL: HashTagAJay's #GIV, #Transfer, #Reroll or #2XL pile (Reroll: the user, 2026-11-20; 2XL: 2026-11-28), each one judged again under today's rules (the user,
 2026-11-16). The door takes the pile's tag off and gives the verdict's (GIV again: it stays). Not sure: left as it is.
 Left out: legendary, mythical, Ultra Beast, Gigantamax (special trades: by hand) and ones with IVC or PvpC too (/ivc
 or /pvpc judge those). Each one judged is written to runs/again-done.json under the rules' hash, so a rerun, or the
@@ -71,7 +72,7 @@ def cmd_door(limit):
     log(f"Leftovers, through the door: {dict(got)}")
 
 
-PILES = ("GIV", "Transfer", "Reroll")
+PILES = ("GIV", "Transfer", "Reroll", "2XL")  # (2XL: the old Dynamax ones, the user 2026-11-28)
 AGAIN_SKIP = "&!legendary&!mythical&!ultrabeasts&!gigantamax&!#IVC&!#PvpC"  # ends in C: no thin last letter
 AGAIN_DONE = os.path.join(HERE, "runs", "again-done.json")
 

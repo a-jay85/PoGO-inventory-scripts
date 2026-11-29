@@ -15,16 +15,16 @@ that's missing, gives unsure, never Transfer.
 
 The order is tradeable.py's (its docstring has the reasons), judged for the other account, the one it would be traded
 to. Signed in as CyrillJan (the pile goes to HashTagAJay):
-  GuaranteedLucky > Luckydex > Old > 2XL (a raid attacker's line or a Dynamax one) > Reroll (HashTagAJay needs it: a
+  GuaranteedLucky > Luckydex > Old > Reroll (a top Dynamax one) > 2XL (a raid attacker's line) > Reroll (HashTagAJay needs it: a
   strong line or raid attacker, a ★100% hole, PvP, a lucky family under 348 candy, Tandemaus) > GIV (pattern
-  collection) > xxs > GIV (level 26+) > GIV (evolved, Dynamax) > GIV (far) > GIV (can Dynamax, account short of candy)
+  collection) > xxs > GIV (level 26+) > GIV (evolved) > GIV (far) > GIV (can Dynamax, account short of candy)
   > GIV (CyrillJan has under 348 Candy of the family, or under 360 Candy XL of a team line: the trade's candy,
   cyrill_short. A team line: a species of the family on Team Future, Ideal, or a CyrillJan Team Available or Potential; a Team
   Future/Ideal #1 pick's line wants 360 Candy XL for each 100 CyrillJan has of it, up to 5: tradeable.team_xl_need)
   > Transfer
 Signed in as HashTagAJay (the pile goes to CyrillJan or the user's wife's account, judged for any account):
-  regional (not from San Francisco) or Spinda: unsure (by hand) > GuaranteedLucky > Old > GIV (medal) > 2XL > Reroll > GIV > xxs > GIV (level 26+) >
-  GIV (evolved, 10/12 km egg family, Smeargle, gym defender line, Dynamax) > GIV (trade evolution) > GIV (far) >
+  regional (not from San Francisco) or Spinda: unsure (by hand) > GuaranteedLucky > Old > GIV (medal) > Reroll (a top Dynamax one) > 2XL > Reroll > GIV > xxs > GIV (level 26+) >
+  GIV (evolved, 10/12 km egg family, Smeargle, gym defender line) > GIV (trade evolution) > GIV (far) >
   GIV (can Dynamax, account short of candy) > GIV (a Team Future/Ideal line under its bar: team_short) > Transfer
   (Reroll: a strong line (tradeable.strong_lines: on the ideal raid team, or a gym defender's line), DialgaDex top 6
   vs some 4-star+ boss, Master League top 20. CyrillJan's Reroll, only for a 100 HashTagAJay still needs (the user,
@@ -36,9 +36,13 @@ Signed in as HashTagAJay (the pile goes to CyrillJan or the user's wife's accoun
   GIV at level 26+ both ways (was XLX, the user 2026-11-19): hashtag_species()). On HashTagAJay's pile, only while
   CyrillJan is short of Candy XL of the line: 360, or a Team Future/Ideal line's bar of 360 for each 100 he has of
   its #1 pick, up to 5 (cyrill_xl_full, the user 2026-11-25). Full: the rules after it judge it
-A Dynamax one (both accounts): 2XL, then GIV (level 26+, then the rest). One that only can Dynamax (or evolves into one that can) gets GIV
-while the account holding it has rules.DMAX_CANDY Candy or less, or XL_CAP + one Max Move's Candy XL or less, of
-the family (dmax_short, the user 2026-11-16). With more of both and no other rule, Transfer
+A Dynamax one (both accounts, the user 2026-11-28): Reroll, right before 2XL, when its species is a PokéChespin first
+place as itself (../shared/maxrank.py: per type, attackers vs it, attackers of it, defenders vs it; a Gigantamax first
+place doesn't count for its plain Dynamax species) and the account it goes to could still use a copy (its Dynamax
+Team Potential: maxrank.gone; no count, it could). Any other Dynamax one is judged like a plain one. One that only
+can Dynamax (or evolves into one that can) gets GIV while the account holding it has rules.DMAX_CANDY Candy or less,
+or XL_CAP + one Max Move's Candy XL or less, of the family (dmax_short, the user 2026-11-16), only for a family with a
+first place, Gigantamax counting, that the receiver could still use (the user, 2026-11-28). Else no rule, Transfer
 Before all of them: a special trade (special(): the user, 2026-11-19), a traded one (Transfer), an untraded
 shadow, costume or background one (odd_one: the user's rules for each; a shadow's Transfer becomes GuaranteedLucky or
 Old when its catch date fits, no purify: shadow_transfer; a strong line's shadow is never purified, and gets Special
@@ -182,6 +186,7 @@ def tables(to):
         _TABLES[to] = {"to": to, "why": sp["why"], "lucky": sp.get("lucky", {}), "evolved": sp["evolved"],
                        "hard": sp.get("hard", {}), "by_hand": set(sp.get("by_hand", ())),
                        "no_dmax": set(sp.get("no_dmax", ())), "xl_full": sp["xl_full"], "dmax": sp.get("dmax", {}),
+                       "dmax_top": sp.get("dmax_top", {}),
                        "team_xl": sp.get("team_xl", {}), "team_line": sp.get("team_line"),
                        "cyrill_xl": sp.get("cyrill_xl", {}), "cyrill_team_xl": sp.get("cyrill_team_xl", {}),
                        "from": sp["from"],
@@ -338,6 +343,8 @@ def usual(f, t, today=None):
                 return unsure(f"medal one, weight read {f.kg}")
             if fits(f.kg):
                 return tag("GIV", why=f"medal: {f.kg} kg")
+    if f.dynamax and sid in t["dmax_top"]:  # (before 2XL, the user 2026-11-28)
+        return tag("Reroll", why=f"Dynamax, {t['dmax_top'][sid]}")
     if v := two_xl(f, t, sid):
         return v
 
@@ -357,8 +364,6 @@ def usual(f, t, today=None):
         return tag("GIV", why=t["evolved"][sid])
     if sid in t["hard"]:  # (HashTagAJay's side only: a 10 or 12 km egg's family, Smeargle, a gym defender's line)
         return tag("GIV", why=t["hard"][sid])
-    if f.dynamax:  # a real Dynamax one, either account (the user, 2026-11-16)
-        return tag("GIV", why="untraded Dynamax")
     if f.account != EVO_FOR and dexn in TRADE_EVO_DEX and not dead:  # (before the distance, so a failed distance
         # search doesn't matter). Only toward EVO_FOR: HashTagAJay doesn't need the XP (the user, 2026-11-02)
         return tag("GIV", why="untraded: evolves free once traded")
@@ -473,10 +478,11 @@ def dmax_short(f, t, sid):
 def two_xl(f, t, sid):
     """2XL (a Friendship Friday trade: a sure 2 Candy XL) when this account has under XL_CAP Candy XL of the family.
     The same rule costume or not (the user, 2026-11-02). On CyrillJan only a raid attacker's line gets it: those need
-    XL for their top levels, and a Dynamax one (Max Moves cost Candy XL: 2XL, then GIV at level 26+, then GIV, the user 2026-11-16).
+    XL for their top levels. A Dynamax one gets no 2XL of its own (the user, 2026-11-28): a PokéChespin first place
+    got Reroll before this, and the rest are judged like any other.
     Never an xxs one (an XXL one never gets here). -> Verdict, or None for the next rule"""
     raid = t["raid_self"] if dead_end(f, sid) else t["raid"]
-    if f.size in ("xxl", "xxs") or (f.account == GIVER and sid not in raid and not f.dynamax):
+    if f.size in ("xxl", "xxs") or (f.account == GIVER and sid not in raid):
         return None
     if f.candy_xl is None:
         return unsure("Candy XL not read")

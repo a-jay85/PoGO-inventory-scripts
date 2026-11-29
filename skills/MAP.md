@@ -366,6 +366,20 @@ The phone locks: one file per phone that session.claim() holds (flock) for a who
 - `holder(phone)`: -> the lock's line ('pid N (script args)') while a run holds the phone, or None when it's free
 - `awake()`: keeps the Mac awake (display too: iPhone Mirroring needs it) while this process lives, as `caffeinate -dimsu` in front of the command did
 
+## skills/shared/maxrank.py
+PokéChespin's Max Battle type rankings (pokechespin.net/dynamax/rankings/types), the source and arbiter of which Dynamax Pokémon are worth anything (the user, 2026-11-28)
+
+- `sids(pb)`: a PokeBattler id -> ([game master ids], Gigantamax or not)
+- `deno()`: the deno to run (Homebrew's, or ~/.deno's)
+- `run(copies=None)`: -> rank.ts's JSON (with "scores" for copies: [{id, pb, level, ivs}])
+- `problems(d)`: what's wrong with a ranking: [] when it's whole (both teams, 18 types, 3 lists, none empty, every id mapped)
+- `pull()`: clone or fast-forward PokéChespin -> its commit
+- `update()`: pull and rank again; the new file only when it's whole
+- `load()`: -> maxrank.json, or None when there's none yet
+- `firsts(d=None)`: -> {(sid, gigantamax): ["<team> <TYPE> <list>", ...]}: every first place (ties too), Ideal and Future
+- `gone(who)`: -> gone(sid): who's newest whole Dynamax team count says no copy of sid, not even a 100 at level 50, could make any of who's Dynamax Team Potentials
+- `tops(who)`: -> ({plain sid: why} for a real Dynamax one's Reroll, {sid: why} for the can-Dynamax candy rule), both only while who (the account a trade sends it to) could still use a …
+
 ## skills/shared/pagefacts.py
 What the door needs to know, read off the list tile and the Pokémon's own page instead of searches
 
@@ -975,8 +989,8 @@ An XXL Pokémon, traded or not, is kept: favorite on, its trade, Transfer and IV
 ## skills/cleanup/specieswise.py
 Re-judge HashTagAJay's #GIV, #Transfer or #Reroll pile by species alone, with no Pokémon opened (the user, 2026-11-16; #Reroll 2026-11-22, after its raid Rerolls began …
 
-- `species_tag(sid, t, counts, vd)`: -> verdict.Verdict for a plain one of this species on HashTagAJay
-- `groups(pile)`: -> ({tag: [search part]}, {tag: n species}, [(sid, why) not sure])
+- `species_tag(sid, t, counts, vd, dynamax=False)`: -> verdict.Verdict for a plain one of this species on HashTagAJay (or a Dynamax one)
+- `groups(pile, split='both')`: -> ({tag: [search part]}, {tag: n species}, [(sid, why) not sure]), for one of SPLITS
 - `under26(sids)`: the highest CP no level 26+ one of these forms can have: one under the lowest one's CP at level 26, 0/0/0
 - `tiers(caps)`: {key: CP cap} -> {key: its tier's cap}: caps sorted low to high, a new tier once one is over TIER x the tier's lowest
 - `dex_parts(by_dex, pile, size, caps=None)`: {dex: {sid: tag or None (not sure)}} -> ({tag: [search part]}, {tag: n species}, [(sid, why) not sure])
@@ -1000,7 +1014,8 @@ Tag CyrillJan's Tradeable saved search by what a trade to HashTagAJay is worth, 
 - `refresh_eggs()`: LeekDuck's egg pools (ScrapedDuck) -> eggs-<date>.json, {"10 km": [sid], ...}: HARD_EGGS' species, added to the newest copy's, so one that leaves the pool stays hard to …
 - `dynamax_species(gm)`: PokeMiners' game master -> [dex numbers that can Dynamax] (a 'BREAD_MODE' override: 'bread' is Max)
 - `max_move_xl(gm)`: PokeMiners' game master -> {dex: the Candy XL that takes one Max Move to level 3 (the user, 2026-11-19: was all three)}, the most of its forms
-- `dmax_need(m, ok)`: {sid: Candy XL the account wants for it} for each ok one that can Dynamax, or evolves into one that can: XL_CAP plus what one Max Move costs (the most of the ones it can …
+- `dmax_need(m, ok, to)`: {sid: Candy XL the account wants for it} for each ok one that is, or evolves into, a PokéChespin first place (../shared/maxrank.py: a Gigantamax first place counts for …
+- `dmax_tops(to)`: {plain sid: why}: a real Dynamax one of these gets Reroll toward `to` (verdict.py): a PokéChespin first place as itself (a Gigantamax first place doesn't count for its …
 - `hard_evolutions(gm)`: PokeMiners' game master -> {speciesId: why}: evolving into it costs HARD_CANDY+ candy, a quest or an item, or it evolves from something in the main games but can't be …
 - `class Model`
   - `down(self, sid)`: sid and every evolution after it

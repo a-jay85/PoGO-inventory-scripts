@@ -29,7 +29,7 @@ MAX_SKIPS_IN_A_ROW = 5
 # search does it too
 scrolled = True
 at_end = False  # read_results read the list to its end (the iPhone shows no slider there)
-LAST = {"q": None}  # the search start_search last left in the bar (None: unknown, or cleared since)
+LAST = {"q": None, "nothing": False}  # the search start_search last left in the bar (None: unknown, or cleared since)
 SORT_BUTTON = (0.838, 0.937)  # the round sort button, bottom right
 
 
@@ -1068,7 +1068,7 @@ def start_search(q, check=None, edit=False, nudges=2, live=False):
             return got
         typed = LIVE["q"] == q  # typed, keyboard up, but more results than show above it: Return and read the list
     LIVE["q"] = None
-    prev, LAST["q"] = LAST["q"], None
+    prev, LAST["q"], LAST["nothing"] = LAST["q"], None, False
     if typed:
         attempts = range(3)
     elif edit and prev and prev != q and not scrolled and (done := edit_tail(prev, q, check)):
@@ -1153,6 +1153,7 @@ def start_search(q, check=None, edit=False, nudges=2, live=False):
         path, bounds = ui.capture()
         blank, path, texts = settle_list(path, ui.ocr(path))
         log(f"  {q}: {'really nothing' if blank else f'the nudge brought back {result_count(texts)}'}")
+    LAST["nothing"] = blank and nudges > 0  # blank after the nudge: a real 0, even with no (0) on screen to read
     want = result_count(texts)
     if want is not None and want <= len(ui.tiles(texts)):  # every result fits on one screen: nothing to scroll
         scrolled = False
@@ -1333,6 +1334,9 @@ def read_results(q, path, texts, bounds, iv_only=False, resorted=False):
     global at_end
     at_end = False
     want = result_count(texts)
+    if want is None and LAST.get("nothing") and LAST["q"] == q and not ui.tiles(texts):  # start_search's nudge found nothing: the Pixel
+        want = 0  # showed no (0), and the door threw the real 0 away as not read (Rattata xs, 2026-11-28)
+    LAST["nothing"] = False
     if want == 0:
         return [], 0
     most, sightings, seen, stale, last, together = Counter(), Counter(), set(), 0, None, set()

@@ -370,6 +370,7 @@ The phone locks: one file per phone that session.claim() holds (flock) for a who
 PokéChespin's Max Battle type rankings (pokechespin.net/dynamax/rankings/types), the source and arbiter of which Dynamax Pokémon are worth anything (the user, 2026-11-28)
 
 - `sids(pb)`: a PokeBattler id -> ([game master ids], Gigantamax or not)
+- `ranked(d=None)`: -> {(game master sid, Gigantamax or not): PokeBattler id} for every id on some Team Future list (sids() turned round, so rank.ts can score a copy)
 - `deno()`: the deno to run (Homebrew's, or ~/.deno's)
 - `run(copies=None)`: -> rank.ts's JSON (with "scores" for copies: [{id, pb, level, ivs}])
 - `problems(d)`: what's wrong with a ranking: [] when it's whole (both teams, 18 types, 3 lists, none empty, every id mapped)
@@ -1587,6 +1588,28 @@ Unattended /pvpc: works through the PvpC-tagged list in iPhone Mirroring with no
 - `main(limit, dry)`
 - `script(cmd, limit, dry)`
 
+## skills/roster/maxteam.py
+/maxteam: the signed-in account's Dynamax Team Available and Team Potential (the user, 2026-11-28): per type and per PokéChespin list (attack_vs, attack_of, defend_vs: …
+
+- `types(sid)`
+- `piles(ranked)`: the storage searches -> {query: {"dex", "shadow", "gmax", "sids", "pb": {sid: PokeBattler id}}}, by dex
+- `class Count`: what raidteam.cmd_count needs (piles, walk, copies, sorted, limit, beats, could_help, state, load), with no pruning: every tile its tops find counts
+  - `beats(self, q, cp, smax=raidteam.FULL)`
+  - `could_help(self, q, fits_)`
+  - `state(self, who)`
+  - `load(self, j)`
+- `pb_of(p, sid)`: the PokeBattler id a fit of pile p is scored as (a form PokéChespin doesn't rank, like a costume: the pile's)
+- `score(c)`: one rank.ts run -> ({(copy k, at level 50 or not): {TYPE: {list: score}}}, its best fit; {sid: the same for a 100 at level 50}, for each species form with a counted copy)
+- `team_of(copies, b50)`: {TYPE: {list: [(score, copy k)]}}: the best TEAM, ties with the last too
+- `bars50(potential, hundo)`: {sid: [where its 100 at level 50 makes Team Potential], or None}
+- `teams(c, who)`: teams.json
+- `report(c, who, out_dir)`
+- `newest(who, limit=None)`: -> (the newest teams.json path with this --limit for who, or for anyone with who None), or None
+- `same_limit(limit)`: report's default: the newest copies.json counted with this --limit
+- `keep_script(a)`
+- `script(a)`
+- `main()`
+
 ## skills/roster/raidteam.py
 /raidteam: the signed-in account's best 6 raid attackers against every raid boss like a 4-star raid's or higher, released or not, two teams each (the user, 2026-11-19): …
 
@@ -1642,7 +1665,7 @@ Unattended /pvpc: works through the PvpC-tagged list in iPhone Mirroring with no
 - `cp_pass(c, q)`: pile q's top 6 by CP (and ties): the list sorted by CP, highest first
 - `name_pass(c, q, named)`: pile q's top 6 by IV% (and ties), from its /ivc names: the list sorted by Name, where they come first
 - `read_copy(c, q, p, info, texts, name, tile_cp)`: the opened page -> a copy dict, or None (not this pile's, or nothing fits its CP and HP)
-- `cmd_count(c, resume, out_dir)`
+- `cmd_count(c, resume, out_dir, piles=None, cmd='raidteam.py count')`: count c's piles (default piles_in_order: best first) on the signed-in account -> who
 - `report(c, who, out_dir)`
 - `member_key(x)`
 - `cmd_keep(t, path, limit=None)`: every copy on a team in teams dict t (from path): a favorite, rules.RAID_OFF off

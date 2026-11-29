@@ -37,6 +37,7 @@
    "ivc": "ivc/run.py",
    "leftovers": "cleanup/leftovers.py",
    "luckydex": "dex/luckydex.py",
+   "maxteam": "roster/maxteam.py",
    "mega": "mega/mega.py",
    "pvpc": "pvpc/run.py",
    "raidteam": "roster/raidteam.py",
@@ -1370,6 +1371,40 @@
    "skills/pvpc/runs/<time>/fallen.txt"
   ]
  },
+ "skills/roster/maxteam.py": {
+  "copies": {},
+  "names": [
+   "Count",
+   "HERE",
+   "HUNDO",
+   "LISTS",
+   "RUNS",
+   "Stop",
+   "TEAM",
+   "TIE",
+   "TOP",
+   "bars50",
+   "keep_script",
+   "log",
+   "main",
+   "newest",
+   "pb_of",
+   "piles",
+   "report",
+   "same_limit",
+   "score",
+   "script",
+   "team_of",
+   "teams",
+   "types",
+   "write_json"
+  ],
+  "runs": [
+   "skills/roster/runs",
+   "skills/roster/runs/*-maxteam/copies.json",
+   "skills/roster/runs/*-maxteam/teams.json"
+  ]
+ },
  "skills/roster/raidteam.py": {
   "copies": {},
   "names": [
@@ -2128,6 +2163,7 @@
    "load",
    "problems",
    "pull",
+   "ranked",
    "run",
    "sids",
    "tops",

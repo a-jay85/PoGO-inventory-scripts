@@ -15,8 +15,8 @@ never for its plain Dynamax species (the Dynamax form is strictly worse).
 Ids: PokéChespin uses PokeBattler's (MACHAMP, URSHIFU_SINGLE_STRIKE_FORM, CENTISKORCH_GIGANTAMAX); sids() maps each to
 the game master's. An id that maps to nothing fails the check, so a new one stops the update instead of being lost.
 
-The receiver's team check (gone): a species is gone for an account when its newest whole Dynamax team count says not
-even a 100 at level 50 could make that account's Dynamax Team Potential (bars50 None). No count yet: never gone (the
+The receiver's team check (gone): a species is gone for an account when its newest whole Dynamax team count
+(../roster/maxteam.py) says not even a 100 at level 50 could make that account's Dynamax Team Potential (bars50 None). No count yet: never gone (the
 user, 2026-11-28, like the raid teams).
 """
 import glob, json, os, subprocess, sys, tempfile, time
@@ -53,6 +53,20 @@ def sids(pb):
         if s in pvp.SPECIES:
             return [s], gmax
     return [], gmax
+
+
+def ranked(d=None):
+    """-> {(game master sid, Gigantamax or not): PokeBattler id} for every id on some Team Future list (sids() turned
+    round, so rank.ts can score a copy). {} with no ranking yet"""
+    d = d or load() or {}
+    out = {}
+    for t in (d.get("future") or {}).values():
+        for k in LISTS:
+            for i, _ in t.get(k) or ():
+                xs, g = sids(i)
+                for x in xs:
+                    out.setdefault((x, g), i)
+    return out
 
 
 def deno():

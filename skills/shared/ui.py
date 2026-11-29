@@ -66,8 +66,9 @@ def remember(path, texts, bounds):
 
 
 def tap_ms():
-    """how long a tap holds. Through iPhone Mirroring 70+ ms often reads as a long press (5 of 10), even 35 ms once: 20-30 there"""
-    return random.randint(50, 100) if ANDROID else random.randint(20, 30)
+    """how long a tap holds. Through iPhone Mirroring 70+ ms often reads as a long press (5 of 10), even 35 ms once: 20-30 there.
+    The Pixel takes any hold: shorter is less wait and further from a long press"""
+    return random.randint(25, 45) if ANDROID else random.randint(20, 30)  # (Android 50-100 till 2026-11-29)
 
 
 def sh(*a):
@@ -1359,7 +1360,7 @@ def plan(target, rested=False):
             spots.append((screen, locate(T, path, texts, screen, bounds[2] / bounds[3])))
             continue
         if i:
-            gap = 0.1 if ANDROID else 0.4  # base.ANDROID_WAIT (ui can't import base)
+            gap = 0.05 if ANDROID else 0.4  # base.ANDROID_WAIT (ui can't import base)
             time.sleep(max(0.0, gap - (time.time() - prev[0])) if prev else gap)
         path, bounds = capture()
         texts = ocr(path)

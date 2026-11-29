@@ -265,17 +265,27 @@ def favorite(info, texts, among):
     return off
 
 
-PAGE_SETTLE = 0.25  # Android, seconds after a drag of the detail page (0.7-0.9 by default): adb's drag pauses
-# before it lifts, so the page hardly glides, and each caller reads until it sees the date or the top (2026-11-09)
+PAGE_SETTLE = 0.0  # Android, seconds after a drag of the detail page (0.7-0.9 by default, 0.25 till 2026-11-29): adb's
+# drag pauses before it lifts, so the page hardly glides, and each caller reads until it sees the date or the top
 IOS_PAGE_SETTLE = 0.4  # iPhone, the same (was 0.7-0.9): helper.swift's drag also holds still before it lifts,
 # but the mirrored picture runs a little behind the phone, so a bit more than the Pixel (2026-11-10)
+
+
+PAGE_DRAG_MS = (140, 190)  # Android: a detail page drag this quick (400-600 ms till 2026-11-29). adb's drag holds still
+# before it lifts, so a quick one doesn't glide on either
+
+
+def page_drag(fx, fy, tx, ty, bounds):
+    """one drag of the detail page (window fractions), with its settle: the Pixel's is quick, the iPhone's as it was"""
+    base.drag(fx, fy, tx, ty, bounds, settle=IOS_PAGE_SETTLE, android_settle=PAGE_SETTLE,
+              ms=random.randint(*PAGE_DRAG_MS) if ui.ANDROID else None)
 
 
 def scrolled_bottom(bounds, drags=2):
     """drag the detail page up to its bottom (caught date) -> texts seen there, both reads. drags: how many it takes
     from where the page is now"""
     for _ in range(drags):
-        base.drag(0.08, 0.75, 0.08, 0.2, bounds, settle=IOS_PAGE_SETTLE, android_settle=PAGE_SETTLE)  # down the left edge: no buttons there
+        page_drag(0.08, 0.75, 0.08, 0.2, bounds)  # down the left edge: no buttons there
     reads = []
     for _ in range(2):
         _, texts, _, _ = look()
@@ -316,7 +326,7 @@ def back_to_top(me, bounds, seen=None):
                     or cp_top and same_at_top(me, now)):
             return
         if any(re.fullmatch(r"[cC]\s*[pP]\s*\d+", t[4].strip()) for t in texts):
-            time.sleep(0.3)  # CP in sight: at the top, maybe still settling
+            time.sleep(base.poll_gap(0.3))  # CP in sight: at the top, maybe still settling
             continue
         hold = [t for t in texts if 0.1 < t[1] < 0.8 and (t in kg or re.search(
             r"WEIGHT|HEIGHT|STARDUST|CANDY|CAUGHT|HATCHED|OBTAINED IN A TRADE|RECEIVED|MAX MOVES|WITH YOUR PARTY|THIS POK|BECOME|CAN USE|CAN FUSE|ADVENTURE EFFECT|DISTORTS", ui.norm(t[4])))]
@@ -325,14 +335,14 @@ def back_to_top(me, bounds, seen=None):
             # at the top the weight sits at ~0.6: move it to just short of there, any more and the page closes
             far = random.uniform(0.56, 0.58) - kg[0][1] if kg else random.uniform(0.4, 0.45)
             # (no CP in sight, so not at the top yet: a drag under 0.06 can leave it a hair short, the CP under the clock)
-            base.drag(x, y, x, min(y + max(far, 0.06), 0.92), bounds, settle=IOS_PAGE_SETTLE, android_settle=PAGE_SETTLE)  # (the loop reads again)
+            page_drag(x, y, x, min(y + max(far, 0.06), 0.92), bounds)  # (the loop reads again)
             no_hold = False
         elif no_hold and now:  # twice with no label in reach, no CP in sight: a tall page's middle. The left edge has no buttons
-            base.drag(0.08, 0.35, 0.08, 0.35 + random.uniform(0.4, 0.45), bounds, settle=IOS_PAGE_SETTLE, android_settle=PAGE_SETTLE)
+            page_drag(0.08, 0.35, 0.08, 0.35 + random.uniform(0.4, 0.45), bounds)
             no_hold = False
         else:
             no_hold = True
-            time.sleep(0.3)
+            time.sleep(base.poll_gap(0.3))
     keep_capture("top")
     raise Stop(f"couldn't get back to the top of the detail page (wanted {me}, read {now})")
 

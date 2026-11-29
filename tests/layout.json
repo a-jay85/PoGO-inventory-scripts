@@ -574,7 +574,6 @@
  "skills/gift/gift.py": {
   "copies": {},
   "names": [
-   "BLIP_GAP",
    "CALIFORNIA",
    "CAN_RECEIVE",
    "CITY",
@@ -625,7 +624,6 @@
    "ZONES",
    "arrow",
    "badged",
-   "blipped",
    "bounds",
    "box_end",
    "box_from",
@@ -723,7 +721,6 @@
    "trainer",
    "trainer_tabs",
    "typed",
-   "unbanner",
    "undim",
    "untag",
    "wait",
@@ -2640,6 +2637,7 @@
   },
   "names": [
    "BATTERY_LOG",
+   "BLIP_GAP",
    "BOOT_TIMEOUT",
    "BOX_WAIT",
    "CONNECT_TIMEOUT",
@@ -2655,6 +2653,7 @@
    "WORN_UP",
    "adb_ok",
    "awake",
+   "blipped",
    "busy",
    "claim",
    "close",
@@ -2686,6 +2685,7 @@
    "restart_if_worn",
    "say_health",
    "started",
+   "unbanner",
    "unlock"
   ],
   "runs": []

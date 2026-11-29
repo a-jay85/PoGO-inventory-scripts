@@ -325,6 +325,9 @@ def wait_for(*screens, timeout=10, capture=True, look=None, poll=None, catch=Tru
                     time.sleep(0.3)  # still blank: its words and X are fading in
                 end = max(end, time.time() + 3)
                 continue
+            if ui.gps_banner_solid() and session.unbanner():
+                end = max(end, time.time() + 3)  # the solid GPS banner hid the screen's top: it's off, look again
+                continue
             if screen in screens:
                 return screen, texts, path, bounds
             # a box over the screen (an 'evolve?' box from a late tap, a friend card, a trade's late 'expired'):

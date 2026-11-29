@@ -706,8 +706,9 @@ def search(*parts):
         if box and (ui.norm(box[4]) != "TRAINER NICKNAME" or not rows()):
             # (an empty box and no friends: a stopped search can leave this. They never load until the X: 2026-11-05)
             tap(*CLEAR_SEARCH, fuzz=0.004)
-            # (the box empty again: its 'Trainer Nickname' shows. It was a fixed 1.0 s rest)
-            base.settle(lambda: (look(), (b := search_line()) and ui.norm(b[4]) == "TRAINER NICKNAME")[1], bool, 1.5)
+            # (the search gone: the ADD FRIEND row back (search_line None) or an empty 'Trainer Nickname' box. It was a
+            # fixed 1.0 s rest. list_loaded then waits for the friends)
+            base.settle(lambda: (look(), not (b := search_line()) or ui.norm(b[4]) == "TRAINER NICKNAME")[1], bool, 1.5)
         if not list_loaded():
             keep_capture("noload")
             log(f"no friends on the list after {LIST_LOAD}s: trying again")

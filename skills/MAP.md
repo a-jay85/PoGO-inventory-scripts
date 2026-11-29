@@ -1706,9 +1706,10 @@ One phone for /trade, run as its own process: trade.py starts one for the iPhone
 ## skills/trade/trade.py
 /trade: local trades between the user's two accounts, regular trades only
 
-- `set_piles(tags, saved, tags_a=None)`: what this run trades: each phone's two piles (their saved searches, on both accounts, if they have them) and PLANS. tags: the iPhone's pile (HashTagAJay), tags_a the …
-- `event_now()`: the lucky-trade event on now: (iPhone pile, Android pile), or None
-- `plain_piles()`: a day with no Friendship Friday: the event's piles while one is on, else GIV on both
+- `needy(q)`: q with NEED: at the end, or right after the distance when q starts with it (a long Android pile)
+- `set_piles(tags, saved, tags_a=None)`: what this run trades: each phone's two piles (their saved searches, on both accounts, if they have them) and PLANS. tags: the iPhone's pile, tags_a the Android's (None: …
+- `event_now()`: the lucky-trade event on now: {account: its pile}, or None
+- `plain_piles(ios=rules.TAKER, android=rules.GIVER)`: a day with no Friendship Friday: the event's piles while one is on, else GIV on both
 - `mode()`: what a run may trade now: "friday", "event" or "giv"
 - `friendship_friday()`: a Friday, and no confirm screen read today's regular cost: Niantic skips one now and then (2026-11-13, GO Wild Area week: 100 Stardust on a Friday)
 - `class Expired`: the game canceled the trade before both confirmed: nothing traded, the round can start over
@@ -1739,6 +1740,7 @@ One phone for /trade, run as its own process: trade.py starts one for the iPhone
   - `keep(self, tag)`
   - `close(self)`: the run's end: lock the Pixel or quit iPhone Mirroring, then end the phone's process
 - `both(fn, *argsets)`: fn on both phones at once (each phone has its own process, so neither waits on the other)
+- `sort_accounts(ios, android)`: each phone's account read off its profile, and set as its account and the other's friend
 - `classify(texts, path)`
 - `friend_name(p)`: the name at the top left of a friend page
 - `same_name(a, b)`: two reads of a trainer name: OCR can put a space in one ('Hash TagAJay')

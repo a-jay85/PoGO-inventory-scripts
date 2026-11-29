@@ -833,6 +833,12 @@
   "unstar"
  ],
  "legendary traded": [
+  "keep",
+  [],
+  null,
+  "legendary that can Dynamax: Max Battle candy, a favorite (else traded special trade: a spot transfer)"
+ ],
+ "legendary traded no dynamax": [
   "tag",
   [
    "Spot Transfer"
@@ -841,6 +847,32 @@
   "traded special trade: a spot transfer",
   "clear",
   "unstar"
+ ],
+ "duraludon": [
+  "keep",
+  [],
+  null,
+  "a Max Battle candy line: a favorite, never Transfer (else no rule wants it)"
+ ],
+ "duraludon traded": [
+  "keep",
+  [],
+  null,
+  "a Max Battle candy line: a favorite, never Transfer (else traded: can't trade again)"
+ ],
+ "archaludon traded": [
+  "keep",
+  [],
+  null,
+  "a Max Battle candy line: a favorite, never Transfer (else traded: can't trade again)"
+ ],
+ "duraludon xxs": [
+  "tag",
+  [
+   "IVC"
+  ],
+  "xxs",
+  "never traded XXS"
  ],
  "legendary fused": [
   "unsure",

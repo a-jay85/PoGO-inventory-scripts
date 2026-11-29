@@ -5,6 +5,8 @@ a spot, a gym spot, 98%+, a raid team) is kept first, by sort.py: its /ivc name 
 tag:
 
   traded (either account): evolve to the stop. A fork or a special need -> Evo (IVC off). The end -> Transfer.
+  Any Transfer here, for a line kept for Max Battle candy (Duraludon, a legendary that can Dynamax:
+    verdict.max_kept) -> a favorite named xxs, IVC off, instead.
   untraded, HashTagAJay: it holds (or ties) a small-side record, or some stage of its line would set a sure one or
     fill an empty xxs Pokédex entry -> evolve to the stop. A fork or a special need -> Evo. The end -> GIV, named xxs.
     Else -> GIV, named xxs (for now: the user may change it if CyrillJan has the platinum xxs medal).
@@ -38,6 +40,7 @@ import pvp, evosize, rules
 
 TAKER, GIVER = rules.TAKER, rules.GIVER
 NAME = "xxs"
+KEEP = "keep"  # a Plan tag: no tag, IVC off, star on, named xxs (verdict.max_kept)
 
 
 def can_trade(sid, shadow):
@@ -49,7 +52,7 @@ def can_trade(sid, shadow):
 @dataclass
 class Plan:
     path: list  # the species to evolve into, in order (empty: no evolving)
-    tag: str  # its final tag: rules.EVO, 'Transfer' or 'GIV', or None: unsure, left as it is
+    tag: str  # its final tag: rules.EVO, 'Transfer', 'GIV' or KEEP (a favorite, no tag), or None: unsure, left as it is
     name: str = None  # the nickname to give it, or None to leave it
     candy: int = 0  # what the evolving costs
     why: list = field(default_factory=list)
@@ -135,6 +138,12 @@ def plan(account, sid, kg, m, traded, records, missing, shadow=False, gender=Non
     """records, missing: {account: dex_records rows by dex number}, {account: the xxs page's missing numbers or None}.
     gender: 'male', 'female' or None (not read)"""
     p = judge(account, sid, kg, m, traded, records, missing, gender)
+    if p.tag == "Transfer":
+        import verdict  # (a Max Battle candy line or a legendary that can Dynamax: a favorite, the user 2026-11-29)
+        if got := verdict.max_kept(p.path[-1] if p.path else sid, "Transfer"):
+            kind, why = got
+            return Plan(p.path, KEEP if kind == "keep" else None, NAME if kind == "keep" else None, p.candy,
+                        p.why + [why])
     if p.tag == "GIV" and not can_trade(sid, shadow):
         return Plan(p.path, None, None, p.candy, p.why + ["but it can't be traded: unsure, by hand"])
     return p
@@ -242,7 +251,9 @@ def act(account, sid, shadow, tile, ivs=None):
         base.do_rename(name, names.same_name)
     else:  # an IV name on a Transfer or Evo one would rank as a rival in the pools
         base.clear_name()
-    base.set_tags(on=[tag], off=[TAG])
+    if tag == KEEP:
+        base.set_star(True)
+    base.set_tags(on=[] if tag == KEEP else [tag], off=[TAG])
     return tag
 
 
@@ -259,6 +270,10 @@ def test():
     none = {TAKER: {}, GIVER: {}}
     unread = {TAKER: None, GIVER: None}
     p = lambda *a: (lambda r: (r.path, r.tag, r.name))(plan(*a))
+    check("traded duraludon: kept for Max Battle candy", p(TAKER, "DURALUDON_NORMAL", 30.0, 0.8, True, none, unread),
+          ([], KEEP, NAME))
+    check("traded entei: kept for Max Battle candy", p(TAKER, "ENTEI_NORMAL", 150.0, 1.8, True, none, unread),
+          ([], KEEP, NAME))
     check("chain bulbasaur", chain("BULBASAUR_NORMAL"), (["IVYSAUR_NORMAL", "VENUSAUR_NORMAL"], "end"))
     check("chain eevee", chain("EEVEE_NORMAL"), ([], "fork"))
     check("chain feebas", chain("FEEBAS_NORMAL"), ([], "quest, buddy km"))

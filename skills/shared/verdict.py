@@ -10,6 +10,8 @@ calls final_tag(facts, tables). The answer is one of:
           raid team: raidteams.py, right after the user's own tags, traded or not)
           (a shiny one that doesn't belong is a `tag` with star on: shiny())
   unsure  leave it exactly as it is (tags, name). It goes on the not-sure list with why, for a rule offline
+A Max Battle candy line (rules.MAX_FARM_DEX: Duraludon) never gets Transfer, traded or not: a favorite instead
+(max_farm, the user 2026-11-29).
 Transfer only comes out when every rule above it was checked and none fits: a fact that didn't read, or a species list
 that's missing, gives unsure, never Transfer.
 
@@ -49,7 +51,8 @@ Old when its catch date fits, no purify: shadow_transfer; a strong line's shadow
 where it would get Transfer), and a lucky one, traded or not (lucky(); a lucky costume or background one that would
 be Transfer gets its name cleared and a favorite instead).
 A special trade not kept (the user, 2026-11-19), its star off and its name back to the default:
-  untraded legendary or Ultra Beast: Remote Trade + RT. Traded: Spot Transfer
+  untraded legendary or Ultra Beast: Remote Trade + RT. Traded: Spot Transfer, but a legendary that can Dynamax is a
+  favorite instead (max_farm, the user 2026-11-29: Max Battles farm its candy)
   mythical: caught in a raid (the door's one `mythical&raid` search) can't be traded: Spot Transfer. Else a one- or
   two-time one (Mew, Celebi, ...): a favorite, kept. Meltan and Melmetal: the legendary rules,
   but a traded Meltan gets plain Transfer (the user, 2026-11-24)
@@ -85,7 +88,7 @@ from rules import GIVER, TAKER, XL_CAP, XLX, XLX_FOR, OLD_XLX
 from ivc import GYM_DEFENDERS, iv_pct, make_name as ivc_name
 from rules import NAMES as SIZE_NAMES  # a never-traded XXS one gets this name and IVC
 from rules import xxl_off
-from rules import EVO, EVO_FOR, TRADE_EVOS, COSTLY_LINES, COSTLY_ENOUGH  # traded + a free trade evolution: Evo, on EVO_FOR's account
+from rules import EVO, EVO_FOR, TRADE_EVOS, COSTLY_LINES, COSTLY_ENOUGH, MAX_FARM_DEX  # traded + a free trade evolution: Evo, on EVO_FOR's account
 
 TO = {GIVER: TAKER, TAKER: GIVER}
 OLD_DAYS = int(re.search(r"\d+", rules.OLD_AGE).group())
@@ -213,10 +216,40 @@ def final_tag(f, t, today=None):
     if f.size == "xxl":  # first: shiny() below hides a traded one's tags, and no other rule applies
         return xxl(f)
     if not f.shiny:
-        return usual(f, t, today)
+        return max_farm(f, usual(f, t, today))
     # a traded one's tags all come off. An untraded one that already has Remote Trade or RT has what the rule gives it
     tags = [] if f.traded else [x for x in f.other_tags if canon(x) not in REMOTE_TAGS]
-    return shiny(f, usual(replace(f, other_tags=tags), t, today))
+    return shiny(f, max_farm(f, usual(replace(f, other_tags=tags), t, today)))
+
+
+def max_farm(f, v):
+    """kept for Max Battle candy (the user, 2026-11-29): Power Spots farm the candy of fallen-out legendaries and other
+    uncommon species, so those are never transferred. A Transfer or Spot Transfer answer that max_kept turns down
+    becomes a favorite (the user's tags that answer took off still come off). Every other answer stays"""
+    if v.kind != "tag" or len(v.tags) != 1 or not f.sids:
+        return v
+    got = max_kept(f.sids[0], v.tags[0])
+    if got is None:
+        return v
+    kind, why = got
+    return Verdict(kind, (), f"{why} (else {v.why})", off=v.off if kind == "keep" else ())
+
+
+def max_kept(sid, tag):
+    """-> ('keep', why) when this species is kept for Max Battle candy instead of `tag`, ('unsure', why) when that
+    can't be told, None when `tag` stands. A rules.MAX_FARM_DEX family (Duraludon) is never Transfer, traded or not. A
+    legendary that can Dynamax is never Spot Transfer (an untraded one still gets Remote Trade + RT) nor Transfer.
+    Meltan (mythical) keeps its Transfer: plenty of its Candy. ../ivc/xxs.py asks this too"""
+    sp = pvp.SPECIES[sid]
+    if tag == "Transfer" and sp["dex"] in MAX_FARM_DEX:
+        return "keep", "a Max Battle candy line: a favorite, never Transfer"
+    if tag in ("Transfer", "Spot Transfer") and "legendary" in (sp.get("tags") or []):
+        can = pvp.can_dynamax()
+        if can is None:
+            return "unsure", "legendary: can Dynamax or not, no dynamax file (tradeable.py refresh)"
+        if sp["dex"] in can:
+            return "keep", "legendary that can Dynamax: Max Battle candy, a favorite"
+    return None
 
 
 def xxl(f):

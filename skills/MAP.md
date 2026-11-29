@@ -917,6 +917,8 @@ The final tag for a Pokémon that just fell short of a keeper, judged right wher
 - `tables(to)`: the species lists for judging a pile that goes to `to`, loaded once a run
 - `canon(t)`: a tag as read ('GUARANTEEDLUCKY') -> its name ('GuaranteedLucky'), when it's one the rules know
 - `final_tag(f, t, today=None)`: f: Facts. t: tables(TO[f.account]). -> Verdict
+- `max_farm(f, v)`: kept for Max Battle candy (the user, 2026-11-29): Power Spots farm the candy of fallen-out legendaries and other uncommon species, so those are never transferred
+- `max_kept(sid, tag)`: -> ('keep', why) when this species is kept for Max Battle candy instead of `tag`, ('unsure', why) when that can't be told, None when `tag` stands
 - `xxl(f)`: an XXL one, traded or not (the user's rule, 2026-11-04): never traded or transferred, it has value in showcases
 - `shiny(f, v)`: a shiny one (the user's rule, 2026-11-03): judged like any other first
 - `usual(f, t, today=None)`: final_tag's rules, for all but what a shiny one gets in the end

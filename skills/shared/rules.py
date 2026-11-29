@@ -15,6 +15,10 @@ EVO_FOR = "CyrillJan"  # the account that wants the XP: HashTagAJay transfers th
 # or when its holder has COSTLY_ENOUGH Candy of the family (the user, 2026-11-25: the trade is for the sender's candy)
 COSTLY_LINES = ("129,130,320,321,333,334,524,525,526,532,533,534,588,589,616,617,636,637,708,709,710,711,714,715,"
                 "759,760,767,768,840,841,842,848,849,854,855,872,873,1011,1012,1013,1019")
+# families kept for Max Battle candy (the user, 2026-11-29): Power Spots farm their candy, so one is never Transfer.
+# Where it would get Transfer, traded or not, it's a favorite instead (verdict.max_farm). Duraludon and Archaludon for
+# now; more to come as new Dynamax and Gigantamax species come out. Legendaries that can Dynamax: the same, see there
+MAX_FARM_DEX = {884, 1018}
 COSTLY_ENOUGH = 5000  # a costly line's holder with this much Candy of it needs no trade's candy (Magikarp)
 NAMES = {"xxs": "xxs"}  # search term -> nickname, as ivc.make_name spells them. An XXL one is kept instead: XXL_OFF
 # an XXL one, traded or not, isn't traded (it has value in showcases, the user 2026-11-04): a favorite, these come off

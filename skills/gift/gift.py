@@ -560,9 +560,10 @@ def box_end(box):
 
 def ends_like(t, want):
     """t (box_end) ends with want, one misread allowed. A HIDDEN last letter matches any, but then the rest must
-    match exactly"""
+    match exactly. Or the X sat on the '&' search.amp adds, and every letter before it is there (2026-11-29 Pixel:
+    '...&!EGG&ce›' for '...&!EGG&ce&', 5 times in a row)"""
     if t.endswith(HIDDEN):
-        return len(t) >= len(want) and t[-len(want):-1] == want[:-1]
+        return (len(t) >= len(want) and t[-len(want):-1] == want[:-1]) or ends_like(t[:-1], want)
     return len(t) >= len(want) and sum(a != b for a, b in zip(t[-len(want):], want)) <= 1
 
 

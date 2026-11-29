@@ -548,14 +548,11 @@ def box_end(box):
     """the search box's read, squeezed, without the clear X it can end with. A wide zone ('mo') runs under the X:
     the X and the letter under it read as one '›' right after a letter (2026-11-21 iPhone: '&!EGG&m›' four times,
     the list all Mo... friends, and the run stopped). That letter ends in HIDDEN. A bare X with nothing under it
-    reads as '\\' or 'X' and stays out. Every search ends in the '&' search.amp adds, and the Pixel reads that '&' as
-    'd' ('...&!EGG&ead' for '...&!EGG&ea&', 4 times in a row, 2026-11-29): a last d or 8 is that '&' and goes too"""
+    reads as '\\' or 'X' and stays out"""
     if not box:
         return ""
     t = ui.norm(box[4]).replace(" ", "").rstrip("X")
-    if re.search(r"[A-Za-z][›>]$", box[4].replace(" ", "")):
-        return t + HIDDEN
-    return t[:-1] if re.search(r"[A-Za-z][dD8]$", box[4].replace(" ", "").rstrip("X")) else t
+    return t + HIDDEN if re.search(r"[A-Za-z][›>]$", box[4].replace(" ", "")) else t
 
 
 def ends_like(t, want):
@@ -569,21 +566,23 @@ def ends_like(t, want):
 
 def ends_zone(t, z):
     """t (box_end) ends with the short zone z. One letter of two may be misread: OCR read 'mo' as 'mg'. One stray
-    l, I or | after it is the box's edge or cursor (2026-11-07: '&mo' read '&mol' four times and stopped the run)"""
+    letter after it is the box's edge or cursor (2026-11-07: '&mo' read '&mol' four times and stopped the run), or the
+    '&' search.amp adds, misread (2026-11-29 Pixel: '&ead' 4 times, then '&mop')"""
     if t.endswith(HIDDEN):
         return ends_like(t, z.upper())
     same = lambda t: len(t) >= len(z) and sum(a != b for a, b in zip(t[-len(z):], z.upper())) <= len(z) // 2
-    return same(t) or (t[-1:] in ("L", "I", "|", "1") and same(t[:-1]))
+    return same(t) or same(t[:-1])
 
 
 def ends_query(t, q):
     """t (box_end) ends with the last letters of q: its short zone and the 3 letters before it ('EGG' + 'EA'), one
     misread allowed. 2026-11-10 iPhone: the box lost its last keys and read '...&interactable&!EG' (the eastern
     zone gone, 486 friends, not ~20). The zone alone passed: 'EG' is one letter off 'EA'. Then the swap to 'ce'
-    left '...interactable&ce' with the '!EGG' gone, and that passed too"""
+    left '...interactable&ce' with the '!EGG' gone, and that passed too. One stray letter after it is allowed, as in
+    ends_zone"""
     want = ui.norm(q).replace(" ", "")
     want = want[-(len(ui.norm(q.rstrip("&").split("&")[-1]).replace(" ", "")) + 3):] if want else ""
-    return not want or ends_like(t, want) or (t[-1:] in ("L", "I", "|", "1") and ends_like(t[:-1], want))
+    return not want or ends_like(t, want) or ends_like(t[:-1], want)
 
 
 def commit_search():

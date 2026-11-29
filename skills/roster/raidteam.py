@@ -227,7 +227,7 @@ class Count:
                 if self.of[(id(m), i)]:
                     e.setdefault(self.of[(id(m), i)], []).append(i)
         self.walk = {q: {"next_cp": None, "end": False} for q in self.piles}
-        self._sixth = {}  # (id(model), id(boss)) -> (copies counted, 6th): teams only change with a new copy
+        self._sixth = {}  # (id(model), id(boss), b50) -> (copies counted, 6th, mega): teams only change with a new copy
         self.counted = time.strftime("%Y-%m-%d %H:%M")
         self.copies = []  # dicts: q, name, tile_cp, cp, hp, kg, m, fits [(sid, level, ivs)], ivs_sure. Or skip: why not
         self.sorted = False  # the list sorted by CP this run
@@ -249,25 +249,34 @@ class Count:
         """the attackers of this pile on this boss's list"""
         return self.ent[(id(m), id(b))].get(q, [])
 
-    def loose_asks(self, m, b, q, cp):
-        return [(m.A[i], top_level(m.sid[i], cp), HUNDO) for i in self.entries(m, b, q)]
+    def loose_asks(self, m, b, q, cp, ents=None):
+        """ents: these attackers of the pile only (None: all of them)"""
+        return [(m.A[i], top_level(m.sid[i], cp), HUNDO) for i in (self.entries(m, b, q) if ents is None else ents)]
 
-    def cap_asks(self, m, b, q, cp, smax=FULL):
-        return [(m.A[i], lv, ivs) for i in self.entries(m, b, q) for lv, ivs in ceiling(m.sid[i], cp, smax)]
+    def cap_asks(self, m, b, q, cp, smax=FULL, ents=None):
+        return [(m.A[i], lv, ivs) for i in (self.entries(m, b, q) if ents is None else ents)
+                for lv, ivs in ceiling(m.sid[i], cp, smax)]
 
     def best(self, m, b, asks):
         return max((r or 0 for r in self.rater.rate(m.data["party"], b, asks)), default=0)
 
-    def over(self, m, b, q, cp, r, smax=FULL):
-        """could a copy of pile q with this CP or less (IV sum smax or less) rate over r against this boss? A
-        15/15/15 at the 0/0/0's level first (one ask), then ceiling()'s (a few hundred)"""
-        return tops(self.best(m, b, self.loose_asks(m, b, q, cp)), r) and tops(self.best(m, b, self.cap_asks(m, b, q, cp, smax)), r)
+    def loose_ok(self, m, b, q, cp, i, b50=False):
+        """attacker i of pile q as a 15/15/15 at the 0/0/0's level for this CP makes the team (need)"""
+        return tops(self.best(m, b, self.loose_asks(m, b, q, cp, [i])), self.need(m, b, i, b50))
+
+    def over(self, m, b, q, cp, b50=False, smax=FULL):
+        """could a copy of pile q with this CP or less (IV sum smax or less) make this boss's team (b50: Team
+        Potential)? Per attacker against what it needs: a 15/15/15 at the 0/0/0's level first (one ask), then
+        ceiling()'s (a few hundred)"""
+        return any(self.loose_ok(m, b, q, cp, i, b50)
+                   and tops(self.best(m, b, self.cap_asks(m, b, q, cp, smax, [i])), self.need(m, b, i, b50))
+                   for i in self.entries(m, b, q))
 
     def warm_over(self, wants):
-        """[(m, b, q, cp, r, smax)]: everything over() will ask for these, in two lines to rate.mjs"""
-        self.rater.warm([(m.data["party"], b, self.loose_asks(m, b, q, cp)) for m, b, q, cp, r, smax in wants])
-        self.rater.warm([(m.data["party"], b, self.cap_asks(m, b, q, cp, smax)) for m, b, q, cp, r, smax in wants
-                         if tops(self.best(m, b, self.loose_asks(m, b, q, cp)), r)])
+        """[(m, b, q, cp, b50, smax)]: everything over() will ask for these, in two lines to rate.mjs"""
+        self.rater.warm([(m.data["party"], b, self.loose_asks(m, b, q, cp)) for m, b, q, cp, b50, smax in wants])
+        self.rater.warm([(m.data["party"], b, self.cap_asks(m, b, q, cp, smax, [i])) for m, b, q, cp, b50, smax in wants
+                         for i in self.entries(m, b, q) if self.loose_ok(m, b, q, cp, i, b50)])
 
     def option_asks(self, m, b, b50=False):
         """b50: Team Potential, every copy at level TOP (its IVs, not its level)"""
@@ -304,13 +313,24 @@ class Count:
             out.append((r, k, i))
         return out
 
-    def sixth(self, m, b, b50=False):
-        """the team's 6th's rating, 0 while it has fewer than 6. b50: Team Potential's"""
+    def _cut(self, m, b, b50=False):
+        """-> (copies counted, the 6th's rating (0 while fewer than 6), the team's mega's rating (0: none))"""
         k = (id(m), id(b), b50)
         if self._sixth.get(k, (None,))[0] != len(self.copies):
             t = self.team(m, b, b50)
-            self._sixth[k] = (len(self.copies), t[TEAM - 1][0] if len(t) >= TEAM else 0)
-        return self._sixth[k][1]
+            self._sixth[k] = (len(self.copies), t[TEAM - 1][0] if len(t) >= TEAM else 0,
+                              max((r for r, _, i in t if is_mega(m.A[i])), default=0))
+        return self._sixth[k]
+
+    def sixth(self, m, b, b50=False):
+        """the team's 6th's rating, 0 while it has fewer than 6. b50: Team Potential's"""
+        return self._cut(m, b, b50)[1]
+
+    def need(self, m, b, i, b50=False):
+        """the rating attacker i must beat or tie to make the team: the 6th's, and for a mega also the team's mega's
+        (one mega a team: a weak Dragonite out-rates a 6th as Mega Dragonite, but not the team's own Mega Dragonite)"""
+        _, six, mega = self._cut(m, b, b50)
+        return max(six, mega) if is_mega(m.A[i]) else six
 
     def warm_sixths(self, pairs=None):
         """every pair's 6th, Available and Potential, in one line to rate.mjs"""
@@ -326,21 +346,18 @@ class Count:
         less) could still beat or tie: Team Available at that CP, or Team Potential at level TOP (any CP)"""
         pairs = self.listing(q) if pairs is None else pairs
         self.warm_sixths(pairs)
-        self.warm_over([(m, b, q, cp, self.sixth(m, b), smax) for m, b in pairs]
-                       + [(m, b, q, None, self.sixth(m, b, True), smax) for m, b in pairs])
-        return [(m, b) for m, b in pairs if self.over(m, b, q, cp, self.sixth(m, b), smax)
-                or self.over(m, b, q, None, self.sixth(m, b, True), smax)]
+        self.warm_over([(m, b, q, cp, False, smax) for m, b in pairs] + [(m, b, q, None, True, smax) for m, b in pairs])
+        return [(m, b) for m, b in pairs if self.over(m, b, q, cp, False, smax) or self.over(m, b, q, None, True, smax)]
 
     def could_help(self, q, fits_):
         """the best of these fits could beat or tie some listing boss's 6th: Team Available as they are, Team Potential at TOP"""
         pairs = self.listing(q)
         self.warm_sixths(pairs)
-        groups = [(m, b, b50, [(m.A[i], max(lv, TOP) if b50 else lv, ivs) for i in self.entries(m, b, q)
-                               for s, lv, ivs in fits_ if s == m.sid[i]])
-                  for m, b in pairs for b50 in (False, True)]
-        self.rater.warm([(m.data["party"], b, asks) for m, b, _, asks in groups])
-        return any(asks and tops(max(r or 0 for r in self.rater.rate(m.data["party"], b, asks)), self.sixth(m, b, b50))
-                   for m, b, b50, asks in groups)
+        groups = [(m, b, b50, i, [(m.A[i], max(lv, TOP) if b50 else lv, ivs) for s, lv, ivs in fits_ if s == m.sid[i]])
+                  for m, b in pairs for b50 in (False, True) for i in self.entries(m, b, q)]
+        self.rater.warm([(m.data["party"], b, asks) for m, b, _, _, asks in groups])
+        return any(asks and tops(max(r or 0 for r in self.rater.rate(m.data["party"], b, asks)), self.need(m, b, i, b50))
+                   for m, b, b50, i, asks in groups)
 
     def bars(self):
         """pile -> the lowest CP a copy of it could make some team at today (None: none could). Two answers, the higher
@@ -353,7 +370,7 @@ class Count:
                for q, p in self.piles.items()}
         lst = {q: self.listing(q) for q in self.piles}
         loose = lambda qcs: self.rater.warm([(m.data["party"], b, self.loose_asks(m, b, q, cp)) for q, cp in qcs for m, b in lst[q]])
-        hit = lambda q, cp: any(tops(self.best(m, b, self.loose_asks(m, b, q, cp)), self.sixth(m, b)) for m, b in lst[q])
+        hit = lambda q, cp: any(self.loose_ok(m, b, q, cp, i) for m, b in lst[q] for i in self.entries(m, b, q))
         loose([(q, cps[q][-1]) for q in self.piles if cps[q]])
         span = {q: [0, len(cps[q]) - 1] for q in self.piles if cps[q] and hit(q, cps[q][-1])}
         while any(lo < hi for lo, hi in span.values()):
@@ -375,8 +392,8 @@ class Count:
         time together, one line to rate.mjs a step"""
         self.warm_sixths()
         lst = {q: self.listing(q) for q in self.piles}
-        wants = lambda qss: [(m, b, q, None, self.sixth(m, b, True), smax) for q, smax in qss for m, b in lst[q]]
-        hit = lambda q, smax: any(self.over(m, b, q, None, self.sixth(m, b, True), smax) for m, b in lst[q])
+        wants = lambda qss: [(m, b, q, None, True, smax) for q, smax in qss for m, b in lst[q]]
+        hit = lambda q, smax: any(self.over(m, b, q, None, True, smax) for m, b in lst[q])
         self.warm_over(wants([(q, FULL) for q in self.piles]))
         span = {q: [0, FULL] for q in self.piles if hit(q, FULL)}
         while any(lo < hi for lo, hi in span.values()):

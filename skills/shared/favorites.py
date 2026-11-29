@@ -62,6 +62,7 @@ def header(texts):
 
 def view(want):
     """the open panel on its Favorite or Recent page, keyboard down. -> texts, bounds"""
+    reopened = 0
     for _ in range(8):
         time.sleep(0.6)
         texts, bounds = read()
@@ -80,6 +81,14 @@ def view(want):
             return texts, bounds
         if h:
             search.click(*SEE, bounds)
+            continue
+        # the plain list: the panel closed by itself (CyrillJan 2026-11-28, right after a save that filled the 12th
+        # slot, the list and its 8411/8425 count showed instead). Its search bar opens it again
+        if reopened < 2 and ui.tab(texts, "TAGS") and ui.tab(texts, "EGGS"):
+            reopened += 1
+            log(f"  the search panel closed: opening it again for its {want} page")
+            base.tap("search")
+            time.sleep(1.0)
             continue
         break
     keep_capture("view")

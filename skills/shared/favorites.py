@@ -227,7 +227,12 @@ def check(name, q, safe, n):
     got = run_saved(name)
     if got != n:
         raise Stop(f"{name} finds {got}, the typed search {n}")
-    box = ui.search_box(ui.ocr(ui.android.sharp()))
+    # the plain shot first, then the sharp one, until one finds the bar (CyrillJan 2026-11-28: the sharp shot alone
+    # missed a bar the plain one read, '13-14,16-17,...' with no magnifier in front)
+    shots = iter([lambda: ui.capture()[0], ui.android.sharp] * 3)
+    box = base.settle(lambda: ui.search_box(ui.ocr(next(shots)())), lambda b: b is not None, timeout=None, tries=6, gap=0.3)
+    if not box:
+        keep_capture("bar")
     start = re.sub(r"\D", "", ui.search_text(box) if box else "")[:8]
     if not start or not re.sub(r"\D", "", q).startswith(start):
         raise Stop(f"{name}'s bar doesn't start with the list: {ui.search_text(box) if box else None!r}")

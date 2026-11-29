@@ -1240,27 +1240,39 @@ def star_now():
 
 
 def set_star(on):
-    """favorite (on) or not. The star toggles, so it's only tapped when it's the other way"""
-    filled, spot, bounds = star_now()
-    if filled is None:
-        raise Skip("can't find the favorite star")
-    if filled is not on:
-        def read():
-            _, texts, path, _ = wait_for("detail")
-            still_opened("after the star", ui.detail_info(texts))
-            f = ui.star_filled(path, texts)
-            if f is None and ui.ANDROID:
-                path = ui.android.sharp()
-                f = ui.star_filled(path, ui.ocr(path))
-            return f
+    """favorite (on) or not. The star toggles, so it's only tapped when it's the other way. A tap the game drops
+    (the Pixel, 2026-11-28: 2 of ~200 in raidteam keep, each ~0.5 s after the page opened) gets one more, after the
+    star is read again"""
+    def read():
+        _, texts, path, _ = wait_for("detail")
+        still_opened("after the star", ui.detail_info(texts))
+        f = ui.star_filled(path, texts)
+        if f is None and ui.ANDROID:
+            path = ui.android.sharp()
+            f = ui.star_filled(path, ui.ocr(path))
+        return f
+    for attempt in range(2):
+        if attempt:  # after a tap: a lost screen now stops the run
+            with changing("reading the star again"):
+                filled, spot, bounds = star_now()
+        else:
+            filled, spot, bounds = star_now()
+        if filled is None:
+            raise (Stop if attempt else Skip)("can't find the favorite star")
+        if filled is on:
+            break
+        if attempt:
+            log("  the star tap didn't take: one more")
         with changing("tapping the star"):
             if spot:
                 search.click(*spot, bounds)  # tap() would read the CP again, and a 2nd read can miss it
             else:
                 tap("star")
-            if settle(read, lambda f: f is on, timeout=8 if ui.ANDROID else 3) is not on:  # a sharp() look takes ~2s
-                keep_capture("star")
-                raise Stop(f"tapped the star but it still looks {'empty' if on else 'filled'}")
+            if settle(read, lambda f: f is on, timeout=8 if ui.ANDROID else 3) is on:  # a sharp() look takes ~2s
+                break
+    else:
+        keep_capture("star")
+        raise Stop(f"tapped the star twice but it still looks {'empty' if on else 'filled'}")
     pokedb.learn(OPENED.get("who"), star=on)
 
 

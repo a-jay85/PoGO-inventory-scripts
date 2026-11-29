@@ -12,7 +12,11 @@
 - Taps TIME DEFENDING on the badge to go into the gym. A badge with no TIME DEFENDING: none of yours left in a gym,
   so the run ends. A gym with a raid on is skipped: the tap shows a message ('Raid in progress! ...') for a few
   seconds, which it reads for while it waits for the gym view, and the next run is 45 min away (a raid's length).
-- Taps each Pokémon in the gym view, right-most first, lower if nothing new opens (a back-row one shows only a bit).
+- Opens one Pokémon with a tap in the gym view, feeds it, then flicks left from the shield at the top middle of its
+  page to the next one, and on, until the first comes back: the pages go round, so that counts the gym exactly
+  (backlog #14). Only a quick flick moves (120 ms, let go while moving); a slow drag never did.
+- If no flick moves (3 tries) or the page goes away, it goes back to the gym view and taps for the rest: each
+  Pokémon, right-most first, lower if nothing new opens (a back-row one shows only a bit).
   On its page it picks a berry from the berry menu (FEEDABLE: Razz, Nanab, Pinap, each down to a floor; never Golden
   Razz or Silver Pinap), taps the floating berry about every 2.5 s until it stays gone for 2 s (full for now: the
   game takes 10 per Pokémon per 30 min; a picture is kept), then the round X back to the gym view. No berry to spare: the run ends. It looks again right before each
@@ -20,8 +24,8 @@
   stops (a picture is kept) and that one gets its turn later.
 - The CP labels undercount a gym (one in the back row may have none), so after the taps, while fewer than 6 are seen,
   it taps around each heart (or label) for the rest: just under it, to its sides, on it. A hidden one often shows only
-  its face between two in front. A spot that already opened one is skipped. Swipes between pages never moved to
-  another Pokémon on their own and once left the page (backlog #14).
+  its face between two in front. A spot that already opened one is skipped. Swipes on the Pokémon's body never moved
+  to another one and once left the page (backlog #14).
 - Back to the badge list, sorted again, the next badge. It ends after N berries (--limit, default 100) or when no
   gym is left.
 
@@ -73,6 +77,13 @@ BODY_SPOTS = ((0, 0.015), (0.03, 0.02), (-0.03, 0.02), (0, 0.0), (0.05, 0.045), 
 # heart: the drops of HEART_DROPS hit Blissey's head (Oracle Park, iPhone, 2026-11-23)
 LABEL_TO_HEART = 0.04  # a CP label's centre to its heart's bottom, about (Oracle Park, iPhone, 2026-11-23)
 BODY_TAPS = 12  # taps at BODY_SPOTS per gym at most. Each is about 3 s
+# a quick flick from the shield at the top middle of a gym Pokémon's page goes to the next one, and round: 20 of 20
+# moved. A slow drag (450 ms) moved 0 of 14, one that stops before it lets go 2 of 18 (iPhone, Mission Creek
+# Park, 2026-11-28, backlog #14)
+SHIELD = (0.5, 0.13)
+FLICK_TO = 0.12  # x the flick goes to (left: the next one)
+FLICK_MS, FLICK_HOLD = 120, 30
+FLICK_TRIES = 3  # flicks that stay on the same page before the taps take over
 GYM_SIZE = 6  # the most a gym holds. The CP labels can't count them: 4 labels, 5+ Pokémon on 2026-11-06
 BERRY_SHARE = 0.03  # a floating Razz fills 7-22 % of BERRY_BOX with warm or green pixels and 24-32 % with magenta;
 # no berry is 0 % of each (both phones, 2026-11-08). The Pixel's berry is darker: a test for bright colour missed it
@@ -700,9 +711,12 @@ def badge_over(texts):
 
 def same_chars(a, b):
     """the same letters and digits in another order: OCR read the nickname '84 H' as 'H ₺8' for 8 s, and its feeding
-    stopped (2026-11-23)"""
+    stopped (2026-11-23). One letter more or less, none swapped: 'like' at 0.75 called Tyrantrum Tyranitar, and the
+    flicks fed one and never counted the other (Mission Creek Park, 2026-11-28)"""
     a, b = ("".join(sorted(re.sub(r"[^A-Z0-9]", "", x))) for x in (a, b))
-    return bool(a) and like(a, b, 0.75)
+    if not a or not b or abs(len(a) - len(b)) > 1:
+        return False
+    return sum(m.size for m in SequenceMatcher(None, a, b).get_matching_blocks()) >= min(len(a), len(b))
 
 
 def steady_look(me):
@@ -852,6 +866,11 @@ def gym(total, limit):
     if by_heart:
         labels = sorted(pinks, key=lambda c: -c[0])
     seen, fed, todo = set(), 0, labels
+    fed, whole = flick_round(labels, drops, bounds, seen, total, limit)
+    if whole or len(seen) >= size or total + fed >= limit or out_of_berries:
+        return fed
+    log(f"  {len(seen)} reached by flicks: tapping in the gym view for the rest")
+    _, _, _, bounds = look()
     # right-most first. A label whose first tap opened nothing new may have opened the one in front of it (not seen
     # yet then): a 2nd pass over those, with the front ones seen, reaches the one behind
     for _ in range(2):
@@ -880,6 +899,56 @@ def gym(total, limit):
                      seen, size, bounds, total + fed, limit)
     log(f"  {len(seen) - used} more around them, {len(seen)} in all: " + ", ".join(k[0] for k in seen))
     return fed
+
+
+def flick_next(me):
+    """on me's page: flick left from the shield to the next Pokémon's page -> True once another name shows. False:
+    FLICK_TRIES flicks and still me, or the page went away"""
+    for _ in range(FLICK_TRIES):
+        screen, _, _, bounds = steady_look(me)  # the stardust over the name goes first: it reads as a move
+        if screen != "feed":
+            return False
+        base.drag(*SHIELD, FLICK_TO, SHIELD[1], bounds, ms=FLICK_MS, hold=FLICK_HOLD, fling=True, settle=1.0)
+        for _ in range(2):  # a page still sliding in can read as me: look once more before the next flick
+            got = wait_feed(3)
+            if got is None:
+                return False
+            if moved(got[0], got[1], me):
+                return True
+            time.sleep(0.7)
+        log(f"    a flick from the shield stayed on {me[0]}")
+    return False
+
+
+def flick_round(labels, drops, bounds, seen, total, limit):
+    """in the gym view: open one Pokémon by a tap, feed it, then flick from the shield to each next one and feed it,
+    until the first comes back (the pages go round), then the X -> (berries fed, True when the round closed: every
+    one seen). False: no tap opened one, or a flick stopped moving; the taps in the gym view do the rest"""
+    for cx, cy in labels:
+        if open_at(cx, cy, bounds, seen, drops) is not None:
+            break
+    else:
+        return 0, False
+    fed, first, whole = 0, None, False
+    for _ in range(GYM_SIZE * 2):
+        me = who(look()[1])
+        if first is None:
+            first = me
+        elif me == first:
+            whole = True
+            break
+        if total + fed >= limit or out_of_berries:
+            break
+        fed += feed_here(seen, total + fed, limit)
+        me = who(steady_look(me)[1])  # a tap with no berry can jump to another page: flick on from there
+        if not flick_next(me):
+            break
+    log(f"  {len(seen)} by flicks: " + ", ".join(k[0] for k in seen) + ("" if whole else " (the round didn't close)"))
+    if look()[0] == "feed":
+        base.tap_x(look()[3], fuzz=0.006)
+    base.wait_for("gymview", look=look, timeout=8)
+    time.sleep(0.8)
+    return fed, whole
 
 
 def body_scan(points, drop, seen, size, bounds, total, limit):

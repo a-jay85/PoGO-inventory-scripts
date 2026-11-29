@@ -1301,6 +1301,8 @@ Feed berries to the Pokémon in the gyms you're defending, from the gym badge li
 - `feed_here(seen, total, limit)`: on a gym Pokémon's page: feed it if it's new -> berries fed
 - `open_at(cx, cy, bounds, seen, drops=TAP_DROPS, fuzz=None)`: in the gym view: tap a Pokémon at `drops` under its CP label (or heart) until one not seen yet opens -> the drop that opened it, on its page
 - `gym(total, limit)`: in a gym's view: feed every Pokémon in it -> berries fed here
+- `flick_next(me)`: on me's page: flick left from the shield to the next Pokémon's page -> True once another name shows
+- `flick_round(labels, drops, bounds, seen, total, limit)`: in the gym view: open one Pokémon by a tap, feed it, then flick from the shield to each next one and feed it, until the first comes back (the pages go round), then the X …
 - `body_scan(points, drop, seen, size, bounds, total, limit)`: in the gym view: tap BODY_SPOTS around each point (a heart's bottom, or a label with `drop` down to where its heart ends), missed ones first, until `size` are seen, …
 - `script(limit)`
 - `main()`

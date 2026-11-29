@@ -21,6 +21,7 @@ Before writing a helper, grep `skills/MAP.md` (every function, its arguments and
 - `skills/shared/evolve.py`: Evolving the Pokémon whose detail page is open: read the EVOLVE row, tap it, read YES, tap it, wait out the animation
 - `skills/shared/evosize.py`: A Pokémon's height and weight after it evolves, and whether that sets a sure Pokédex size record
 - `skills/shared/fallen.py`: Fallen out: older Pokémon that newer, better ones push out of the top
+- `skills/shared/favorites.py`: A saved search (a favorite) put on the phone under a name, or replaced by a new one: Android only for now
 - `skills/shared/gamedata.py`: The game data every script reads: PokeMiners' game master (what the game itself ships), its English names, and PvPoke's league rankings (the meta list)
 - `skills/shared/home.py`: Start from anywhere: every script calls start() first, so the phone can be on any screen, or Pokémon GO not open
 - `skills/shared/jsonfile.py`: JSON files other runs read back (a day's count, a resume point, a skip list)
@@ -53,6 +54,7 @@ Before writing a helper, grep `skills/MAP.md` (every function, its arguments and
 - `skills/cleanup/sizes.py`: An XXL Pokémon, traded or not, is kept: favorite on, its trade, Transfer and IVC tags off (it has value in showcases, the user 2026-11-04)
 - `skills/cleanup/specieswise.py`: Re-judge HashTagAJay's #GIV, #Transfer or #Reroll pile by species alone, with no Pokémon opened (the user, 2026-11-16; #Reroll 2026-11-22, after its raid Rerolls began …
 - `skills/cleanup/tradeable.py`: Tag CyrillJan's Tradeable saved search by what a trade to HashTagAJay is worth, and power them up for Candy XL.
+- `skills/cleanup/transfersearch.py`: Each account's saved search Transfer: the Pokémon in its pile (HashTagAJay's Leftovers, CyrillJan's Tradeable), never tagged, that ../shared/verdict.py would give …
 
 ## skills/dex
 - `skills/dex/dex.py`: /dex: read one Pokédex page and print a storage search of the Pokémon missing from it, for another account to paste

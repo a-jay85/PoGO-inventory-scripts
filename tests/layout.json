@@ -379,6 +379,27 @@
    "skills/pvpc/runs/<time>/team100.json"
   ]
  },
+ "skills/cleanup/transfersearch.py": {
+  "copies": {},
+  "names": [
+   "GIVER_SAFE",
+   "HERE",
+   "MAX_LEN",
+   "NAME",
+   "Stop",
+   "TAKER_SAFE",
+   "cmd_plan",
+   "cyrill_part",
+   "defaultdict",
+   "hashtag_part",
+   "log",
+   "query",
+   "script"
+  ],
+  "runs": [
+   "skills/cleanup/runs"
+  ]
+ },
  "skills/dex/dex.py": {
   "copies": {},
   "names": [
@@ -478,37 +499,15 @@
  "skills/dex/luckydex.py": {
   "copies": {},
   "names": [
-   "BUTTON_UP",
    "HERE",
-   "HOLD_MS",
-   "MAX_FAVORITES",
    "NAME",
    "OWNER",
-   "RECENT_X",
    "SAFE",
-   "SEE",
    "SOURCE",
    "Stop",
-   "TOO_MANY",
-   "bar_ends",
-   "check",
-   "guard",
-   "handle",
-   "header",
-   "hold",
-   "keep_capture",
-   "keyed",
    "log",
    "main",
-   "manage",
-   "read",
-   "remove",
-   "rename",
-   "run_saved",
-   "save_recent",
-   "script",
-   "unnamed",
-   "view"
+   "script"
   ],
   "runs": [
    "skills/dex/runs"
@@ -1951,6 +1950,37 @@
    "log",
    "searches",
    "summary"
+  ],
+  "runs": []
+ },
+ "skills/shared/favorites.py": {
+  "copies": {},
+  "names": [
+   "BUTTON_UP",
+   "HOLD_MS",
+   "MAX_FAVORITES",
+   "RECENT_X",
+   "SEE",
+   "Stop",
+   "TOO_MANY",
+   "bar_ends",
+   "check",
+   "guard",
+   "handle",
+   "header",
+   "hold",
+   "keep_capture",
+   "keyed",
+   "log",
+   "manage",
+   "put",
+   "read",
+   "remove",
+   "rename",
+   "run_saved",
+   "save_recent",
+   "unnamed",
+   "view"
   ],
   "runs": []
  },

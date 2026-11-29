@@ -585,50 +585,30 @@ def ends_query(t, q):
     return not want or ends_like(t, want) or ends_like(t[:-1], want)
 
 
-PROBE = os.environ.get("POGO_GIFT_PROBE") == "1"  # TEMP: log each search wait's real time, for tuning
-
-
-def keyboard_shown():
-    """the keyboard is up: on Android the phone says so (no picture taken), on the iPhone its 123 key reads"""
-    if ui.ANDROID:
-        import home
-        return home.keyboard_up()
-    look()
-    return any(t[1] > 0.8 and ui.norm(t[4]).lstrip("?") == "123" for t in texts)
-
-
-def box_tapped(why):
-    """after a tap on the search box: wait for the keyboard, then type"""
-    t0 = time.time()
-    up = base.settle(keyboard_shown, bool, 2.0)
-    if PROBE:
-        log(f"  PROBE {why}: keyboard {'up' if up else 'NOT seen'} after {time.time() - t0:.2f}s")
-    if not up:
-        time.sleep(1.2)  # (no keyboard read: the old fixed rest)
+def box_tapped():
+    """after a tap on the search box: on the Pixel, type once the keyboard is up (0.2-0.5 s, 2026-11-29; the old
+    fixed rest was 1.2 s). The iPhone keeps the fixed rest: nothing reads its keyboard yet"""
+    import home
+    if not (ui.ANDROID and base.settle(home.keyboard_up, bool, 2.0)):
+        time.sleep(1.2)
 
 
 def commit_search():
     """the search is typed: commit it -> its result count, or None when none shows"""
-    t0 = time.time()
+    import home
     ok = None
-    if ui.ANDROID:
+    if ui.ANDROID:  # (the input strip's OK shows 0.6-0.8 s after the last key, 2026-11-29)
         ok = base.settle(lambda: (look(), find(lambda t: ui.norm(t[4]) == "OK" and t[0] > 0.75
                                               and 0.5 < t[1] < 0.65))[1], bool, 1.0)
     else:
         time.sleep(0.5)
-    if PROBE:
-        log(f"  PROBE before Return: {time.time() - t0:.2f}s, OK {'read' if ok else 'not read'}")
     if ok:
         tap_text(ok[0])  # Android: the input strip's OK commits (Back would throw the text away)
     else:
         base.key("return")
-    t0 = time.time()
-    down = base.settle(lambda: not keyboard_shown(), bool, 2.0)
-    if PROBE:
-        log(f"  PROBE after Return: keyboard {'down' if down else 'STILL UP'} after {time.time() - t0:.2f}s")
-        for _ in range(6):
-            log(f"  PROBE   +{time.time() - t0:.2f}s count {count() if look() == 'friends' else look()!r}")
-    if not down:
+    # (Pixel: the keyboard is down 0.45-0.5 s after OK, and the count read then was already the new one, in full
+    # searches and zone swaps alike, 2026-11-29. The old fixed rest was 0.8 s)
+    if not (ui.ANDROID and base.settle(lambda: not home.keyboard_up(), bool, 2.0)):
         time.sleep(0.8)  # (then the result count is polled)
     n = base.settle(lambda: count() if look() == "friends" else None, lambda n: n is not None, 6)  # (8 looks 0.5 s apart)
     if n is None and ui.gift_banner(texts):  # a friend's banner over the '(N)': wait it out, then read again
@@ -686,7 +666,7 @@ def search(*parts):
             tap_text(s, dy=-0.035)
         else:
             tap(0.45, 0.22)  # an empty box ("Trainer Nickname")
-        box_tapped("search")
+        box_tapped()
         typed = q
         base.type_text(q)
         n = commit_search()
@@ -721,7 +701,7 @@ def rerun_search(n):
     log(f"the search shows ({n}) and no rows: an A and a delete to run it again")
     box = search_line()
     tap_text(box) if box else tap(0.45, 0.22)
-    box_tapped("rerun")
+    box_tapped()
     nudged = nudge_bar(typed)
     n = commit_search()
     return n if nudged and whole(search_line(), typed) else None
@@ -741,7 +721,7 @@ def swap_zone(base_q, old, new):
     if not box or ui.norm(box[4]) == "TRAINER NICKNAME":
         return None
     tap_text(box)  # the cursor lands at the end (as for the ghost-rows space in search())
-    box_tapped("swap")
+    box_tapped()
     for _ in tail:
         base.key("delete")
     if new:

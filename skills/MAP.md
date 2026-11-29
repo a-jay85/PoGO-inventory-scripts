@@ -577,6 +577,7 @@ The raid team rule (the user, 2026-11-17): a Pokémon on its holder's own team o
 - `newest(who)`: -> (teams dict, days since its count) for this account, or (None, None): the newest whole count (no --limit), however old
 - `path_of(who)`: the teams.json newest(who) read, or None
 - `close(a, b, by)`
+- `outclassed(sid, cp, iv_sum, copies)`: some counted copy of the same species (shadow or not) on no team is at least as good as any copy with this CP and IV sum could be: as high a level or higher (this one's …
 - `on_team(who, sids, shadow, cp, hp, kg=None, m=None, t=None, iv_sum=None)`: -> the bosses whose team it's on (a list: [] = on none), or None: not sure
 
 ## skills/shared/rules.py
@@ -1591,15 +1592,17 @@ Unattended /pvpc: works through the PvpC-tagged list in iPhone Mirroring with no
 - `class Count`: the counting state for one account: the two pulls' bosses, the piles, the copies opened so far
   - `pile(self, m, i)`
   - `entries(self, m, b, q)`: the attackers of this pile on this boss's list
-  - `loose_asks(self, m, b, q, cp)`
-  - `cap_asks(self, m, b, q, cp, smax=FULL)`
+  - `loose_asks(self, m, b, q, cp, ents=None)`: ents: these attackers of the pile only (None: all of them)
+  - `cap_asks(self, m, b, q, cp, smax=FULL, ents=None)`
   - `best(self, m, b, asks)`
-  - `over(self, m, b, q, cp, r, smax=FULL)`: could a copy of pile q with this CP or less (IV sum smax or less) rate over r against this boss? A 15/15/15 at the 0/0/0's level first (one ask), then ceiling()'s (a few …
-  - `warm_over(self, wants)`: [(m, b, q, cp, r, smax)]: everything over() will ask for these, in two lines to rate.mjs
+  - `loose_ok(self, m, b, q, cp, i, b50=False)`: attacker i of pile q as a 15/15/15 at the 0/0/0's level for this CP makes the team (need)
+  - `over(self, m, b, q, cp, b50=False, smax=FULL)`: could a copy of pile q with this CP or less (IV sum smax or less) make this boss's team (b50: Team Potential)? Per attacker against what it needs: a 15/15/15 at the …
+  - `warm_over(self, wants)`: [(m, b, q, cp, b50, smax)]: everything over() will ask for these, in two lines to rate.mjs
   - `option_asks(self, m, b, b50=False)`: b50: Team Potential, every copy at level TOP (its IVs, not its level)
   - `options(self, m, b, b50=False)`: [(rating, copy index, attacker index)] for every opened copy that fits an attacker on this list
   - `team(self, m, b, b50=False)`: -> [(rating, copy index, attacker index)]: the 6, best first, and every copy tied with the 6th (ties stay, the user 2026-11-19)
   - `sixth(self, m, b, b50=False)`: the team's 6th's rating, 0 while it has fewer than 6
+  - `need(self, m, b, i, b50=False)`: the rating attacker i must beat or tie to make the team: the 6th's, and for a mega also the team's mega's (one mega a team: a weak Dragonite out-rates a 6th as Mega …
   - `warm_sixths(self, pairs=None)`: every pair's 6th, Available and Potential, in one line to rate.mjs
   - `listing(self, q)`
   - `beats(self, q, cp, pairs=None, smax=FULL)`: the pairs (of these, else all listing q) whose 6th a copy of pile q with this CP (and an IV sum of smax or less) could still beat or tie: Team Available at that CP, or …

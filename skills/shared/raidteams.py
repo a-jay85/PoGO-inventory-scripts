@@ -8,7 +8,8 @@ and HP. One the count doesn't have, at or over its pile's bar (the lowest CP tha
 or powered up after the count: not sure. Under the bar it can still make a Team Potential if its IV sum is at or over the
 pile's bars50 (the lowest IV sum that could make some Team Potential): not sure, and its IV sum unknown is not sure too.
 Under both it can't make a team. Nor can one whose stars the count's
-search left out (stars: its IV sum that low, its CP that low or lower).
+search left out (stars: its IV sum that low, its CP that low or lower). Nor can one a counted copy on no team outclasses
+(outclassed: as high a level and every IV as high, whatever this one's IVs are).
 """
 import glob, os, time
 
@@ -53,6 +54,21 @@ def close(a, b, by):
     return a is not None and b is not None and abs(a - b) <= by
 
 
+def outclassed(sid, cp, iv_sum, copies):
+    """some counted copy of the same species (shadow or not) on no team is at least as good as any copy with this CP and
+    IV sum could be: as high a level or higher (this one's highest: its 0/0/0 level at this CP) and every IV at least
+    min(15, iv_sum), whichever of its IV sets is the true one. A rating only grows with level and IVs, and moves don't
+    count (DialgaDex's best moves for every copy), so this one is on no team either. A 29% Dragonite CP2476 under a
+    96% CP3813 one that is on none (2026-11-28)"""
+    import pvp
+    if sid not in pvp.SPECIES:
+        return False
+    b, low = pvp.SPECIES[sid]["baseStats"], min(15, iv_sum)
+    top = max((lv for lv in pvp.LEVELS if pvp.cp(b, (0, 0, 0), lv) <= cp), default=pvp.LEVELS[0])
+    return any(c["species"] == [sid] and c["on"] == [] and c.get("levels") and c.get("ivs")
+               and min(c["levels"]) >= top and all(min(v) >= low for v in c["ivs"]) for c in copies)
+
+
 def on_team(who, sids, shadow, cp, hp, kg=None, m=None, t=None, iv_sum=None):
     """-> the bosses whose team it's on (a list: [] = on none), or None: not sure. () when there's no count to ask.
     t: the teams dict (default the account's newest). iv_sum: its IV sum, if known: the count's search may have left
@@ -83,6 +99,8 @@ def on_team(who, sids, shadow, cp, hp, kg=None, m=None, t=None, iv_sum=None):
         return None
     if iv_sum is not None and any(iv_sum <= smax and (top is None or cp <= top)
                                   for smax, top in t.get("stars", {}).get(key, [])):
+        return []
+    if iv_sum is not None and outclassed(sid, cp, iv_sum, mine):
         return []
     if bar is not None and cp >= bar:  # could make a Team Available
         return None

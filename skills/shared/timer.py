@@ -31,7 +31,7 @@ a launchd job runs `timer.py tick` every minute, and tick runs a script whose ti
   till a CyrillJan run connects again. Any other stop (no ball, didn't connect) turns it off, like every stop.
 - hatch waits while the Pixel is charging (any power: the Mac's cable or a wall charger): eggs don't move on a
   charger (the user, 2026-11-22). It stays due and runs the first minute the Pixel is off power. The other jobs
-  still run in the meantime.
+  still run in the meantime. Plugged in between the check and the run: hatch.py stops on it, and the timer stays on.
 - An account switch (account.py) turns hatch and goplus off first: their times were the old account's. Its egg
   check then sets hatch for the new one, and a switch to CyrillJan (GOPLUS_FOR) sets goplus for the next minute.
 
@@ -60,7 +60,8 @@ IN_USE = re.compile(r"you're using the iPhone")  # a stop that means: you have t
 IN_USE_WAIT = 5  # minutes till an iPhone run that found you using it tries again
 TOUCHED = 3  # minutes since the last touch on the Pixel that count as you using it
 TOUCHED_UNLOCKED = 10  # the same, while it's unlocked (a page you read without touching)
-BUSY = re.compile(r"is using the (Pixel|iPhone): run this after it ends")  # a stop that only means: try again later
+CHARGING = "the Pixel is charging"  # hatch.py's stop on power (it starts no run on a charger either)
+BUSY = re.compile(rf"is using the (Pixel|iPhone): run this after it ends|{CHARGING}")  # a stop that only means: try again later
 LOG = os.path.join(CONF, "timer.log")
 LABEL = "pogo.timer"
 PLIST = os.path.expanduser(f"~/Library/LaunchAgents/{LABEL}.plist")
@@ -238,7 +239,7 @@ def tick():
     ready = sorted((t, n) for n, t in due().items() if n in JOBS and t <= now)
     if any(n in CHARGING_WAITS for _, n in ready) and pixel_charging():
         missed("android", False)  # (adb answered: an old away count would turn every Pixel timer off at the next blip)
-        skip(f"the Pixel is charging: {', '.join(n for _, n in ready if n in CHARGING_WAITS)} waits")
+        skip(f"{CHARGING}: {', '.join(n for _, n in ready if n in CHARGING_WAITS)} waits")
         ready = [r for r in ready if r[1] not in CHARGING_WAITS]  # (left in, it would hold every other job up)
     waits = []
     for _, name in ready:  # a job that can't run doesn't hold up one on the other phone (the user, 2026-11-23:

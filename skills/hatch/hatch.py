@@ -17,6 +17,8 @@ saved (~/.config/pogo/hatch_mode), so the timer's runs and account.py's egg chec
    7 min a km left, 8 min at least).
 4. Its X back to the map. The game stays open; the phone is locked.
 
+A Pixel on power (the Mac's cable or a wall charger) stops it before the first tap: eggs don't move on a charger
+(the user, 2026-11-28). Over the Mac's cable that's always, so a hand run needs the Pixel unplugged, on Wi-Fi adb.
 The timer is skills/shared/timer.py. Log in runs/<time>-android/log.txt.
 """
 import os, sys, time
@@ -26,7 +28,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "shared"))
 import ui
 import base
 from base import Stop, log, keep_capture
-import home, session, popups, eggs
+import home, session, popups, eggs, timer
 from eggs import oh, eggs_tab, look
 
 WAIT_HATCH = 25  # seconds on the map with no "Oh?" before it opens the eggs itself (the "Oh?" came 8 s after the map)
@@ -93,9 +95,12 @@ def through_hatches():
 
 def script():
     t0 = time.time()
-    session.ready()
     if not ui.ANDROID:
         raise Stop("hatch runs on the Pixel only: POGO_PHONE=android")
+    ui.android.pick()  # (the link first: with USB and Wi-Fi both up, a plain adb reads nothing)
+    if timer.pixel_charging():  # before any tap: session.ready() unlocks the phone
+        raise Stop(f"{timer.CHARGING}: eggs don't move on a charger. Unplug it, then run hatch again")
+    session.ready()
     log(f"mode: the {eggs.mode()} free egg goes in")
     open_fresh()
     where, hatched = through_hatches()

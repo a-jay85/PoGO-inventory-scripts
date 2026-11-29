@@ -999,13 +999,13 @@ Re-judge HashTagAJay's #GIV, #Transfer or #Reroll pile by species alone, with no
 - `count_term(name, lo, hi)`
 - `runs(cells)`: [((lo, hi), tag)] in order -> the same with neighbours of one tag joined
 - `cyrill_tag(sid, t, open_facts, counts, vd, today)`: -> the one tag every value of the open facts gives a plain 0-2* untraded one of this species, or None
-- `cyrill_groups(pile, dexes)`: CyrillJan's pile, for these dex numbers -> [(tag, search part)] in the order to tag them, and [(sid, why)] left for the walk (leftovers.py again)
+- `cyrill_groups(pile, dexes, dmax=False)`: CyrillJan's pile, for these dex numbers -> [(tag, search part)] in the order to tag them, and [(sid, why)] left for the walk (leftovers.py again)
 - `query(pile, part, who=WHO)`
-- `plan_of(pile, who, dexes)`: -> ([(tag, search part)] in the order to tag them, [(sid, why) not sure], {tag: n species} or None)
-- `cmd_plan(pile, who, dexes)`
-- `cmd_tag(pile, who, dexes)`
+- `plan_of(pile, who, dexes, dmax=False)`: -> ([(tag, search part)] in the order to tag them, [(sid, why) not sure], {tag: n species} or None)
+- `cmd_plan(pile, who, dexes, dmax=False)`
+- `cmd_tag(pile, who, dexes, dmax=False)`
 - `step_probe(pile, who, savedsearch)`: CyrillJan's piles: -> empty(search part), True when the part's step (GIVER_STEPS) has nothing in the pile at all
-- `args(a)`: -> (plan?, pile, who, dexes or None) from [plan] PILE [--as CyrillJan] [--and DEXES], or None
+- `args(a)`: -> (plan?, pile, who, dexes or None, dmax?) from [plan] PILE [--as CyrillJan] [--and DEXES] [--dynamax], or None
 
 ## skills/cleanup/tradeable.py
 Tag CyrillJan's Tradeable saved search by what a trade to HashTagAJay is worth, and power them up for Candy XL.

@@ -14,7 +14,8 @@
   seconds, which it reads for while it waits for the gym view, and the next run is 45 min away (a raid's length).
 - Opens one Pokémon with a tap in the gym view, feeds it, then flicks left from the shield at the top middle of its
   page to the next one, and on, until the first comes back: the pages go round, so that counts the gym exactly
-  (backlog #14). Only a quick flick moves (120 ms, let go while moving); a slow drag never did.
+  (backlog #14). Only a quick flick moves (120 ms, let go while moving); a slow drag never did. iPhone only for now:
+  the Pixel's shield spot isn't measured.
 - If no flick moves (3 tries) or the page goes away, it goes back to the gym view and taps for the rest: each
   Pokémon, right-most first, lower if nothing new opens (a back-row one shows only a bit).
   On its page it picks a berry from the berry menu (FEEDABLE: Razz, Nanab, Pinap, each down to a floor; never Golden
@@ -305,7 +306,7 @@ def who(texts):
            and not re.fullmatch(r"[\d\W]+", t[4].strip()) and len(t[4].strip()) > 2]
     trainer = " ".join(sorted(mid))
     for k in known:
-        if like(k[0], name, 0.8) or same_chars(k[0].upper(), name.upper()) or same_trainer(k[1], trainer):
+        if like(k[0], name, 0.8) or same_chars(k[0].upper(), name.upper(), strict=True) or same_trainer(k[1], trainer):
             return k
     known.append((name, trainer))
     return name, trainer
@@ -709,11 +710,14 @@ def badge_over(texts):
     return any(like(re.sub(r"[^A-Z]", "", t[4].upper()), "BADGEPROGRESS", 0.8) for t in texts if t[1] < 0.35)
 
 
-def same_chars(a, b):
+def same_chars(a, b, strict=False):
     """the same letters and digits in another order: OCR read the nickname '84 H' as 'H ₺8' for 8 s, and its feeding
-    stopped (2026-11-23). One letter more or less, none swapped: 'like' at 0.75 called Tyrantrum Tyranitar, and the
-    flicks fed one and never counted the other (Mission Creek Park, 2026-11-28)"""
+    stopped (2026-11-23). strict (who(): telling two Pokémon apart): one letter more or less, none swapped. The loose
+    match called Tyrantrum Tyranitar, and the flicks fed one and never counted the other (Mission Creek Park,
+    2026-11-28)"""
     a, b = ("".join(sorted(re.sub(r"[^A-Z0-9]", "", x))) for x in (a, b))
+    if not strict:
+        return bool(a) and like(a, b, 0.75)
     if not a or not b or abs(len(a) - len(b)) > 1:
         return False
     return sum(m.size for m in SequenceMatcher(None, a, b).get_matching_blocks()) >= min(len(a), len(b))
@@ -866,7 +870,8 @@ def gym(total, limit):
     if by_heart:
         labels = sorted(pinks, key=lambda c: -c[0])
     seen, fed, todo = set(), 0, labels
-    fed, whole = flick_round(labels, drops, bounds, seen, total, limit)
+    # the Pixel's shield spot isn't measured yet (backlog #14)
+    fed, whole = (0, False) if ui.ANDROID else flick_round(labels, drops, bounds, seen, total, limit)
     if whole or len(seen) >= size or total + fed >= limit or out_of_berries:
         return fed
     log(f"  {len(seen)} reached by flicks: tapping in the gym view for the rest")
@@ -905,7 +910,9 @@ def flick_next(me):
     """on me's page: flick left from the shield to the next Pokémon's page -> True once another name shows. False:
     FLICK_TRIES flicks and still me, or the page went away"""
     for _ in range(FLICK_TRIES):
-        screen, _, _, bounds = steady_look(me)  # the stardust over the name goes first: it reads as a move
+        steady_look(me)  # the stardust over the name goes first: it reads as a move
+        # the gym's badge floats near the shield while berries land: wait for it to go
+        screen, _, _, bounds = base.settle(look, lambda g: g[0] != "feed" or not badge_over(g[1]), timeout=8, gap=0.5)
         if screen != "feed":
             return False
         base.drag(*SHIELD, FLICK_TO, SHIELD[1], bounds, ms=FLICK_MS, hold=FLICK_HOLD, fling=True, settle=1.0)

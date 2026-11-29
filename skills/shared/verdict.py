@@ -91,9 +91,8 @@ TO = {GIVER: TAKER, TAKER: GIVER}
 OLD_DAYS = int(re.search(r"\d+", rules.OLD_AGE).group())
 LUCKY_YEARS = rules.LUCKY_YEARS
 AGES = {"lucky": (True, True), "old": (False, True), "new": (False, False)}  # Facts.age -> (lucky year, old)
-# GIV (medal), from rules.py's MEDALS: dex -> (size it needs, or None; fits(kg); the kg range that reads right)
-MEDALS = {min(search.dexes_of(q)): (("xxs", "xs") if "xxs,xs" in q else None, fits, rules.MEDAL_KG[name])
-          for name, q, fits in rules.MEDALS}
+# GIV (medal), from rules.py's MEDALS: dex -> (fits(kg), the kg range that reads right). Weight only, any size
+MEDALS = {min(search.dexes_of(q)): (fits, rules.MEDAL_KG[name]) for name, q, fits in rules.MEDALS}
 FUSED = ("KYUREM_BLACK", "KYUREM_WHITE", "NECROZMA_DUSK_MANE", "NECROZMA_DAWN_WINGS")  # trades.py: can't be traded
 TRADE_BY_HAND = {"MELTAN_NORMAL", "MELMETAL_NORMAL"}  # mythical, but trades.py retags them like a legendary
 OWN_TAGS = ("Old", EVO, "GuaranteedLucky")  # untraded with one of these: it stays, only IVC / PvpC comes off
@@ -337,8 +336,8 @@ def usual(f, t, today=None):
         return unsure("size not read")
 
     if to == GIVER:
-        if dexn in MEDALS and (MEDALS[dexn][0] is None or f.size in MEDALS[dexn][0]):
-            _, fits, (lo, hi) = MEDALS[dexn]
+        if dexn in MEDALS:
+            fits, (lo, hi) = MEDALS[dexn]
             if f.kg is None or not lo <= f.kg <= hi:
                 return unsure(f"medal one, weight read {f.kg}")
             if fits(f.kg):

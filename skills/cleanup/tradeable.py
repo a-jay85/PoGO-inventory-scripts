@@ -22,7 +22,7 @@
 The species lists and the order here are also ../shared/verdict.py's: /ivc and /pvpc judge a Pokémon that
 isn't a keeper with them (the door, no Nope). hashtag_species() is the other side, HashTagAJay's pile (leftovers.py),
 judged for any account: Reroll, GIV, GIV (level 26+), GIV (evolved, 10/12 km eggs, Smeargle); regionals not from
-San Francisco (rules.SF_NATIVE) and Spinda by hand (its docstring has the rules). MEDALS (a tiny Rattata, a big Magikarp: GIV for any account's medals) are the
+San Francisco (rules.SF_NATIVE) and Spinda by hand (its docstring has the rules). MEDALS (a light Rattata, a heavy Magikarp, by weight only: GIV for any account's medals) are the
 door's too, on HashTagAJay.
 
 Reroll means HashTagAJay needs it. GIV means CyrillJan needs the trade's candy (the sender gets 2-4 Candy and a

@@ -247,7 +247,7 @@ CASES = {
     "H Old": plain(account=TAKER, caught=OLD),
     "H medal Rattata": plain(account=TAKER, sids=["RATTATA_NORMAL"], size="xs", kg=2.1),
     "H Rattata too heavy": plain(account=TAKER, sids=["RATTATA_NORMAL"], size="xs", kg=3.0),
-    "H Rattata not small": plain(account=TAKER, sids=["RATTATA_NORMAL"], size="", kg=2.1),
+    "H medal Rattata, any size": plain(account=TAKER, sids=["RATTATA_NORMAL"], size="", kg=2.1),
     "H Rattata size not read": plain(account=TAKER, sids=["RATTATA_NORMAL"], size=None, kg=2.1),
     "H Rattata weight misread": plain(account=TAKER, sids=["RATTATA_NORMAL"], size="xxs", kg=21.0),
     "H medal Magikarp": plain(account=TAKER, sids=["MAGIKARP_NORMAL"], kg=14.0),

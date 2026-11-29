@@ -1396,6 +1396,7 @@
    "script",
    "team_of",
    "teams",
+   "types",
    "write_json"
   ],
   "runs": [

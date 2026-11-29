@@ -55,17 +55,29 @@ RUNS = os.path.join(HERE, "runs")  # (maxrank.DMAXTEAM_RUNS reads it)
 LISTS = maxrank.LISTS
 
 
+def types(sid):
+    return tuple(t for t in pvp.SPECIES[sid]["types"] if t != "none")
+
+
 def piles(ranked):
-    """the storage searches -> {query: {"dex", "shadow", "gmax", "sids", "pb": {sid: PokeBattler id}}}, by dex"""
+    """the storage searches -> {query: {"dex", "shadow", "gmax", "sids", "pb": {sid: PokeBattler id}}}, by dex.
+    A pile's sids are its ranked forms' look-alikes: same dex, form terms and types (costumes), so a battle form
+    (Zen Darmanitan) or another form (Hero Zacian, while Crowned is ranked: `dynamax` misses Crowned ones anyway) never
+    fits. Two ranked forms with other types and one search (Urshifu) get a type term each (`892&dark`, `892&water`)"""
+    by = {}
+    for (s, g), pb in ranked.items():
+        by.setdefault((pvp.SPECIES[s]["dex"], dex.form_terms(s, pvp.SPECIES), g), {}).setdefault(types(s), {})[s] = pb
     out = {}
-    for (s, g), pb in sorted(ranked.items(), key=lambda kv: (pvp.SPECIES[kv[0][0]]["dex"], kv[0])):
-        d, terms = pvp.SPECIES[s]["dex"], dex.form_terms(s, pvp.SPECIES)
-        q = f"{d}{terms}&{'gigantamax' if g else 'dynamax&!gigantamax'}"
-        if q not in out:
-            out[q] = {"dex": d, "shadow": False, "gmax": g, "pb": {}, "sids": sorted(
+    for (d, terms, g), forms in sorted(by.items()):
+        for ty, pbs in forms.items():
+            others = {t for o in forms if o != ty for t in o}
+            only = [t for t in ty if t not in others]
+            if others and not only:
+                raise ValueError(f"dex {d}: no type term tells {sorted(pbs)} from the other forms")
+            q = f"{d}{terms}{f'&{only[0]}' if others else ''}&{'gigantamax' if g else 'dynamax&!gigantamax'}"
+            out[q] = {"dex": d, "shadow": False, "gmax": g, "pb": pbs, "sids": sorted(
                 x for x, p in pvp.SPECIES.items() if p["dex"] == d and not pvp.is_shadow(x) and not pvp.is_mega(x)
-                and dex.form_terms(x, pvp.SPECIES) == terms)}
-        out[q]["pb"][s] = pb
+                and dex.form_terms(x, pvp.SPECIES) == terms and types(x) == ty)}
     return out
 
 

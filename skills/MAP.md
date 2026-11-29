@@ -1591,6 +1591,7 @@ Unattended /pvpc: works through the PvpC-tagged list in iPhone Mirroring with no
 ## skills/roster/maxteam.py
 /maxteam: the signed-in account's Dynamax Team Available and Team Potential (the user, 2026-11-28): per type and per PokéChespin list (attack_vs, attack_of, defend_vs: …
 
+- `types(sid)`
 - `piles(ranked)`: the storage searches -> {query: {"dex", "shadow", "gmax", "sids", "pb": {sid: PokeBattler id}}}, by dex
 - `class Count`: what raidteam.cmd_count needs (piles, walk, copies, sorted, limit, beats, could_help, state, load), with no pruning: every tile its tops find counts
   - `beats(self, q, cp, smax=raidteam.FULL)`

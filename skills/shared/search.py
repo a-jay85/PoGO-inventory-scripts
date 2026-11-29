@@ -1334,7 +1334,7 @@ def read_results(q, path, texts, bounds, iv_only=False, resorted=False):
     global at_end
     at_end = False
     want = result_count(texts)
-    if want is None and LAST.get("nothing") and not ui.tiles(texts):  # start_search's nudge found nothing: the Pixel
+    if want is None and LAST.get("nothing") and LAST["q"] == q and not ui.tiles(texts):  # start_search's nudge found nothing: the Pixel
         want = 0  # showed no (0), and the door threw the real 0 away as not read (Rattata xs, 2026-11-28)
     LAST["nothing"] = False
     if want == 0:

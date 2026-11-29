@@ -83,7 +83,7 @@ NEVER = ("CHICAGO", "RALEIGH", "NORTH CAROLINA")  # cities never sent
 FIRST = "!?&!$&!WAIT&!OPEN&interactable&!EGG&"  # iii: no gift from me yet, not played with today
 THEN = "!WAIT&!OPEN&!interactable&!EGG&"  # lll: played with me today / opened my gift
 # (on a GIFT_WAIT account both go without their "!WAIT&": wait_ok())
-GIFTABLE = "giftable&"  # added to both: only friends who can take a gift today (Pixel, CyrillJan 2026-11-29: iii 461 -> 10,
+GIFTABLE = "giftable&"  # put in front of both: only friends who can take a gift today (Pixel, CyrillJan 2026-11-29: iii 461 -> 10,
 # lll -> 17). Not on --walk, the speed test on friends already gifted
 OPENS = "!OPEN&interactable&"  # the open pass: gifts to me from friends not played with today. OPEN is CyrillJan's
 # hand-made XP batch tag (opened by hand). ?, $, WAIT, SENT and EGG friends are in: their gifts get opened too
@@ -553,6 +553,17 @@ def whole(box, q):
 HIDDEN = "?"  # box_end's mark for a last letter the clear X sits on
 
 
+def full_box(box, q):
+    """the box shows only the start of a search too long for it, so its end can't be read: the read is q's start
+    (its last 2 letters may be misread, or sit under the X) and runs to the box's right edge. Pixel, 2026-11-29: about
+    41 letters, '...!EGG&gifyo' for '...!EGG&giftable&', to x 0.91. A box that lost its last keys ends short of the
+    edge, so it still fails the end checks"""
+    if not box or box[0] + box[2] < 0.85:
+        return False
+    t, w = ui.norm(box[4]).replace(" ", ""), ui.norm(q).replace(" ", "")
+    return 20 <= len(t) < len(w) and w.startswith(t[:-2])  # (letters only: ui.norm drops the marks)
+
+
 def box_end(box):
     """the search box's read, squeezed, without the clear X it can end with. A wide zone ('mo') runs under the X:
     the X and the letter under it read as one '›' right after a letter (2026-11-21 iPhone: '&!EGG&m›' four times,
@@ -688,7 +699,7 @@ def search(*parts):
         # (2026-11-05: the box ended '!EGG' with the '&ea' lost: (514), not (46), so every zone went as one. whole() can't
         # see that, as the box still holds '&'. Only the short zones: OCR garbles the end of a long one)
         short = len(parts[-1]) <= 2  # (a short zone, or none: the box's end is all there, so it must be the query's)
-        if not whole(box, q) or (box and short and not ends_query(box_end(box), q)):
+        if not whole(box, q) or (box and short and not full_box(box, q) and not ends_query(box_end(box), q)):
             log(f"the box holds only part of {q!r}: typing it again")
             continue
         if rows():
@@ -740,8 +751,8 @@ def swap_zone(base_q, old, new):
     box = search_line()
     t = box_end(box)
     log(f"  search box reads {box[4] if box else None!r}")
-    took = (ends_query(t, typed) and not t.endswith(old.upper())) if new else \
-        (not ends_zone(t, old) and ends_query(t, base_q))
+    took = full_box(box, typed) or ((ends_query(t, typed) and not t.endswith(old.upper())) if new else
+                                    (not ends_zone(t, old) and ends_query(t, base_q)))
     if n is None or not took or not whole(box, typed):
         log(f"swapping {old!r} for {new!r} didn't take: typing the search again")
         return None
@@ -1495,6 +1506,9 @@ def one_friend(row, check=False, done=None):
     if never_gift(name, nick):
         log(f"{name} ({nick}): never gets a gift from the script: left alone")
         return None
+    if re.match(r"EGG", nick):  # (the searches leave EGG out, but the Pixel's box can't show a long search's end)
+        log(f"{name} ({nick}): tagged EGG, skipped")
+        return None
     t = send_gift_label()
     if not t or not gift_icon(t):
         # (or a Lucky Trade request fading in over the page: it pales the icon)
@@ -1821,7 +1835,7 @@ def run_searches(limit):
             if wait_ok():
                 base_q = base_q.replace("!WAIT&", "")
             if not WALK:
-                base_q += GIFTABLE
+                base_q = GIFTABLE + base_q  # (first: the Pixel's box shows only a long search's first ~41 letters, full_box)
             prev = None
             # a whole "rest" search finished earlier today: it holds every zone, so go straight to it. Late in the day
             # most gifts are sent, and the zone order matters less than the time the zone searches take

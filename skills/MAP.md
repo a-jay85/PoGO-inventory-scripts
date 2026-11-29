@@ -1201,6 +1201,7 @@ Evolve every free trade evolution tagged Evo, as fast as the game lets it
 - `sort_to_top()`: a new sort puts the list back at its top, so this beats dragging up through hundreds of friends (the user's tip, 2026-11-07): pick Name, then set_sort() picks sort_name …
 - `to_top()`
 - `whole(box, q)`: False when the box clearly holds less than the search: the box shows the last ~40 letters of a long search, so a short read (no '&' in it) is all there is
+- `full_box(box, q)`: the box shows only the start of a search too long for it, so its end can't be read: the read is q's start (its last 2 letters may be misread, or sit under the X) and …
 - `box_end(box)`: the search box's read, squeezed, without the clear X it can end with
 - `ends_like(t, want)`: t (box_end) ends with want, one misread allowed
 - `ends_zone(t, z)`: t (box_end) ends with the short zone z

@@ -632,6 +632,17 @@ def commit_search():
     # searches and zone swaps alike, 2026-11-29. The old fixed rest was 0.8 s)
     if not (ui.ANDROID and base.settle(lambda: not home.keyboard_up(), bool, 2.0)):
         time.sleep(0.8)  # (then the result count is polled)
+    if ui.ANDROID:
+        # a search that finds nobody shows no '(0)': only its box over a blank list (Pixel 2026-11-29, banner or not).
+        # One that finds friends showed its count and rows on the first look, 0.5 s after OK (4 of 4). So a blank
+        # that stays EMPTY_SURE is the 0, not 6 s waited out for a count that never comes
+        n = base.settle(result, lambda n: n is not None, 6)
+        if n == EMPTY:
+            n = base.settle(result, lambda n: n != EMPTY, EMPTY_SURE)
+            if n == EMPTY:
+                return 0
+        if n is not None:
+            return n
     n = base.settle(lambda: count() if look() == "friends" else None, lambda n: n is not None, 6)  # (8 looks 0.5 s apart)
     if n is None and ui.gift_banner(texts):  # a friend's banner over the '(N)': wait it out, then read again
         base.banner_gone()
@@ -645,10 +656,28 @@ def commit_search():
         # box are there: go on. The count only tells when a search is done, so such a search is never remembered)
         log("  the GPS banner hides the result count: going on with the rows")
         return UNREAD_COUNT
-    if box and len(ui.norm(box[4])) > 12 and ui.norm(box[4]) != "TRAINER NICKNAME" \
-            and not any(0.26 < t[1] < 0.85 for t in texts):
+    if blank_list():
         return 0  # no one found: the list is empty and FRIENDS shows the total, with no '(0)'
     return None
+
+
+EMPTY = "empty"  # result(): the box holds a search and the list under it is blank
+EMPTY_SURE = 1.0  # seconds a blank list must stay blank to be the search's 0 (Pixel)
+
+
+def blank_list():
+    """the latest look: the box holds a search, and nobody is on the list under it (no friend's banner over it)"""
+    box = search_line()
+    return bool(box and len(ui.norm(box[4])) > 12 and ui.norm(box[4]) != "TRAINER NICKNAME"
+                and not any(0.26 < t[1] < 0.85 for t in texts) and not ui.gift_banner(texts))
+
+
+def result():
+    """one look after a search: its count, EMPTY (a blank list, no count), or None (not read yet)"""
+    if look() != "friends":
+        return None
+    n = count()
+    return n if n is not None else EMPTY if blank_list() else None
 
 
 UNREAD_COUNT = float("inf")  # a search's count when the GPS banner hides it: not 0, and never 'all seen' (len(seen) >= n)
@@ -677,8 +706,8 @@ def search(*parts):
         if box and (ui.norm(box[4]) != "TRAINER NICKNAME" or not rows()):
             # (an empty box and no friends: a stopped search can leave this. They never load until the X: 2026-11-05)
             tap(*CLEAR_SEARCH, fuzz=0.004)
-            time.sleep(1.0)
-            look()
+            # (the box empty again: its 'Trainer Nickname' shows. It was a fixed 1.0 s rest)
+            base.settle(lambda: (look(), (b := search_line()) and ui.norm(b[4]) == "TRAINER NICKNAME")[1], bool, 1.5)
         if not list_loaded():
             keep_capture("noload")
             log(f"no friends on the list after {LIST_LOAD}s: trying again")

@@ -766,7 +766,9 @@ def read_copy(c, q, p, info, texts, name, tile_cp):
             "ivs_sure": len({f[2] for f in got}) == 1}
 
 
-def cmd_count(c, resume, out_dir):
+def cmd_count(c, resume, out_dir, piles=None, cmd="raidteam.py count"):
+    """count c's piles (default piles_in_order: best first) on the signed-in account -> who. maxteam.py counts its own
+    piles with it: c needs piles, walk, copies, sorted, limit, beats, could_help, state and load"""
     import home, search
     home.start()  # opens the phone and takes its lock, as every script does
     who = home.trainer()
@@ -778,8 +780,8 @@ def cmd_count(c, resume, out_dir):
         log(f"carrying on: {len(c.copies)} copies opened before")
     search.to_search_list()  # (trainer() can end on the map)
     path = os.path.join(out_dir, "copies.json")
-    log(f"stopped? carry on with: raidteam.py count {path}" + (f" --limit {c.limit}" if c.limit else ""))
-    piles = piles_in_order(c)
+    log(f"stopped? carry on with: {cmd} {path}" + (f" --limit {c.limit}" if c.limit else ""))
+    piles = piles_in_order(c) if piles is None else piles
     log(f"{len(piles)} piles: each one's top {TEAM} by CP, then its top {TEAM} by IV name")
     for q in piles:  # sorted by CP once, for all of them
         if not c.walk[q]["end"] and not c.walk[q].get("cp_done"):

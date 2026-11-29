@@ -816,6 +816,7 @@ def never_gift(name, nick):
 
 def page_name():
     top = [t for t in texts if 0.07 < t[1] < 0.16 and t[0] < 0.25 and '"' not in t[4]
+           and not t[4].strip().startswith("&")  # (the buddy line, '& Mew': read as the name while it drew, Pixel 2026-11-29)
            and re.fullmatch(r"[\w&|]{3,}", clean(t[4]))]  # (below the status bar's clock; OCR reads an 8 as &: "Gr&estGuyEver",
     # an l as |: "dulces|79")
     return clean(sorted(top, key=lambda t: t[1])[0][4]) if top else None
@@ -1356,21 +1357,23 @@ othernames_kept = 0  # captures kept of a friend page whose name didn't match th
 
 
 def name_again(row, name):
-    """the page's name read isn't the list's: it can be the line under the name, read while the name was still
-    drawing or under the GPS banner (the nickname with its quotes lost, 'TaIwan' for FuFu7878; a buddy, 'Mew'.
-    Pixel, 2026-11-29: once a run, never seen on a second look). A few looks more, then under the banner -> the name"""
+    """the page's name read is the list's nickname, with no nickname in quotes on the page, or the GPS banner is up:
+    the line under the name was read as the name (the nickname with its quotes lost: 'TaIwan' for FuFu7878, Pixel,
+    2026-11-29 and 2026-11-28: the banner over the name). Under the banner first, then a few looks more -> the name"""
     global othernames_kept
     if othernames_kept < 3:
         othernames_kept += 1
         keep_capture("othername")
     want = lambda n: bool(n) and like(n, row["name"])
-    again = base.settle(lambda: (look(), page_name())[1], want, timeout=None, tries=3)
-    if not want(again) and ui.gps_banner():
-        under = [clean(t[4]) for t in ui.under_gps_banner(path, 0.0, 0.05, 0.6, 0.16)]
-        again = next((n for n in under if want(n)), again)
+    again = None
+    if ui.gps_banner():  # (its words glue onto the name: 'FuFu787g GPS signal not fou')
+        under = [clean(t[4].split()[0]) for t in ui.under_gps_banner(path, 0.0, 0.05, 0.6, 0.16) if t[4].split()]
+        again = next((n for n in under if want(n)), None)
+    if not want(again):
+        again = base.settle(lambda: (look(), page_name())[1], want, timeout=None, tries=3)
     if want(again):
-        log(f"  the page read {name!r} first, then {again!r}: the list's friend")
-        return again
+        log(f"  the page read {name!r} first, then {again!r}: the list's {row['name']!r}")
+        return row["name"]
     return again or name
 
 
@@ -1390,8 +1393,9 @@ def whose_page(row, done):
         poll_until(page_name, NAME_WAIT)
         name = page_name()
         log(f"  the name under the GPS banner reads {name!r}")
-    if name and not like(name, row["name"]):
-        name = name_again(row, name)
+    if name and not like(name, row["name"]) and (ui.gps_banner() or (
+            row["nick"] and like(name, row["nick"]) and not page_nickname()[0])):
+        name = name_again(row, name)  # (only then: a list row OCR garbled, 'MyFlas', needs no second look)
     if name and not like(name, row["name"]) and done is not None and name_key(name) not in done:
         log(f"  opened {name!r}, the list read {row['name']!r}: going on with them")
         row = dict(row, name=name, nick="")  # (the list's nickname is unknown: a rename is left to the user)

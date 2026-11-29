@@ -1242,7 +1242,7 @@ Evolve every free trade evolution tagged Evo, as fast as the game lets it
 - `cancel_nickname()`
 - `rename(tag, old, listed, new=None)`: listed: the nickname as the friend list showed it
 - `grey_check(t)`: tap a grey SEND GIFT anyway
-- `name_again(row, name)`: the page's name read isn't the list's: it can be the line under the name, read while the name was still drawing or under the GPS banner (the nickname with its quotes …
+- `name_again(row, name)`: the page's name read is the list's nickname, with no nickname in quotes on the page, or the GPS banner is up: the line under the name was read as the name (the nickname …
 - `whose_page(row, done)`: the friend page that opened from row's tap -> (row, name), name None when it's no one to go on with
 - `one_friend(row, check=False, done=None)`: open the row's friend page, check, gift and/or tag
 - `wait_ok()`: a friend tagged WAIT gets a gift anyway on this account (GIFT_WAIT)

@@ -250,6 +250,10 @@ def wait(*screens, timeout=10):
 TAP_REST = 0.03  # after a tap: a moment only, as the wait after it looks for the next screen (was 0.25-0.4 s)
 NAME_WAIT = 3.0  # seconds a friend page may take to show its trainer name
 ICON_WAIT = 5.0  # seconds a friend the list shows as able to take a gift may take to colour their SEND GIFT icon
+ROW_X, ROW_DY = 0.15, 0.025  # a friend row's tap: on their picture, left of and just under the name. The "Gift sent!" pill
+# in the middle swallows a tap on the name for a few seconds after a gift (the user, 2026-11-29). Both phones
+SENT_X_WAIT = 0.4  # seconds from SEND's change to the X that skips the gift's animation: the game takes the X only
+# once the server says the gift went (the user, 2026-11-29: an X right away was missed, 0.25-0.5 s more is enough)
 POLL = 0.1  # iPhone: seconds between two looks while waiting for a screen (a look takes 0.1-0.3 s; was 0.4)
 
 
@@ -258,11 +262,15 @@ def tap(fx, fy, fuzz=0.008, rest=None):
     base.click(fx, fy, bounds, fuzz=fuzz, rest=TAP_REST if rest is None else rest)
 
 
-def tap_text(t, dy=0.0, rest=None):
+def tap_text(t, dy=0.0, rest=None, x=None):
+    """x: tap at that x, level with t, instead of t's middle"""
+    if x is not None:
+        tap(x, t[1] + t[3] / 2 + dy, rest=rest)
+        return
     base.tap_box(t, bounds, dy=dy, fuzz=min(0.008, t[2] / 4), rest=TAP_REST if rest is None else rest)
 
 
-def tap_into(t, *screens, dy=0.0, timeout=8, on="friends"):
+def tap_into(t, *screens, dy=0.0, timeout=8, on="friends", x=None):
     """tap a word that opens another screen. iPhone Mirroring now and then drops a tap (the row lights up, or the
     button just sits there): when the screen is still `on`, with that word in the same spot, tap it again, twice at
     most. (A tap that only landed late at worst opens a gift's preview or a friend page: nothing is sent by it)"""
@@ -271,7 +279,7 @@ def tap_into(t, *screens, dy=0.0, timeout=8, on="friends"):
             s = undim(*screens)  # (a tap on a greyed-out screen does nothing, or lands late)
             if s in screens:
                 return s
-        tap_text(t, dy=dy)
+        tap_text(t, dy=dy, x=x)
         try:
             return wait(*screens, timeout=timeout)
         except base.Lost:
@@ -842,15 +850,19 @@ def send_button(t, p=None):
 
 
 def sent_away(t, before):
-    """after the SEND tap: captures (no OCR, for speed) until the SEND button changes. False if it never does"""
+    """after the SEND tap: captures (no OCR, for speed) until the SEND button changes, then SENT_X_WAIT more.
+    False if it never does"""
     end = time.time() + 8 * LAG
     while time.time() < end:
         p, _ = ui.capture()
         now = send_button(t, p)
         diff = sum(abs(a - b) for u, v in zip(before, now) for a, b in zip(u, v)) / (3 * len(now))
         if diff > 20:
-            return True
-    return False
+            break
+    else:
+        return False
+    time.sleep(SENT_X_WAIT)  # (the X that skips the animation, right away, came before the server's answer)
+    return True
 
 
 def ribbon():
@@ -996,9 +1008,13 @@ def title_block(t, lines, left=False):
         if 0 < u[1] - y < 0.035:
             block.append(u)
             y = u[1]
-    for i, u in enumerate(block[1:4], 1):
-        if "," in u[4]:
-            return " ".join(v[4].strip() for v in block[:i]), u[4].strip()
+    # A title can hold a comma too ('Cable Car/ Bleachers | Section, 144', 'Toyota Fan Zone Mini | Park, Bleachers
+    # Sect...': four lines, 2026-11-29 iPhone). The city line has two commas ('San Francisco, CA, United',
+    # 'San Francisco, California,'): the first such line. Else the last line with a comma ('Paris, France')
+    commas = [i for i, u in enumerate(block[1:4], 1) if "," in u[4]]
+    i = next((i for i in commas if block[i][4].count(",") >= 2), commas[-1] if commas else None)
+    if i:
+        return " ".join(v[4].strip() for v in block[:i]), block[i][4].strip()
     return None, None
 
 
@@ -1146,7 +1162,7 @@ def send_gift():
             retapped = False
             for tries in range(2):
                 tap_text(send, rest=0)
-                if sent_away(send, button):  # SEND is gone and the gift flies off: an X right now skips the animation
+                if sent_away(send, button):  # SEND is gone and the gift flies off: an X skips the animation
                     tap(*base.X_BUTTON, fuzz=0.004, rest=0)
                 with base.changing("sending a gift"):  # (the gift may be gone: a lost screen stops the run, no retry)
                     s = wait("friend", "picker", "preview", "unknown", "blank", timeout=8 * LAG)
@@ -1370,7 +1386,7 @@ def one_friend(row, check=False, done=None):
     "misread" (a friend already dealt with opened), "empty" or "raid".
     check: on a grey SEND GIFT, tap it anyway to see whether my bag is empty. done: name_keys dealt with this run"""
     t0 = time.time()
-    s = tap_into(row["t"], "friend", "giftpopup", "luckytrade", "raid")
+    s = tap_into(row["t"], "friend", "giftpopup", "luckytrade", "raid", dy=ROW_DY, x=ROW_X)
     if s == "raid":
         keep_capture("raid")
         log(f"  tapping {row['name']!r} opened a raid: left it")

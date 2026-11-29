@@ -415,6 +415,22 @@ def gps_blip():
     return not up
 
 
+BLIP_GAP = 60  # seconds between two tries at taking the solid GPS banner off (gps_blip)
+blipped = 0.0  # when the last try was
+
+
+def unbanner(solid=True):
+    """the last look had the GPS banner over what it needs (solid: only the solid 'Failed to detect location' one):
+    take it off with location on for a moment (gps_blip), at most once per BLIP_GAP. base.wait_for does it for every
+    script (it hid the detail page's favorite star: 5 skips in a row, /ivc fallen step, Pixel 2026-11-28). -> True if
+    it went"""
+    global blipped
+    if not (ui.gps_banner_solid() if solid else ui.gps_banner()) or time.time() - blipped <= BLIP_GAP:
+        return False
+    blipped = time.time()
+    return gps_blip()
+
+
 def close_location_box():
     """Android's own 'No location access' box (Close / Turn on location) comes up over the game right after location
     goes off, and taps meant for the game stop on it ('Pokémon GO isn't on the phone screen', Pixel 2026-11-22).

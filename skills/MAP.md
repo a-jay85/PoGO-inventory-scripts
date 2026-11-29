@@ -678,6 +678,7 @@ A run's phone from start to end
 - `gps_off()`: the Pixel's location off for the rest of the run, unless this script needs it
 - `game_in_front()`
 - `gps_blip()`: the game's solid 'Failed to detect location
+- `unbanner(solid=True)`: the last look had the GPS banner over what it needs (solid: only the solid 'Failed to detect location' one): take it off with location on for a moment (gps_blip), at …
 - `close_location_box()`: Android's own 'No location access' box (Close / Turn on location) comes up over the game right after location goes off, and taps meant for the game stop on it ('Pokémon …
 - `close()`: the end of a run: the Pixel's brightness and location back (every run dims it), then lock it; or quit iPhone Mirroring
 - `limit(a, default=10 ** 9)`: --limit N from a script's arguments
@@ -1141,7 +1142,6 @@ Evolve every free trade evolution tagged Evo, as fast as the game lets it
 - `summary()`
 - `classify()`
 - `look()`: run.look with gift's own screens, kept in the module globals texts/path/bounds (run.look writes steps.txt)
-- `unbanner(solid=True)`: the last look had the GPS banner over what it needs (solid: only the solid 'Failed to detect location' one): take it off with location on for a moment …
 - `wait(*screens, timeout=10)`: run.wait_for with gift's screens: a Refused look is raised, no capture kept (as gift always had it)
 - `tap(fx, fy, fuzz=0.008, rest=None)`: rest: seconds to wait after the tap (default TAP_REST)
 - `tap_text(t, dy=0.0, rest=None)`

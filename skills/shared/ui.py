@@ -530,7 +530,20 @@ def full_list(texts):
 def profile_tabs(texts):
     """any tab of the profile (ME, FRIENDS or SOCIAL): its three tab names across the top. The round X at the bottom
     closes each. (The iPhone came back on SOCIAL once and the start stopped there: 2026-11-02)"""
-    return {"ME", "FRIENDS", "SOCIAL"} <= {norm(t[4]) for t in texts if t[1] < 0.2}
+    return {"ME", "FRIENDS", "SOCIAL"} <= tab_words(texts)
+
+
+def tab_words(texts):
+    """the words across the profile's top (above 0.2), with FRIENDS read whole when OCR dropped or changed one letter
+    ('RIENDS': iPhone, 2026-11-28, /gift read its own ME tab as unknown 3 times and stopped)"""
+    ws = {norm(t[4]) for t in texts if t[1] < 0.2}
+    return ws | {"FRIENDS"} if any(friends_word(w) for w in ws) else ws
+
+
+def friends_word(w):
+    """w is FRIENDS, maybe with one letter dropped, added or read wrong"""
+    import difflib
+    return 5 <= len(w) <= 8 and difflib.SequenceMatcher(None, "FRIENDS", w).ratio() >= 0.85
 
 
 BANNER_WORDS = ("SENT YOU A", "OPENED YOUR", "FROM YOUR GIFT", "FRIENDSHIP LEVEL WITH")

@@ -197,7 +197,8 @@ def classify():
         return "meter"
     if "EXIT POK" in j:
         return "exit"
-    if "FRIENDS" in w and ("ME" in w or "SOCIAL" in w):
+    if ("FRIENDS" in w or "FRIENDS" in ui.tab_words(texts)) and ("ME" in w or "SOCIAL" in w):  # ('RIENDS' on the
+        # iPhone, 2026-11-28: its ME tab read as unknown, the game got reopened, then a stop)
         if "TOTAL ACTIVITY" in j or "START DATE" in j or w & {"SCRAPBOOK", "JOURNAL", "GYM BADGES", "RECENTLY VISITED"}:
             # the ME tab: its trainer name sits where the search box would be. Scrolled down it still shows
             # the friend search's '(34)' under FRIENDS, and 'Start Date:' in the box's spot (2026-10-28)

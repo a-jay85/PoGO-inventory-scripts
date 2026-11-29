@@ -843,6 +843,8 @@ Screen reader + tap planner for every script, and the readers under the red GPS 
 - `tab(texts, word)`: the storage's tab word at the top (TAGS, POKMON, EGGS), or None
 - `full_list(texts)`: the Pokémon screen's TAGS or EGGS tab shows: the full list (or its Tags tab), no tag's list (a tag's list has neither)
 - `profile_tabs(texts)`: any tab of the profile (ME, FRIENDS or SOCIAL): its three tab names across the top
+- `tab_words(texts)`: the words across the profile's top (above 0.2), with FRIENDS read whole when OCR dropped or changed one letter ('RIENDS': iPhone, 2026-11-28, /gift read its own ME tab …
+- `friends_word(w)`: w is FRIENDS, maybe with one letter dropped, added or read wrong
 - `gift_banner(texts)`: a friend's banner across the top of any screen for a few seconds: 'X sent you a Gift!', 'X and 3 other friends have opened your Gifts!', 'X received 5 items / from your …
 - `profile_page(texts)`: the profile (ME / FRIENDS / SOCIAL tabs across the top) or the Scopely Explore page its EXPLORE button opens
 - `scopely(texts)`: the Scopely Explore page (a web page over the game): 'Return to Pokémon GO' at the top

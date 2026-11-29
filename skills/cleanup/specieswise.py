@@ -17,23 +17,25 @@ one search per tier at its lowest cap. Ones over it stay in the pile. Each speci
 before each Transfer search the same one with distance100- gets GIV (far, which comes before Transfer).
 
 Left as they are, out of every search: ones a rule before the species rules decides (traded, lucky, shadow, shiny,
-costume, background, XXL, XXS, Dynamax, Gigantamax, caught 300+ days ago or in 2016-2020, special trades), ones with
+costume, background, XXL, XXS, Gigantamax, caught 300+ days ago or in 2016-2020, special trades), ones with
 another of the user's tags, and a species verdict.py isn't sure of (regionals and Spinda: by hand). A dex number whose
-forms disagree is searched form by form (37&alola, 37&!alola).
+forms disagree is searched form by form (37&alola, 37&!alola). Each species is judged as a Dynamax one too (a
+PokéChespin first place gets Reroll: verdict.py; the user, 2026-11-28): where that changes its tag, its plain ones
+and its Dynamax ones get searches of their own (&!dynamax, &dynamax).
 
 Each group (one tag, one search) is tagged in bulk: long press, SELECT ALL, the new tag on, the pile's tag off
 (../shared/savedsearch.py tag_pile). A group whose answer is the pile's own tag isn't touched.
 
-CyrillJan's #Reroll or #GIV, for some dex numbers (the user, 2026-11-20: after a rule change, the families it touched;
-#GIV 2026-11-23):
-  python3 specieswise.py plan Reroll|GIV --as CyrillJan --and 4-6,25-26
-  POGO_PHONE=android python3 specieswise.py Reroll|GIV --as CyrillJan --and 4-6,25-26
+CyrillJan's #Reroll, #GIV or #2XL, for some dex numbers (the user, 2026-11-20: after a rule change, the families it
+touched; #GIV 2026-11-23; #2XL 2026-11-28, for the Dynamax ones the old rule gave 2XL):
+  python3 specieswise.py plan Reroll|GIV|2XL --as CyrillJan --and 4-6,25-26
+  POGO_PHONE=android python3 specieswise.py Reroll|GIV|2XL --as CyrillJan --and 4-6,25-26
 Only 0-2* ones that aren't shadows (on no raid team: the user's rule of thumb). The searches go in steps by what the
 game can search: caught in 2016-2020, caught 300+ days ago, Dynamax, caught 100 km+ away, then the rest; inside a
 step, split by the family's Candy and Candy XL (countcandy, countcandyxl) where the rules cut. Each species and step
 is tried at every value a search can't see (dates, gender, IVs inside 0-2*), and goes in a search only if all give
 one tag. Gym defenders and the size-medal species are left out. Levels don't count in #Reroll (the user, 2026-11-20).
-#GIV holds the old level 26+ ones (XLX), so its Transfer searches take only CPs under level 26 (cp-N, as above). What's
+#GIV and #2XL hold old level 26+ ones (XLX), so their Transfer searches take only CPs under level 26 (cp-N, as above). What's
 left (3*+, shadows, not sure) goes to the walk: leftovers.py again Reroll|GIV --as CyrillJan.
 On the phone (either account) it first counts the account's 100s of each Team Future/Ideal pick
 (tradeable.count_team100), so a line's GIV bar (360 Candy XL a 100, up to 5: verdict.team_short) is today's. plan
@@ -51,12 +53,16 @@ import ui
 import pvp, rules, search
 
 PILES = ("GIV", "Transfer", "Reroll")  # (Reroll: after a raid Reroll rule change, the user 2026-11-22)
+# groups(): which species a search holds, and the term it adds: all whose plain and Dynamax ones get one tag; or,
+# for those where it differs, the plain ones' or the Dynamax ones'
+SPLITS = {"both": "", "plain": "&!dynamax", "dmax": "&dynamax"}
 FAR = "&distance100-"  # caught 100 km+ away: GIV (far), which comes before Transfer
-GIVER_PILES = ("Reroll", "GIV")  # (GIV: 2026-11-23, once GIV became "CyrillJan needs the trade's candy")
+GIVER_PILES = ("Reroll", "GIV", "2XL")  # (GIV: 2026-11-23, once GIV became "CyrillJan needs the trade's candy";
+# 2XL: 2026-11-28, once a Dynamax one needed a raid line or a PokéChespin first place)
 WHO = rules.TAKER  # HashTagAJay
 GIVER = rules.GIVER  # CyrillJan: its piles go by the steps below
 # a rule before the species ones decides these (or the user does): never in a search
-LEFT_OUT = ("&!favorite&!traded&!lucky&!shadow&!shiny&!costume&!background&!xxl&!xxs&!dynamax&!gigantamax"
+LEFT_OUT = ("&!favorite&!traded&!lucky&!shadow&!shiny&!costume&!background&!xxl&!xxs&!gigantamax"
             "&!legendary&!mythical&!ultrabeast&!age300-&!year2016-2020"
             "&!#IVC&!#PvpC&!#Old&!#2XL&!#XLX&!#Reroll&!#GuaranteedLucky&!#RT")
 CHUNK = 700  # characters of dex numbers per search: with LEFT_OUT, well under the 1,000 a search keeps to
@@ -64,8 +70,8 @@ TIER = 1.5  # Transfer's CP tiers: a tier's caps are at most this times its lowe
 CAP_TAGS = (rules.TRANSFER,)  # the tags verdict.py puts after GIV (level 26+): only CPs under level 26 go in
 
 
-def species_tag(sid, t, counts, vd):
-    """-> verdict.Verdict for a plain one of this species on HashTagAJay"""
+def species_tag(sid, t, counts, vd, dynamax=False):
+    """-> verdict.Verdict for a plain one of this species on HashTagAJay (or a Dynamax one)"""
     c = counts.get(pvp.candy_family(sid)) or {}
     candy, xl = c.get("candy"), c.get("xl")
     costly = pvp.SPECIES[sid]["dex"] in vd.COSTLY_DEX  # (no count: plenty, but a costly line's 5000 bar needs one)
@@ -76,12 +82,12 @@ def species_tag(sid, t, counts, vd):
     f = vd.Facts(account=WHO, sids=[sid], iv_sum=30, ivs=(10, 10, 10), traded=False,
                  caught=datetime.date.today() - datetime.timedelta(days=30), gender="", size="", kg=None,
                  candy_xl=xl, candy=candy, xl=xl if read is not None else None, levels=[20.0], evolves=True,
-                 far=False, gym_top20=False)
+                 far=False, gym_top20=False, dynamax=dynamax)
     return vd.final_tag(f, t)
 
 
-def groups(pile):
-    """-> ({tag: [search part]}, {tag: n species}, [(sid, why) not sure])"""
+def groups(pile, split="both"):
+    """-> ({tag: [search part]}, {tag: n species}, [(sid, why) not sure]), for one of SPLITS"""
     import verdict as vd
     import pokedb
     t = vd.tables(vd.TO[WHO])
@@ -93,12 +99,17 @@ def groups(pile):
     for sid, p in pvp.PLAIN.items():
         if not p.get("released", True) or set(p.get("tags") or []) & set(rules.SPECIAL):
             continue
-        v = species_tag(sid, t, counts, vd)
-        if v.kind == "tag" and len(v.tags) == 1:
-            by_dex[p["dex"]][sid] = v.tags[0]
-        else:
-            by_dex[p["dex"]][sid] = None
-            unsure.append((sid, f"{v.kind} {'+'.join(v.tags)}: {v.why}"))
+        vs = [species_tag(sid, t, counts, vd, dyn) for dyn in (False, True)]
+        tags = [v.tags[0] if v.kind == "tag" and len(v.tags) == 1 else None for v in vs]
+        same = tags[0] == tags[1]
+        if (split == "both") != same:
+            by_dex[p["dex"]][sid] = None  # (another split's)
+            continue
+        i = int(split == "dmax")
+        by_dex[p["dex"]][sid] = tags[i]
+        if tags[i] is None:
+            v = vs[i]
+            unsure.append((sid, f"{'a Dynamax one: ' if i else ''}{v.kind} {'+'.join(v.tags)}: {v.why}"))
     out, n, more = dex_parts(by_dex, pile, CHUNK, caps={tag: under26 for tag in CAP_TAGS})
     return out, n, unsure + more
 
@@ -256,7 +267,7 @@ def cyrill_groups(pile, dexes):
     corners = lambda c, x: [(cc, xx) for cc in c for xx in x]
     # judged at level 20: a level 26+ one is GIV, so #GIV's Transfer searches take only CPs no level 26+ one has.
     # #Reroll goes without (levels don't count there, the user 2026-11-20)
-    caps = {rules.TRANSFER: under26} if pile == "GIV" else None
+    caps = {rules.TRANSFER: under26} if pile in ("GIV", "2XL") else None
     for term, open_facts in GIVER_STEPS:
         by = defaultdict(lambda: defaultdict(dict))  # the Candy terms -> dex -> {sid: tag or None}
         for sid in sids:
@@ -298,11 +309,15 @@ def plan_of(pile, who, dexes):
     if who == GIVER:
         got, unsure = cyrill_groups(pile, dexes)
         return got, unsure, None
-    got, n, unsure = groups(pile)
-    out = []
-    for tag, qs in got.items():
-        for q in qs:  # a species judged Transfer was judged as caught nearby: its far ones get GIV first
-            out += ([("GIV", q + FAR)] if tag == rules.TRANSFER and pile != "GIV" else []) + [(tag, q)]
+    out, unsure, n = [], [], defaultdict(int)
+    for split, mark in SPLITS.items():
+        got, k, more = groups(pile, split)
+        unsure += more
+        for tag, c in k.items():
+            n[tag] += c
+        for tag, qs in got.items():
+            for q in qs:  # a species judged Transfer was judged as caught nearby: its far ones get GIV first
+                out += ([("GIV", q + mark + FAR)] if tag == rules.TRANSFER and pile != "GIV" else []) + [(tag, q + mark)]
     return out, unsure, n
 
 

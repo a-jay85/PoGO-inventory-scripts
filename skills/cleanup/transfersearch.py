@@ -11,9 +11,11 @@ Level is left out (the user, 2026-11-21): a level 26+ one that would get GIV is 
 looks at that a search can't see keeps a species out: a dex number whose forms disagree, gym defenders, the medal
 species, and on HashTagAJay a family that can Dynamax (its GIV turns on the Candy count). The rest is in the search's
 own terms, so only plain ones come in: never traded, 0-2*, no tag or star, not shiny, lucky, shadow, costume,
-background, XXL, XXS, Dynamax, Gigantamax, not caught 300+ days ago (Old and GuaranteedLucky) or 100 km+ away.
-HashTagAJay's starts from Leftovers' own terms, so it holds only the last 8 days of catches (age0-7: older ones were
-kept on purpose, the user 2026-11-26), and ends with countcandyxl360- (2XL under 360 Candy XL).
+background, XXL, XXS, Gigantamax, not caught 300+ days ago (Old and GuaranteedLucky) or 100 km+ away.
+A Dynamax one comes in too: a species is in only if a Dynamax one of it gets Transfer as well (a PokéChespin first
+place gets Reroll, the user 2026-11-28). HashTagAJay's starts from Leftovers' own terms, so it holds only the last 8
+days of catches (age0-7: older ones were kept on purpose, the user 2026-11-26), and ends with countcandyxl360- (2XL
+under 360 Candy XL).
 CyrillJan's ends with countcandy348-&countcandyxl360- (under either, it's GIV: verdict.cyrill_short) and takes only
 species that get Transfer at every count above those (specieswise.cyrill_tag), and it skips tradeable.py's Candy XL
 power-ups.
@@ -38,11 +40,11 @@ NAME = rules.TRANSFER
 MAX_LEN = 1397  # the longest search that always typed right (SEARCH.md)
 # Leftovers' own terms (cleanup.md), legendary, mythical and Ultra Beasts left to the list (it holds none)
 TAKER_SAFE = ("&!4*&!3*&!#&!favorite&!shiny&!lucky&!shadow&!pvp&age0-7&!xxl&!gigantamax"
-              "&!traded&!costume&!background&!xxs&!dynamax&!age300-&!distance100-"
+              "&!traded&!costume&!background&!xxs&!age300-&!distance100-"
               + rules.UNDER_360_XL.replace(f"0-{rules.XL_CAP - 1}", f"{rules.XL_CAP}-"))  # a count term goes last
 # Tradeable's terms (rules.SAVED), cyrill_groups' left-out ones, its last step's, and 348+ Candy and 360+ Candy XL
 GIVER_SAFE = ("&!traded&!3*&!4*&!favorite&!shadow&!#&!shiny&!lucky&!costume&!background&!xxl&!xxs&!gigantamax"
-              "&!age300-&!distance100-&!dynamax"
+              "&!age300-&!distance100-"
               f"&countcandy{rules.LUCKY_CANDY}-&countcandyxl{rules.XL_CAP}-")
 
 
@@ -60,9 +62,10 @@ def hashtag_part():
     for sid, p in pvp.PLAIN.items():
         if not p.get("released", True) or set(p.get("tags") or []) & set(rules.SPECIAL):
             continue
-        v = sw.species_tag(sid, t, counts, vd)
-        plain = v.kind == "tag" and len(v.tags) == 1 and not (v.name or v.purify or v.clear or v.star or v.unstar)
-        by_dex[p["dex"]][sid] = v.tags[0] if plain and sid not in dmax and p["dex"] not in skip else None
+        vs = [sw.species_tag(sid, t, counts, vd, dyn) for dyn in (False, True)]  # a Dynamax one too
+        plain = all(v.kind == "tag" and len(v.tags) == 1 and not (v.name or v.purify or v.clear or v.star or v.unstar)
+                    for v in vs) and vs[0].tags == vs[1].tags
+        by_dex[p["dex"]][sid] = vs[0].tags[0] if plain and sid not in dmax and p["dex"] not in skip else None
     dexes = [d for d, forms in by_dex.items() if set(forms.values()) == {NAME}]
     return ",".join(search.dex_ranges(sorted(dexes)))
 
@@ -78,7 +81,7 @@ def cyrill_part():
         raise Stop(f"no species lists: {t['missing']}")
     today = datetime.date.today()
     skip = {*rules.GYM_DEX, *vd.MEDALS}
-    open_facts = sw.GIVER_STEPS[-1][1]
+    open_facts = dict(sw.GIVER_STEPS[-1][1], dynamax=(False, True))  # (a Dynamax one comes in too)
     by_dex = defaultdict(dict)
     for sid, p in pvp.PLAIN.items():
         if not p.get("released", True) or set(p.get("tags") or []) & set(rules.SPECIAL):

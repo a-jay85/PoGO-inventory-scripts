@@ -44,7 +44,8 @@ One tag each, the first that fits:
  4. GIV at level 26+ (was XLX, the user 2026-11-19): a power-up costs 4 Candy or more (level 26+: 4,000 Stardust with 4 Candy, or 4,500+). Read one by one in the power-up dialog.
  5. GIV (evolved): a stage 2 (a baby isn't a stage), or a stage 1 that takes 100+ candy, a quest or an item to
     evolve into, or one GO can't evolve into yet (Kleavor, Alolan Marowak) (giv-evolved-<date>.json). Also gym
-    defenders (/ivc's GYM_DEFENDERS) and untraded Dynamax ones. Tagged after the level 26+ walk.
+    defenders (/ivc's GYM_DEFENDERS). Tagged after the level 26+ walk. (A real Dynamax one is judged like a plain
+    one, except a PokéChespin first place: Reroll, before 2XL: ../shared/maxrank.py, the user 2026-11-28.)
  6. GIV (far): never traded and caught 100 km or more away ('distance100-'), and no other tag fits.
  7. GIV (CyrillJan short of candy): never traded, and CyrillJan has under 348 Candy of the family, or under 360
     Candy XL of a family with a species on Team Future, Team Ideal or one of CyrillJan's Team Availables or Team
@@ -189,9 +190,15 @@ def max_move_xl(gm):
     return dict(sorted(out.items(), key=lambda kv: int(kv[0])))
 
 
-def dmax_need(m, ok):
-    """{sid: Candy XL the account wants for it} for each ok one that can Dynamax, or evolves into one that can: XL_CAP
-    plus what one Max Move costs (the most of the ones it can become). Read by verdict.py's Dynamax rule"""
+def dmax_need(m, ok, to):
+    """{sid: Candy XL the account wants for it} for each ok one that is, or evolves into, a PokéChespin first place
+    (../shared/maxrank.py: a Gigantamax first place counts for its species here) that `to` could still use: XL_CAP
+    plus what one Max Move costs (the most of the ones it can become). Only those families (the user, 2026-11-28: a
+    Dynamax one is only worth its candy when it's valuable). Read by verdict.py's Dynamax rule"""
+    import maxrank
+    if maxrank.load() is None:
+        raise NoData("no PokéChespin ranking yet: python3 ../shared/maxrank.py rank")
+    top = maxrank.tops(to)[1]
     can = set(can_dynamax())
     f = base.newest(HERE, "maxmove-xl-[0-9]*[0-9].json")
     if not f:
@@ -200,10 +207,18 @@ def dmax_need(m, ok):
     most = max(n for d, n in xl.items() if d != 890)  # (one not in the file: the costliest group, Eternatus left out)
     out = {}
     for s in ok:
-        costs = [xl.get(m.dex(x), most) for x in m.down(s) if m.dex(x) in can]
+        costs = [xl.get(m.dex(x), most) for x in m.down(s) if m.dex(x) in can and x in top]
         if costs:
             out[s] = XL_CAP + max(costs)
     return out
+
+
+def dmax_tops(to):
+    """{plain sid: why}: a real Dynamax one of these gets Reroll toward `to` (verdict.py): a PokéChespin first place as
+    itself (a Gigantamax first place doesn't count for its plain Dynamax species), while `to` could still use a copy
+    (../shared/maxrank.py tops)"""
+    import maxrank
+    return maxrank.tops(to)[0]
 
 
 def hard_evolutions(gm):
@@ -515,7 +530,7 @@ def cyrill_species(m):
             why.setdefault(s, ("Reroll", REROLL_FOR_TAKER[s]))
     evolved = evolved_giv(m, ok, why, json.load(open(hard_f)))
     team_xl, team_f = team_xl_need(m, ok, GIVER)
-    return {"why": why, "lucky": lucky, "evolved": evolved, "dmax": dmax_need(m, ok), "team_xl": team_xl,
+    return {"why": why, "lucky": lucky, "evolved": evolved, "dmax": dmax_need(m, ok, TAKER), "dmax_top": dmax_tops(TAKER), "team_xl": team_xl,
             "team_line": team_lines(m),
             "xl_full": {m.dex(x) for s in m.by if m.dex(s) in read["xl_full"] for x in m.family(s)},
             "from": {"lucky": lucky_run, "100": hund_run, "roster": roster_f, "read": read_f, "pvp": pvp_f,
@@ -531,7 +546,8 @@ def build_plan(m):
             "tags": {t: queries(m, [s for s, (w, _) in why.items() if w == t], lucky if t == "Luckydex" else None,
                                 room=len(BULK) + 10) for t in TAGS},
             "2xl": queries(m, sorted(s for s in pve(m)[0] if s in m.by), room=len(BULK) + len(UNDER_360_XL) + 20),
-            "giv_evolved": queries(m, evolved, room=len(BULK_REST) + 10) + [DYNAMAX],
+            "dmax_reroll": queries(m, sorted(sp["dmax_top"]), room=len(BULK) + len(DYNAMAX) + 10),
+            "giv_evolved": queries(m, evolved, room=len(BULK_REST) + 10),
             "taker_xl_full": sorted(sp["xl_full"])}
     return plan, sp
 
@@ -660,7 +676,7 @@ def hashtag_species(m):
     counts = pokedb.candies(GIVER)
     cyrill_xl = {s: (c["xl"], c["xl_at"]) for s in ok if (c := counts.get(pvp.candy_family(s))) and c["xl"] is not None}
     return {"why": why, "evolved": evolved_giv(m, ok, why, json.load(open(hard_f))), "hard": hard, "by_hand": by_hand,
-            "dmax": dmax_need(m, ok), "team_xl": team_xl, "cyrill_xl": cyrill_xl, "cyrill_team_xl": cyrill_bar,
+            "dmax": dmax_need(m, ok, GIVER), "dmax_top": dmax_tops(GIVER), "team_xl": team_xl, "cyrill_xl": cyrill_xl, "cyrill_team_xl": cyrill_bar,
             "xl_full": {m.dex(x) for s in m.by if m.dex(s) in xl_full for x in m.family(s)},
             "from": {"read": read_f, "pvp": pvp_f, "evolved": hard_f, "eggs": eggs_f, "raidteam": count_f,
                      "team100": team_f, "cyrill_team100": cyrill_team_f}}
@@ -858,8 +874,8 @@ def bulk_searches(plan):
     return ([(GUARANTEED, "", BULK + LUCKY_YEAR)]
             + [("Luckydex", q, BULK) for q in tags["Luckydex"]]
             + [(OLD, "", BULK + OLD_AGE)]
+            + [("Reroll", q, BULK + DYNAMAX) for q in plan.get("dmax_reroll", [])]  # a top Dynamax one, before 2XL
             + [("2XL", q, BULK + "&!xxs" + UNDER_360_XL) for q in plan["2xl"]]  # (a count term goes last)
-            + [("2XL", "", BULK + "&!xxs" + DYNAMAX + UNDER_360_XL)]  # a Dynamax one, raid line or not (2026-11-16)
             + [(t, q, BULK) for t in ("Reroll", "GIV") for q in tags[t]])
 
 
@@ -971,7 +987,7 @@ def tagged_before(plan):
     them: 14 s each, even at 0). New /dex, /roster or read data makes new searches, so it starts over.
     -> (set of searches done, save())"""
     import hashlib
-    key = hashlib.sha1(json.dumps([plan["tags"], plan["2xl"], plan["giv_evolved"]], sort_keys=True).encode()).hexdigest()
+    key = hashlib.sha1(json.dumps([plan["tags"], plan["2xl"], plan.get("dmax_reroll", []), plan["giv_evolved"]], sort_keys=True).encode()).hexdigest()
     old = json.load(open(DONE_F)) if os.path.exists(DONE_F) else {}
     fresh = old.get("key") == key and time.time() - old.get("at", 0) < DONE_HOURS * 3600
     done = set(old.get("done", [])) if fresh else set()

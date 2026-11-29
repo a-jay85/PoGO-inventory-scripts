@@ -102,7 +102,7 @@ SPECIAL = ("legendary", "mythical", "ultrabeast")  # special trades by species: 
 # every special trade: no search in tradeable.py tags or powers one up. (Not in the taker's dex is one too: the user
 # checks that)
 NO_SPECIAL = "&!gigantamax&!shiny&!xxl" + "".join(f"&!{t}" for t in SPECIAL)  # (xxl: kept, tradeable.keep_xxl_ones)
-DYNAMAX = "&dynamax&!traded"  # evolved GIV too
+DYNAMAX = "&dynamax&!traded"  # a real Dynamax one, never traded (a top one gets Reroll)
 NEVER_TRADE = "&!#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&"  # the user's: Luckydex never trades these
 OLD, OLD_AGE = "Old", "&age300-"  # caught 300+ days ago: after Luckydex, before Reroll and GIV (verdict.py)
 # verdict.py, HashTagAJay only, after Old: medal ones (by weight, read on the detail page) -> GIV, for any other account.

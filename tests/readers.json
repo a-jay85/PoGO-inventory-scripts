@@ -193,6 +193,7 @@
   "&!#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&": "favorltetradedshadowshlnyxxl43",
   "&!#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&x": "favorltetradedshadowshlnyxxl43x",
   "&!#&favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&": "favorltetradedshadowshlnyxxl43",
+  "&!hisui&dynamax&!gigantamax&": "hlsuldynamaxglgantamax",
   "&#&!favorite&!traded&!shado": "favorltetradedshado",
   "&#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&": "favorltetradedshadowshlnyxxl43",
   "&.#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&": "favorltetradedshadowshlnyxxl43",
@@ -212,6 +213,7 @@
   ",1-26,172&countcandyxl360-": "l26l72countcandyxl360",
   ",144&3*,4*&!galar": "l4434galar",
   ",150&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt": "l5034flamethrowerfocusblasthyperbeamlcebeampsychocutshadowballthunderbolt",
+  ",215&!hisui&dynamax&!gigantamax&": "2l5hlsuldynamaxglgantamax",
   ",4&3*,4*&shadow": "434shadow",
   ",50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": "505l56572092l030373l732733777926927979pvpcostume",
   ",530&3*,4*&shadow": "53034shadow",
@@ -265,6 +267,7 @@
   "144&3*,4*&|galar": "l4434lgalar",
   "14483*,4*&!galar": "l44834galar",
   "14483*,4*8!galar": "l448348galar",
+  "15&!hisui&dynamax&!gigantamax&": "l5hlsuldynamaxglgantamax",
   "150&3\",4\"&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt": "l5034flamethrowerfocusblasthyperbeamlcebeampsychocutshadowballthunderbolt",
   "150&3*,4*&@FLAMETHROWER,@FOCUSBLAST,@HYPERBEAM,@ICEBEAM,@PSYCHOCUT,@SHADOWBALL,@THUNDERBOLT": "l5034flamethrowerfocusblasthyperbeamlcebeampsychocutshadowballthunderbolt",
   "150&3*,4*&@f1amethrower,@focusb1ast,@hyperbeam,@icebeam,@psychocut,@shadowba11,@thunderbo1t": "l5034flamethrowerfocusblasthyperbeamlcebeampsychocutshadowballthunderbolt",
@@ -280,6 +283,20 @@
   "15o&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt": "l5o34flamethrowerfocusblasthyperbeamlcebeampsychocutshadowballthunderbolt",
   "172&countcandyxl360-": "l72countcandyxl360",
   "1ucky&320&!costume": "lucky320costume",
+  "215&!HISUI&DYNAMAX&!GIGANTAMAX&": "2l5hlsuldynamaxglgantamax",
+  "215&!hisui&dynamax&!": "2l5hlsuldynamax",
+  "215&!hisui&dynamax&!gigantam": "2l5hlsuldynamaxglgantam",
+  "215&!hisui&dynamax&!gigantamax": "2l5hlsuldynamaxglgantamax",
+  "215&!hisui&dynamax&!gigantamax&": "2l5hlsuldynamaxglgantamax",
+  "215&!hisui&dynamax&!gigantamax&x": "2l5hlsuldynamaxglgantamaxx",
+  "215&!hisui&dynamax&gigantamax&": "2l5hlsuldynamaxglgantamax",
+  "215&.hisui&dynamax&!gigantamax&": "2l5hlsuldynamaxglgantamax",
+  "215&hisui&dynamax&!gigantam": "2l5hlsuldynamaxglgantam",
+  "215&hisui&dynamax&!gigantamax&": "2l5hlsuldynamaxglgantamax",
+  "215&lhisui&dynamax&!gigantamax&": "2l5lhlsuldynamaxglgantamax",
+  "215&|hisui&dynamax&!gigantamax&": "2l5lhlsuldynamaxglgantamax",
+  "2158!hisui&dynamax&!gigantamax&": "2l58hlsuldynamaxglgantamax",
+  "2158!hisui8dynamax8!gigantamax8": "2l58hlsul8dynamax8glgantamax8",
   "30&3*,4*&shadow": "3034shadow",
   "4&3\",4\"&shadow": "434shadow",
   "4&3*,4*&SHADOW": "434shadow",
@@ -324,6 +341,7 @@
   "91-26,172&countcandyxl360-": "9l26l72countcandyxl360",
   "9144&3*,4*&!galar": "9l4434galar",
   "9150&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt": "9l5034flamethrowerfocusblasthyperbeamlcebeampsychocutshadowballthunderbolt",
+  "9215&!hisui&dynamax&!gigantamax&": "92l5hlsuldynamaxglgantamax",
   "94&3*,4*&shadow": "9434shadow",
   "950,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": "9505l56572092l030373l732733777926927979pvpcostume",
   "9530&3*,4*&shadow": "953034shadow",
@@ -345,6 +363,7 @@
   "<1-26,172&countcandyxl360-": "l26l72countcandyxl360",
   "<144&3*,4*&!galar": "l4434galar",
   "<150&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt": "l5034flamethrowerfocusblasthyperbeamlcebeampsychocutshadowballthunderbolt",
+  "<215&!hisui&dynamax&!gigantamax&": "2l5hlsuldynamaxglgantamax",
   "<4&3*,4*&shadow": "434shadow",
   "<50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": "505l56572092l030373l732733777926927979pvpcostume",
   "<530&3*,4*&shadow": "53034shadow",
@@ -392,6 +411,8 @@
   "Q144&3*,4*&!galar": "ql4434galar",
   "Q150&3*,4*&@flamethrower,@foc": "ql5034flamethrowerfoc",
   "Q150&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt": "ql5034flamethrowerfocusblasthyperbeamlcebeampsychocutshadowballthunderbolt",
+  "Q215&!hisui&dynamax&!gigantam": "q2l5hlsuldynamaxglgantam",
+  "Q215&!hisui&dynamax&!gigantamax&": "q2l5hlsuldynamaxglgantamax",
   "Q4&3*,4*&shadow": "q434shadow",
   "Q50,51,56,57,209,210,303,731,": "q505l56572092l030373l",
   "Q50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": "q505l56572092l030373l732733777926927979pvpcostume",
@@ -410,6 +431,8 @@
   "countcandyx10-359": "countcandyxl0359",
   "cut,@shadowball,@thunderbolt": "cutshadowballthunderbolt",
   "dowball,@thunderbolt": "dowballthunderbolt",
+  "dynamax&!gigantamax&": "dynamaxglgantamax",
+  "dynamax&Igigantamax&": "dynamaxlglgantamax",
   "ed&!shiny&!costume&legendary": "edshlnycostumelegendary",
   "er,#Nope&!traded&xxl": "ernopetradedxxl",
   "er,#Nope&Itraded&xxl": "ernopeltradedxxl",
@@ -468,7 +491,8 @@
   "y&!costume&!xxl&!xxs": "ycostumexxlxxs",
   "y&!costume&legendary": "ycostumelegendary",
   "y&Icostume&!xxl&!xxs": "ylcostumexxlxxs",
-  "y&Icostume&legendary": "ylcostumelegendary"
+  "y&Icostume&legendary": "ylcostumelegendary",
+  "•215&!hisui&dynamax&!gigantamax": "2l5hlsuldynamaxglgantamax"
  },
  "cleantrades.same_l": {
   "": "",
@@ -575,6 +599,7 @@
   "&!#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&": "&l#&lfavorlte&ltraded&lshadow&lshlny&lxxl&l4*&l3*&",
   "&!#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&x": "&l#&lfavorlte&ltraded&lshadow&lshlny&lxxl&l4*&l3*&x",
   "&!#&favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&": "&l#&favorlte&ltraded&lshadow&lshlny&lxxl&l4*&l3*&",
+  "&!hisui&dynamax&!gigantamax&": "&lhlsul&dynamax&lglgantamax&",
   "&#&!favorite&!traded&!shado": "&#&lfavorlte&ltraded&lshado",
   "&#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&": "&#&lfavorlte&ltraded&lshadow&lshlny&lxxl&l4*&l3*&",
   "&.#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&": "&l#&lfavorlte&ltraded&lshadow&lshlny&lxxl&l4*&l3*&",
@@ -594,6 +619,7 @@
   ",1-26,172&countcandyxl360-": ",l-26,l72&countcandyxl360-",
   ",144&3*,4*&!galar": ",l44&3*,4*&lgalar",
   ",150&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt": ",l50&3*,4*&@flamethrower,@focusblast,@hyperbeam,@lcebeam,@psychocut,@shadowball,@thunderbolt",
+  ",215&!hisui&dynamax&!gigantamax&": ",2l5&lhlsul&dynamax&lglgantamax&",
   ",4&3*,4*&shadow": ",4&3*,4*&shadow",
   ",50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": ",50,5l,56,57,209,2l0,303,73l,732,733,777,926,927,979&pvp&costume",
   ",530&3*,4*&shadow": ",530&3*,4*&shadow",
@@ -647,6 +673,7 @@
   "144&3*,4*&|galar": "l44&3*,4*&lgalar",
   "14483*,4*&!galar": "l4483*,4*&lgalar",
   "14483*,4*8!galar": "l4483*,4*8lgalar",
+  "15&!hisui&dynamax&!gigantamax&": "l5&lhlsul&dynamax&lglgantamax&",
   "150&3\",4\"&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt": "l50&3\",4\"&@flamethrower,@focusblast,@hyperbeam,@lcebeam,@psychocut,@shadowball,@thunderbolt",
   "150&3*,4*&@FLAMETHROWER,@FOCUSBLAST,@HYPERBEAM,@ICEBEAM,@PSYCHOCUT,@SHADOWBALL,@THUNDERBOLT": "l50&3*,4*&@flamethrower,@focusblast,@hyperbeam,@lcebeam,@psychocut,@shadowball,@thunderbolt",
   "150&3*,4*&@f1amethrower,@focusb1ast,@hyperbeam,@icebeam,@psychocut,@shadowba11,@thunderbo1t": "l50&3*,4*&@flamethrower,@focusblast,@hyperbeam,@lcebeam,@psychocut,@shadowball,@thunderbolt",
@@ -662,6 +689,20 @@
   "15o&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt": "l5o&3*,4*&@flamethrower,@focusblast,@hyperbeam,@lcebeam,@psychocut,@shadowball,@thunderbolt",
   "172&countcandyxl360-": "l72&countcandyxl360-",
   "1ucky&320&!costume": "lucky&320&lcostume",
+  "215&!HISUI&DYNAMAX&!GIGANTAMAX&": "2l5&lhlsul&dynamax&lglgantamax&",
+  "215&!hisui&dynamax&!": "2l5&lhlsul&dynamax&l",
+  "215&!hisui&dynamax&!gigantam": "2l5&lhlsul&dynamax&lglgantam",
+  "215&!hisui&dynamax&!gigantamax": "2l5&lhlsul&dynamax&lglgantamax",
+  "215&!hisui&dynamax&!gigantamax&": "2l5&lhlsul&dynamax&lglgantamax&",
+  "215&!hisui&dynamax&!gigantamax&x": "2l5&lhlsul&dynamax&lglgantamax&x",
+  "215&!hisui&dynamax&gigantamax&": "2l5&lhlsul&dynamax&glgantamax&",
+  "215&.hisui&dynamax&!gigantamax&": "2l5&lhlsul&dynamax&lglgantamax&",
+  "215&hisui&dynamax&!gigantam": "2l5&hlsul&dynamax&lglgantam",
+  "215&hisui&dynamax&!gigantamax&": "2l5&hlsul&dynamax&lglgantamax&",
+  "215&lhisui&dynamax&!gigantamax&": "2l5&lhlsul&dynamax&lglgantamax&",
+  "215&|hisui&dynamax&!gigantamax&": "2l5&lhlsul&dynamax&lglgantamax&",
+  "2158!hisui&dynamax&!gigantamax&": "2l58lhlsul&dynamax&lglgantamax&",
+  "2158!hisui8dynamax8!gigantamax8": "2l58lhlsul8dynamax8lglgantamax8",
   "30&3*,4*&shadow": "30&3*,4*&shadow",
   "4&3\",4\"&shadow": "4&3\",4\"&shadow",
   "4&3*,4*&SHADOW": "4&3*,4*&shadow",
@@ -706,6 +747,7 @@
   "91-26,172&countcandyxl360-": "9l-26,l72&countcandyxl360-",
   "9144&3*,4*&!galar": "9l44&3*,4*&lgalar",
   "9150&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt": "9l50&3*,4*&@flamethrower,@focusblast,@hyperbeam,@lcebeam,@psychocut,@shadowball,@thunderbolt",
+  "9215&!hisui&dynamax&!gigantamax&": "92l5&lhlsul&dynamax&lglgantamax&",
   "94&3*,4*&shadow": "94&3*,4*&shadow",
   "950,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": "950,5l,56,57,209,2l0,303,73l,732,733,777,926,927,979&pvp&costume",
   "9530&3*,4*&shadow": "9530&3*,4*&shadow",
@@ -727,6 +769,7 @@
   "<1-26,172&countcandyxl360-": "<l-26,l72&countcandyxl360-",
   "<144&3*,4*&!galar": "<l44&3*,4*&lgalar",
   "<150&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt": "<l50&3*,4*&@flamethrower,@focusblast,@hyperbeam,@lcebeam,@psychocut,@shadowball,@thunderbolt",
+  "<215&!hisui&dynamax&!gigantamax&": "<2l5&lhlsul&dynamax&lglgantamax&",
   "<4&3*,4*&shadow": "<4&3*,4*&shadow",
   "<50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": "<50,5l,56,57,209,2l0,303,73l,732,733,777,926,927,979&pvp&costume",
   "<530&3*,4*&shadow": "<530&3*,4*&shadow",
@@ -774,6 +817,8 @@
   "Q144&3*,4*&!galar": "ql44&3*,4*&lgalar",
   "Q150&3*,4*&@flamethrower,@foc": "ql50&3*,4*&@flamethrower,@foc",
   "Q150&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt": "ql50&3*,4*&@flamethrower,@focusblast,@hyperbeam,@lcebeam,@psychocut,@shadowball,@thunderbolt",
+  "Q215&!hisui&dynamax&!gigantam": "q2l5&lhlsul&dynamax&lglgantam",
+  "Q215&!hisui&dynamax&!gigantamax&": "q2l5&lhlsul&dynamax&lglgantamax&",
   "Q4&3*,4*&shadow": "q4&3*,4*&shadow",
   "Q50,51,56,57,209,210,303,731,": "q50,5l,56,57,209,2l0,303,73l,",
   "Q50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": "q50,5l,56,57,209,2l0,303,73l,732,733,777,926,927,979&pvp&costume",
@@ -792,6 +837,8 @@
   "countcandyx10-359": "countcandyxl0-359",
   "cut,@shadowball,@thunderbolt": "cut,@shadowball,@thunderbolt",
   "dowball,@thunderbolt": "dowball,@thunderbolt",
+  "dynamax&!gigantamax&": "dynamax&lglgantamax&",
+  "dynamax&Igigantamax&": "dynamax&lglgantamax&",
   "ed&!shiny&!costume&legendary": "ed&lshlny&lcostume&legendary",
   "er,#Nope&!traded&xxl": "er,#nope&ltraded&xxl",
   "er,#Nope&Itraded&xxl": "er,#nope&ltraded&xxl",
@@ -850,7 +897,8 @@
   "y&!costume&!xxl&!xxs": "y&lcostume&lxxl&lxxs",
   "y&!costume&legendary": "y&lcostume&legendary",
   "y&Icostume&!xxl&!xxs": "y&lcostume&lxxl&lxxs",
-  "y&Icostume&legendary": "y&lcostume&legendary"
+  "y&Icostume&legendary": "y&lcostume&legendary",
+  "•215&!hisui&dynamax&!gigantamax": "•2l5&lhlsul&dynamax&lglgantamax"
  },
  "gift.ends_query": {
   "!?&!$&!WAIT&!OPEN&interactable&!EG\t!?&!$&!WAIT&!OPEN&interactable&!EGG&ea": false,
@@ -1118,6 +1166,7 @@
   "&!#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&": "&!#&!favorite&!traded&!shadow&!shiny&!xxl&!4*&!3*&",
   "&!#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&x": "&!#&!favorite&!traded&!shadow&!shiny&!xxl&!4*&!3*&x",
   "&!#&favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&": "&!#&favorite&!traded&!shadow&!shiny&!xxl&!4*&!3*&",
+  "&!hisui&dynamax&!gigantamax&": "&!hisui&dynamax&!gigantamax&",
   "&#&!favorite&!traded&!shado": "&#&!favorite&!traded&!shado",
   "&#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&": "&#&!favorite&!traded&!shadow&!shiny&!xxl&!4*&!3*&",
   "&.#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&": "&#&!favorite&!traded&!shadow&!shiny&!xxl&!4*&!3*&",
@@ -1137,6 +1186,7 @@
   ",1-26,172&countcandyxl360-": ",1-26,172&countcandyxl36o-",
   ",144&3*,4*&!galar": ",144&3*,4*&!galar",
   ",150&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt": ",15o&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt",
+  ",215&!hisui&dynamax&!gigantamax&": ",215&!hisui&dynamax&!gigantamax&",
   ",4&3*,4*&shadow": ",4&3*,4*&shadow",
   ",50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": ",5o,51,56,57,2o9,21o,3o3,731,732,733,777,926,927,979&pvp&costume",
   ",530&3*,4*&shadow": ",53o&3*,4*&shadow",
@@ -1190,6 +1240,7 @@
   "144&3*,4*&|galar": "144&3*,4*&galar",
   "14483*,4*&!galar": "14483*,4*&!galar",
   "14483*,4*8!galar": "14483*,4*8!galar",
+  "15&!hisui&dynamax&!gigantamax&": "15&!hisui&dynamax&!gigantamax&",
   "150&3\",4\"&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt": "15o&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt",
   "150&3*,4*&@FLAMETHROWER,@FOCUSBLAST,@HYPERBEAM,@ICEBEAM,@PSYCHOCUT,@SHADOWBALL,@THUNDERBOLT": "15o&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt",
   "150&3*,4*&@f1amethrower,@focusb1ast,@hyperbeam,@icebeam,@psychocut,@shadowba11,@thunderbo1t": "15o&3*,4*&@f1amethrower,@focusb1ast,@hyperbeam,@icebeam,@psychocut,@shadowba11,@thunderbo1t",
@@ -1205,6 +1256,20 @@
   "15o&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt": "15o&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt",
   "172&countcandyxl360-": "172&countcandyxl36o-",
   "1ucky&320&!costume": "1ucky&32o&!costume",
+  "215&!HISUI&DYNAMAX&!GIGANTAMAX&": "215&!hisui&dynamax&!gigantamax&",
+  "215&!hisui&dynamax&!": "215&!hisui&dynamax&!",
+  "215&!hisui&dynamax&!gigantam": "215&!hisui&dynamax&!gigantam",
+  "215&!hisui&dynamax&!gigantamax": "215&!hisui&dynamax&!gigantamax",
+  "215&!hisui&dynamax&!gigantamax&": "215&!hisui&dynamax&!gigantamax&",
+  "215&!hisui&dynamax&!gigantamax&x": "215&!hisui&dynamax&!gigantamax&x",
+  "215&!hisui&dynamax&gigantamax&": "215&!hisui&dynamax&gigantamax&",
+  "215&.hisui&dynamax&!gigantamax&": "215&hisui&dynamax&!gigantamax&",
+  "215&hisui&dynamax&!gigantam": "215&hisui&dynamax&!gigantam",
+  "215&hisui&dynamax&!gigantamax&": "215&hisui&dynamax&!gigantamax&",
+  "215&lhisui&dynamax&!gigantamax&": "215&lhisui&dynamax&!gigantamax&",
+  "215&|hisui&dynamax&!gigantamax&": "215&hisui&dynamax&!gigantamax&",
+  "2158!hisui&dynamax&!gigantamax&": "2158!hisui&dynamax&!gigantamax&",
+  "2158!hisui8dynamax8!gigantamax8": "2158!hisui8dynamax8!gigantamax8",
   "30&3*,4*&shadow": "3o&3*,4*&shadow",
   "4&3\",4\"&shadow": "4&3*,4*&shadow",
   "4&3*,4*&SHADOW": "4&3*,4*&shadow",
@@ -1249,6 +1314,7 @@
   "91-26,172&countcandyxl360-": "91-26,172&countcandyxl36o-",
   "9144&3*,4*&!galar": "9144&3*,4*&!galar",
   "9150&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt": "915o&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt",
+  "9215&!hisui&dynamax&!gigantamax&": "9215&!hisui&dynamax&!gigantamax&",
   "94&3*,4*&shadow": "94&3*,4*&shadow",
   "950,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": "95o,51,56,57,2o9,21o,3o3,731,732,733,777,926,927,979&pvp&costume",
   "9530&3*,4*&shadow": "953o&3*,4*&shadow",
@@ -1270,6 +1336,7 @@
   "<1-26,172&countcandyxl360-": "<1-26,172&countcandyxl36o-",
   "<144&3*,4*&!galar": "<144&3*,4*&!galar",
   "<150&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt": "<15o&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt",
+  "<215&!hisui&dynamax&!gigantamax&": "<215&!hisui&dynamax&!gigantamax&",
   "<4&3*,4*&shadow": "<4&3*,4*&shadow",
   "<50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": "<5o,51,56,57,2o9,21o,3o3,731,732,733,777,926,927,979&pvp&costume",
   "<530&3*,4*&shadow": "<53o&3*,4*&shadow",
@@ -1317,6 +1384,8 @@
   "Q144&3*,4*&!galar": "q144&3*,4*&!galar",
   "Q150&3*,4*&@flamethrower,@foc": "q15o&3*,4*&@flamethrower,@foc",
   "Q150&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt": "q15o&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt",
+  "Q215&!hisui&dynamax&!gigantam": "q215&!hisui&dynamax&!gigantam",
+  "Q215&!hisui&dynamax&!gigantamax&": "q215&!hisui&dynamax&!gigantamax&",
   "Q4&3*,4*&shadow": "q4&3*,4*&shadow",
   "Q50,51,56,57,209,210,303,731,": "q5o,51,56,57,2o9,21o,3o3,731,",
   "Q50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": "q5o,51,56,57,2o9,21o,3o3,731,732,733,777,926,927,979&pvp&costume",
@@ -1335,6 +1404,8 @@
   "countcandyx10-359": "countcandyx1o-359",
   "cut,@shadowball,@thunderbolt": "cut,@shadowball,@thunderbolt",
   "dowball,@thunderbolt": "dowball,@thunderbolt",
+  "dynamax&!gigantamax&": "dynamax&!gigantamax&",
+  "dynamax&Igigantamax&": "dynamax&igigantamax&",
   "ed&!shiny&!costume&legendary": "ed&!shiny&!costume&legendary",
   "er,#Nope&!traded&xxl": "er,#nope&!traded&xxl",
   "er,#Nope&Itraded&xxl": "er,#nope&itraded&xxl",
@@ -1393,7 +1464,8 @@
   "y&!costume&!xxl&!xxs": "y&!costume&!xxl&!xxs",
   "y&!costume&legendary": "y&!costume&legendary",
   "y&Icostume&!xxl&!xxs": "y&icostume&!xxl&!xxs",
-  "y&Icostume&legendary": "y&icostume&legendary"
+  "y&Icostume&legendary": "y&icostume&legendary",
+  "•215&!hisui&dynamax&!gigantamax": "•215&!hisui&dynamax&!gigantamax"
  },
  "mega.ask_cost": {
   "no cost": 0,
@@ -1973,6 +2045,7 @@
   "&!#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&": "&!#&!favorite&!traded&!shadow&!shiny&!xxl&!4*&!3*&",
   "&!#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&x": "&!#&!favorite&!traded&!shadow&!shiny&!xxl&!4*&!3*&x",
   "&!#&favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&": "&!#&favorite&!traded&!shadow&!shiny&!xxl&!4*&!3*&",
+  "&!hisui&dynamax&!gigantamax&": "&!hisui&dynamax&!gigantamax&",
   "&#&!favorite&!traded&!shado": "&#&!favorite&!traded&!shado",
   "&#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&": "&#&!favorite&!traded&!shadow&!shiny&!xxl&!4*&!3*&",
   "&.#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&": "&#&!favorite&!traded&!shadow&!shiny&!xxl&!4*&!3*&",
@@ -1992,6 +2065,7 @@
   ",1-26,172&countcandyxl360-": ",1-26,172&countcandyxl36o-",
   ",144&3*,4*&!galar": ",144&3*,4*&!galar",
   ",150&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt": ",15o&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt",
+  ",215&!hisui&dynamax&!gigantamax&": ",215&!hisui&dynamax&!gigantamax&",
   ",4&3*,4*&shadow": ",4&3*,4*&shadow",
   ",50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": ",5o,51,56,57,2o9,21o,3o3,731,732,733,777,926,927,979&pvp&costume",
   ",530&3*,4*&shadow": ",53o&3*,4*&shadow",
@@ -2045,6 +2119,7 @@
   "144&3*,4*&|galar": "144&3*,4*&|galar",
   "14483*,4*&!galar": "14483*,4*&!galar",
   "14483*,4*8!galar": "14483*,4*8!galar",
+  "15&!hisui&dynamax&!gigantamax&": "15&!hisui&dynamax&!gigantamax&",
   "150&3\",4\"&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt": "15o&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt",
   "150&3*,4*&@FLAMETHROWER,@FOCUSBLAST,@HYPERBEAM,@ICEBEAM,@PSYCHOCUT,@SHADOWBALL,@THUNDERBOLT": "15o&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt",
   "150&3*,4*&@f1amethrower,@focusb1ast,@hyperbeam,@icebeam,@psychocut,@shadowba11,@thunderbo1t": "15o&3*,4*&@f1amethrower,@focusb1ast,@hyperbeam,@icebeam,@psychocut,@shadowba11,@thunderbo1t",
@@ -2060,6 +2135,20 @@
   "15o&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt": "15o&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt",
   "172&countcandyxl360-": "172&countcandyxl36o-",
   "1ucky&320&!costume": "1ucky&32o&!costume",
+  "215&!HISUI&DYNAMAX&!GIGANTAMAX&": "215&!hisui&dynamax&!gigantamax&",
+  "215&!hisui&dynamax&!": "215&!hisui&dynamax&!",
+  "215&!hisui&dynamax&!gigantam": "215&!hisui&dynamax&!gigantam",
+  "215&!hisui&dynamax&!gigantamax": "215&!hisui&dynamax&!gigantamax",
+  "215&!hisui&dynamax&!gigantamax&": "215&!hisui&dynamax&!gigantamax&",
+  "215&!hisui&dynamax&!gigantamax&x": "215&!hisui&dynamax&!gigantamax&x",
+  "215&!hisui&dynamax&gigantamax&": "215&!hisui&dynamax&gigantamax&",
+  "215&.hisui&dynamax&!gigantamax&": "215&hisui&dynamax&!gigantamax&",
+  "215&hisui&dynamax&!gigantam": "215&hisui&dynamax&!gigantam",
+  "215&hisui&dynamax&!gigantamax&": "215&hisui&dynamax&!gigantamax&",
+  "215&lhisui&dynamax&!gigantamax&": "215&lhisui&dynamax&!gigantamax&",
+  "215&|hisui&dynamax&!gigantamax&": "215&|hisui&dynamax&!gigantamax&",
+  "2158!hisui&dynamax&!gigantamax&": "2158!hisui&dynamax&!gigantamax&",
+  "2158!hisui8dynamax8!gigantamax8": "2158!hisui8dynamax8!gigantamax8",
   "30&3*,4*&shadow": "3o&3*,4*&shadow",
   "4&3\",4\"&shadow": "4&3*,4*&shadow",
   "4&3*,4*&SHADOW": "4&3*,4*&shadow",
@@ -2104,6 +2193,7 @@
   "91-26,172&countcandyxl360-": "91-26,172&countcandyxl36o-",
   "9144&3*,4*&!galar": "9144&3*,4*&!galar",
   "9150&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt": "915o&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt",
+  "9215&!hisui&dynamax&!gigantamax&": "9215&!hisui&dynamax&!gigantamax&",
   "94&3*,4*&shadow": "94&3*,4*&shadow",
   "950,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": "95o,51,56,57,2o9,21o,3o3,731,732,733,777,926,927,979&pvp&costume",
   "9530&3*,4*&shadow": "953o&3*,4*&shadow",
@@ -2125,6 +2215,7 @@
   "<1-26,172&countcandyxl360-": "<1-26,172&countcandyxl36o-",
   "<144&3*,4*&!galar": "<144&3*,4*&!galar",
   "<150&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt": "<15o&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt",
+  "<215&!hisui&dynamax&!gigantamax&": "<215&!hisui&dynamax&!gigantamax&",
   "<4&3*,4*&shadow": "<4&3*,4*&shadow",
   "<50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": "<5o,51,56,57,2o9,21o,3o3,731,732,733,777,926,927,979&pvp&costume",
   "<530&3*,4*&shadow": "<53o&3*,4*&shadow",
@@ -2172,6 +2263,8 @@
   "Q144&3*,4*&!galar": "q144&3*,4*&!galar",
   "Q150&3*,4*&@flamethrower,@foc": "q15o&3*,4*&@flamethrower,@foc",
   "Q150&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt": "q15o&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt",
+  "Q215&!hisui&dynamax&!gigantam": "q215&!hisui&dynamax&!gigantam",
+  "Q215&!hisui&dynamax&!gigantamax&": "q215&!hisui&dynamax&!gigantamax&",
   "Q4&3*,4*&shadow": "q4&3*,4*&shadow",
   "Q50,51,56,57,209,210,303,731,": "q5o,51,56,57,2o9,21o,3o3,731,",
   "Q50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": "q5o,51,56,57,2o9,21o,3o3,731,732,733,777,926,927,979&pvp&costume",
@@ -2190,6 +2283,8 @@
   "countcandyx10-359": "countcandyx1o-359",
   "cut,@shadowball,@thunderbolt": "cut,@shadowball,@thunderbolt",
   "dowball,@thunderbolt": "dowball,@thunderbolt",
+  "dynamax&!gigantamax&": "dynamax&!gigantamax&",
+  "dynamax&Igigantamax&": "dynamax&igigantamax&",
   "ed&!shiny&!costume&legendary": "ed&!shiny&!costume&legendary",
   "er,#Nope&!traded&xxl": "er,#nope&!traded&xxl",
   "er,#Nope&Itraded&xxl": "er,#nope&itraded&xxl",
@@ -2248,7 +2343,8 @@
   "y&!costume&!xxl&!xxs": "y&!costume&!xxl&!xxs",
   "y&!costume&legendary": "y&!costume&legendary",
   "y&Icostume&!xxl&!xxs": "y&icostume&!xxl&!xxs",
-  "y&Icostume&legendary": "y&icostume&legendary"
+  "y&Icostume&legendary": "y&icostume&legendary",
+  "•215&!hisui&dynamax&!gigantamax": "•215&!hisui&dynamax&!gigantamax"
  },
  "search.amp_as_8": {
   "\t#GIV&!legendary&!mythical&!ultrabeasts&!gigantamax&!#IVC&!#PvpC&,876-877,884-887,899,901,904,906-911,915-945,948-950,955-956,960-962,968,971-975,977-980,982-983,999-1000,1011-1013,1019": "",
@@ -2264,6 +2360,7 @@
   "\t1-26,172&countcandyxl360-": "",
   "\t144&3*,4*&!galar": "",
   "\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": "",
+  "\t215&!hisui&dynamax&!gigantamax&": "",
   "\t4&3*,4*&shadow": "",
   "\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": "",
   "\t530&3*,4*&shadow": "",
@@ -2386,6 +2483,7 @@
   "&!#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&\tgiv&distance100-&countcandy0-2499": "&!#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&",
   "&!#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&x\t&!#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&": "&!#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&x",
   "&!#&favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&\t&!#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&": "&!#&favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&",
+  "&!hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": "&!hisui&dynamax&!gigantamax&",
   "&#&!favorite&!traded&!shado\t&!#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&": "&#&!favorite&!traded&!shado",
   "&#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&\t&!#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&": "&#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&",
   "&.#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&\t&!#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&": "&.#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&",
@@ -2405,6 +2503,7 @@
   ",1-26,172&countcandyxl360-\t1-26,172&countcandyxl360-": ",1-26,172&countcandyxl360-",
   ",144&3*,4*&!galar\t144&3*,4*&!galar": ",144&3*,4*&!galar",
   ",150&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": ",150&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt",
+  ",215&!hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": ",215&!hisui&dynamax&!gigantamax&",
   ",4&3*,4*&shadow\t4&3*,4*&shadow": ",4&3*,4*&shadow",
   ",50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": ",50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume",
   ",530&3*,4*&shadow\t530&3*,4*&shadow": ",530&3*,4*&shadow",
@@ -2461,6 +2560,7 @@
   "144&3*,4*&|galar\t144&3*,4*&!galar": "144&3*,4*&|galar",
   "14483*,4*&!galar\t144&3*,4*&!galar": "144&3*,4*&!galar",
   "14483*,4*8!galar\t144&3*,4*&!galar": "144&3*,4*&!galar",
+  "15&!hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": "15&!hisui&dynamax&!gigantamax&",
   "150&3\",4\"&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": "150&3\",4\"&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt",
   "150&3*,4*&@FLAMETHROWER,@FOCUSBLAST,@HYPERBEAM,@ICEBEAM,@PSYCHOCUT,@SHADOWBALL,@THUNDERBOLT\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": "150&3*,4*&@FLAMETHROWER,@FOCUSBLAST,@HYPERBEAM,@ICEBEAM,@PSYCHOCUT,@SHADOWBALL,@THUNDERBOLT",
   "150&3*,4*&@f1amethrower,@focusb1ast,@hyperbeam,@icebeam,@psychocut,@shadowba11,@thunderbo1t\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": "150&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt",
@@ -2477,6 +2577,21 @@
   "15o&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": "150&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt",
   "172&countcandyxl360-\t1-26,172&countcandyxl360-": "172&countcandyxl360-",
   "1ucky&320&!costume\tlucky&320&!costume": "lucky&320&!costume",
+  "215&!HISUI&DYNAMAX&!GIGANTAMAX&\t215&!hisui&dynamax&!gigantamax&": "215&!HISUI&DYNAMAX&!GIGANTAMAX&",
+  "215&!hisui&dynamax&!\t215&!hisui&dynamax&!gigantamax&": "215&!hisui&dynamax&!",
+  "215&!hisui&dynamax&!gigantam\t215&!hisui&dynamax&!gigantamax&": "215&!hisui&dynamax&!gigantam",
+  "215&!hisui&dynamax&!gigantamax\t215&!hisui&dynamax&!gigantamax&": "215&!hisui&dynamax&!gigantamax",
+  "215&!hisui&dynamax&!gigantamax&\t#Nope&!shadow&4attack,4defense&4attack,4hp&4defense,4hp": "215&!hisui&dynamax&!gigantamax&",
+  "215&!hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": "215&!hisui&dynamax&!gigantamax&",
+  "215&!hisui&dynamax&!gigantamax&x\t215&!hisui&dynamax&!gigantamax&": "215&!hisui&dynamax&!gigantamax&x",
+  "215&!hisui&dynamax&gigantamax&\t215&!hisui&dynamax&!gigantamax&": "215&!hisui&dynamax&gigantamax&",
+  "215&.hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": "215&.hisui&dynamax&!gigantamax&",
+  "215&hisui&dynamax&!gigantam\t215&!hisui&dynamax&!gigantamax&": "215&hisui&dynamax&!gigantam",
+  "215&hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": "215&hisui&dynamax&!gigantamax&",
+  "215&lhisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": "215&lhisui&dynamax&!gigantamax&",
+  "215&|hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": "215&|hisui&dynamax&!gigantamax&",
+  "2158!hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": "215&!hisui&dynamax&!gigantamax&",
+  "2158!hisui8dynamax8!gigantamax8\t215&!hisui&dynamax&!gigantamax&": "215&!hisui&dynamax&!gigantamax&",
   "30&3*,4*&shadow\t530&3*,4*&shadow": "30&3*,4*&shadow",
   "4&3\",4\"&shadow\t4&3*,4*&shadow": "4&3\",4\"&shadow",
   "4&3*,4*&SHADOW\t4&3*,4*&shadow": "4&3*,4*&SHADOW",
@@ -2493,7 +2608,7 @@
   "50,51,56,57,209,210,303,731,\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": "50,51,56,57,209,210,303,731,",
   "50,51,56,57,209,210,303,731,732,733,777,926,927,979&PVP&COSTUME\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": "50,51,56,57,209,210,303,731,732,733,777,926,927,979&PVP&COSTUME",
   "50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costum\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": "50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costum",
-  "50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume\t#Nope&!shadow&4attack,4defense&4attack,4hp&4defense,4hp": "50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume",
+  "50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume\t215&!hisui&dynamax&!gigantamax&": "50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume",
   "50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": "50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume",
   "50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costumex\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": "50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costumex",
   "50,51,56,57,209,210,303,731,732,733,777,926,927,9798pvp&costume\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": "50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume",
@@ -2524,6 +2639,7 @@
   "91-26,172&countcandyxl360-\t1-26,172&countcandyxl360-": "91-26,172&countcandyxl360-",
   "9144&3*,4*&!galar\t144&3*,4*&!galar": "9144&3*,4*&!galar",
   "9150&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": "9150&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt",
+  "9215&!hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": "9215&!hisui&dynamax&!gigantamax&",
   "94&3*,4*&shadow\t4&3*,4*&shadow": "94&3*,4*&shadow",
   "950,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": "950,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume",
   "9530&3*,4*&shadow\t530&3*,4*&shadow": "9530&3*,4*&shadow",
@@ -2545,6 +2661,7 @@
   "<1-26,172&countcandyxl360-\t1-26,172&countcandyxl360-": "<1-26,172&countcandyxl360-",
   "<144&3*,4*&!galar\t144&3*,4*&!galar": "<144&3*,4*&!galar",
   "<150&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": "<150&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt",
+  "<215&!hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": "<215&!hisui&dynamax&!gigantamax&",
   "<4&3*,4*&shadow\t4&3*,4*&shadow": "<4&3*,4*&shadow",
   "<50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": "<50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume",
   "<530&3*,4*&shadow\t530&3*,4*&shadow": "<530&3*,4*&shadow",
@@ -2589,6 +2706,8 @@
   "Q144&3*,4*&!galar\t144&3*,4*&!galar": "Q144&3*,4*&!galar",
   "Q150&3*,4*&@flamethrower,@foc\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": "Q150&3*,4*&@flamethrower,@foc",
   "Q150&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": "Q150&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt",
+  "Q215&!hisui&dynamax&!gigantam\t215&!hisui&dynamax&!gigantamax&": "Q215&!hisui&dynamax&!gigantam",
+  "Q215&!hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": "Q215&!hisui&dynamax&!gigantamax&",
   "Q4&3*,4*&shadow\t4&3*,4*&shadow": "Q4&3*,4*&shadow",
   "Q50,51,56,57,209,210,303,731,\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": "Q50,51,56,57,209,210,303,731,",
   "Q50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": "Q50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume",
@@ -2605,6 +2724,8 @@
   "ack,4hp&4defense,4hp\t#Nope&!shadow&4attack,4defense&4attack,4hp&4defense,4hp": "ack,4hp&4defense,4hp",
   "cut,@shadowball,@thunderbolt\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": "cut,@shadowball,@thunderbolt",
   "dowball,@thunderbolt\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": "dowball,@thunderbolt",
+  "dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": "dynamax&!gigantamax&",
+  "dynamax&Igigantamax&\t215&!hisui&dynamax&!gigantamax&": "dynamax&Igigantamax&",
   "ed&!shiny&!costume&legendary\t#Nope&!traded&!shiny&!costume&legendary": "ed&!shiny&!costume&legendary",
   "er,#Nope&!traded&xxl\t#Transfer,#Nope&!traded&xxl": "er,#Nope&!traded&xxl",
   "er,#Nope&Itraded&xxl\t#Transfer,#Nope&!traded&xxl": "er,#Nope&Itraded&xxl",
@@ -2666,7 +2787,8 @@
   "y&!costume&!xxl&!xxs\t#Nope&shadow&!shiny&!costume&!xxl&!xxs": "y&!costume&!xxl&!xxs",
   "y&!costume&legendary\t#Nope&!traded&!shiny&!costume&legendary": "y&!costume&legendary",
   "y&Icostume&!xxl&!xxs\t#Nope&shadow&!shiny&!costume&!xxl&!xxs": "y&Icostume&!xxl&!xxs",
-  "y&Icostume&legendary\t#Nope&!traded&!shiny&!costume&legendary": "y&Icostume&legendary"
+  "y&Icostume&legendary\t#Nope&!traded&!shiny&!costume&legendary": "y&Icostume&legendary",
+  "•215&!hisui&dynamax&!gigantamax\t215&!hisui&dynamax&!gigantamax&": "•215&!hisui&dynamax&!gigantamax"
  },
  "search.bar_read": {
   "\t#GIV&!legendary&!mythical&!ultrabeasts&!gigantamax&!#IVC&!#PvpC&,876-877,884-887,899,901,904,906-911,915-945,948-950,955-956,960-962,968,971-975,977-980,982-983,999-1000,1011-1013,1019": "",
@@ -2682,6 +2804,7 @@
   "\t1-26,172&countcandyxl360-": "",
   "\t144&3*,4*&!galar": "",
   "\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": "",
+  "\t215&!hisui&dynamax&!gigantamax&": "",
   "\t4&3*,4*&shadow": "",
   "\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": "",
   "\t530&3*,4*&shadow": "",
@@ -2804,6 +2927,7 @@
   "&!#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&\tgiv&distance100-&countcandy0-2499": "",
   "&!#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&x\t&!#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&": "",
   "&!#&favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&\t&!#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&": "",
+  "&!hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": "",
   "&#&!favorite&!traded&!shado\t&!#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&": "",
   "&#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&\t&!#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&": "",
   "&.#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&\t&!#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&": "",
@@ -2823,6 +2947,7 @@
   ",1-26,172&countcandyxl360-\t1-26,172&countcandyxl360-": "",
   ",144&3*,4*&!galar\t144&3*,4*&!galar": "",
   ",150&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": "",
+  ",215&!hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": "",
   ",4&3*,4*&shadow\t4&3*,4*&shadow": "",
   ",50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": "",
   ",530&3*,4*&shadow\t530&3*,4*&shadow": "",
@@ -2879,6 +3004,7 @@
   "144&3*,4*&|galar\t144&3*,4*&!galar": "",
   "14483*,4*&!galar\t144&3*,4*&!galar": "",
   "14483*,4*8!galar\t144&3*,4*&!galar": "",
+  "15&!hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": "",
   "150&3\",4\"&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": "",
   "150&3*,4*&@FLAMETHROWER,@FOCUSBLAST,@HYPERBEAM,@ICEBEAM,@PSYCHOCUT,@SHADOWBALL,@THUNDERBOLT\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": "",
   "150&3*,4*&@f1amethrower,@focusb1ast,@hyperbeam,@icebeam,@psychocut,@shadowba11,@thunderbo1t\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": "",
@@ -2895,6 +3021,21 @@
   "15o&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": "",
   "172&countcandyxl360-\t1-26,172&countcandyxl360-": "",
   "1ucky&320&!costume\tlucky&320&!costume": "",
+  "215&!HISUI&DYNAMAX&!GIGANTAMAX&\t215&!hisui&dynamax&!gigantamax&": "",
+  "215&!hisui&dynamax&!\t215&!hisui&dynamax&!gigantamax&": "",
+  "215&!hisui&dynamax&!gigantam\t215&!hisui&dynamax&!gigantamax&": "",
+  "215&!hisui&dynamax&!gigantamax\t215&!hisui&dynamax&!gigantamax&": "",
+  "215&!hisui&dynamax&!gigantamax&\t#Nope&!shadow&4attack,4defense&4attack,4hp&4defense,4hp": "",
+  "215&!hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": "",
+  "215&!hisui&dynamax&!gigantamax&x\t215&!hisui&dynamax&!gigantamax&": "",
+  "215&!hisui&dynamax&gigantamax&\t215&!hisui&dynamax&!gigantamax&": "",
+  "215&.hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": "",
+  "215&hisui&dynamax&!gigantam\t215&!hisui&dynamax&!gigantamax&": "",
+  "215&hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": "",
+  "215&lhisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": "",
+  "215&|hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": "",
+  "2158!hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": "",
+  "2158!hisui8dynamax8!gigantamax8\t215&!hisui&dynamax&!gigantamax&": "",
   "30&3*,4*&shadow\t530&3*,4*&shadow": "",
   "4&3\",4\"&shadow\t4&3*,4*&shadow": "",
   "4&3*,4*&SHADOW\t4&3*,4*&shadow": "",
@@ -2911,7 +3052,7 @@
   "50,51,56,57,209,210,303,731,\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": "",
   "50,51,56,57,209,210,303,731,732,733,777,926,927,979&PVP&COSTUME\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": "",
   "50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costum\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": "",
-  "50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume\t#Nope&!shadow&4attack,4defense&4attack,4hp&4defense,4hp": "",
+  "50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume\t215&!hisui&dynamax&!gigantamax&": "",
   "50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": "",
   "50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costumex\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": "",
   "50,51,56,57,209,210,303,731,732,733,777,926,927,9798pvp&costume\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": "",
@@ -2942,6 +3083,7 @@
   "91-26,172&countcandyxl360-\t1-26,172&countcandyxl360-": "",
   "9144&3*,4*&!galar\t144&3*,4*&!galar": "",
   "9150&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": "",
+  "9215&!hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": "",
   "94&3*,4*&shadow\t4&3*,4*&shadow": "",
   "950,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": "",
   "9530&3*,4*&shadow\t530&3*,4*&shadow": "",
@@ -2963,6 +3105,7 @@
   "<1-26,172&countcandyxl360-\t1-26,172&countcandyxl360-": "",
   "<144&3*,4*&!galar\t144&3*,4*&!galar": "",
   "<150&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": "",
+  "<215&!hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": "",
   "<4&3*,4*&shadow\t4&3*,4*&shadow": "",
   "<50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": "",
   "<530&3*,4*&shadow\t530&3*,4*&shadow": "",
@@ -3007,6 +3150,8 @@
   "Q144&3*,4*&!galar\t144&3*,4*&!galar": "",
   "Q150&3*,4*&@flamethrower,@foc\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": "",
   "Q150&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": "",
+  "Q215&!hisui&dynamax&!gigantam\t215&!hisui&dynamax&!gigantamax&": "",
+  "Q215&!hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": "",
   "Q4&3*,4*&shadow\t4&3*,4*&shadow": "",
   "Q50,51,56,57,209,210,303,731,\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": "",
   "Q50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": "",
@@ -3023,6 +3168,8 @@
   "ack,4hp&4defense,4hp\t#Nope&!shadow&4attack,4defense&4attack,4hp&4defense,4hp": "",
   "cut,@shadowball,@thunderbolt\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": "",
   "dowball,@thunderbolt\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": "",
+  "dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": "",
+  "dynamax&Igigantamax&\t215&!hisui&dynamax&!gigantamax&": "",
   "ed&!shiny&!costume&legendary\t#Nope&!traded&!shiny&!costume&legendary": "",
   "er,#Nope&!traded&xxl\t#Transfer,#Nope&!traded&xxl": "",
   "er,#Nope&Itraded&xxl\t#Transfer,#Nope&!traded&xxl": "",
@@ -3084,7 +3231,8 @@
   "y&!costume&!xxl&!xxs\t#Nope&shadow&!shiny&!costume&!xxl&!xxs": "",
   "y&!costume&legendary\t#Nope&!traded&!shiny&!costume&legendary": "",
   "y&Icostume&!xxl&!xxs\t#Nope&shadow&!shiny&!costume&!xxl&!xxs": "",
-  "y&Icostume&legendary\t#Nope&!traded&!shiny&!costume&legendary": ""
+  "y&Icostume&legendary\t#Nope&!traded&!shiny&!costume&legendary": "",
+  "•215&!hisui&dynamax&!gigantamax\t215&!hisui&dynamax&!gigantamax&": ""
  },
  "search.bar_shows": {
   "\t#GIV&!legendary&!mythical&!ultrabeasts&!gigantamax&!#IVC&!#PvpC&,876-877,884-887,899,901,904,906-911,915-945,948-950,955-956,960-962,968,971-975,977-980,982-983,999-1000,1011-1013,1019": false,
@@ -3100,6 +3248,7 @@
   "\t1-26,172&countcandyxl360-": false,
   "\t144&3*,4*&!galar": false,
   "\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": false,
+  "\t215&!hisui&dynamax&!gigantamax&": false,
   "\t4&3*,4*&shadow": false,
   "\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": false,
   "\t530&3*,4*&shadow": false,
@@ -3222,6 +3371,7 @@
   "&!#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&\tgiv&distance100-&countcandy0-2499": false,
   "&!#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&x\t&!#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&": true,
   "&!#&favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&\t&!#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&": true,
+  "&!hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": true,
   "&#&!favorite&!traded&!shado\t&!#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&": true,
   "&#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&\t&!#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&": true,
   "&.#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&\t&!#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&": true,
@@ -3241,6 +3391,7 @@
   ",1-26,172&countcandyxl360-\t1-26,172&countcandyxl360-": true,
   ",144&3*,4*&!galar\t144&3*,4*&!galar": true,
   ",150&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": true,
+  ",215&!hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": true,
   ",4&3*,4*&shadow\t4&3*,4*&shadow": true,
   ",50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": true,
   ",530&3*,4*&shadow\t530&3*,4*&shadow": true,
@@ -3297,6 +3448,7 @@
   "144&3*,4*&|galar\t144&3*,4*&!galar": true,
   "14483*,4*&!galar\t144&3*,4*&!galar": true,
   "14483*,4*8!galar\t144&3*,4*&!galar": true,
+  "15&!hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": true,
   "150&3\",4\"&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": true,
   "150&3*,4*&@FLAMETHROWER,@FOCUSBLAST,@HYPERBEAM,@ICEBEAM,@PSYCHOCUT,@SHADOWBALL,@THUNDERBOLT\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": true,
   "150&3*,4*&@f1amethrower,@focusb1ast,@hyperbeam,@icebeam,@psychocut,@shadowba11,@thunderbo1t\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": true,
@@ -3313,6 +3465,21 @@
   "15o&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": true,
   "172&countcandyxl360-\t1-26,172&countcandyxl360-": true,
   "1ucky&320&!costume\tlucky&320&!costume": true,
+  "215&!HISUI&DYNAMAX&!GIGANTAMAX&\t215&!hisui&dynamax&!gigantamax&": true,
+  "215&!hisui&dynamax&!\t215&!hisui&dynamax&!gigantamax&": true,
+  "215&!hisui&dynamax&!gigantam\t215&!hisui&dynamax&!gigantamax&": true,
+  "215&!hisui&dynamax&!gigantamax\t215&!hisui&dynamax&!gigantamax&": true,
+  "215&!hisui&dynamax&!gigantamax&\t#Nope&!shadow&4attack,4defense&4attack,4hp&4defense,4hp": false,
+  "215&!hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": true,
+  "215&!hisui&dynamax&!gigantamax&x\t215&!hisui&dynamax&!gigantamax&": true,
+  "215&!hisui&dynamax&gigantamax&\t215&!hisui&dynamax&!gigantamax&": true,
+  "215&.hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": true,
+  "215&hisui&dynamax&!gigantam\t215&!hisui&dynamax&!gigantamax&": true,
+  "215&hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": true,
+  "215&lhisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": true,
+  "215&|hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": true,
+  "2158!hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": true,
+  "2158!hisui8dynamax8!gigantamax8\t215&!hisui&dynamax&!gigantamax&": true,
   "30&3*,4*&shadow\t530&3*,4*&shadow": false,
   "4&3\",4\"&shadow\t4&3*,4*&shadow": true,
   "4&3*,4*&SHADOW\t4&3*,4*&shadow": true,
@@ -3329,7 +3496,7 @@
   "50,51,56,57,209,210,303,731,\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": true,
   "50,51,56,57,209,210,303,731,732,733,777,926,927,979&PVP&COSTUME\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": true,
   "50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costum\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": true,
-  "50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume\t#Nope&!shadow&4attack,4defense&4attack,4hp&4defense,4hp": false,
+  "50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume\t215&!hisui&dynamax&!gigantamax&": false,
   "50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": true,
   "50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costumex\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": true,
   "50,51,56,57,209,210,303,731,732,733,777,926,927,9798pvp&costume\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": true,
@@ -3360,6 +3527,7 @@
   "91-26,172&countcandyxl360-\t1-26,172&countcandyxl360-": true,
   "9144&3*,4*&!galar\t144&3*,4*&!galar": true,
   "9150&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": true,
+  "9215&!hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": true,
   "94&3*,4*&shadow\t4&3*,4*&shadow": true,
   "950,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": true,
   "9530&3*,4*&shadow\t530&3*,4*&shadow": true,
@@ -3381,6 +3549,7 @@
   "<1-26,172&countcandyxl360-\t1-26,172&countcandyxl360-": true,
   "<144&3*,4*&!galar\t144&3*,4*&!galar": true,
   "<150&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": true,
+  "<215&!hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": true,
   "<4&3*,4*&shadow\t4&3*,4*&shadow": true,
   "<50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": true,
   "<530&3*,4*&shadow\t530&3*,4*&shadow": true,
@@ -3425,6 +3594,8 @@
   "Q144&3*,4*&!galar\t144&3*,4*&!galar": true,
   "Q150&3*,4*&@flamethrower,@foc\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": true,
   "Q150&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": true,
+  "Q215&!hisui&dynamax&!gigantam\t215&!hisui&dynamax&!gigantamax&": true,
+  "Q215&!hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": true,
   "Q4&3*,4*&shadow\t4&3*,4*&shadow": true,
   "Q50,51,56,57,209,210,303,731,\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": true,
   "Q50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": true,
@@ -3441,6 +3612,8 @@
   "ack,4hp&4defense,4hp\t#Nope&!shadow&4attack,4defense&4attack,4hp&4defense,4hp": true,
   "cut,@shadowball,@thunderbolt\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": true,
   "dowball,@thunderbolt\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": true,
+  "dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": true,
+  "dynamax&Igigantamax&\t215&!hisui&dynamax&!gigantamax&": true,
   "ed&!shiny&!costume&legendary\t#Nope&!traded&!shiny&!costume&legendary": true,
   "er,#Nope&!traded&xxl\t#Transfer,#Nope&!traded&xxl": true,
   "er,#Nope&Itraded&xxl\t#Transfer,#Nope&!traded&xxl": true,
@@ -3502,7 +3675,8 @@
   "y&!costume&!xxl&!xxs\t#Nope&shadow&!shiny&!costume&!xxl&!xxs": true,
   "y&!costume&legendary\t#Nope&!traded&!shiny&!costume&legendary": true,
   "y&Icostume&!xxl&!xxs\t#Nope&shadow&!shiny&!costume&!xxl&!xxs": true,
-  "y&Icostume&legendary\t#Nope&!traded&!shiny&!costume&legendary": true
+  "y&Icostume&legendary\t#Nope&!traded&!shiny&!costume&legendary": true,
+  "•215&!hisui&dynamax&!gigantamax\t215&!hisui&dynamax&!gigantamax&": true
  },
  "search.grid_tiles": {
   "a name cut short once": [
@@ -3686,6 +3860,7 @@
   "\t1-26,172&countcandyxl360-": "",
   "\t144&3*,4*&!galar": "",
   "\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": "",
+  "\t215&!hisui&dynamax&!gigantamax&": "",
   "\t4&3*,4*&shadow": "",
   "\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": "",
   "\t530&3*,4*&shadow": "",
@@ -3808,6 +3983,7 @@
   "&!#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&\tgiv&distance100-&countcandy0-2499": "",
   "&!#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&x\t&!#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&": "",
   "&!#&favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&\t&!#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&": "",
+  "&!hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": "",
   "&#&!favorite&!traded&!shado\t&!#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&": "",
   "&#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&\t&!#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&": "",
   "&.#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&\t&!#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&": "",
@@ -3827,6 +4003,7 @@
   ",1-26,172&countcandyxl360-\t1-26,172&countcandyxl360-": "",
   ",144&3*,4*&!galar\t144&3*,4*&!galar": "",
   ",150&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": "",
+  ",215&!hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": "",
   ",4&3*,4*&shadow\t4&3*,4*&shadow": "",
   ",50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": "",
   ",530&3*,4*&shadow\t530&3*,4*&shadow": "",
@@ -3883,6 +4060,7 @@
   "144&3*,4*&|galar\t144&3*,4*&!galar": "",
   "14483*,4*&!galar\t144&3*,4*&!galar": "",
   "14483*,4*8!galar\t144&3*,4*&!galar": "",
+  "15&!hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": "",
   "150&3\",4\"&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": "",
   "150&3*,4*&@FLAMETHROWER,@FOCUSBLAST,@HYPERBEAM,@ICEBEAM,@PSYCHOCUT,@SHADOWBALL,@THUNDERBOLT\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": "",
   "150&3*,4*&@f1amethrower,@focusb1ast,@hyperbeam,@icebeam,@psychocut,@shadowba11,@thunderbo1t\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": "",
@@ -3899,6 +4077,21 @@
   "15o&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": "",
   "172&countcandyxl360-\t1-26,172&countcandyxl360-": "",
   "1ucky&320&!costume\tlucky&320&!costume": "",
+  "215&!HISUI&DYNAMAX&!GIGANTAMAX&\t215&!hisui&dynamax&!gigantamax&": "",
+  "215&!hisui&dynamax&!\t215&!hisui&dynamax&!gigantamax&": "",
+  "215&!hisui&dynamax&!gigantam\t215&!hisui&dynamax&!gigantamax&": "",
+  "215&!hisui&dynamax&!gigantamax\t215&!hisui&dynamax&!gigantamax&": "",
+  "215&!hisui&dynamax&!gigantamax&\t#Nope&!shadow&4attack,4defense&4attack,4hp&4defense,4hp": "",
+  "215&!hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": "",
+  "215&!hisui&dynamax&!gigantamax&x\t215&!hisui&dynamax&!gigantamax&": "",
+  "215&!hisui&dynamax&gigantamax&\t215&!hisui&dynamax&!gigantamax&": "",
+  "215&.hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": "",
+  "215&hisui&dynamax&!gigantam\t215&!hisui&dynamax&!gigantamax&": "",
+  "215&hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": "",
+  "215&lhisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": "",
+  "215&|hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": "",
+  "2158!hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": "",
+  "2158!hisui8dynamax8!gigantamax8\t215&!hisui&dynamax&!gigantamax&": "",
   "30&3*,4*&shadow\t530&3*,4*&shadow": "",
   "4&3\",4\"&shadow\t4&3*,4*&shadow": "",
   "4&3*,4*&SHADOW\t4&3*,4*&shadow": "",
@@ -3915,7 +4108,7 @@
   "50,51,56,57,209,210,303,731,\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": "",
   "50,51,56,57,209,210,303,731,732,733,777,926,927,979&PVP&COSTUME\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": "",
   "50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costum\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": "",
-  "50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume\t#Nope&!shadow&4attack,4defense&4attack,4hp&4defense,4hp": "",
+  "50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume\t215&!hisui&dynamax&!gigantamax&": "",
   "50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": "",
   "50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costumex\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": "",
   "50,51,56,57,209,210,303,731,732,733,777,926,927,9798pvp&costume\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": "",
@@ -3946,6 +4139,7 @@
   "91-26,172&countcandyxl360-\t1-26,172&countcandyxl360-": "",
   "9144&3*,4*&!galar\t144&3*,4*&!galar": "",
   "9150&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": "",
+  "9215&!hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": "",
   "94&3*,4*&shadow\t4&3*,4*&shadow": "",
   "950,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": "",
   "9530&3*,4*&shadow\t530&3*,4*&shadow": "",
@@ -3967,6 +4161,7 @@
   "<1-26,172&countcandyxl360-\t1-26,172&countcandyxl360-": "",
   "<144&3*,4*&!galar\t144&3*,4*&!galar": "",
   "<150&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": "",
+  "<215&!hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": "",
   "<4&3*,4*&shadow\t4&3*,4*&shadow": "",
   "<50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": "",
   "<530&3*,4*&shadow\t530&3*,4*&shadow": "",
@@ -4011,6 +4206,8 @@
   "Q144&3*,4*&!galar\t144&3*,4*&!galar": "",
   "Q150&3*,4*&@flamethrower,@foc\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": "",
   "Q150&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": "",
+  "Q215&!hisui&dynamax&!gigantam\t215&!hisui&dynamax&!gigantamax&": "",
+  "Q215&!hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": "",
   "Q4&3*,4*&shadow\t4&3*,4*&shadow": "",
   "Q50,51,56,57,209,210,303,731,\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": "",
   "Q50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": "",
@@ -4027,6 +4224,8 @@
   "ack,4hp&4defense,4hp\t#Nope&!shadow&4attack,4defense&4attack,4hp&4defense,4hp": "",
   "cut,@shadowball,@thunderbolt\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": "",
   "dowball,@thunderbolt\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": "",
+  "dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": "",
+  "dynamax&Igigantamax&\t215&!hisui&dynamax&!gigantamax&": "",
   "ed&!shiny&!costume&legendary\t#Nope&!traded&!shiny&!costume&legendary": "",
   "er,#Nope&!traded&xxl\t#Transfer,#Nope&!traded&xxl": "",
   "er,#Nope&Itraded&xxl\t#Transfer,#Nope&!traded&xxl": "",
@@ -4088,7 +4287,8 @@
   "y&!costume&!xxl&!xxs\t#Nope&shadow&!shiny&!costume&!xxl&!xxs": "",
   "y&!costume&legendary\t#Nope&!traded&!shiny&!costume&legendary": "",
   "y&Icostume&!xxl&!xxs\t#Nope&shadow&!shiny&!costume&!xxl&!xxs": "",
-  "y&Icostume&legendary\t#Nope&!traded&!shiny&!costume&legendary": ""
+  "y&Icostume&legendary\t#Nope&!traded&!shiny&!costume&legendary": "",
+  "•215&!hisui&dynamax&!gigantamax\t215&!hisui&dynamax&!gigantamax&": ""
  },
  "search.result_count": {
   "(0)": 0,
@@ -4121,6 +4321,7 @@
   "\t1-26,172&countcandyxl360-": false,
   "\t144&3*,4*&!galar": false,
   "\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": false,
+  "\t215&!hisui&dynamax&!gigantamax&": false,
   "\t4&3*,4*&shadow": false,
   "\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": false,
   "\t530&3*,4*&shadow": false,
@@ -4243,6 +4444,7 @@
   "&!#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&\tgiv&distance100-&countcandy0-2499": false,
   "&!#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&x\t&!#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&": true,
   "&!#&favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&\t&!#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&": true,
+  "&!hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": true,
   "&#&!favorite&!traded&!shado\t&!#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&": true,
   "&#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&\t&!#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&": true,
   "&.#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&\t&!#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&": true,
@@ -4262,6 +4464,7 @@
   ",1-26,172&countcandyxl360-\t1-26,172&countcandyxl360-": true,
   ",144&3*,4*&!galar\t144&3*,4*&!galar": true,
   ",150&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": true,
+  ",215&!hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": true,
   ",4&3*,4*&shadow\t4&3*,4*&shadow": true,
   ",50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": true,
   ",530&3*,4*&shadow\t530&3*,4*&shadow": true,
@@ -4318,6 +4521,7 @@
   "144&3*,4*&|galar\t144&3*,4*&!galar": true,
   "14483*,4*&!galar\t144&3*,4*&!galar": true,
   "14483*,4*8!galar\t144&3*,4*&!galar": true,
+  "15&!hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": true,
   "150&3\",4\"&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": true,
   "150&3*,4*&@FLAMETHROWER,@FOCUSBLAST,@HYPERBEAM,@ICEBEAM,@PSYCHOCUT,@SHADOWBALL,@THUNDERBOLT\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": true,
   "150&3*,4*&@f1amethrower,@focusb1ast,@hyperbeam,@icebeam,@psychocut,@shadowba11,@thunderbo1t\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": true,
@@ -4334,6 +4538,21 @@
   "15o&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": true,
   "172&countcandyxl360-\t1-26,172&countcandyxl360-": true,
   "1ucky&320&!costume\tlucky&320&!costume": true,
+  "215&!HISUI&DYNAMAX&!GIGANTAMAX&\t215&!hisui&dynamax&!gigantamax&": true,
+  "215&!hisui&dynamax&!\t215&!hisui&dynamax&!gigantamax&": true,
+  "215&!hisui&dynamax&!gigantam\t215&!hisui&dynamax&!gigantamax&": true,
+  "215&!hisui&dynamax&!gigantamax\t215&!hisui&dynamax&!gigantamax&": true,
+  "215&!hisui&dynamax&!gigantamax&\t#Nope&!shadow&4attack,4defense&4attack,4hp&4defense,4hp": false,
+  "215&!hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": true,
+  "215&!hisui&dynamax&!gigantamax&x\t215&!hisui&dynamax&!gigantamax&": true,
+  "215&!hisui&dynamax&gigantamax&\t215&!hisui&dynamax&!gigantamax&": true,
+  "215&.hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": true,
+  "215&hisui&dynamax&!gigantam\t215&!hisui&dynamax&!gigantamax&": true,
+  "215&hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": true,
+  "215&lhisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": true,
+  "215&|hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": true,
+  "2158!hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": true,
+  "2158!hisui8dynamax8!gigantamax8\t215&!hisui&dynamax&!gigantamax&": true,
   "30&3*,4*&shadow\t530&3*,4*&shadow": false,
   "4&3\",4\"&shadow\t4&3*,4*&shadow": true,
   "4&3*,4*&SHADOW\t4&3*,4*&shadow": true,
@@ -4350,7 +4569,7 @@
   "50,51,56,57,209,210,303,731,\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": true,
   "50,51,56,57,209,210,303,731,732,733,777,926,927,979&PVP&COSTUME\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": true,
   "50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costum\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": true,
-  "50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume\t#Nope&!shadow&4attack,4defense&4attack,4hp&4defense,4hp": false,
+  "50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume\t215&!hisui&dynamax&!gigantamax&": false,
   "50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": true,
   "50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costumex\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": true,
   "50,51,56,57,209,210,303,731,732,733,777,926,927,9798pvp&costume\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": true,
@@ -4381,6 +4600,7 @@
   "91-26,172&countcandyxl360-\t1-26,172&countcandyxl360-": true,
   "9144&3*,4*&!galar\t144&3*,4*&!galar": true,
   "9150&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": true,
+  "9215&!hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": true,
   "94&3*,4*&shadow\t4&3*,4*&shadow": true,
   "950,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": true,
   "9530&3*,4*&shadow\t530&3*,4*&shadow": true,
@@ -4402,6 +4622,7 @@
   "<1-26,172&countcandyxl360-\t1-26,172&countcandyxl360-": true,
   "<144&3*,4*&!galar\t144&3*,4*&!galar": true,
   "<150&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": true,
+  "<215&!hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": true,
   "<4&3*,4*&shadow\t4&3*,4*&shadow": true,
   "<50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": true,
   "<530&3*,4*&shadow\t530&3*,4*&shadow": true,
@@ -4446,6 +4667,8 @@
   "Q144&3*,4*&!galar\t144&3*,4*&!galar": true,
   "Q150&3*,4*&@flamethrower,@foc\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": true,
   "Q150&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": true,
+  "Q215&!hisui&dynamax&!gigantam\t215&!hisui&dynamax&!gigantamax&": true,
+  "Q215&!hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": true,
   "Q4&3*,4*&shadow\t4&3*,4*&shadow": true,
   "Q50,51,56,57,209,210,303,731,\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": true,
   "Q50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": true,
@@ -4462,6 +4685,8 @@
   "ack,4hp&4defense,4hp\t#Nope&!shadow&4attack,4defense&4attack,4hp&4defense,4hp": true,
   "cut,@shadowball,@thunderbolt\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": true,
   "dowball,@thunderbolt\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": true,
+  "dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": true,
+  "dynamax&Igigantamax&\t215&!hisui&dynamax&!gigantamax&": true,
   "ed&!shiny&!costume&legendary\t#Nope&!traded&!shiny&!costume&legendary": true,
   "er,#Nope&!traded&xxl\t#Transfer,#Nope&!traded&xxl": true,
   "er,#Nope&Itraded&xxl\t#Transfer,#Nope&!traded&xxl": true,
@@ -4523,7 +4748,8 @@
   "y&!costume&!xxl&!xxs\t#Nope&shadow&!shiny&!costume&!xxl&!xxs": true,
   "y&!costume&legendary\t#Nope&!traded&!shiny&!costume&legendary": true,
   "y&Icostume&!xxl&!xxs\t#Nope&shadow&!shiny&!costume&!xxl&!xxs": true,
-  "y&Icostume&legendary\t#Nope&!traded&!shiny&!costume&legendary": true
+  "y&Icostume&legendary\t#Nope&!traded&!shiny&!costume&legendary": true,
+  "•215&!hisui&dynamax&!gigantamax\t215&!hisui&dynamax&!gigantamax&": true
  },
  "tagsheet.bar_whole": {
   "\t#GIV&!legendary&!mythical&!ultrabeasts&!gigantamax&!#IVC&!#PvpC&,876-877,884-887,899,901,904,906-911,915-945,948-950,955-956,960-962,968,971-975,977-980,982-983,999-1000,1011-1013,1019": false,
@@ -4539,6 +4765,7 @@
   "\t1-26,172&countcandyxl360-": false,
   "\t144&3*,4*&!galar": false,
   "\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": false,
+  "\t215&!hisui&dynamax&!gigantamax&": false,
   "\t4&3*,4*&shadow": false,
   "\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": false,
   "\t530&3*,4*&shadow": false,
@@ -4661,6 +4888,7 @@
   "&!#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&\tgiv&distance100-&countcandy0-2499": false,
   "&!#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&x\t&!#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&": true,
   "&!#&favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&\t&!#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&": false,
+  "&!hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": false,
   "&#&!favorite&!traded&!shado\t&!#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&": false,
   "&#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&\t&!#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&": false,
   "&.#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&\t&!#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&": true,
@@ -4680,6 +4908,7 @@
   ",1-26,172&countcandyxl360-\t1-26,172&countcandyxl360-": true,
   ",144&3*,4*&!galar\t144&3*,4*&!galar": true,
   ",150&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": false,
+  ",215&!hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": true,
   ",4&3*,4*&shadow\t4&3*,4*&shadow": true,
   ",50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": true,
   ",530&3*,4*&shadow\t530&3*,4*&shadow": true,
@@ -4736,6 +4965,7 @@
   "144&3*,4*&|galar\t144&3*,4*&!galar": true,
   "14483*,4*&!galar\t144&3*,4*&!galar": true,
   "14483*,4*8!galar\t144&3*,4*&!galar": true,
+  "15&!hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": false,
   "150&3\",4\"&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": false,
   "150&3*,4*&@FLAMETHROWER,@FOCUSBLAST,@HYPERBEAM,@ICEBEAM,@PSYCHOCUT,@SHADOWBALL,@THUNDERBOLT\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": false,
   "150&3*,4*&@f1amethrower,@focusb1ast,@hyperbeam,@icebeam,@psychocut,@shadowba11,@thunderbo1t\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": false,
@@ -4752,6 +4982,21 @@
   "15o&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": false,
   "172&countcandyxl360-\t1-26,172&countcandyxl360-": false,
   "1ucky&320&!costume\tlucky&320&!costume": true,
+  "215&!HISUI&DYNAMAX&!GIGANTAMAX&\t215&!hisui&dynamax&!gigantamax&": true,
+  "215&!hisui&dynamax&!\t215&!hisui&dynamax&!gigantamax&": false,
+  "215&!hisui&dynamax&!gigantam\t215&!hisui&dynamax&!gigantamax&": false,
+  "215&!hisui&dynamax&!gigantamax\t215&!hisui&dynamax&!gigantamax&": false,
+  "215&!hisui&dynamax&!gigantamax&\t#Nope&!shadow&4attack,4defense&4attack,4hp&4defense,4hp": false,
+  "215&!hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": true,
+  "215&!hisui&dynamax&!gigantamax&x\t215&!hisui&dynamax&!gigantamax&": true,
+  "215&!hisui&dynamax&gigantamax&\t215&!hisui&dynamax&!gigantamax&": false,
+  "215&.hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": true,
+  "215&hisui&dynamax&!gigantam\t215&!hisui&dynamax&!gigantamax&": false,
+  "215&hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": false,
+  "215&lhisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": true,
+  "215&|hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": true,
+  "2158!hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": true,
+  "2158!hisui8dynamax8!gigantamax8\t215&!hisui&dynamax&!gigantamax&": true,
   "30&3*,4*&shadow\t530&3*,4*&shadow": false,
   "4&3\",4\"&shadow\t4&3*,4*&shadow": true,
   "4&3*,4*&SHADOW\t4&3*,4*&shadow": true,
@@ -4768,7 +5013,7 @@
   "50,51,56,57,209,210,303,731,\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": false,
   "50,51,56,57,209,210,303,731,732,733,777,926,927,979&PVP&COSTUME\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": true,
   "50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costum\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": false,
-  "50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume\t#Nope&!shadow&4attack,4defense&4attack,4hp&4defense,4hp": false,
+  "50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume\t215&!hisui&dynamax&!gigantamax&": false,
   "50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": true,
   "50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costumex\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": true,
   "50,51,56,57,209,210,303,731,732,733,777,926,927,9798pvp&costume\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": true,
@@ -4799,6 +5044,7 @@
   "91-26,172&countcandyxl360-\t1-26,172&countcandyxl360-": true,
   "9144&3*,4*&!galar\t144&3*,4*&!galar": true,
   "9150&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": false,
+  "9215&!hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": true,
   "94&3*,4*&shadow\t4&3*,4*&shadow": true,
   "950,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": true,
   "9530&3*,4*&shadow\t530&3*,4*&shadow": true,
@@ -4820,6 +5066,7 @@
   "<1-26,172&countcandyxl360-\t1-26,172&countcandyxl360-": true,
   "<144&3*,4*&!galar\t144&3*,4*&!galar": true,
   "<150&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": false,
+  "<215&!hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": true,
   "<4&3*,4*&shadow\t4&3*,4*&shadow": true,
   "<50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": true,
   "<530&3*,4*&shadow\t530&3*,4*&shadow": true,
@@ -4864,6 +5111,8 @@
   "Q144&3*,4*&!galar\t144&3*,4*&!galar": true,
   "Q150&3*,4*&@flamethrower,@foc\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": false,
   "Q150&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": false,
+  "Q215&!hisui&dynamax&!gigantam\t215&!hisui&dynamax&!gigantamax&": false,
+  "Q215&!hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": true,
   "Q4&3*,4*&shadow\t4&3*,4*&shadow": true,
   "Q50,51,56,57,209,210,303,731,\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": false,
   "Q50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": true,
@@ -4880,6 +5129,8 @@
   "ack,4hp&4defense,4hp\t#Nope&!shadow&4attack,4defense&4attack,4hp&4defense,4hp": false,
   "cut,@shadowball,@thunderbolt\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": false,
   "dowball,@thunderbolt\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": false,
+  "dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": false,
+  "dynamax&Igigantamax&\t215&!hisui&dynamax&!gigantamax&": false,
   "ed&!shiny&!costume&legendary\t#Nope&!traded&!shiny&!costume&legendary": false,
   "er,#Nope&!traded&xxl\t#Transfer,#Nope&!traded&xxl": false,
   "er,#Nope&Itraded&xxl\t#Transfer,#Nope&!traded&xxl": false,
@@ -4941,7 +5192,8 @@
   "y&!costume&!xxl&!xxs\t#Nope&shadow&!shiny&!costume&!xxl&!xxs": false,
   "y&!costume&legendary\t#Nope&!traded&!shiny&!costume&legendary": false,
   "y&Icostume&!xxl&!xxs\t#Nope&shadow&!shiny&!costume&!xxl&!xxs": false,
-  "y&Icostume&legendary\t#Nope&!traded&!shiny&!costume&legendary": false
+  "y&Icostume&legendary\t#Nope&!traded&!shiny&!costume&legendary": false,
+  "•215&!hisui&dynamax&!gigantamax\t215&!hisui&dynamax&!gigantamax&": false
  },
  "tagsheet.same_at_top": {
   "CP not read": true,
@@ -5013,6 +5265,7 @@
   "\t1-26,172&countcandyxl360-": false,
   "\t144&3*,4*&!galar": false,
   "\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": false,
+  "\t215&!hisui&dynamax&!gigantamax&": false,
   "\t4&3*,4*&shadow": false,
   "\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": false,
   "\t530&3*,4*&shadow": false,
@@ -5135,6 +5388,7 @@
   "&!#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&\tgiv&distance100-&countcandy0-2499": false,
   "&!#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&x\t&!#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&": false,
   "&!#&favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&\t&!#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&": false,
+  "&!hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": false,
   "&#&!favorite&!traded&!shado\t&!#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&": false,
   "&#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&\t&!#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&": false,
   "&.#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&\t&!#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&": false,
@@ -5154,6 +5408,7 @@
   ",1-26,172&countcandyxl360-\t1-26,172&countcandyxl360-": true,
   ",144&3*,4*&!galar\t144&3*,4*&!galar": false,
   ",150&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": false,
+  ",215&!hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": false,
   ",4&3*,4*&shadow\t4&3*,4*&shadow": false,
   ",50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": false,
   ",530&3*,4*&shadow\t530&3*,4*&shadow": false,
@@ -5210,6 +5465,7 @@
   "144&3*,4*&|galar\t144&3*,4*&!galar": false,
   "14483*,4*&!galar\t144&3*,4*&!galar": false,
   "14483*,4*8!galar\t144&3*,4*&!galar": false,
+  "15&!hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": false,
   "150&3\",4\"&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": false,
   "150&3*,4*&@FLAMETHROWER,@FOCUSBLAST,@HYPERBEAM,@ICEBEAM,@PSYCHOCUT,@SHADOWBALL,@THUNDERBOLT\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": false,
   "150&3*,4*&@f1amethrower,@focusb1ast,@hyperbeam,@icebeam,@psychocut,@shadowba11,@thunderbo1t\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": false,
@@ -5226,6 +5482,21 @@
   "15o&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": false,
   "172&countcandyxl360-\t1-26,172&countcandyxl360-": false,
   "1ucky&320&!costume\tlucky&320&!costume": false,
+  "215&!HISUI&DYNAMAX&!GIGANTAMAX&\t215&!hisui&dynamax&!gigantamax&": false,
+  "215&!hisui&dynamax&!\t215&!hisui&dynamax&!gigantamax&": false,
+  "215&!hisui&dynamax&!gigantam\t215&!hisui&dynamax&!gigantamax&": false,
+  "215&!hisui&dynamax&!gigantamax\t215&!hisui&dynamax&!gigantamax&": false,
+  "215&!hisui&dynamax&!gigantamax&\t#Nope&!shadow&4attack,4defense&4attack,4hp&4defense,4hp": false,
+  "215&!hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": false,
+  "215&!hisui&dynamax&!gigantamax&x\t215&!hisui&dynamax&!gigantamax&": false,
+  "215&!hisui&dynamax&gigantamax&\t215&!hisui&dynamax&!gigantamax&": false,
+  "215&.hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": false,
+  "215&hisui&dynamax&!gigantam\t215&!hisui&dynamax&!gigantamax&": false,
+  "215&hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": false,
+  "215&lhisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": false,
+  "215&|hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": false,
+  "2158!hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": false,
+  "2158!hisui8dynamax8!gigantamax8\t215&!hisui&dynamax&!gigantamax&": false,
   "30&3*,4*&shadow\t530&3*,4*&shadow": false,
   "4&3\",4\"&shadow\t4&3*,4*&shadow": false,
   "4&3*,4*&SHADOW\t4&3*,4*&shadow": false,
@@ -5242,7 +5513,7 @@
   "50,51,56,57,209,210,303,731,\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": false,
   "50,51,56,57,209,210,303,731,732,733,777,926,927,979&PVP&COSTUME\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": false,
   "50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costum\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": false,
-  "50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume\t#Nope&!shadow&4attack,4defense&4attack,4hp&4defense,4hp": false,
+  "50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume\t215&!hisui&dynamax&!gigantamax&": false,
   "50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": false,
   "50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costumex\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": false,
   "50,51,56,57,209,210,303,731,732,733,777,926,927,9798pvp&costume\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": false,
@@ -5273,6 +5544,7 @@
   "91-26,172&countcandyxl360-\t1-26,172&countcandyxl360-": true,
   "9144&3*,4*&!galar\t144&3*,4*&!galar": false,
   "9150&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": false,
+  "9215&!hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": false,
   "94&3*,4*&shadow\t4&3*,4*&shadow": false,
   "950,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": false,
   "9530&3*,4*&shadow\t530&3*,4*&shadow": false,
@@ -5294,6 +5566,7 @@
   "<1-26,172&countcandyxl360-\t1-26,172&countcandyxl360-": true,
   "<144&3*,4*&!galar\t144&3*,4*&!galar": false,
   "<150&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": false,
+  "<215&!hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": false,
   "<4&3*,4*&shadow\t4&3*,4*&shadow": false,
   "<50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": false,
   "<530&3*,4*&shadow\t530&3*,4*&shadow": false,
@@ -5338,6 +5611,8 @@
   "Q144&3*,4*&!galar\t144&3*,4*&!galar": false,
   "Q150&3*,4*&@flamethrower,@foc\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": false,
   "Q150&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": false,
+  "Q215&!hisui&dynamax&!gigantam\t215&!hisui&dynamax&!gigantamax&": false,
+  "Q215&!hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": false,
   "Q4&3*,4*&shadow\t4&3*,4*&shadow": false,
   "Q50,51,56,57,209,210,303,731,\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": false,
   "Q50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": false,
@@ -5354,6 +5629,8 @@
   "ack,4hp&4defense,4hp\t#Nope&!shadow&4attack,4defense&4attack,4hp&4defense,4hp": false,
   "cut,@shadowball,@thunderbolt\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": false,
   "dowball,@thunderbolt\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": false,
+  "dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": false,
+  "dynamax&Igigantamax&\t215&!hisui&dynamax&!gigantamax&": false,
   "ed&!shiny&!costume&legendary\t#Nope&!traded&!shiny&!costume&legendary": false,
   "er,#Nope&!traded&xxl\t#Transfer,#Nope&!traded&xxl": false,
   "er,#Nope&Itraded&xxl\t#Transfer,#Nope&!traded&xxl": false,
@@ -5415,7 +5692,8 @@
   "y&!costume&!xxl&!xxs\t#Nope&shadow&!shiny&!costume&!xxl&!xxs": false,
   "y&!costume&legendary\t#Nope&!traded&!shiny&!costume&legendary": false,
   "y&Icostume&!xxl&!xxs\t#Nope&shadow&!shiny&!costume&!xxl&!xxs": false,
-  "y&Icostume&legendary\t#Nope&!traded&!shiny&!costume&legendary": false
+  "y&Icostume&legendary\t#Nope&!traded&!shiny&!costume&legendary": false,
+  "•215&!hisui&dynamax&!gigantamax\t215&!hisui&dynamax&!gigantamax&": false
  },
  "trade.in_bar ios": {
   "\t#GIV&!legendary&!mythical&!ultrabeasts&!gigantamax&!#IVC&!#PvpC&,876-877,884-887,899,901,904,906-911,915-945,948-950,955-956,960-962,968,971-975,977-980,982-983,999-1000,1011-1013,1019": false,
@@ -5431,6 +5709,7 @@
   "\t1-26,172&countcandyxl360-": false,
   "\t144&3*,4*&!galar": false,
   "\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": false,
+  "\t215&!hisui&dynamax&!gigantamax&": false,
   "\t4&3*,4*&shadow": false,
   "\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": false,
   "\t530&3*,4*&shadow": false,
@@ -5553,6 +5832,7 @@
   "&!#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&\tgiv&distance100-&countcandy0-2499": false,
   "&!#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&x\t&!#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&": false,
   "&!#&favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&\t&!#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&": false,
+  "&!hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": false,
   "&#&!favorite&!traded&!shado\t&!#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&": false,
   "&#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&\t&!#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&": false,
   "&.#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&\t&!#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&": false,
@@ -5572,6 +5852,7 @@
   ",1-26,172&countcandyxl360-\t1-26,172&countcandyxl360-": true,
   ",144&3*,4*&!galar\t144&3*,4*&!galar": false,
   ",150&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": false,
+  ",215&!hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": false,
   ",4&3*,4*&shadow\t4&3*,4*&shadow": false,
   ",50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": false,
   ",530&3*,4*&shadow\t530&3*,4*&shadow": false,
@@ -5628,6 +5909,7 @@
   "144&3*,4*&|galar\t144&3*,4*&!galar": false,
   "14483*,4*&!galar\t144&3*,4*&!galar": false,
   "14483*,4*8!galar\t144&3*,4*&!galar": false,
+  "15&!hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": false,
   "150&3\",4\"&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": false,
   "150&3*,4*&@FLAMETHROWER,@FOCUSBLAST,@HYPERBEAM,@ICEBEAM,@PSYCHOCUT,@SHADOWBALL,@THUNDERBOLT\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": false,
   "150&3*,4*&@f1amethrower,@focusb1ast,@hyperbeam,@icebeam,@psychocut,@shadowba11,@thunderbo1t\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": false,
@@ -5644,6 +5926,21 @@
   "15o&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": false,
   "172&countcandyxl360-\t1-26,172&countcandyxl360-": false,
   "1ucky&320&!costume\tlucky&320&!costume": false,
+  "215&!HISUI&DYNAMAX&!GIGANTAMAX&\t215&!hisui&dynamax&!gigantamax&": false,
+  "215&!hisui&dynamax&!\t215&!hisui&dynamax&!gigantamax&": false,
+  "215&!hisui&dynamax&!gigantam\t215&!hisui&dynamax&!gigantamax&": false,
+  "215&!hisui&dynamax&!gigantamax\t215&!hisui&dynamax&!gigantamax&": false,
+  "215&!hisui&dynamax&!gigantamax&\t#Nope&!shadow&4attack,4defense&4attack,4hp&4defense,4hp": false,
+  "215&!hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": false,
+  "215&!hisui&dynamax&!gigantamax&x\t215&!hisui&dynamax&!gigantamax&": false,
+  "215&!hisui&dynamax&gigantamax&\t215&!hisui&dynamax&!gigantamax&": false,
+  "215&.hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": false,
+  "215&hisui&dynamax&!gigantam\t215&!hisui&dynamax&!gigantamax&": false,
+  "215&hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": false,
+  "215&lhisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": false,
+  "215&|hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": false,
+  "2158!hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": false,
+  "2158!hisui8dynamax8!gigantamax8\t215&!hisui&dynamax&!gigantamax&": false,
   "30&3*,4*&shadow\t530&3*,4*&shadow": false,
   "4&3\",4\"&shadow\t4&3*,4*&shadow": false,
   "4&3*,4*&SHADOW\t4&3*,4*&shadow": false,
@@ -5660,7 +5957,7 @@
   "50,51,56,57,209,210,303,731,\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": false,
   "50,51,56,57,209,210,303,731,732,733,777,926,927,979&PVP&COSTUME\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": false,
   "50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costum\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": false,
-  "50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume\t#Nope&!shadow&4attack,4defense&4attack,4hp&4defense,4hp": false,
+  "50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume\t215&!hisui&dynamax&!gigantamax&": false,
   "50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": false,
   "50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costumex\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": false,
   "50,51,56,57,209,210,303,731,732,733,777,926,927,9798pvp&costume\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": false,
@@ -5691,6 +5988,7 @@
   "91-26,172&countcandyxl360-\t1-26,172&countcandyxl360-": true,
   "9144&3*,4*&!galar\t144&3*,4*&!galar": false,
   "9150&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": false,
+  "9215&!hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": false,
   "94&3*,4*&shadow\t4&3*,4*&shadow": false,
   "950,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": false,
   "9530&3*,4*&shadow\t530&3*,4*&shadow": false,
@@ -5712,6 +6010,7 @@
   "<1-26,172&countcandyxl360-\t1-26,172&countcandyxl360-": true,
   "<144&3*,4*&!galar\t144&3*,4*&!galar": false,
   "<150&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": false,
+  "<215&!hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": false,
   "<4&3*,4*&shadow\t4&3*,4*&shadow": false,
   "<50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": false,
   "<530&3*,4*&shadow\t530&3*,4*&shadow": false,
@@ -5756,6 +6055,8 @@
   "Q144&3*,4*&!galar\t144&3*,4*&!galar": false,
   "Q150&3*,4*&@flamethrower,@foc\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": false,
   "Q150&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": false,
+  "Q215&!hisui&dynamax&!gigantam\t215&!hisui&dynamax&!gigantamax&": false,
+  "Q215&!hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": false,
   "Q4&3*,4*&shadow\t4&3*,4*&shadow": false,
   "Q50,51,56,57,209,210,303,731,\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": false,
   "Q50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume\t50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": false,
@@ -5772,6 +6073,8 @@
   "ack,4hp&4defense,4hp\t#Nope&!shadow&4attack,4defense&4attack,4hp&4defense,4hp": false,
   "cut,@shadowball,@thunderbolt\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": false,
   "dowball,@thunderbolt\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": false,
+  "dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": false,
+  "dynamax&Igigantamax&\t215&!hisui&dynamax&!gigantamax&": false,
   "ed&!shiny&!costume&legendary\t#Nope&!traded&!shiny&!costume&legendary": false,
   "er,#Nope&!traded&xxl\t#Transfer,#Nope&!traded&xxl": false,
   "er,#Nope&Itraded&xxl\t#Transfer,#Nope&!traded&xxl": false,
@@ -5833,7 +6136,8 @@
   "y&!costume&!xxl&!xxs\t#Nope&shadow&!shiny&!costume&!xxl&!xxs": false,
   "y&!costume&legendary\t#Nope&!traded&!shiny&!costume&legendary": false,
   "y&Icostume&!xxl&!xxs\t#Nope&shadow&!shiny&!costume&!xxl&!xxs": false,
-  "y&Icostume&legendary\t#Nope&!traded&!shiny&!costume&legendary": false
+  "y&Icostume&legendary\t#Nope&!traded&!shiny&!costume&legendary": false,
+  "•215&!hisui&dynamax&!gigantamax\t215&!hisui&dynamax&!gigantamax&": false
  },
  "trade.km": {
   "1,234 km": 1234.0,
@@ -5951,6 +6255,7 @@
   "&!#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&": null,
   "&!#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&x": null,
   "&!#&favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&": null,
+  "&!hisui&dynamax&!gigantamax&": null,
   "&#&!favorite&!traded&!shado": null,
   "&#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&": null,
   "&.#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&": null,
@@ -5970,6 +6275,7 @@
   ",1-26,172&countcandyxl360-": null,
   ",144&3*,4*&!galar": null,
   ",150&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt": null,
+  ",215&!hisui&dynamax&!gigantamax&": null,
   ",4&3*,4*&shadow": null,
   ",50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": null,
   ",530&3*,4*&shadow": null,
@@ -6023,6 +6329,7 @@
   "144&3*,4*&|galar": null,
   "14483*,4*&!galar": null,
   "14483*,4*8!galar": null,
+  "15&!hisui&dynamax&!gigantamax&": null,
   "150&3\",4\"&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt": null,
   "150&3*,4*&@FLAMETHROWER,@FOCUSBLAST,@HYPERBEAM,@ICEBEAM,@PSYCHOCUT,@SHADOWBALL,@THUNDERBOLT": null,
   "150&3*,4*&@f1amethrower,@focusb1ast,@hyperbeam,@icebeam,@psychocut,@shadowba11,@thunderbo1t": null,
@@ -6038,6 +6345,20 @@
   "15o&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt": null,
   "172&countcandyxl360-": null,
   "1ucky&320&!costume": null,
+  "215&!HISUI&DYNAMAX&!GIGANTAMAX&": null,
+  "215&!hisui&dynamax&!": null,
+  "215&!hisui&dynamax&!gigantam": null,
+  "215&!hisui&dynamax&!gigantamax": null,
+  "215&!hisui&dynamax&!gigantamax&": null,
+  "215&!hisui&dynamax&!gigantamax&x": null,
+  "215&!hisui&dynamax&gigantamax&": null,
+  "215&.hisui&dynamax&!gigantamax&": null,
+  "215&hisui&dynamax&!gigantam": null,
+  "215&hisui&dynamax&!gigantamax&": null,
+  "215&lhisui&dynamax&!gigantamax&": null,
+  "215&|hisui&dynamax&!gigantamax&": null,
+  "2158!hisui&dynamax&!gigantamax&": null,
+  "2158!hisui8dynamax8!gigantamax8": null,
   "30&3*,4*&shadow": null,
   "4&3\",4\"&shadow": null,
   "4&3*,4*&SHADOW": null,
@@ -6082,6 +6403,7 @@
   "91-26,172&countcandyxl360-": null,
   "9144&3*,4*&!galar": null,
   "9150&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt": null,
+  "9215&!hisui&dynamax&!gigantamax&": null,
   "94&3*,4*&shadow": null,
   "950,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": null,
   "9530&3*,4*&shadow": null,
@@ -6103,6 +6425,7 @@
   "<1-26,172&countcandyxl360-": null,
   "<144&3*,4*&!galar": null,
   "<150&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt": null,
+  "<215&!hisui&dynamax&!gigantamax&": null,
   "<4&3*,4*&shadow": null,
   "<50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": null,
   "<530&3*,4*&shadow": null,
@@ -6150,6 +6473,8 @@
   "Q144&3*,4*&!galar": null,
   "Q150&3*,4*&@flamethrower,@foc": null,
   "Q150&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt": null,
+  "Q215&!hisui&dynamax&!gigantam": null,
+  "Q215&!hisui&dynamax&!gigantamax&": null,
   "Q4&3*,4*&shadow": null,
   "Q50,51,56,57,209,210,303,731,": null,
   "Q50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": null,
@@ -6168,6 +6493,8 @@
   "countcandyx10-359": null,
   "cut,@shadowball,@thunderbolt": null,
   "dowball,@thunderbolt": null,
+  "dynamax&!gigantamax&": null,
+  "dynamax&Igigantamax&": null,
   "ed&!shiny&!costume&legendary": null,
   "er,#Nope&!traded&xxl": null,
   "er,#Nope&Itraded&xxl": null,
@@ -6226,7 +6553,8 @@
   "y&!costume&!xxl&!xxs": null,
   "y&!costume&legendary": null,
   "y&Icostume&!xxl&!xxs": null,
-  "y&Icostume&legendary": null
+  "y&Icostume&legendary": null,
+  "•215&!hisui&dynamax&!gigantamax": null
  },
  "trade.results": {
   "(0)": 0,
@@ -6350,6 +6678,7 @@
   "&!#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&": "&!#&!favorlte&!traded&!shadow&!shlny&!xxl&!4*&!3*&",
   "&!#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&x": "&!#&!favorlte&!traded&!shadow&!shlny&!xxl&!4*&!3*&x",
   "&!#&favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&": "&!#&favorlte&!traded&!shadow&!shlny&!xxl&!4*&!3*&",
+  "&!hisui&dynamax&!gigantamax&": "&!hlsul&dynamax&!glgantamax&",
   "&#&!favorite&!traded&!shado": "&#&!favorlte&!traded&!shado",
   "&#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&": "&#&!favorlte&!traded&!shadow&!shlny&!xxl&!4*&!3*&",
   "&.#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&": "&.#&!favorlte&!traded&!shadow&!shlny&!xxl&!4*&!3*&",
@@ -6369,6 +6698,7 @@
   ",1-26,172&countcandyxl360-": ",l-26,l72&countcandyxl360-",
   ",144&3*,4*&!galar": ",l44&3*,4*&!galar",
   ",150&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt": ",l50&3*,4*&@flamethrower,@focusblast,@hyperbeam,@lcebeam,@psychocut,@shadowball,@thunderbolt",
+  ",215&!hisui&dynamax&!gigantamax&": ",2l5&!hlsul&dynamax&!glgantamax&",
   ",4&3*,4*&shadow": ",4&3*,4*&shadow",
   ",50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": ",50,5l,56,57,209,2l0,303,73l,732,733,777,926,927,979&pvp&costume",
   ",530&3*,4*&shadow": ",530&3*,4*&shadow",
@@ -6422,6 +6752,7 @@
   "144&3*,4*&|galar": "l44&3*,4*&lgalar",
   "14483*,4*&!galar": "l4483*,4*&!galar",
   "14483*,4*8!galar": "l4483*,4*8!galar",
+  "15&!hisui&dynamax&!gigantamax&": "l5&!hlsul&dynamax&!glgantamax&",
   "150&3\",4\"&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt": "l50&3\",4\"&@flamethrower,@focusblast,@hyperbeam,@lcebeam,@psychocut,@shadowball,@thunderbolt",
   "150&3*,4*&@FLAMETHROWER,@FOCUSBLAST,@HYPERBEAM,@ICEBEAM,@PSYCHOCUT,@SHADOWBALL,@THUNDERBOLT": "l50&3*,4*&@flamethrower,@focusblast,@hyperbeam,@lcebeam,@psychocut,@shadowball,@thunderbolt",
   "150&3*,4*&@f1amethrower,@focusb1ast,@hyperbeam,@icebeam,@psychocut,@shadowba11,@thunderbo1t": "l50&3*,4*&@flamethrower,@focusblast,@hyperbeam,@lcebeam,@psychocut,@shadowball,@thunderbolt",
@@ -6437,6 +6768,20 @@
   "15o&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt": "l5o&3*,4*&@flamethrower,@focusblast,@hyperbeam,@lcebeam,@psychocut,@shadowball,@thunderbolt",
   "172&countcandyxl360-": "l72&countcandyxl360-",
   "1ucky&320&!costume": "lucky&320&!costume",
+  "215&!HISUI&DYNAMAX&!GIGANTAMAX&": "2l5&!hlsul&dynamax&!glgantamax&",
+  "215&!hisui&dynamax&!": "2l5&!hlsul&dynamax&!",
+  "215&!hisui&dynamax&!gigantam": "2l5&!hlsul&dynamax&!glgantam",
+  "215&!hisui&dynamax&!gigantamax": "2l5&!hlsul&dynamax&!glgantamax",
+  "215&!hisui&dynamax&!gigantamax&": "2l5&!hlsul&dynamax&!glgantamax&",
+  "215&!hisui&dynamax&!gigantamax&x": "2l5&!hlsul&dynamax&!glgantamax&x",
+  "215&!hisui&dynamax&gigantamax&": "2l5&!hlsul&dynamax&glgantamax&",
+  "215&.hisui&dynamax&!gigantamax&": "2l5&.hlsul&dynamax&!glgantamax&",
+  "215&hisui&dynamax&!gigantam": "2l5&hlsul&dynamax&!glgantam",
+  "215&hisui&dynamax&!gigantamax&": "2l5&hlsul&dynamax&!glgantamax&",
+  "215&lhisui&dynamax&!gigantamax&": "2l5&lhlsul&dynamax&!glgantamax&",
+  "215&|hisui&dynamax&!gigantamax&": "2l5&lhlsul&dynamax&!glgantamax&",
+  "2158!hisui&dynamax&!gigantamax&": "2l58!hlsul&dynamax&!glgantamax&",
+  "2158!hisui8dynamax8!gigantamax8": "2l58!hlsul8dynamax8!glgantamax8",
   "30&3*,4*&shadow": "30&3*,4*&shadow",
   "4&3\",4\"&shadow": "4&3\",4\"&shadow",
   "4&3*,4*&SHADOW": "4&3*,4*&shadow",
@@ -6481,6 +6826,7 @@
   "91-26,172&countcandyxl360-": "9l-26,l72&countcandyxl360-",
   "9144&3*,4*&!galar": "9l44&3*,4*&!galar",
   "9150&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt": "9l50&3*,4*&@flamethrower,@focusblast,@hyperbeam,@lcebeam,@psychocut,@shadowball,@thunderbolt",
+  "9215&!hisui&dynamax&!gigantamax&": "92l5&!hlsul&dynamax&!glgantamax&",
   "94&3*,4*&shadow": "94&3*,4*&shadow",
   "950,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": "950,5l,56,57,209,2l0,303,73l,732,733,777,926,927,979&pvp&costume",
   "9530&3*,4*&shadow": "9530&3*,4*&shadow",
@@ -6502,6 +6848,7 @@
   "<1-26,172&countcandyxl360-": "<l-26,l72&countcandyxl360-",
   "<144&3*,4*&!galar": "<l44&3*,4*&!galar",
   "<150&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt": "<l50&3*,4*&@flamethrower,@focusblast,@hyperbeam,@lcebeam,@psychocut,@shadowball,@thunderbolt",
+  "<215&!hisui&dynamax&!gigantamax&": "<2l5&!hlsul&dynamax&!glgantamax&",
   "<4&3*,4*&shadow": "<4&3*,4*&shadow",
   "<50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": "<50,5l,56,57,209,2l0,303,73l,732,733,777,926,927,979&pvp&costume",
   "<530&3*,4*&shadow": "<530&3*,4*&shadow",
@@ -6549,6 +6896,8 @@
   "Q144&3*,4*&!galar": "ql44&3*,4*&!galar",
   "Q150&3*,4*&@flamethrower,@foc": "ql50&3*,4*&@flamethrower,@foc",
   "Q150&3*,4*&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt": "ql50&3*,4*&@flamethrower,@focusblast,@hyperbeam,@lcebeam,@psychocut,@shadowball,@thunderbolt",
+  "Q215&!hisui&dynamax&!gigantam": "q2l5&!hlsul&dynamax&!glgantam",
+  "Q215&!hisui&dynamax&!gigantamax&": "q2l5&!hlsul&dynamax&!glgantamax&",
   "Q4&3*,4*&shadow": "q4&3*,4*&shadow",
   "Q50,51,56,57,209,210,303,731,": "q50,5l,56,57,209,2l0,303,73l,",
   "Q50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume": "q50,5l,56,57,209,2l0,303,73l,732,733,777,926,927,979&pvp&costume",
@@ -6567,6 +6916,8 @@
   "countcandyx10-359": "countcandyxl0-359",
   "cut,@shadowball,@thunderbolt": "cut,@shadowball,@thunderbolt",
   "dowball,@thunderbolt": "dowball,@thunderbolt",
+  "dynamax&!gigantamax&": "dynamax&!glgantamax&",
+  "dynamax&Igigantamax&": "dynamax&lglgantamax&",
   "ed&!shiny&!costume&legendary": "ed&!shlny&!costume&legendary",
   "er,#Nope&!traded&xxl": "er,#nope&!traded&xxl",
   "er,#Nope&Itraded&xxl": "er,#nope&ltraded&xxl",
@@ -6625,7 +6976,8 @@
   "y&!costume&!xxl&!xxs": "y&!costume&!xxl&!xxs",
   "y&!costume&legendary": "y&!costume&legendary",
   "y&Icostume&!xxl&!xxs": "y&lcostume&!xxl&!xxs",
-  "y&Icostume&legendary": "y&lcostume&legendary"
+  "y&Icostume&legendary": "y&lcostume&legendary",
+  "•215&!hisui&dynamax&!gigantamax": "•2l5&!hlsul&dynamax&!glgantamax"
  },
  "trade.shortcut_name": {
   "\t": true,
@@ -6726,6 +7078,10 @@
    []
   ],
   "\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": [
+   false,
+   []
+  ],
+  "\t215&!hisui&dynamax&!gigantamax&": [
    false,
    []
   ],
@@ -7647,6 +8003,15 @@
    false,
    []
   ],
+  "&!hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": [
+   true,
+   [
+    [
+     "end",
+     28
+    ]
+   ]
+  ],
   "&#&!favorite&!traded&!shado\t&!#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&": [
    false,
    []
@@ -7800,6 +8165,15 @@
     [
      "all",
      92
+    ]
+   ]
+  ],
+  ",215&!hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": [
+   true,
+   [
+    [
+     "all",
+     32
     ]
    ]
   ],
@@ -8272,6 +8646,15 @@
     ]
    ]
   ],
+  "15&!hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": [
+   true,
+   [
+    [
+     "end",
+     30
+    ]
+   ]
+  ],
   "150&3\",4\"&@flamethrower,@focusblast,@hyperbeam,@icebeam,@psychocut,@shadowball,@thunderbolt\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": [
    true,
    [
@@ -8411,6 +8794,121 @@
     ]
    ]
   ],
+  "215&!HISUI&DYNAMAX&!GIGANTAMAX&\t215&!hisui&dynamax&!gigantamax&": [
+   true,
+   [
+    [
+     "all",
+     31
+    ]
+   ]
+  ],
+  "215&!hisui&dynamax&!\t215&!hisui&dynamax&!gigantamax&": [
+   true,
+   [
+    [
+     "start",
+     20
+    ]
+   ]
+  ],
+  "215&!hisui&dynamax&!gigantam\t215&!hisui&dynamax&!gigantamax&": [
+   true,
+   [
+    [
+     "start",
+     28
+    ]
+   ]
+  ],
+  "215&!hisui&dynamax&!gigantamax\t215&!hisui&dynamax&!gigantamax&": [
+   true,
+   [
+    [
+     "start",
+     30
+    ]
+   ]
+  ],
+  "215&!hisui&dynamax&!gigantamax&\t#Nope&!shadow&4attack,4defense&4attack,4hp&4defense,4hp": [
+   false,
+   []
+  ],
+  "215&!hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": [
+   true,
+   [
+    [
+     "all",
+     31
+    ]
+   ]
+  ],
+  "215&!hisui&dynamax&!gigantamax&x\t215&!hisui&dynamax&!gigantamax&": [
+   true,
+   [
+    [
+     "all",
+     32
+    ]
+   ]
+  ],
+  "215&!hisui&dynamax&gigantamax&\t215&!hisui&dynamax&!gigantamax&": [
+   false,
+   []
+  ],
+  "215&.hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": [
+   true,
+   [
+    [
+     "all",
+     31
+    ]
+   ]
+  ],
+  "215&hisui&dynamax&!gigantam\t215&!hisui&dynamax&!gigantamax&": [
+   false,
+   []
+  ],
+  "215&hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": [
+   false,
+   []
+  ],
+  "215&lhisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": [
+   true,
+   [
+    [
+     "all",
+     31
+    ]
+   ]
+  ],
+  "215&|hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": [
+   true,
+   [
+    [
+     "all",
+     31
+    ]
+   ]
+  ],
+  "2158!hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": [
+   true,
+   [
+    [
+     "all",
+     31
+    ]
+   ]
+  ],
+  "2158!hisui8dynamax8!gigantamax8\t215&!hisui&dynamax&!gigantamax&": [
+   true,
+   [
+    [
+     "all",
+     31
+    ]
+   ]
+  ],
   "30&3*,4*&shadow\t530&3*,4*&shadow": [
    true,
    [
@@ -8540,7 +9038,7 @@
     ]
    ]
   ],
-  "50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume\t#Nope&!shadow&4attack,4defense&4attack,4hp&4defense,4hp": [
+  "50,51,56,57,209,210,303,731,732,733,777,926,927,979&pvp&costume\t215&!hisui&dynamax&!gigantamax&": [
    false,
    []
   ],
@@ -8809,6 +9307,15 @@
     ]
    ]
   ],
+  "9215&!hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": [
+   true,
+   [
+    [
+     "all",
+     32
+    ]
+   ]
+  ],
   "94&3*,4*&shadow\t4&3*,4*&shadow": [
    true,
    [
@@ -8995,6 +9502,15 @@
     [
      "all",
      92
+    ]
+   ]
+  ],
+  "<215&!hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": [
+   true,
+   [
+    [
+     "all",
+     32
     ]
    ]
   ],
@@ -9384,6 +9900,24 @@
     ]
    ]
   ],
+  "Q215&!hisui&dynamax&!gigantam\t215&!hisui&dynamax&!gigantamax&": [
+   true,
+   [
+    [
+     "start",
+     28
+    ]
+   ]
+  ],
+  "Q215&!hisui&dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": [
+   true,
+   [
+    [
+     "all",
+     32
+    ]
+   ]
+  ],
   "Q4&3*,4*&shadow\t4&3*,4*&shadow": [
    true,
    [
@@ -9520,6 +10054,24 @@
    ]
   ],
   "dowball,@thunderbolt\t150&3*,4*&@flamethrower,@focus blast,@hyper beam,@ice beam,@psycho cut,@shadow ball,@thunderbolt": [
+   true,
+   [
+    [
+     "end",
+     20
+    ]
+   ]
+  ],
+  "dynamax&!gigantamax&\t215&!hisui&dynamax&!gigantamax&": [
+   true,
+   [
+    [
+     "end",
+     20
+    ]
+   ]
+  ],
+  "dynamax&Igigantamax&\t215&!hisui&dynamax&!gigantamax&": [
    true,
    [
     [
@@ -10033,6 +10585,15 @@
     [
      "end",
      20
+    ]
+   ]
+  ],
+  "•215&!hisui&dynamax&!gigantamax\t215&!hisui&dynamax&!gigantamax&": [
+   true,
+   [
+    [
+     "start",
+     30
     ]
    ]
   ]

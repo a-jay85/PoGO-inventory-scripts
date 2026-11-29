@@ -64,6 +64,8 @@ def bar_view(got, q):
         return "all", len(s)
     s = re.sub(r"^[<‹]?[q9]?(?=#)", "", s)  # the magnifier glued on
     s = re.sub(r"^[,.'`]+", "", s)  # the panel's cursor end can read as a stray ","
+    s = re.sub(r"^[•·]+", "", s)  # the magnifier read as a dot, in front of a start with no last '&' (Pixel,
+    # '•215&!hisui&dynamax&!gigantamax' for '...&', 2026-11-29). bar_whole allows it only on a whole read
     Q = re.sub(r"\s", "", q).lower()
     if Q.startswith("#") and s.startswith("9") and s[1:2] != "#":  # a first '#' alone can read as '9' ('9nope&#old')
         s = "#" + s[1:]

@@ -635,7 +635,7 @@ def commit_search():
     if ui.ANDROID:
         # a search that finds nobody shows no '(0)': only its box over a blank list (Pixel 2026-11-29, banner or not).
         # One that finds friends showed its count and rows on the first look, 0.5 s after OK (4 of 4). So a blank
-        # that stays EMPTY_SURE is the 0, not 6 s waited out for a count that never comes
+        # that stays EMPTY_SURE (the next look) is the 0, not 6 s waited out for a count that never comes
         n = base.settle(result, lambda n: n is not None, 6)
         if n == EMPTY:
             n = base.settle(result, lambda n: n != EMPTY, EMPTY_SURE)
@@ -662,7 +662,7 @@ def commit_search():
 
 
 EMPTY = "empty"  # result(): the box holds a search and the list under it is blank
-EMPTY_SURE = 1.0  # seconds a blank list must stay blank to be the search's 0 (Pixel)
+EMPTY_SURE = 0.5  # seconds a blank list must stay blank to be the search's 0: two looks in a row (Pixel, ~0.6 s a look)
 
 
 def blank_list():

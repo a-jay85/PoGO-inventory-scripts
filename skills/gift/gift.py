@@ -941,14 +941,13 @@ def poll_until(ok, timeout):
     return bool(base.settle(lambda: (look(), ok())[1], bool, timeout))
 
 
-meter_spot = None  # which kind of spot opened the friendship screen last: tried first next time
 hearts_kept = 0  # captures kept of a friend page whose hearts didn't read (a few a run, to see why)
 
 
 def meter():
     """-> friendship points to the next level when that level is the 3rd, 4th or 5th heart or the Forever bar,
     else None (a level-up there doesn't matter). Leaves the friend page showing again"""
-    global meter_spot, hearts_kept
+    global hearts_kept
     hf = heart_fill()
     if hf and (hf[0] < WATCH_FROM or hf[1] < HEART_NEAR[hf[0]]) and not WALK:  # (5 full hearts read 100%: always opened)
         log(f"  {hf[0]} hearts + {hf[1]:.0%} of the next: no level-up close, friendship screen not opened")
@@ -958,15 +957,17 @@ def meter():
         keep_capture("hearts")
     spot = hearts_spot()
     nick, line = page_nickname()
-    spots = [("heart", (spot[0] + 2 * 0.0644, spot[1]))] if spot else []  # the third heart
+    # always the hearts row under the pictures first (the third heart, or a Forever Friend's bar there): the big
+    # target. The spots under the name are a fallback only, never kept as the first try (the user, 2026-11-29)
+    spots = [("heart", (spot[0] + 2 * 0.0644, spot[1]))] if spot else []
     spots += [("nick", (0.12, line[1] + line[3] / 2))] if line else []
     spots += [("top", (0.15, 0.177)), ("top2", (0.15, 0.204))]
-    spots.sort(key=lambda k: k[0] != meter_spot)  # (the one that worked last time first)
     for kind, (fx, fy) in spots:
         tap(fx, fy, fuzz=0.004)
         try:
             wait("meter", timeout=4)
-            meter_spot = kind
+            if kind != "heart":
+                log(f"  the friendship screen opened from the {kind} spot, not the hearts")
             break
         except Stop:
             if look() != "friend":

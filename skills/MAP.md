@@ -1293,7 +1293,7 @@ Feed berries to the Pokémon in the gyms you're defending, from the gym badge li
 - `choose()`: on a gym Pokémon's page: the BERRIES menu, the first FEEDABLE kind with more than its floor picked -> (kind, its count), "full": the berry button is grey and opens no …
 - `moved(screen, texts, me)`: a page that reads as a gym Pokémon's, with another name than me's
 - `badge_over(texts)`: 'BADGE PROGRESS' shows: the gym's badge floats over the name ('EnANTOn', 'Em LANT eort 10', '‹LANT': Oracle Park's badge)
-- `same_chars(a, b)`: the same letters and digits in another order: OCR read the nickname '84 H' as 'H ₺8' for 8 s, and its feeding stopped (2026-11-23)
+- `same_chars(a, b, strict=False)`: the same letters and digits in another order: OCR read the nickname '84 H' as 'H ₺8' for 8 s, and its feeding stopped (2026-11-23)
 - `steady_look(me)`: look(), again if the page seems to have changed: the stardust a berry gives floats over the name ('+10', 'Scizor STARGUSTO') and goes in a moment
 - `berry_back(me)`: no berry showing: look for FULL_WAIT s (it's gone while the last one is eaten, and floats in late on a page just opened) -> (a berry floats, the last look: screen, …
 - `feed(kind, have, left, me)`: on `me`'s page with `kind` picked (`have` in the bag): tap the berry while one floats, the bag keeps more than FEEDABLE[kind] and fewer than `left` are fed -> (berries …
@@ -1301,6 +1301,8 @@ Feed berries to the Pokémon in the gyms you're defending, from the gym badge li
 - `feed_here(seen, total, limit)`: on a gym Pokémon's page: feed it if it's new -> berries fed
 - `open_at(cx, cy, bounds, seen, drops=TAP_DROPS, fuzz=None)`: in the gym view: tap a Pokémon at `drops` under its CP label (or heart) until one not seen yet opens -> the drop that opened it, on its page
 - `gym(total, limit)`: in a gym's view: feed every Pokémon in it -> berries fed here
+- `flick_next(me)`: on me's page: flick left from the shield to the next Pokémon's page -> True once another name shows
+- `flick_round(labels, drops, bounds, seen, total, limit)`: in the gym view: open one Pokémon by a tap, feed it, then flick from the shield to each next one and feed it, until the first comes back (the pages go round), then the X …
 - `body_scan(points, drop, seen, size, bounds, total, limit)`: in the gym view: tap BODY_SPOTS around each point (a heart's bottom, or a label with `drop` down to where its heart ends), missed ones first, until `size` are seen, …
 - `script(limit)`
 - `main()`

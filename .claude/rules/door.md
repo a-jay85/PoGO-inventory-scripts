@@ -8,7 +8,7 @@ paths:
 # Door and page-fact notes
 
 - A page fact that doesn't read = None = door not sure.
-- Costume is still 1 search (user's choice). Other facts come from the page (traded, caught date, far place = not California, Candy XL) and tile icons.
+- Costume is the 1 search typed every time (user's choice). The second, `door.MEDAL_XS` (`xxs,xs&19`), is typed only when needed: the account is the medal rule's (HashTagAJay's piles) and the scope could hold a Rattata. XS shows no badge on the page (user's choice 2026-11-28, backlog #19). Other facts come from the page (traded, caught date, far place = not California, Candy XL) and tile icons.
 - Background icon = snowflake OR globe, pale blue bluer than green, isolated (ring test). False hits seen: a teal glow behind Baltoy/Bronzor/Jigglypuff, and Wobbuffet's body. Boxes sit on column middles, because bottom-row shinies were missed.
 - Gold lucky bubbles on tiles (`pagefacts.tile_icons`): use them only if they never call a non-lucky one lucky. When a list read looks short, check the game's own count before blaming the reader.
 - Gym rank: only CyrillJan's Blissey/Chansey are named (their XXL-named ones stay IV-less). Other gym species and HashTagAJay aren't, so the door mostly says not sure for them.

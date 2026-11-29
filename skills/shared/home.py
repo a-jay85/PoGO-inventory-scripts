@@ -659,8 +659,10 @@ def trainer(fast=True):
             base.tap_x(bounds)
             time.sleep(1.5)
             return got[0]
-        if "FRIENDS" in j and "ADD FRIEND" in j and press_text(texts, bounds, "ME", dy=ui.TAB_DY):  # the profile opens on its
-            time.sleep(1.5)  # last tab: Friends after /gift
+        if ("FRIENDS" in j and "ADD FRIEND" in j or ui.profile_tabs(texts)) and press_text(texts, bounds, "ME",
+                                                                                         dy=ui.TAB_DY):
+            time.sleep(1.5)  # the profile opens on its last tab: Friends after /gift. A gift banner can hide ADD FRIEND
+            # (iPhone 2026-11-28, left on the friend list by /trade: ME | FRIENDS | SOCIAL read, it stopped): the tabs tell it
         elif ui.ANDROID and {"OK", "?123"} <= {t[4].strip().upper() for t in texts}:  # a run stopped while typing
             ui.android.key("back")  # (the keyboard and its own text box are up)
             time.sleep(1.0)

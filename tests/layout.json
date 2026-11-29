@@ -2828,6 +2828,7 @@
   "names": [
    "AWAY",
    "BUSY",
+   "CHARGING",
    "CHARGING_WAITS",
    "CONF",
    "GOPLUS_FOR",

@@ -78,6 +78,7 @@ job("stops", "android", "15:49:39 STOPPED: no Eggs tab or map in 150s", 1)
 job("inuse", "iphone", "12:40:01 STOPPED: you're using the iPhone (iPhone Mirroring says iPhone in Use): run this "
     "after you lock it", 1)
 job("crowded", "android", "STOPPED: pid 12 (gift.py) is using the Pixel: run this after it ends", 1)
+job("plugged", "android", "STOPPED: the Pixel is charging: eggs don't move on a charger. Unplug it, then run hatch again", 1)
 
 print("Pixel off adb for a minute: skip, timer stays on")
 pixel(False)
@@ -163,6 +164,11 @@ print("a run that only found another script on the phone: tries again")
 fresh(crowded=now - 60)
 timer.tick()
 check("crowded due again", "crowded" in timer.due())
+
+print("a run that found the Pixel plugged in after the check: stays on")
+fresh(plugged=now - 60)
+timer.tick()
+check("plugged due again", "plugged" in timer.due())
 
 print("a run holds the Pixel, an older Pixel job and a newer iPhone job are due: the iPhone job runs")
 job("ios2", "iphone", "done: 1 thing")

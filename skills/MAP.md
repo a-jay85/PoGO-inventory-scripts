@@ -1178,8 +1178,8 @@ Evolve every free trade evolution tagged Evo, as fast as the game lets it
 - `look()`: run.look with gift's own screens, kept in the module globals texts/path/bounds (run.look writes steps.txt)
 - `wait(*screens, timeout=10)`: run.wait_for with gift's screens: a Refused look is raised, no capture kept (as gift always had it)
 - `tap(fx, fy, fuzz=0.008, rest=None)`: rest: seconds to wait after the tap (default TAP_REST)
-- `tap_text(t, dy=0.0, rest=None)`
-- `tap_into(t, *screens, dy=0.0, timeout=8, on='friends')`: tap a word that opens another screen
+- `tap_text(t, dy=0.0, rest=None, x=None)`: x: tap at that x, level with t, instead of t's middle
+- `tap_into(t, *screens, dy=0.0, timeout=8, on='friends', x=None)`: tap a word that opens another screen
 - `dimmed()`: the last capture is greyed all over: the game is busy behind a dark veil (2026-11-02: 30 s after a gift, the friend list at grey 198 where it's white)
 - `undim(*screens, timeout=45)`: wait, without tapping, for the grey veil to lift -> the screen then
 - `drag(fy1, fy2, ms=500, x=None, settle=0.7)`: scroll by dragging from fy1 to fy2
@@ -1220,7 +1220,7 @@ Evolve every free trade evolution tagged Evo, as fast as the game lets it
 - `page_nickname()`: the nickname under the name, in straight quotes -> (text, its line) / ("", None) when there's none
 - `gift_icon(t)`: the SEND GIFT icon above its label: coloured (yellow box) = a gift can go; grey = sent already
 - `send_button(t, p=None)`: the preview's SEND button pixels (every 3rd), around its label t
-- `sent_away(t, before)`: after the SEND tap: captures (no OCR, for speed) until the SEND button changes
+- `sent_away(t, before)`: after the SEND tap: captures (no OCR, for speed) until the SEND button changes, then SENT_X_WAIT more
 - `ribbon()`
 - `points_text()`
 - `hearts_spot()`: -> (x of the first heart's centre, y of the row, 0-1), measured from the FRIENDSHIP LEVEL label above the hearts, or None

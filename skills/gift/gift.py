@@ -1868,7 +1868,9 @@ def run_searches(limit):
                 t0 = time.time()
                 day = today()
                 n = None
-                if prev is not None and len(prev) == 2 and len(zq) <= 2:
+                if not zq and prev == "" and not straight:
+                    n = n_all  # (every zone skipped: the box still holds the whole search, its list untouched)
+                elif prev is not None and len(prev) == 2 and len(zq) <= 2:
                     n = swap_zone(base_q, prev, zq)  # ea -> ce -> mo -> (none): change just the end
                 if n is None:
                     n = search(base_q, zq)

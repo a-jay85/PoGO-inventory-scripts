@@ -31,7 +31,9 @@ CALIFORNIA. Never one with "lion", "tree" or "rock" in its title, and never with
 Log and captures go in runs/<time>-<phone>/.
 
 --limit N: at most N gifts per phone. --dry-run still taps the phone.
-Whose account it is comes from the ME tab, once at the start. An unread one sends San Francisco gifts only. Each gift is
+Whose account it is is read once at the start: off the ME tab if the way to the friend list passes it, else under our
+picture on the friend list (no search on), else from the ME tab, tapped. Which tab is open comes from the dark line
+under it, which the red GPS banner doesn't hide. An unread account sends San Francisco gifts only. Each gift is
 judged by the title and city on its own card, wherever it sits in the list. The preview must read the same before SEND.
 Nicknames hold 12 characters: the space goes first, then letters off the end. One it can't type or read back is left
 alone, and the log says to tag it by hand.

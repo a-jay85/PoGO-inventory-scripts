@@ -7,3 +7,4 @@ paths:
 
 - Never seen live: the "Choose a Party Challenge" → START tap (Back does nothing there), the trade-list exit, the pages.py exits on iPhone, the catch screen's running man and the YES on 'leave this encounter?' (backlog #34: built from the 2026-11-28 Pixel pngs and the words Claude saw; a Party Play encounter can't be made on purpose).
 - Dex, account and berry-menu screens were left out of `pages.PAGES` on purpose.
+- iPhone screens nobody listed: `home.iphone_way_out` taps a `popups.SAFE_WORDS` button, else the round X `ui.round_x` sees (teal disc or white disc with a teal cross, bottom middle). Checked on 2,744 saved iPhone pngs (2026-11-30): it found an X on 1,868 and the ones looked at all had one. The only wrong hit (teal on the map at y 0.977) is cut by the area's 0.96 floor. Phone-tested on the Nearby panel only. A new box with an odd safe button: add its word to `SAFE_WORDS`, never YES, OK, CONFIRM or EXIT.

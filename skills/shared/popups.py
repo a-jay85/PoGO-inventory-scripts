@@ -4,7 +4,7 @@ Every script gets past them the same way, from two places:
 
 - base.wait_for: a box over the screen it waits for is closed, and the wait goes on.
 - home.unstick: the step out of a screen a script doesn't know tries these first, before Back (Android) or opening
-  the game again (iPhone). Every script's "unknown screen" path ends in unstick, so all of them know every box here.
+  the game again (iPhone; before that, any SAFE_WORDS button or the round X it sees). Every script's "unknown screen" path ends in unstick, so all of them know every box here.
 
 Only safe taps: OK on a box that only tells something, CANCEL, NO, X, MAYBE LATER, I'M A PASSENGER, and the one
 button of a box that has nothing else (CLAIM REWARD, LET'S GO!, EQUIP), a catch screen's running man and the YES on 'leave this encounter?'
@@ -311,6 +311,23 @@ BOXES = (
     ("battery saver", battery_saver, "Android asks to turn on Extreme Battery Saver: tapping No thanks", 1.0),
     ("stop photos", stop_photos, "a PokéStop's photo page is up (a tap landed on the map): its X", 1.5),
 )
+
+
+# buttons that leave a box or screen nobody listed here, without doing anything: home.unstick taps one on the iPhone
+# (no Back key) when no box or page above knows the screen. First found in this order. Never YES, OK, CONFIRM, EXIT
+# (a raid lobby's), or anything that spends or changes. TRY AGAIN: 'Error: An error occurred' (iPhone 2026-11-11)
+SAFE_WORDS = ("CANCEL", "CLOSE", "NO", "NOT NOW", "MAYBE LATER", "NO THANKS", "DISMISS", "TRY AGAIN")
+
+
+def safe_button(texts):
+    """a button that only leaves (SAFE_WORDS), read as the whole text and nothing more ('No. 25' on a Pokédex page
+    isn't NO), under the status bar. -> (word, (fx, fy)), or None"""
+    for word in SAFE_WORDS:
+        t = next((t for t in texts if t[1] > 0.1 and re.sub(r"[^A-Z ]", "", t[4].upper()).strip() == word
+                  and not re.search(r"\d", t[4])), None)
+        if t:
+            return word, ui.center(t)
+    return None
 
 
 def which(texts):

@@ -340,6 +340,7 @@ Start from anywhere: every script calls start() first, so the phone can be on an
 - `iphone_open()`: the game in front on the iPhone, wherever its icon sits (dock, any page, a folder, the App Library): iPhone Mirroring's cmd+1 goes to the home screen, its Search pill …
 - `leave_scopely(texts)`: the Scopely Explore page (the profile's EXPLORE button opens it): Back does nothing there, its 'Return to Pokémon GO' link at the top goes back to the game
 - `unstick(texts)`: one step out of a screen the scripts don't know
+- `iphone_way_out(texts, path, bounds, seen)`: the iPhone's steps out of a screen nobody listed (it has no Back key): a button that only leaves (popups.SAFE_WORDS: CANCEL, CLOSE, NO, TRY AGAIN...), else the round X …
 - `through_hatch(texts, bounds, hatched)`: one step through an egg hatching (on the way to the map): its 'Oh?' gets a tap, the screens after it (its Pokémon's page, the eggs) an X. hatched: when the last 'Oh?' …
 - `start(storage=True)`: from wherever the phone is to the Pokémon screens
 - `reach(storage)`: start()'s walk to the screens it wants, from wherever the phone is
@@ -502,6 +503,7 @@ Boxes the game pops up over any screen, by itself or left over from another scri
 - `fitness_off(texts)`: the game's 'Adventure Sync: Fitness not enabled
 - `ios_update(texts)`: iOS's own 'iOS 27.3 Beta 2 Not Installed / The update will try again later.' box over the home screen, OK its only button (iPhone, 2026-11-24 05:25: Spotlight wouldn't …
 - `stop_photos(texts)`: a PokéStop's photo page: its name across the top left, its photo in the middle, '2 PHOTOS' bottom right and the round X bottom middle
+- `safe_button(texts)`: a button that only leaves (SAFE_WORDS), read as the whole text and nothing more ('No
 - `which(texts)`: the box up on this screen -> (name, (fx, fy), log line, wait), or None
 - `once_more(hist, name, texts, kind, did)`: note one more time `name` was left or closed
 - `clear(texts, bounds)`: close the box up on this screen, if one is
@@ -870,6 +872,8 @@ Screen reader + tap planner for every script, and the readers under the red GPS 
 - `unflip(name)`: a tile name read upside down, turned back
 - `tiles(texts)`: Pokémon tiles in the list, in reading order: (name, cp, x, y) with x, y = middle of the tile image
 - `dialog_ok(texts)`: the Set Nickname dialog's OK box
+- `teal(r, g, b)`: the round X's teal: its disc (most screens, ~(31-47, 122-134, 141) on the iPhone) or its thin cross and rim (a white disc: the main menu, a PokéStop's page; ~(83-117, …
+- `round_x(path)`: the round X at the bottom middle, seen in the picture (not guessed from the spot): a teal blob there about as wide as tall, the same mirrored left to right and top to …
 - `green_button(path, box)`: is the green OK button behind this box? Most of a line across the dialog through its middle is green (the button runs ~0.12-0.88 across, light green on the left to teal …
 - `nickname_field(texts)`: the text box in the Set Nickname dialog (a stand-in box if it's empty)
 - `ticked_tags(path, texts)`: tag rows in the TAG dialog, and whether each has the green tick on the right

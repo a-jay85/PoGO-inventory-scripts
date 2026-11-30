@@ -199,6 +199,7 @@ def iphone_open():
 # ---------- start ----------
 
 backs, reopened = 0, False  # this run's steps out of screens nobody knows
+load_waits, LOAD_WAITS, LOAD_WAIT = 0, 6, 5.0  # iPhone: waits on a screen with nothing to tap, before the Stop
 banner_seen = 0  # when unstick started waiting on the gift banner that's up now
 BANNER_WAIT = 15  # seconds a gift banner gets to go away before its screen counts as unknown
 hatched_at = [0.0]  # when unstick last saw an egg's 'Oh?' (start() keeps its own)
@@ -236,9 +237,10 @@ def unstick(texts):
     """one step out of a screen the scripts don't know. An egg hatch gets tapped through (through_hatch), a box
     popups.py knows gets its button, then a
     screen pages.py knows (another script's) its way out. Then Android:
-    Back. iPhone: the home screen and the game's icon, once. Raises Stop when out of steps. -> True if the game was
-    (re)opened"""
-    global backs, reopened, banner_seen
+    Back. iPhone: a button that only leaves (CANCEL, NO, TRY AGAIN...), the round X it sees, then the game opened
+    again from the home screen once, then a short wait (it may be loading). Raises Stop when out of steps. -> True if
+    the game was (re)opened"""
+    global backs, reopened, banner_seen, load_waits
     seen = ui.summary(texts, 200)
     if ui.ANDROID and (ago := ui.android.touched_mid_run()) is not None:  # a person on the Pixel mid-run: every
         raise Stop(f"someone touched the Pixel {ago:.0f}s ago, mid-run: stopped so it doesn't tap over what "  # Back
@@ -289,13 +291,43 @@ def unstick(texts):
         ui.android.key("back")
         time.sleep(1.5)
         return False
+    if iphone_way_out(texts, path, bounds, seen):
+        return False
     if reopened:
+        if load_waits < LOAD_WAITS:  # nothing to tap, and opening the game again brought back the same screen: it
+            load_waits += 1  # may be loading (a tip over a bar, 'Quickly discard your entire stock...', 2026-10-27)
+            log(f"  unknown screen with no way out: waiting, it may be loading: {seen[:120]}")
+            time.sleep(LOAD_WAIT)
+            return False
         keep_capture("start")
         raise Stop(f"don't know this screen (no Back key on the iPhone), close it by hand: {seen}")
     reopened = True
     log(f"  unknown screen, opening Pokémon GO from the home screen: {seen[:120]}")
     iphone_open()
     time.sleep(3)
+    return True
+
+
+def iphone_way_out(texts, path, bounds, seen):
+    """the iPhone's steps out of a screen nobody listed (it has no Back key): a button that only leaves
+    (popups.SAFE_WORDS: CANCEL, CLOSE, NO, TRY AGAIN...), else the round X seen at the bottom middle (ui.round_x:
+    the profile, the friends list, the main menu, the Nearby panel, a PokéStop's page; 6 of the 9 screens past iPhone
+    runs stopped on, 2026-10-27 to 11-28). Counted with the Backs, so a screen they don't leave ends in a Stop.
+    -> True if it tapped"""
+    global backs
+    if ui.ANDROID or backs >= MAX_BACKS:
+        return False
+    if got := popups.safe_button(texts):
+        word, (fx, fy) = got
+        log(f"  unknown screen, its {word} button: {seen[:120]}")
+    elif got := ui.round_x(path):
+        fx, fy = got
+        log(f"  unknown screen, its round X: {seen[:120]}")
+    else:
+        return False
+    backs += 1
+    base.click(fx, fy, bounds, fuzz=0.004)
+    time.sleep(1.5)
     return True
 
 

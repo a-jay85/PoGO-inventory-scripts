@@ -770,6 +770,50 @@ def dialog_ok(texts):
     return (0.44, cancel[1] - OK_ABOVE_CANCEL, 0.12, cancel[3], "")
 
 
+ROUND_X_AREA = (0.38, 0.84, 0.62, 0.96)  # where the round X sits (x0, y0, x1, y1): bottom middle, a bit higher on
+# the main menu (0.921) than elsewhere (0.933), higher on an info box (0.86). Not lower: the map has teal there
+
+
+def teal(r, g, b):
+    """the round X's teal: its disc (most screens, ~(31-47, 122-134, 141) on the iPhone) or its thin cross and rim
+    (a white disc: the main menu, a PokéStop's page; ~(83-117, 159-179, 162-180) in a small capture). The light
+    green of a screen's background is too pale for it"""
+    return r < 140 and g < 200 and b < 200 and g - r > 40 and b - r > 40 and b > g - 15
+
+
+def round_x(path):
+    """the round X at the bottom middle, seen in the picture (not guessed from the spot): a teal blob there about as
+    wide as tall, the same mirrored left to right and top to bottom (a disc or a cross), 2-15% of the screen wide.
+    A long teal button there (TRANSFER (1), a trade's buttons) isn't one. -> its middle (fx, fy), or None"""
+    im = Image.open(path).convert("RGB")
+    W, H = im.size
+    x0, y0, x1, y1 = ROUND_X_AREA
+    step = max(1, W // 406)  # (look at about 406 px across, whatever the capture's size)
+    cols, rows = range(int(x0 * W), int(x1 * W), step), range(int(y0 * H), int(y1 * H), step)
+    on = {(i, j) for j, y in enumerate(rows) for i, x in enumerate(cols) if teal(*im.getpixel((x, y)))}
+    best = None
+    while on:  # each teal blob in turn (4-neighbour flood fill)
+        todo, blob = [on.pop()], set()
+        while todo:
+            p = todo.pop()
+            blob.add(p)
+            for q in ((p[0] + 1, p[1]), (p[0] - 1, p[1]), (p[0], p[1] + 1), (p[0], p[1] - 1)):
+                if q in on:
+                    on.discard(q)
+                    todo.append(q)
+        xs, ys = [p[0] for p in blob], [p[1] for p in blob]
+        bw, bh = max(xs) - min(xs) + 1, max(ys) - min(ys) + 1
+        if not (0.02 * W <= bw * step <= 0.15 * W and 0.75 <= bw / bh <= 1.33 and len(blob) >= 20):
+            continue
+        lo, hi = min(xs) + max(xs), min(ys) + max(ys)
+        mirror = sum((lo - i, j) in blob for i, j in blob) / len(blob)
+        flip = sum((i, hi - j) in blob for i, j in blob) / len(blob)
+        fx, fy = cols[0] / W + lo / 2 * step / W, rows[0] / H + hi / 2 * step / H
+        if mirror >= 0.75 and flip >= 0.75 and abs(fx - 0.5) < 0.03 and (not best or len(blob) > best[0]):
+            best = (len(blob), fx, fy)
+    return best and (best[1], best[2])
+
+
 def green_button(path, box):
     """is the green OK button behind this box? Most of a line across the dialog through its middle is green
     (the button runs ~0.12-0.88 across, light green on the left to teal on the right)"""

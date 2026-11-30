@@ -308,7 +308,7 @@ def wait_for(*screens, timeout=10, capture=True, look=None, poll=None, catch=Tru
     see = look or globals()["look"]
     pause = poll_gap(0.12) if poll is None else poll
     end, last, nudges, cards, held = time.time() + timeout, "?", 0, 0, None
-    banner = False
+    banner, page = False, None
     while True:
         try:
             screen, texts, path, bounds = see()
@@ -337,6 +337,16 @@ def wait_for(*screens, timeout=10, capture=True, look=None, poll=None, catch=Tru
             if (screen == "unknown" or popups.battery_saver(texts)) and popups.clear(texts, bounds):
                 end = max(end, time.time() + 3)
                 continue
+            # a whole screen another script owns (a trade's waiting screen after a stray tap on TRADE, a gym...):
+            # pages.py's way out, and the wait goes on. Only once two looks name the same page, so a screen still
+            # loading isn't backed out of. (/gift waited out a trade's 'Waiting for ...' and stopped, Pixel 2026-11-30)
+            known = pages.which(texts) if screen == "unknown" else None
+            if known and known[1] and page == known[0]:
+                page = None
+                pages.step_out(texts, bounds)
+                end = max(end, time.time() + 3)
+                continue
+            page = known[0] if known else None
             if screen == "unknown" and not banner and ui.gift_banner(texts):
                 banner = True  # a friend's banner hides the screen for a few seconds: give it the time, once
                 end = max(end, time.time() + 8)
@@ -1862,7 +1872,7 @@ def slots_of(sp, cp, hp, ivs):
     return dict(slots.pop()), fit[0]
 
 
-import search, fallen, home, session, popups  # down here: they `import base`, which has to be all there first
+import search, fallen, home, session, popups, pages  # down here: they `import base`, which has to be all there first
 
 
 def start():

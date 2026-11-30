@@ -826,7 +826,8 @@ Screen reader + tap planner for every script, and the readers under the red GPS 
 - `fit_window()`: the iPhone Mirroring window set to SIZE. -> the size it had before, or None if it was right already
 - `near_len(got, q)`: the iPhone's 3x look costs a capture and a big OCR: only worth it when the read is q less a symbol or two (a much shorter read is keys still landing, or a long search …
 - `sharp()`: a new look 3x bigger, for small symbols ('!', '&') -> its path
-- `capture()`
+- `capture(paced=True)`: a screenshot -> (path, window bounds)
+- `band(y0, y1)`: rows y0..y1 of the screen, 406 wide, for a loop that watches one part of it over and over
 - `ask_helper(line)`: one line to the kept-running helper (started again if it went away) -> its answer's lines, or None
 - `ocr_lines(path)`: the helper's OCR lines for a png
 - `gps_banner()`: the last read (this thread's) had the red 'GPS signal not found' banner, which ocr_once drops
@@ -1351,6 +1352,9 @@ Feed berries to the Pokémon in the gyms you're defending, from the gym badge li
 - `hearts(path)`: the gym view's pink hearts, one over each Pokémon -> [(cx, the heart's bottom y)], left to right
 - `berry_colours(path)`: -> (share of warm or green pixels, share of magenta ones) in BERRY_BOX, where the berry floats
 - `berry_up(path)`: a berry floats on this gym Pokémon's page: it's hungry
+- `berry_share(im, box, span=(0.0, 1.0))`: the share of box (capture fractions) in a berry's colours, magenta or warm, on im, which shows the capture's rows span[0]..span[1]
+- `berry_centred(im, span=(0.0, 1.0))`: a berry sits right where BERRY taps: its colours fill MID_SHARE of MID_BOX, and SIDE_GAP more than either SIDE_BOX. A pink or yellow Pokémon round it fills the sides …
+- `quick_berry(gone)`: quick looks at the berry's rows alone (no OCR) for FULL_WAIT s, until a berry sits in the middle -> when the look that saw it began, or None
 - `razz_up(path)`: the berry floating is a Razz: magenta, where Nanab, Pinap and Golden Razz are yellow
 - `berry_menu(texts)`: the BERRIES menu -> {kind: (count or None: not read, where to tap its berry)}. kinds: RAZZ NANAB PINAP GOLDEN SILVER, from the names under the berries ('GOLDEN RAZZ' / …
 - `menu_counts(menu, texts, path)`: berry_menu() with each count it missed read again from a close crop of path
@@ -1384,6 +1388,7 @@ Feed berries to the Pokémon in the gyms you're defending, from the gym badge li
 - `same_chars(a, b, strict=False)`: the same letters and digits in another order: OCR read the nickname '84 H' as 'H ₺8' for 8 s, and its feeding stopped (2026-11-23)
 - `steady_look(me)`: look(), again if the page seems to have changed: the stardust a berry gives floats over the name ('+10', 'Scizor STARGUSTO') and goes in a moment
 - `berry_back(me)`: no berry showing: look for FULL_WAIT s (it's gone while the last one is eaten, and floats in late on a page just opened) -> (a berry floats, the last look: screen, …
+- `uncover(me)`: '+10 STARDUST' or BADGE PROGRESS over the defending time: the page read as the gym view (its CP label) with the berry still up, and 100, Metagross and Snorlax were …
 - `feed(kind, have, left, me)`: on `me`'s page with `kind` picked (`have` in the bag): tap the berry while one floats, the bag keeps more than FEEDABLE[kind] and fewer than `left` are fed -> (berries …
 - `wait_feed(timeout=4)`
 - `feed_here(seen, total, limit)`: on a gym Pokémon's page: feed it if it's new -> berries fed

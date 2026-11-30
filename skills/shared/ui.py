@@ -153,7 +153,9 @@ def sharp():
     return SHARP
 
 
-def capture():
+def capture(paced=True):
+    """a screenshot -> (path, window bounds). paced=False (iPhone): no LOOK_PERIOD wait, for a loop that watches
+    for one thing to show and keeps its own pace"""
     if ANDROID:
         ensure_helper()
         try:
@@ -163,7 +165,7 @@ def capture():
     if gate:
         gate(False)
     global last_look
-    if last_look:  # wait loops count their looks, so they need the old pace
+    if last_look and paced:  # wait loops count their looks, so they need the old pace
         time.sleep(max(0.0, last_look + LOOK_PERIOD - time.time()))
     last_look = time.time()
     fast = ask_helper("capture " + os.path.abspath(CAP))
@@ -177,6 +179,21 @@ def capture():
         if wait:
             time.sleep(wait)
     raise Refused(f"{CANT_CAPTURE} ({done.stderr.strip() or 'no reason given'})")
+
+
+def band(y0, y1):
+    """rows y0..y1 of the screen, 406 wide, for a loop that watches one part of it over and over. The Pixel sends
+    only those rows (android.band_shot: 0.3-0.55 s, a whole look 1-2 s); the iPhone takes a whole shot, unpaced.
+    y0, y1: fractions of the phone's height on the Pixel, of the capture on the iPhone (the same, within a few %).
+    -> (image, (cy0, cy1): where its top and bottom sit in capture() fractions), or None when the shot failed"""
+    if ANDROID:
+        return android.band_shot(y0, y1)
+    path, _ = capture(paced=False)
+    im = Image.open(path).convert("RGB")
+    im = im.crop((0, int(y0 * im.height), im.width, int(y1 * im.height)))
+    if im.width != 406:
+        im = im.resize((406, max(1, round(406 * im.height / im.width))))
+    return im, (y0, y1)
 
 
 _ocrd = None  # a helper kept running for OCR and looks: a fresh one per read cost ~1 s more than the read itself

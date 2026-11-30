@@ -1067,6 +1067,12 @@ def count_live(q, check):
     return path, texts, bounds
 
 
+def panel_look():
+    """a fresh look -> (its bounds, the search panel is up)"""
+    path, bounds = ui.capture()
+    return bounds, ui.search_panel(ui.ocr(path))
+
+
 def start_search(q, check=None, edit=False, nudges=2, live=False):
     """type one search (Return, SHOW EVOLUTIONARY LINE unticked). -> (path, texts, bounds) of the results, at the top.
     check(got, q): does the bar's read show q (default bar_shows; tagsheet.strict is stricter).
@@ -1102,8 +1108,8 @@ def start_search(q, check=None, edit=False, nudges=2, live=False):
             if c == "list":
                 tap("search")
                 time.sleep(1.0)  # the panel comes up
-            path, bounds = ui.capture()
-            if not ui.search_panel(ui.ocr(path)):
+            bounds, up = base.settle(panel_look, lambda v: v[1], timeout=3)  # it can come up late: one look missed
+            if not up:  # it in a tag's list, and the next try tapped a bar that wasn't there (iPhone 2026-11-30)
                 log("search panel didn't open")
                 continue
             if not type_into_panel(q, bounds, check):

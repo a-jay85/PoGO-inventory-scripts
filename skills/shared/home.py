@@ -269,13 +269,13 @@ def unstick(texts):
     if pages.step_out(texts, bounds):  # a whole screen another script knows (a trade's lobby, a gym...): its way out
         return False
     if not ui.ANDROID and ui.search_panel(texts) and backs < MAX_BACKS:  # the search panel a stopped search left
-        # open (iPhone 2026-11-19: /trade stopped on it, 'don't know this screen'). Return closes it. Counted with the
+        # open (iPhone 2026-11-19: /trade stopped on it, 'don't know this screen'). Counted with the
         # Backs, so a panel that stays ends in the Stop below. The Pixel's Back below closes it: a Return there left
         # an empty-bar panel up 12 times and /tradeable stopped (2026-11-19)
-        backs += 1
-        log("  the search panel is open: Return closes it")
-        base.key("return")
-        time.sleep(1.5)
+        backs += 1  # Return did nothing with the keyboard down (iPhone 2026-11-30: 12 Returns, then /gift stopped):
+        log("  the search panel is open: closing it")  # leave_panel's (x), or its < on an empty bar
+        search.leave_panel(texts, bounds)
+        time.sleep(0.3)
         return False
     if leave_scopely(texts):
         return False

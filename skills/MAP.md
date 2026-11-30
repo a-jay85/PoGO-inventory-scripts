@@ -682,6 +682,7 @@ In-game searches and list walking, shared by /ivc and /pvpc's fallen-out step
 - `live_read(q, check)`: one look with the keyboard up -> (count, path, texts, bounds) when the bar reads q, SHOW EVOLUTIONARY LINE is unticked and every result is a tile above the keyboard …
 - `live_settle(q, check)`: live_read until two looks in a row agree -> as live_read (None: never showed right in LIVE_WAIT)
 - `count_live(q, check)`: Android, a search only counted: type it with the keyboard up and read the count above the keyboard
+- `panel_look()`: a fresh look -> (its bounds, the search panel is up)
 - `start_search(q, check=None, edit=False, nudges=2, live=False)`: type one search (Return, SHOW EVOLUTIONARY LINE unticked)
 - `sort_row(t, label)`: a sort menu row. OCR can glue the row's icon on ('COMBAT POWER CP'). Raw text, not norm(): that drops digits, and a tile name '98 HP DEF' would pass as HP
 - `sort_menu(texts)`
@@ -714,7 +715,6 @@ A run's phone from start to end
 - `mirroring_running()`
 - `quit_mirroring()`
 - `mirroring_screen()`: 'none' (no window), 'connecting', 'trouble' (can't reach the iPhone) or 'up', and the screen's text
-- `fit()`: the iPhone Mirroring window at the size the scripts read (ui.SIZE): macOS 27 opens it smaller
 - `connect()`: iPhone Mirroring open and showing the iPhone
 - `claim()`: this phone for this process
 - `busy()`: what's using each phone now, one short line each, and any other skill script running
@@ -822,7 +822,7 @@ Screen reader + tap planner for every script, and the readers under the red GPS 
 - `sh(*a)`
 - `ensure_helper()`
 - `window()`
-- `fit_window()`: the iPhone Mirroring window set to SIZE. -> the size it had before, or None if it was right already
+- `to_size(path)`: the iPhone capture at path scaled to SIZE, in place
 - `near_len(got, q)`: the iPhone's 3x look costs a capture and a big OCR: only worth it when the read is q less a symbol or two (a much shorter read is keys still landing, or a long search …
 - `sharp()`: a new look 3x bigger, for small symbols ('!', '&') -> its path
 - `capture()`
@@ -901,7 +901,7 @@ Screen reader + tap planner for every script, and the readers under the red GPS 
 - `see_less(texts)`: the search panel's See More page (Recent, See Less) -> its SEE LESS box, the tap back to the saved shortcuts (Favorite), or None
 - `search_text(box)`: what's typed in the search bar, as OCR reads it ('' if it just says Search)
 - `sort_arrow(path, right_most=False)`: 'down' / 'up' / None: the small arrow on a sort button (bottom right), light teal on dark teal
-- `icon_score(path, icon, at, slack=0)`: how well the green picture on a sort button matches icon (a png cut from a 406 x 890 capture): 0 to 1
+- `icon_score(path, icon, at, slack=0)`: how well the green picture on a sort button matches icon (a png cut from a SIZE capture): 0 to 1
 - `evo_box(texts)`: the SHOW EVOLUTIONARY LINE tick circle under the search bar: (x, y) centre, or None
 - `evo_ticked(path, texts)`: True if SHOW EVOLUTIONARY LINE is ticked (a tick inside the ring), None if it isn't on screen
 - `star_by_cp(texts)`: favorite star: top right of the detail screen, level with the CP (the camera button sits below it)

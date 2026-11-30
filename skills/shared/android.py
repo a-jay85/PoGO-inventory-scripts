@@ -185,6 +185,8 @@ def shape(im, scale=1):
     """shrink to WIDTH, then add the strips (top one in the top row's colour, bottom one in the bottom row's).
     scale > 1: the same layout, bigger, for reading small text. -> (image, height of the top strip)"""
     W = WIDTH * scale
+    if round(W * im.height / im.width) > IPHONE_H * scale:  # a phone taller than the iPhone (20:9): squashed to its
+        return im.resize((W, IPHONE_H * scale), Image.LANCZOS), 0  # height, no strips. Taps go by bounds, so they fit
     im = im.resize((W, round(W * im.height / im.width)), Image.LANCZOS)
     pad = max(0, IPHONE_H * scale - im.height)
     top = pad - min(BOTTOM_PAD * scale, pad)
@@ -282,7 +284,7 @@ def band_shot(y0, y1):
         return None
     im = Image.frombuffer("RGBA", (W, r1 - r0), raw, "raw", "RGBA", 0, 1).convert("RGB")
     im = im.resize((WIDTH, max(1, round(WIDTH * (r1 - r0) / W))))
-    hh = round(WIDTH * H / W)  # the phone's height in the capture, and its top strip (as shape() pads it)
+    hh = min(round(WIDTH * H / W), IPHONE_H)  # the phone's height in the capture, and its top strip (as shape() pads it)
     pad = max(0, IPHONE_H - hh)
     top = pad - min(BOTTOM_PAD, pad)
     return im, ((top + r0 / H * hh) / IPHONE_H, (top + r1 / H * hh) / IPHONE_H)
@@ -312,7 +314,8 @@ def capture(path):
     W, H = size()
     globals()["phone"] = [0.0, 0.0, float(W), float(H)]
     k = W / WIDTH
-    bounds = [0.0, -top * k, float(W), im.height * k]
+    hh = min(round(WIDTH * H / W), IPHONE_H)  # the phone's own rows in the picture: the rest are shape()'s strips
+    bounds = [0.0, -top * k, float(W), H + (im.height - hh) * k]
     return path, list(bounds)
 
 

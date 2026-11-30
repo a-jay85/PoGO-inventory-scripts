@@ -344,6 +344,17 @@ def wait_for(*screens, timeout=10, capture=True, look=None, poll=None, catch=Tru
             words = {ui.norm(t[4]) for t in texts}
             scrolled = "detail" in screens and screen == "unknown" and "STARDUST" in words and \
                 words & {"WEIGHT", "HEIGHT", "POWER UP"} and nudges < 3
+            if scrolled and words == held and ui.ANDROID and not ui.android.game_in_front():
+                # Android's 'No location access' box over the detail hides the HP line, so it reads as scrolled.
+                # ready()'s Back closes the box; a drag then would land on a page that isn't scrolled and close it
+                # (the list came up, /raidteam keep, Pixel 2026-11-29)
+                held = None
+                try:
+                    ui.android.ready(force=True)
+                except ui.android.NotReady as e:
+                    raise Stop(str(e))
+                end = max(end, time.time() + 3)
+                continue
             if scrolled and words == held:
                 nudges += 1  # a detail page left scrolled down (the HP line is off the top): pull it back up
                 log("  the detail page looks scrolled down: pulling it back up")

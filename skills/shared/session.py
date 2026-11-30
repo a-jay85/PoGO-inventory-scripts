@@ -439,7 +439,12 @@ def close_location_box():
     t0 = time.time()
     if base.settle(game_in_front, lambda up: not up, timeout=BOX_WAIT):
         return  # it never came: the game stayed in front
-    texts = ui.ocr(ui.capture()[0])
+    # the box draws a moment after the game leaves the front: the first look can still be the game (3 runs, the
+    # box closed ~10 s later by android.ready). Look again until it shows, or the game is back in front
+    texts = base.settle(lambda: None if game_in_front() else ui.ocr(ui.capture()[0]),
+                        lambda t: t is None or "NO LOCATION ACCESS" in ui.joined(t), timeout=BOX_WAIT, gap=0.3)
+    if texts is None:
+        return  # it went by itself: the game is in front
     if "NO LOCATION ACCESS" not in ui.joined(texts):
         log(f"something else is over the game after location went off: {ui.summary(texts, 80)}")
         return  # (no Back: it might be the game's own screen. home.start's checks deal with what it is)

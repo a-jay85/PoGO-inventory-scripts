@@ -833,10 +833,32 @@
   "unstar"
  ],
  "legendary traded": [
+  "tag",
+  [
+   "Spot Transfer"
+  ],
+  null,
+  "traded special trade: a spot transfer",
+  "clear",
+  "unstar"
+ ],
+ "dynamax legendary traded": [
   "keep",
   [],
   null,
-  "legendary that can Dynamax: Max Battle candy, a favorite (else traded special trade: a spot transfer)"
+  "a Dynamax one of a legendary: Max Battle candy, a favorite, never Spot Transfer (else traded special trade: a spot transfer)"
+ ],
+ "dynamax legendary untraded": [
+  "keep",
+  [],
+  null,
+  "a Dynamax one of a legendary: Max Battle candy, a favorite, never Remote Trade (else untraded special trade: a remote trade)"
+ ],
+ "dynamax legendary untraded, tagged RT": [
+  "tag",
+  [],
+  null,
+  "keeps your tag Remote Trade, RT"
  ],
  "legendary traded no dynamax": [
   "tag",
@@ -868,13 +890,13 @@
   "keep",
   [],
   null,
-  "a Dynamax one of a Max Battle candy line: a favorite, never Transfer (else no rule wants it)"
+  "a Dynamax one of a Max Battle candy line: Max Battle candy, a favorite, never Transfer (else no rule wants it)"
  ],
  "dynamax duraludon traded": [
   "keep",
   [],
   null,
-  "a Dynamax one of a Max Battle candy line: a favorite, never Transfer (else traded: can't trade again)"
+  "a Dynamax one of a Max Battle candy line: Max Battle candy, a favorite, never Transfer (else traded: can't trade again)"
  ],
  "archaludon traded": [
   "tag",

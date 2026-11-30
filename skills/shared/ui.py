@@ -580,6 +580,12 @@ def classify(texts):
         return "unknown"
     if any("SPECIAL TRADES REMAINING" in w for w in words):  # the trade's Pokémon list, left up by /trade: pages.py leaves it
         return "unknown"
+    # a trade's waiting screen or lobby ('Me Lv. 76' bottom left): its 'Waiting for X to be' line sits where the list's
+    # search bar does, so search_box took it for a typed search (Pixel 2026-11-30: /gift tapped the storage X for 90 s
+    # and stopped). pages.py's exit door leaves it
+    if any(re.match(r"ME LV", w) for w in words) or any(w.startswith("WAITING FOR") for w in words) \
+            and any("TRADING" in w for w in words):
+        return "unknown"
     if "TOTAL KM EXPLORED" in words:  # a party's summary: its 'Me & friend' line sits there too. popups.party_summary closes it
         return "unknown"
     if "SEARCH" in {w.lstrip("Q ").strip() for w in words} and sum(bool(re.match(r"CP\s*\d", w.upper())) for w in [t[4] for t in texts]) >= 3:

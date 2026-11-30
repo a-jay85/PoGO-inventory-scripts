@@ -277,6 +277,12 @@ LISTS = {  # the list's tiles: normal ones count once, and a list of only shinie
 SCREENS = {  # the map's friend row must not read as the list's search bar: the Pixel 2026-11-03
     "map, friend row": [box(.06, .038, "11:17"), box(.23, .133, "Me"), box(.23, .155, "10"), box(.46, .133, "CPD"),
                         box(.69, .133, "HashT..."), box(.44, .2, "NEW!"), box(.02, .962, "CyrilJan")],
+    # a trade's waiting screen: its 'Waiting for ...' line sits where the search bar does (Pixel 2026-11-30, /gift)
+    "trade waiting": [box(.06, .04, "2:32"), box(.48, .09, "SiriusNova Lv. 72"), box(.21, .1978, "Waiting for SiriusNova to be"),
+                      box(.29, .22, "available for trading."), box(.22, .36, "Please wait for your friend to connect."),
+                      box(.18, .91, "Me Lv. 76"), box(.18, .93, "} 12,779,751")],
+    "trade waiting, no Me line": [box(.48, .09, "SiriusNova Lv. 72"), box(.21, .1978, "Waiting for SiriusNova to be"),
+                                  box(.29, .22, "available for trading.")],
     "typed number, tabs showing": [box(.1, .079, "TAGS"), box(.45, .079, "POKÉMON"), box(.8, .079, "EGGS"), box(.23, .17, "113")],
     "typed number and letters, no tabs": [box(.23, .17, "113&shadow")],
     "weekly challenge progress box": [box(.31, .196, "WEEKLY CHALLENGE"), box(.2, .3, "Catch 500 Pokémon"),

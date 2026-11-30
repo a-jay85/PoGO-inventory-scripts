@@ -202,7 +202,7 @@ backs, reopened = 0, False  # this run's steps out of screens nobody knows
 load_waits, LOAD_WAITS, LOAD_WAIT = 0, 6, 5.0  # iPhone: waits on a screen with nothing to tap, before the Stop
 banner_seen = 0  # when unstick started waiting on the gift banner that's up now
 BANNER_WAIT = 15  # seconds a gift banner gets to go away before its screen counts as unknown
-hatched_at = [0.0]  # when unstick last saw an egg's 'Oh?' (start() keeps its own)
+hatched_at = [0.0]  # when an egg's 'Oh?' was last seen (safe_step, reach): one clock for every walk
 HATCH_SCREENS = 40  # seconds after an egg's "Oh?" when an unknown screen is its rewards, its Pokémon or the eggs
 
 
@@ -233,10 +233,31 @@ def leave_scopely(texts):
     return True
 
 
+def safe_step(texts, path, bounds, leave_pages=True):
+    """one sure step out of a screen the caller doesn't know, with no Back, no guess and no reopen: a size record
+    card's X, an egg hatch tapped through (through_hatch), a box popups.py knows, a list left in multi-select, a
+    screen pages.py knows (another script's: only when leave_pages), Scopely's way back. A walk calls it on its first
+    unknown look, and unstick (the last resort) when it's out of looks. -> True if it took a step"""
+    if base.size_title(texts):  # a New Size/Height/Weight Record card over a Pokémon (a trade's result: no Back on
+        base.close_size_record(texts, path, bounds)  # the iPhone, 2026-11-14): its own X
+        time.sleep(1.0)
+        return True
+    if (step := through_hatch(texts, bounds, hatched_at[0])) is not None:  # an egg hatch mid-run: Back does
+        hatched_at[0] = step  # nothing on its 'Oh?' (2026-11-13: /trade pressed Back on '2 Eggs ready to hatch!')
+        return True
+    if popups.clear(texts, bounds):  # a box another script knows (a trade's late 'expired'...): its button
+        return True
+    if search.leave_multiselect(texts, bounds):  # a list left in multi-select (TAG (1), TRANSFER (1)), read half
+        return True  # upside down: it looked like a gym, and the gym's way out (bottom middle) hit TRANSFER (1).
+        # Pixel 2026-11-20, after tradeable stopped in multi-select; the game's 'transfer 1?' box was backed out of
+    if leave_pages and pages.step_out(texts, bounds):  # a whole screen another script knows (a trade's lobby, a
+        return True  # gym...): its way out
+    return leave_scopely(texts)
+
+
 def unstick(texts):
-    """one step out of a screen the scripts don't know. An egg hatch gets tapped through (through_hatch), a box
-    popups.py knows gets its button, then a
-    screen pages.py knows (another script's) its way out. Then Android:
+    """one step out of a screen the scripts don't know. First a safe_step (a box, a hatch, another script's page...).
+    Then Android:
     Back. iPhone: a button that only leaves (CANCEL, NO, TRY AGAIN...), the round X it sees, then the game opened
     again from the home screen once, then a short wait (it may be loading). Raises Stop when out of steps. -> True if
     the game was (re)opened"""
@@ -254,19 +275,7 @@ def unstick(texts):
             time.sleep(2.0)
             return False
     path, bounds = ui.capture()
-    if base.size_title(texts):  # a New Size/Height/Weight Record card over a Pokémon (a trade's result: no Back on
-        base.close_size_record(texts, path, bounds)  # the iPhone, 2026-11-14): its own X
-        time.sleep(1.0)
-        return False
-    if (step := through_hatch(texts, bounds, hatched_at[0])) is not None:  # an egg hatch mid-run: Back does
-        hatched_at[0] = step  # nothing on its 'Oh?' (2026-11-13: /trade pressed Back on '2 Eggs ready to hatch!')
-        return False
-    if popups.clear(texts, bounds):  # a box another script knows (a trade's late 'expired'...): its button
-        return False
-    if search.leave_multiselect(texts, bounds):  # a list left in multi-select (TAG (1), TRANSFER (1)), read half
-        return False  # upside down: it looked like a gym, and the gym's way out (bottom middle) hit TRANSFER (1).
-        # Pixel 2026-11-20, after tradeable stopped in multi-select; the game's 'transfer 1?' box was backed out of
-    if pages.step_out(texts, bounds):  # a whole screen another script knows (a trade's lobby, a gym...): its way out
+    if safe_step(texts, path, bounds):
         return False
     if not ui.ANDROID and ui.search_panel(texts) and backs < MAX_BACKS:  # the search panel a stopped search left
         # open (iPhone 2026-11-19: /trade stopped on it, 'don't know this screen'). Return closes it. Counted with the
@@ -276,8 +285,6 @@ def unstick(texts):
         log("  the search panel is open: Return closes it")
         base.key("return")
         time.sleep(1.5)
-        return False
-    if leave_scopely(texts):
         return False
     if ui.ANDROID:
         if not reopened and android_launch():  # the phone's home screen (the game went to the back): Back won't help
@@ -372,7 +379,7 @@ def reach(storage):
         base.front()
     t_open = time.time()
     end = t_open + LOAD_TIMEOUT
-    prev, same, unknowns, reconnected, hatched, home_taps, restarted = None, 0, 0, False, 0, 0, False
+    prev, same, unknowns, reconnected, home_taps, restarted = None, 0, 0, False, 0, False
     while True:
         try:
             screen, texts, path, bounds = look()
@@ -381,7 +388,7 @@ def reach(storage):
             log(f"  can't see the phone yet: {e}")
         if screen != "unknown":
             unknowns = 0
-        if screen == "detail" and time.time() < hatched + HATCH_SCREENS:
+        if screen == "detail" and time.time() < hatched_at[0] + HATCH_SCREENS:
             log("  the hatched Pokémon's page: its X, to the map")  # (its X goes to the map, never the list:
             base.tap_x(bounds)  # back_to_list waited for a list that never came, Pixel 2026-11-16). Before the
             time.sleep(2.0)  # storage=False return: trainer() took it for a storage page, the same stop, 2026-11-16 23:03)
@@ -422,7 +429,7 @@ def reach(storage):
                 if got[0] in OPEN:  # a Pokémon's page from the map is an egg that hatched under the tap (its 'Oh?'
                     # unseen): its X goes to the map, never the list. Pixel 2026-11-28, right after an account switch
                     log("  a Pokémon's page came up instead of the list (an egg hatched): its X, to the map")
-                    hatched = hatched_at[0] = time.time()  # (trainer() reads hatched_at for the page's next look)
+                    hatched_at[0] = time.time()  # (trainer() reads hatched_at for the page's next look)
                     base.tap_x(got[3])
                     time.sleep(2.0)
                     continue
@@ -490,12 +497,11 @@ def reach(storage):
             return screen  # /trade goes on from the profile or a friend's page itself (2026-11-12: a game reopened
             # on the profile got reopened again and stopped. Pixel 2026-11-22: the game, brought back to the front,
             # was on a friend's page; its words changed between looks, so it waited there 150 s and stopped)
-        elif screen == "unknown" and (step := through_hatch(texts, bounds, hatched)) is not None:
-            hatched = step
-        elif screen == "unknown" and (storage or opened) and pages.step_out(texts, bounds):
-            pass  # another script's page: its way out now. (The wait for a still screen below never ended on a
-            # friend's friendship meter, its top line changing every look: 150 s, then a stop, iPhone 2026-11-26.
-            # Not for a game already up with no storage wanted: /trade goes on from its own pages, as below)
+        elif screen == "unknown" and safe_step(texts, path, bounds, leave_pages=storage or opened):
+            pass  # a hatch, a record card, another script's page...: its way out now. (The wait for a still screen
+            # below never ended on a friend's friendship meter, its top line changing every look: 150 s, then a
+            # stop, iPhone 2026-11-26. Pages not for a game already up with no storage wanted: /trade goes on from
+            # its own pages, as below)
         elif screen == "unknown" and storage and search.sort_menu(texts):  # a stop left the sort menu up (a slow
             log("  the sort menu is open: closing it")                 # iPhone opened it after giving up)
             search.click(search.SORT_BUTTON[0], search.SORT_BUTTON[1], bounds)  # its X sits where the button was

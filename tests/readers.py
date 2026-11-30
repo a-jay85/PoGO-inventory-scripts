@@ -436,6 +436,11 @@ PAGES = {
     "gymfeed: sort menu": texts((0.6, "DEFENDING"), (0.65, "NAME"), (0.7, "RECENT")),
     "gymfeed: badge": texts((0.5, "Time defending"), (0.6, "Total gym activity")),
     "gymfeed: badge list": texts((0.08, "GYM BADGES")),
+    "gymfeed: badge list under the GPS banner": [(x, y + d, .2, .02, s) for y in (.29, .47, .66, .84)
+        for x, d, s in ((.07, 0, "Mission Creek"), (.39, 0, "Saint by the"), (.71, .02, "Mission Rock"))],
+    "a 3x3 name grid, no GPS banner": [(x, y, .2, .02, "Mission Creek") for y in (.29, .47, .66) for x in (.07, .39, .71)],
+    "a 3x3 name grid under the GPS banner, with CP labels": [(x, y, .2, .02, s) for y in (.29, .47, .66)
+        for x in (.07, .39, .71) for s in ("Pikachu", "CP 120")],
     "gymfeed: defender": texts((0.15, "Od 3h 7m"), (0.5, "Chansey")),
     "tag list (a gym's CP labels, and a search bar)": [box(.1, .09, "PvpC"), box(.1, .18, "Q Search"),
         box(.1, .25, "CP 43"), box(.4, .25, "CP42"), box(.7, .25, "CP40"), box(.1, .41, "CP 38")],
@@ -465,8 +470,14 @@ REQUESTS = {
 }
 
 
+BANNER_UP = ["gymfeed: badge list under the GPS banner",
+             "a 3x3 name grid under the GPS banner, with CP labels"]  # PAGES keys read as if the red GPS banner were up (ocr_once drops it, ui.gps_banner says so)
+
+
 def page(ts):
+    ui._banner.up = any(ts is PAGES[k] for k in BANNER_UP)
     got = pages.which(ts)
+    ui._banner.up = False
     return got and [got[0], got[1] and [round(got[1][0], 3), round(got[1][1], 3)]]
 
 

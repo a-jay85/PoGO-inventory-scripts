@@ -886,19 +886,32 @@ def never_gift(name, nick):
 
 # ---------- one friend ----------
 
-def page_name():
+def name_line():
+    """the trainer name's OCR line at the page's top, or None"""
     top = [t for t in texts if 0.07 < t[1] < 0.16 and t[0] < 0.25 and '"' not in t[4]
            and not t[4].strip().startswith("&")  # (the buddy line, '& Mew': read as the name while it drew, Pixel 2026-11-29)
            and re.fullmatch(r"[\w&|]{3,}", clean(t[4]))]  # (below the status bar's clock; OCR reads an 8 as &: "Gr&estGuyEver",
     # an l as |: "dulces|79")
-    return clean(sorted(top, key=lambda t: t[1])[0][4]) if top else None
+    return min(top, key=lambda t: t[1]) if top else None
+
+
+def page_name():
+    t = name_line()
+    return clean(t[4]) if t else None
 
 
 def page_nickname():
-    """the nickname under the name, in straight quotes -> (text, its line) / ("", None) when there's none"""
+    """the nickname under the name, in straight quotes -> (text, its line) / ("", None) when there's none.
+    The Pixel's OCR can drop the quotes ('JapanKnagawa' for MImochan221301, 'Germany' for matilda249, 2026-11-30:
+    a SENT tag left to the user): then the line right under the name, if it's no buddy ('& Mew') or Lucky Friend line"""
     for t in sorted(texts, key=lambda t: t[1]):
         if t[1] < 0.2 and t[0] < 0.25 and re.match(r'^["“”]', t[4].strip()):
             return t[4].strip().strip('"“”').strip(), t
+    n = name_line()
+    under = sorted((t for t in texts if n and t[0] < 0.25 and 0 < t[1] - n[1] < 0.04 and t[4].strip()), key=lambda t: t[1])
+    if under and not re.match(r"^[&•.]", under[0][4].strip()) and "LUCKY" not in ui.up(under[0]):
+        # (the quote can read as a letter glued on: 'iJapanNagan', Pixel 2026-11-30. Zone nicknames start with a capital)
+        return re.sub(r"^[\"“”'`|il](?=[A-Z])", "", under[0][4].strip().strip('"“”').strip()), under[0]
     return "", None
 
 
@@ -1476,6 +1489,9 @@ def whose_page(row, done):
             keep_capture("noname")
         log(f"  opened {name!r}, wanted {row['name']!r}: skipped")
         return row, None
+    if cut_of(name, row["name"]):
+        name = row["name"]  # (the page's read cut short while it drew: 'Mimocha' for MImochan221301, Pixel
+        # 2026-11-30. The list's whole read, for the log and the CPD check)
     if done is not None:
         done.add(name_key(name))
         done.add(name_key(row["name"]))  # (the list's read too, when the page cut it short)
@@ -1502,10 +1518,12 @@ def next_friend():
     if not old:  # (a rename scrolls the page: its name and the button go up with it)
         return None
     pops = ("giftpopup", "luckytrade")
+    new = lambda n: bool(n) and not like(n, old) and name_key(n) not in name_key(old)  # (a piece of the old name
+    # read while the page turns is no new friend: 'orges' after JorgeLuizBorges, '000' after TeamTSA2000, and the
+    # next friend's gift box then sat over a 'grey' page. Pixel, 2026-11-30)
     for _ in range(2):  # (a dropped tap looks like the list's end: once more)
         taps.tap_next(bounds)
-        if poll_until(lambda: classify() in pops or classify() == "friend" and bool(n := page_name()) and not like(n, old),
-                      NEXT_WAIT):
+        if poll_until(lambda: classify() in pops or classify() == "friend" and new(page_name()), NEXT_WAIT):
             break
     else:
         return None
@@ -1513,7 +1531,7 @@ def next_friend():
         close_popup("friend")  # (their gift: the open pass opens it later. A Lucky Trade request: left for the user)
         poll_until(page_name, NAME_WAIT)
     name = page_name() if classify() == "friend" else None
-    if not name or like(name, old):
+    if not new(name):
         return None
     return {"name": name, "nick": None, "t": None, "badged": False, "trade": False, "here": True}
 

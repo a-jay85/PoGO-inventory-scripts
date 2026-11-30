@@ -1232,6 +1232,7 @@ Evolve every free trade evolution tagged Evo, as fast as the game lets it
 - `cut_of(short, whole)`: short is whole cut off at the end, its last letter maybe misread: a long name on the friend page ('Kapselswi' / 'Kapselswirek', 'MyFairyCc' / 'MyFairyCookie', Pixel …
 - `like(a, b)`: the same friend, read in two places (one may be cut short)
 - `never_gift(name, nick)`: the friend the script must leave alone
+- `name_line()`: the trainer name's OCR line at the page's top, or None
 - `page_name()`
 - `page_nickname()`: the nickname under the name, in straight quotes -> (text, its line) / ("", None) when there's none
 - `gift_icon(t)`: the SEND GIFT icon above its label: coloured (yellow box) = a gift can go; grey = sent already

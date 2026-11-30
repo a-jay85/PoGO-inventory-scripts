@@ -1502,10 +1502,12 @@ def next_friend():
     if not old:  # (a rename scrolls the page: its name and the button go up with it)
         return None
     pops = ("giftpopup", "luckytrade")
+    new = lambda n: bool(n) and not like(n, old) and name_key(n) not in name_key(old)  # (a piece of the old name
+    # read while the page turns is no new friend: 'orges' after JorgeLuizBorges, '000' after TeamTSA2000, and the
+    # next friend's gift box then sat over a 'grey' page. Pixel, 2026-11-30)
     for _ in range(2):  # (a dropped tap looks like the list's end: once more)
         taps.tap_next(bounds)
-        if poll_until(lambda: classify() in pops or classify() == "friend" and bool(n := page_name()) and not like(n, old),
-                      NEXT_WAIT):
+        if poll_until(lambda: classify() in pops or classify() == "friend" and new(page_name()), NEXT_WAIT):
             break
     else:
         return None
@@ -1513,7 +1515,7 @@ def next_friend():
         close_popup("friend")  # (their gift: the open pass opens it later. A Lucky Trade request: left for the user)
         poll_until(page_name, NAME_WAIT)
     name = page_name() if classify() == "friend" else None
-    if not name or like(name, old):
+    if not new(name):
         return None
     return {"name": name, "nick": None, "t": None, "badged": False, "trade": False, "here": True}
 

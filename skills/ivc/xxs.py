@@ -5,8 +5,8 @@ a spot, a gym spot, 98%+, a raid team) is kept first, by sort.py: its /ivc name 
 tag:
 
   traded (either account): evolve to the stop. A fork or a special need -> Evo (IVC off). The end -> Transfer.
-  Any Transfer here, for a Dynamax or Gigantamax one of a line kept for Max Battle candy (Duraludon), or a legendary
-    that can Dynamax (verdict.max_kept) -> a favorite named xxs, IVC off, instead.
+  Any Transfer here, for a Dynamax or Gigantamax one of a line kept for Max Battle candy (Duraludon) or of a
+    legendary (verdict.max_kept) -> a favorite named xxs, IVC off, instead.
   untraded, HashTagAJay: it holds (or ties) a small-side record, or some stage of its line would set a sure one or
     fill an empty xxs Pokédex entry -> evolve to the stop. A fork or a special need -> Evo. The end -> GIV, named xxs.
     Else -> GIV, named xxs (for now: the user may change it if CyrillJan has the platinum xxs medal).
@@ -274,8 +274,10 @@ def test():
           p(TAKER, "DURALUDON_NORMAL", 30.0, 0.8, True, none, unread, False, None, True), ([], KEEP, NAME))
     check("traded plain duraludon: Transfer", p(TAKER, "DURALUDON_NORMAL", 30.0, 0.8, True, none, unread),
           ([], "Transfer", None))  # (Archaludon needs an item: no evolving)
-    check("traded entei: kept for Max Battle candy", p(TAKER, "ENTEI_NORMAL", 150.0, 1.8, True, none, unread),
-          ([], KEEP, NAME))
+    check("traded dynamax entei: kept for Max Battle candy",
+          p(TAKER, "ENTEI_NORMAL", 150.0, 1.8, True, none, unread, False, None, True), ([], KEEP, NAME))
+    check("traded plain entei: Transfer", p(TAKER, "ENTEI_NORMAL", 150.0, 1.8, True, none, unread),
+          ([], "Transfer", None))
     check("chain bulbasaur", chain("BULBASAUR_NORMAL"), (["IVYSAUR_NORMAL", "VENUSAUR_NORMAL"], "end"))
     check("chain eevee", chain("EEVEE_NORMAL"), ([], "fork"))
     check("chain feebas", chain("FEEBAS_NORMAL"), ([], "quest, buddy km"))

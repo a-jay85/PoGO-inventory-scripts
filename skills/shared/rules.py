@@ -18,7 +18,7 @@ COSTLY_LINES = ("129,130,320,321,333,334,524,525,526,532,533,534,588,589,616,617
 # families kept for Max Battle candy (the user, 2026-11-29): Power Spots farm their candy, so a Dynamax or Gigantamax
 # one is never Transfer (only those go in Power Spots; a plain one is judged like any other). Where a Dynamax one would
 # get Transfer, traded or not, it's a favorite instead (verdict.max_farm). Duraludon and Archaludon for
-# now; more to come as new Dynamax and Gigantamax species come out. Legendaries that can Dynamax: the same, see there
+# now; more to come as new Dynamax and Gigantamax species come out. A Dynamax legendary: the same, see there
 MAX_FARM_DEX = {884, 1018}
 COSTLY_ENOUGH = 5000  # a costly line's holder with this much Candy of it needs no trade's candy (Magikarp)
 NAMES = {"xxs": "xxs"}  # search term -> nickname, as ivc.make_name spells them. An XXL one is kept instead: XXL_OFF

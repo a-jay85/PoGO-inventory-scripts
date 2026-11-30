@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """Feed berries to the Pokémon in the gyms you're defending, from the gym badge list.
 
-  POGO_PHONE=android python3 gymfeed.py [--limit N]   the Android phone
-  python3 gymfeed.py [--limit N]                      the iPhone
+  POGO_PHONE=android python3 gymfeed.py [--limit N] [--gold]   the Android phone
+  python3 gymfeed.py [--limit N] [--gold]                      the iPhone
+
+--gold is for tests (the user, 2026-11-30): gold badges are fed too, so a phone test runs when every gym of yours is
+gold. It leaves the timer as it is.
 
 - Profile (ME tab), down to GYM BADGES, LIST. Sorts the badges by Defending (shield, arrow down): the gyms you're
   in come first. The list forgets its sort each time it opens, so it sorts every time.
@@ -516,7 +519,9 @@ def pick(done):
             if name in done:
                 continue
             meter, frame = has_meter(path, cx, top), gold_frame(path, cx, top)
-            if not meter and frame:
+            if not meter and frame and GOLD:
+                log(f"  {name}: gold, fed anyway (--gold)")
+            elif not meter and frame:
                 log(f"  {name}: gold, skipped")
                 done.add(name)
                 continue
@@ -984,6 +989,7 @@ def body_scan(points, drop, seen, size, bounds, total, limit):
 # ---------- the run ----------
 
 feedable = None  # after a run: True, a gym is left to feed; False, none; None, not sure (timer left alone)
+GOLD = False  # --gold: gold badges are fed too (tests only)
 raided = False  # after a run: a gym had a raid on (its Pokémon are out of it till the raid ends: the timer waits for that)
 
 
@@ -1035,12 +1041,15 @@ def script(limit):
 def main():
     ap = argparse.ArgumentParser(usage=__doc__)
     ap.add_argument("--limit", type=int, default=LIMIT, help=f"at most N berries this run (default {LIMIT})")
+    ap.add_argument("--gold", action="store_true", help="feed gold badges too, and leave the timer alone (tests)")
     a = ap.parse_args()
+    global GOLD
+    GOLD = a.gold
     base.new_run_dir(os.path.join(HERE, "runs"), suffix=PHONE)
     try:
         session.main(script, a.limit)
     finally:  # after the phone is closed
-        if feedable is not None:
+        if feedable is not None and not GOLD:
             timer.gymfeed(feedable, PHONE, raided)
 
 

@@ -228,7 +228,19 @@ def gym_badge(texts):
 
 
 def gym_badgelist(texts):
-    return any(ui.norm(t[4]) == "GYM BADGES" and t[1] < 0.15 for t in texts)
+    """the GYM BADGES title, or under the red GPS banner (which hides it whole, even to ui.under_gps_banner) the
+    badges' names in 3 columns, 3 rows or more, in lowercase (a Pokémon's page has 3 columns of capitals: WEIGHT,
+    STARDUST), and no CP label (a storage list's). The run's location off left a Pixel there after gymfeed, and
+    home.start pressed Back 12 times on it (2026-11-30)"""
+    if any(ui.norm(t[4]) == "GYM BADGES" and t[1] < 0.15 for t in texts):
+        return True
+    if not ui.gps_banner() or any(re.search(r"\bC[PR]\s*\d", t[4]) for t in texts):
+        return False
+    rows = {}  # row (a badge row is ~0.18 high) -> the columns with a name in it
+    for x, y, w, h, t in texts:
+        if 0.2 < y < 0.92 and re.search(r"[a-z]{3}", t):  # (a Pokémon's page has 3 columns too, in capitals)
+            rows.setdefault(round(y / 0.18), set()).add(min(2, int((x + w / 2) * 3)))
+    return sum(len(c) == 3 for c in rows.values()) >= 3
 
 
 def gym_feed(texts):

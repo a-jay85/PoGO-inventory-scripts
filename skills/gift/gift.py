@@ -2030,11 +2030,17 @@ LIMIT_WORDS = re.compile(r"DAILY LIMIT|LIMIT REACHED|TOMORROW TO OPEN|LIMIT|MORE
 # Gifts.' (iPhone 2026-11-25). Nothing gets past it till the day resets
 
 
+def open_button():
+    """the gift box's OPEN, low on the screen, or None ('OPENI' too: pages.gift_open)"""
+    o = pages.gift_open(texts)
+    return o if o and 0.7 <= o[1] <= 0.95 else None
+
+
 def opened(name, nick, t0):
     """tap OPEN on the box from name and wait for their page -> "opened". The box goes, the screen is blank while the
     items fly (about 5 s, iPhone 2026-11-25), then the friend page shows by itself. At the game's daily open limit the
     box goes straight back to the friend page (under 1 s, no blank, no items) with a pink pill over it: Done"""
-    o = label("OPEN", 0.7, 0.95)
+    o = open_button()
     tap_text(o) if o else tap(0.44, 0.85, fuzz=0.004)
     w0, st = time.time(), {"retapped": False, "said": set(), "lucky": False, "went": False}
 
@@ -2061,7 +2067,7 @@ def opened(name, nick, t0):
         if s == "giftpopup" and not st["retapped"] and time.time() - w0 > 3 * LAG:
             st["retapped"] = True  # (the box still there: the OPEN tap didn't land)
             log("  the gift box is still there: OPEN again")
-            o = label("OPEN", 0.7, 0.95)
+            o = open_button()
             tap_text(o) if o else tap(0.44, 0.85, fuzz=0.004)
         elif s == "unknown" and (any(re.fullmatch(r"\+\s?\d[\d,]*", t[4].strip()) for t in texts)
                                  or "GREETINGS FROM" in j) and not re.search(r"LEVEL|FRIENDS", j):

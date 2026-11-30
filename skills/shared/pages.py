@@ -106,10 +106,16 @@ def trade_result(texts):
     return "STARDUST" in w and ("POWER UP" in w or candy) or "POWER UP" in w and candy
 
 
+def gift_open(texts):
+    """a gift box's OPEN button, or None. OCR can tack a letter on ('OPENI', Pixel 2026-11-30: two friends' boxes
+    read as unknown, and their friends got no gift)"""
+    return next((t for t in texts if ui.is_label(t[4], "OPEN")), None)
+
+
 def trade_gift(texts):
     """a friend's gift box over their page, as /trade reads it"""
-    w, j = words(texts), ui.joined(texts)
-    return "OPEN" in w and ("GREETINGS FROM" in j or "SENT" in j)
+    j = ui.joined(texts)
+    return bool(gift_open(texts)) and ("GREETINGS FROM" in j or "SENT" in j)
 
 
 # ---------- /gift's screens ----------
@@ -124,7 +130,7 @@ def gift_preview(texts):
 
 def gift_popup(texts):
     """(a long title cuts the line short: 'Greetings fro..', crecos1's Yacht Club gift, 2026-11-07)"""
-    return "GREETINGS FRO" in ui.joined(texts) and "OPEN" in words(texts)
+    return "GREETINGS FRO" in ui.joined(texts) and bool(gift_open(texts))
 
 
 def gift_bag_full(texts):

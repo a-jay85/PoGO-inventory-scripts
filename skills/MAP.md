@@ -488,6 +488,8 @@ Boxes the game pops up over any screen, by itself or left over from another scri
 - `party_rejoin(texts)`: 'Continue Party Play?' after signing in (Pixel, 2026-11-14: CyrillJan, after the switch from HashTagAJay): REJOIN PARTY or LEAVE PARTY, and Back opens 'leave your party?'
 - `party_leave(texts)`: 'Are you sure you want to leave your party? If you leave, your party will disband.' (what Back on 'Continue Party Play?' opens): NO, which goes back to that box
 - `party_ended(texts)`: 'The party has ended' (a party lasts 3 hours): OK
+- `encounter(texts)`: a wild Pokémon's catch screen: the name and CP pill mid-screen, the ball count at the bottom, little else
+- `encounter_leave(texts)`: 'Are you sure you want to leave this encounter? Only one Pokémon encounter can be kept on the party page at a time.' (what Back or the running man on a Party Play catch …
 - `party_summary(texts)`: the party's summary after it: only its round X closes it
 - `rocket_radar(texts)`: a new Rocket Radar (2026-11-05): Back does nothing, no X. EQUIP, its only button
 - `safety(texts)`: the game's 'Stay Aware of Your Surroundings' warning as it loads (iPhone, 2026-11-13: /trade stopped on it): OK, its only button

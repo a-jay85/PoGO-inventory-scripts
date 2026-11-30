@@ -95,6 +95,7 @@ BERRY_BOX = (0.36, 0.72, 0.64, 0.88)
 WARM_SHARE = 0.1  # yellow with no magenta that makes a berry: Empoleon's feet are 8 %, a Nanab 12-17 %
 MAX_TAPS = 14  # taps on one Pokémon at most: the game takes 10 per 30 min, so more means the taps aren't feeding
 FULL_WAIT = 2.0  # seconds a berry must stay gone to call a Pokémon full
+COVER_WAIT = 8.0  # seconds to wait for a page hidden under floating stardust or the badge to read as the page again
 
 PROFILE_WORDS = {"SOCIAL", "LEVEL", "BUDDY", "SCRAPBOOK", "JOURNAL", "TOTAL ACTIVITY", "STYLE"}  # the profile's ME tab
 CP_RE = pages.CP_RE
@@ -751,13 +752,21 @@ def berry_back(me):
         screen, texts, path, bounds = look()
         up = screen == "feed" and berry_up(path)
         if up or time.time() >= end or moved(screen, texts, me):
-            return up, screen, texts, path, bounds
+            break
+    if not up and screen != "feed" and not moved(screen, texts, me):
+        # '+10 STARDUST' or BADGE PROGRESS over the defending time: the page read as the gym view (its CP label) with
+        # the berry still up, and 100, Metagross and Snorlax were called full at 3-4 berries (iPhone, 2026-11-30).
+        # Only a look that reads as the page may call it full
+        screen, texts, path, bounds = base.settle(look, lambda g: g[0] == "feed" or moved(g[0], g[1], me),
+                                                  timeout=COVER_WAIT, gap=0.5)
+        up = screen == "feed" and berry_up(path)
+    return up, screen, texts, path, bounds
 
 
 def feed(kind, have, left, me):
     """on `me`'s page with `kind` picked (`have` in the bag): tap the berry while one floats, the bag keeps more than
-    FEEDABLE[kind] and fewer than `left` are fed -> (berries fed, why it stopped: "full", "floor", "limit", "stuck" or
-    "moved": another Pokémon's page). Each tap on a floating berry counts as one fed"""
+    FEEDABLE[kind] and fewer than `left` are fed -> (berries fed, why it stopped: "full", "floor", "limit", "stuck",
+    "moved": another Pokémon's page, or "unread": the page never read as the page again). Each tap on a floating berry counts as one fed"""
     global razz_seen
     floor = FEEDABLE[kind]
     spare = min(have - floor, left)
@@ -773,6 +782,11 @@ def feed(kind, have, left, me):
             keep_capture(f"moved-{me[0]}")
             log(f"    the page changed from {me[0]} to {page_name(texts)}: stopping")
             why = "moved"
+            break
+        if not up and screen != "feed":
+            keep_capture(f"unread-{me[0]}")
+            log(f"    the page didn't read as {me[0]}'s for {COVER_WAIT:.0f} s: stopping")
+            why = "unread"
             break
         if not up:
             keep_capture(f"full-{me[0]}")

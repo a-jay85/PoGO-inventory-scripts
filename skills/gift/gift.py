@@ -910,7 +910,8 @@ def page_nickname():
     n = name_line()
     under = sorted((t for t in texts if n and t[0] < 0.25 and 0 < t[1] - n[1] < 0.04 and t[4].strip()), key=lambda t: t[1])
     if under and not re.match(r"^[&•.]", under[0][4].strip()) and "LUCKY" not in ui.up(under[0]):
-        return under[0][4].strip().strip('"“”').strip(), under[0]
+        # (the quote can read as a letter glued on: 'iJapanNagan', Pixel 2026-11-30. Zone nicknames start with a capital)
+        return re.sub(r"^[\"“”'`|il](?=[A-Z])", "", under[0][4].strip().strip('"“”').strip()), under[0]
     return "", None
 
 

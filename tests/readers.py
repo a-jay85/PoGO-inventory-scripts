@@ -475,6 +475,8 @@ REQUESTS = {
 FRIEND_TOPS = {
     "nickname in quotes": [box(.049, .092, "TrainerOne"), box(.043, .114, '"ZoneA"')],
     "nickname, quotes lost": [box(.049, .092, "TrainerOne221301"), box(.043, .114, "ZoneA")],
+    "nickname, quote read as i": [box(.049, .092, "TrainerOne"), box(.043, .114, "iZoneA")],
+    "nickname, lowercase start kept": [box(.049, .092, "TrainerOne"), box(.043, .114, "iphone")],
     "no nickname, a buddy": [box(.049, .092, "TrainerOne"), box(.049, .12, "& Mew")],
     "no nickname, Lucky Friend": [box(.049, .092, "TrainerOne"), box(.044, .12, ".. Lucky Friend")],
     "name not drawn yet": [box(.079, .121, "ZoneA"), box(.049, .148, "& Mew"), box(.044, .175, ".. Lucky Friend")],

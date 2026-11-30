@@ -958,6 +958,14 @@
    "TrainerOne",
    "ZoneA"
   ],
+  "nickname, lowercase start kept": [
+   "TrainerOne",
+   "iphone"
+  ],
+  "nickname, quote read as i": [
+   "TrainerOne",
+   "ZoneA"
+  ],
   "nickname, quotes lost": [
    "TrainerOne221301",
    "ZoneA"

@@ -103,31 +103,19 @@ def window():
     return int(wid), float(x), float(y), float(w), float(h)
 
 
-SIZE = (406, 890)  # the iPhone Mirroring window the scripts are tuned to (macOS 26's only size). macOS 27 lets it be
-#                    resized and opens it at 403 x 884, which icon_score and the crops don't take. It forgets a set
-#                    size on quit, so fit_window() runs on every open
+SIZE = (406, 890)  # every look's picture, both phones: the iPhone Mirroring window's capture is scaled to it (macOS 27
+#                    opens the window at any size, 320 x 704 to 418 x 916, and setting the size blurred the text), the
+#                    Pixel's is shrunk and padded to it (android.shape). Pixel counts and boxes (icon_score, sort_arrow,
+#                    gift's SORT_ICON_AT) are measured in it. Taps are fractions of the window, so they need nothing
 
 
-def fit_window():
-    """the iPhone Mirroring window set to SIZE. -> the size it had before, or None if it was right already"""
-    if ANDROID:
-        return None
-    x, y, w, h = window()[1:]
-    if (round(w), round(h)) == SIZE:
-        return None
-    global _seen, _older
-    _seen = _older = None  # a look from before the resize has the old boxes
-    # move it up by the height it lacks first: a window low on the screen has no room to grow and stays small
-    # (2026-11-25: 320 x 704 at y 735 stopped 3 runs). Its bottom stays where it was, so the new size fits
-    up = max(0, SIZE[1] - round(h))
-    move = f"set position of window 1 to {{{round(x)}, {round(y) - up}}}\n" if up else ""
-    try:
-        sh("osascript", "-e", f'tell application "System Events" to tell process "iPhone Mirroring"\n{move}'
-                              f'set size of window 1 to {{{SIZE[0]}, {SIZE[1]}}}\nend tell')
-    except subprocess.CalledProcessError as e:
-        raise Refused(f"can't set the iPhone Mirroring window to {SIZE[0]} x {SIZE[1]} (it's {w:.0f} x {h:.0f}): "
-                      f"{(e.stderr or '').strip()[:120]}")
-    return round(w), round(h)
+def to_size(path):
+    """the iPhone capture at path scaled to SIZE, in place. The helper's capture saves it so already (about 1 ms): this
+    is for screencapture's (17-29 ms). Mirroring keeps the iPhone's shape, so it only stretches a
+    pixel or two (397 x 871 -> 406 x 890). The window's bounds still fit it: they're fractions"""
+    im = Image.open(path)
+    if im.size != SIZE:
+        im.resize(SIZE, Image.LANCZOS).save(path, compress_level=1)
 
 
 CANT_CAPTURE = "can't capture the iPhone Mirroring window"
@@ -170,11 +158,13 @@ def capture(paced=True):
     last_look = time.time()
     fast = ask_helper("capture " + os.path.abspath(CAP))
     if fast and fast[0] != "no":
+        to_size(CAP)
         return CAP, [float(v) for v in fast[0].split()]
     for wait in (0.5, 1.0, 2.0, 3.0, None):  # the window can change under the shot (crashed /gift as Mirroring opened)
         wid, *bounds = window()
         done = subprocess.run(["screencapture", "-l", str(wid), "-o", "-x", CAP], capture_output=True, text=True)
         if not done.returncode:
+            to_size(CAP)
             return CAP, bounds
         if wait:
             time.sleep(wait)
@@ -1140,7 +1130,8 @@ def fuzz_circle(cx, cy, r, texts, aspect):
 def search_box(texts):
     """the search bar at the top of the list: 'Search' (Q = the magnifier) or a typed search like '#IVC' / '4&shadow'"""
     # Q = the magnifier. '#Luckydex +' chips don't have it; 'Q (5)' under the POKÉMON tab is the result count
-    hits = [t for t in texts if t[1] < 0.3 and re.match(r"(?:[<‹]\s*[Q9]|Q)[\s,.]+\S", t[4]) and not re.match(r"Q\s*\([\dO]+\)", t[4])]  # (0) can read as (O)
+    hits = [t for t in texts if t[1] < 0.3 and re.match(r"(?:[<‹]\s*[Q9]|Q)[\s,.]+\S", t[4]) and not re.match(r"Q[\s,.]*\([\dO]+\)", t[4])]  # (0) can read as (O)
+    # (the count can read with a comma, 'Q,(74)': iPhone 2026-11-30, a 388 px window, /mega took it for the bar)
     if not hits:  # the magnifier glued to an empty bar's word, mid-screen ('QSearch', Pixel 2026-11-17)
         hits = [t for t in texts if t[1] < 0.3 and re.fullmatch(r"[<‹]?\s*[Q9]Search", t[4].strip())]
     if not hits:  # the magnifier read as a bare 9 ('9 Search'): only where the bar's text starts, as tile names under it
@@ -1209,15 +1200,16 @@ def sort_arrow(path, right_most=False):
 
 
 def icon_score(path, icon, at, slack=0):
-    """how well the green picture on a sort button matches icon (a png cut from a 406 x 890 capture): 0 to 1.
-    at: the icon's top left in the capture. slack: how many pixels it may sit off. None: no picture, or another size"""
+    """how well the green picture on a sort button matches icon (a png cut from a SIZE capture): 0 to 1.
+    at: the icon's top left in the capture. slack: how many pixels it may sit off. None: no picture. A saved png of
+    another size is scaled to SIZE first"""
     try:
         want = Image.open(icon).convert("1")
         im = Image.open(path).convert("RGB")
     except OSError:
         return None
-    if im.size != (406, 890):
-        return None
+    if im.size != SIZE:
+        im = im.resize(SIZE, Image.LANCZOS)
     green = lambda c: c[1] > 150 and c[1] > c[0] + 40
     ox, oy = at
     lit = {(x, y) for x in range(ox - slack, ox + want.width + slack) for y in range(oy - slack, oy + want.height + slack)

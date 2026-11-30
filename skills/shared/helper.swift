@@ -2,7 +2,7 @@
 //   helper win [owner [all]] -> "<id> <x> <y> <w> <h>" of the iPhone Mirroring (or owner's) window (points)
 //   helper ocr <png>    -> one line per text: "<x> <y> <w> <h>\t<text>" (0-1 fractions, top-left origin)
 //   helper ocrd         -> the same for each png path read from stdin, each answer ended by a "." line
-//                          A line "capture <png>" saves the iPhone Mirroring window there instead: "<x> <y> <w> <h>", or "no"
+//                          A line "capture <png>" saves the iPhone Mirroring window there instead (at 406 x 890): "<x> <y> <w> <h>", or "no"
 //   helper mouse        -> "<x> <y>" cursor position in points (top-left origin)
 //   helper front        -> name of the frontmost app
 //   (click, scroll and drag put the pointer back where it was afterwards, unless the user has moved it)
@@ -106,6 +106,21 @@ func press(_ code: CGKeyCode, _ flags: CGEventFlags) {
 typealias WindowImage = @convention(c) (CGRect, UInt32, UInt32, UInt32) -> Unmanaged<CGImage>?
 let windowImage: WindowImage? = dlsym(dlopen(nil, RTLD_NOW), "CGWindowListCreateImage").map { unsafeBitCast($0, to: WindowImage.self) }
 
+// every look is saved at the size the scripts measure in (ui.SIZE): the window opens at any size on macOS 27, and
+// scaling here costs about a millisecond, where Python's open, resize and save took 17-29 ms a look
+let SIZE = (w: 406, h: 890)
+
+func toSize(_ img: CGImage) -> CGImage {
+    if img.width == SIZE.w && img.height == SIZE.h { return img }
+    guard let ctx = CGContext(data: nil, width: SIZE.w, height: SIZE.h, bitsPerComponent: 8, bytesPerRow: 0,
+                              space: img.colorSpace ?? CGColorSpaceCreateDeviceRGB(),
+                              bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return img }
+    // the window's own color space: a converted one shifts the colors the pixel checks match (teal 32,122,141 read as 31,134,153)
+    ctx.interpolationQuality = .high
+    ctx.draw(img, in: CGRect(x: 0, y: 0, width: SIZE.w, height: SIZE.h))
+    return ctx.makeImage() ?? img
+}
+
 func capture(_ path: String) -> String {
     guard let grab = windowImage, CGPreflightScreenCaptureAccess() else { return "no" }
     let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as! [[String: Any]]
@@ -116,7 +131,7 @@ func capture(_ path: String) -> String {
               let img = grab(.null, 8, id, 1 | 8)?.takeRetainedValue(),  // only this window, no shadow, best resolution
               let out = CGImageDestinationCreateWithURL(URL(fileURLWithPath: path) as CFURL, "public.png" as CFString, 1, nil)
         else { return "no" }
-        CGImageDestinationAddImage(out, img, nil)
+        CGImageDestinationAddImage(out, toSize(img), nil)
         return CGImageDestinationFinalize(out) ? "\(b["X"]!) \(b["Y"]!) \(b["Width"]!) \(b["Height"]!)" : "no"
     }
     return "no"

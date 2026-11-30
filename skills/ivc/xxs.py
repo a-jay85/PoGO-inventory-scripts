@@ -5,8 +5,8 @@ a spot, a gym spot, 98%+, a raid team) is kept first, by sort.py: its /ivc name 
 tag:
 
   traded (either account): evolve to the stop. A fork or a special need -> Evo (IVC off). The end -> Transfer.
-  Any Transfer here, for a line kept for Max Battle candy (Duraludon, a legendary that can Dynamax:
-    verdict.max_kept) -> a favorite named xxs, IVC off, instead.
+  Any Transfer here, for a Dynamax or Gigantamax one of a line kept for Max Battle candy (Duraludon), or a legendary
+    that can Dynamax (verdict.max_kept) -> a favorite named xxs, IVC off, instead.
   untraded, HashTagAJay: it holds (or ties) a small-side record, or some stage of its line would set a sure one or
     fill an empty xxs Pokédex entry -> evolve to the stop. A fork or a special need -> Evo. The end -> GIV, named xxs.
     Else -> GIV, named xxs (for now: the user may change it if CyrillJan has the platinum xxs medal).
@@ -134,13 +134,13 @@ def unread(sid, records, missing, stages):
     return f"no record box read for {', '.join(no_row[:3])}" if no_row else None
 
 
-def plan(account, sid, kg, m, traded, records, missing, shadow=False, gender=None):
+def plan(account, sid, kg, m, traded, records, missing, shadow=False, gender=None, dmax=False):
     """records, missing: {account: dex_records rows by dex number}, {account: the xxs page's missing numbers or None}.
-    gender: 'male', 'female' or None (not read)"""
+    gender: 'male', 'female' or None (not read). dmax: a Dynamax or Gigantamax one"""
     p = judge(account, sid, kg, m, traded, records, missing, gender)
     if p.tag == "Transfer":
         import verdict  # (a Max Battle candy line or a legendary that can Dynamax: a favorite, the user 2026-11-29)
-        if got := verdict.max_kept(p.path[-1] if p.path else sid, "Transfer"):
+        if got := verdict.max_kept(p.path[-1] if p.path else sid, "Transfer", dmax):
             kind, why = got
             return Plan(p.path, KEEP if kind == "keep" else None, NAME if kind == "keep" else None, p.candy,
                         p.why + [why])
@@ -223,7 +223,7 @@ def act(account, sid, shadow, tile, ivs=None):
     if kg is None or m is None or traded is None:
         p = Plan([], None, why=[f"unsure: read {kg} kg, {m} m, traded {traded}"])
     else:
-        p = plan(account, sid, kg, m, traded, records, missing, shadow)
+        p = plan(account, sid, kg, m, traded, records, missing, shadow, dmax=base.dynamax(texts))
     have = page.get("candy")
     log(f"  xxs: {sid} {kg} kg {m} m, {'traded' if traded else 'untraded'}, {have} candy -> "
         f"{' -> '.join(p.path) or 'no evolving'}{f' ({p.candy} candy)' if p.path else ''}, then {p.tag}: {'; '.join(p.why)}")
@@ -270,8 +270,10 @@ def test():
     none = {TAKER: {}, GIVER: {}}
     unread = {TAKER: None, GIVER: None}
     p = lambda *a: (lambda r: (r.path, r.tag, r.name))(plan(*a))
-    check("traded duraludon: kept for Max Battle candy", p(TAKER, "DURALUDON_NORMAL", 30.0, 0.8, True, none, unread),
-          ([], KEEP, NAME))
+    check("traded dynamax duraludon: kept for Max Battle candy",
+          p(TAKER, "DURALUDON_NORMAL", 30.0, 0.8, True, none, unread, False, None, True), ([], KEEP, NAME))
+    check("traded plain duraludon: Transfer", p(TAKER, "DURALUDON_NORMAL", 30.0, 0.8, True, none, unread),
+          ([], "Transfer", None))  # (Archaludon needs an item: no evolving)
     check("traded entei: kept for Max Battle candy", p(TAKER, "ENTEI_NORMAL", 150.0, 1.8, True, none, unread),
           ([], KEEP, NAME))
     check("chain bulbasaur", chain("BULBASAUR_NORMAL"), (["IVYSAUR_NORMAL", "VENUSAUR_NORMAL"], "end"))

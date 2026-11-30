@@ -918,7 +918,7 @@ The final tag for a Pokémon that just fell short of a keeper, judged right wher
 - `canon(t)`: a tag as read ('GUARANTEEDLUCKY') -> its name ('GuaranteedLucky'), when it's one the rules know
 - `final_tag(f, t, today=None)`: f: Facts. t: tables(TO[f.account]). -> Verdict
 - `max_farm(f, v)`: kept for Max Battle candy (the user, 2026-11-29): Power Spots farm the candy of fallen-out legendaries and other uncommon species, so those are never transferred
-- `max_kept(sid, tag)`: -> ('keep', why) when this species is kept for Max Battle candy instead of `tag`, ('unsure', why) when that can't be told, None when `tag` stands
+- `max_kept(sid, tag, dmax)`: -> ('keep', why) when this one is kept for Max Battle candy instead of `tag`, ('unsure', why) when that can't be told, None when `tag` stands
 - `xxl(f)`: an XXL one, traded or not (the user's rule, 2026-11-04): never traded or transferred, it has value in showcases
 - `shiny(f, v)`: a shiny one (the user's rule, 2026-11-03): judged like any other first
 - `usual(f, t, today=None)`: final_tag's rules, for all but what a shiny one gets in the end
@@ -1530,7 +1530,7 @@ Rules for /ivc: which IVC Pokémon to keep (favorite + untag) and which to send 
 - `gains(sid, kg, m, stages, records, missing)`: what each stage would give one account: a sure small-side record (records: {dex: dex_records row}) or an empty xxs entry (missing: its xxs page's missing dex numbers, …
 - `evolve(sid, why, end_tag, end_name, gender=None)`: evolve to the stop: a fork or a special need -> Evo, the end -> end_tag
 - `unread(sid, records, missing, stages)`: what's not read yet that a Transfer would rest on -> a reason, or None
-- `plan(account, sid, kg, m, traded, records, missing, shadow=False, gender=None)`: records, missing: {account: dex_records rows by dex number}, {account: the xxs page's missing numbers or None}. gender: 'male', 'female' or None (not read)
+- `plan(account, sid, kg, m, traded, records, missing, shadow=False, gender=None, dmax=False)`: records, missing: {account: dex_records rows by dex number}, {account: the xxs page's missing numbers or None}. gender: 'male', 'female' or None (not read)
 - `judge(account, sid, kg, m, traded, records, missing, gender)`
 - `load()`: (records, missing) for both accounts, from the Pokémon database and the newest xxs page read
 - `learned(records, missing, account, sid, kg, m)`: account owns sid at kg and m now (it just evolved into it): its record box and xxs page as the game has them now, so the next xxs one of the line is judged against them

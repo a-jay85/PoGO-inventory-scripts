@@ -849,22 +849,46 @@
   "unstar"
  ],
  "duraludon": [
-  "keep",
-  [],
+  "tag",
+  [
+   "Transfer"
+  ],
   null,
-  "a Max Battle candy line: a favorite, never Transfer (else no rule wants it)"
+  "no rule wants it"
  ],
  "duraludon traded": [
+  "tag",
+  [
+   "Transfer"
+  ],
+  null,
+  "traded: can't trade again"
+ ],
+ "dynamax duraludon": [
   "keep",
   [],
   null,
-  "a Max Battle candy line: a favorite, never Transfer (else traded: can't trade again)"
+  "a Dynamax one of a Max Battle candy line: a favorite, never Transfer (else no rule wants it)"
+ ],
+ "dynamax duraludon traded": [
+  "keep",
+  [],
+  null,
+  "a Dynamax one of a Max Battle candy line: a favorite, never Transfer (else traded: can't trade again)"
  ],
  "archaludon traded": [
-  "keep",
+  "tag",
+  [
+   "Transfer"
+  ],
+  null,
+  "traded: can't trade again"
+ ],
+ "gigantamax archaludon traded": [
+  "unsure",
   [],
   null,
-  "a Max Battle candy line: a favorite, never Transfer (else traded: can't trade again)"
+  "Gigantamax: a special trade, by hand"
  ],
  "duraludon xxs": [
   "tag",

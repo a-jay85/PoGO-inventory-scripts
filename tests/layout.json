@@ -873,11 +873,13 @@
    "MID_BOX",
    "MID_SHARE",
    "OFF_MENU",
+   "OLD_BERRY",
    "PHONE",
    "PROFILE_DRAG_LOW",
    "PROFILE_WORDS",
    "QUICK_BAND",
    "QUICK_GAP",
+   "QUICK_SHOTS",
    "RAID_WORDS",
    "SHIELD",
    "SIDE_BOXES",
@@ -885,7 +887,9 @@
    "SORT_BUTTON",
    "SequenceMatcher",
    "Stop",
+   "TAP_BOX",
    "TAP_DROPS",
+   "TAP_SHARE",
    "WARM_SHARE",
    "all_labels",
    "arrow",
@@ -938,6 +942,7 @@
    "page_name",
    "pick",
    "quick_berry",
+   "quick_shots",
    "raid_look",
    "raided",
    "razz_seen",
@@ -957,7 +962,8 @@
    "who"
   ],
   "runs": [
-   "skills/gymfeed/runs"
+   "skills/gymfeed/runs",
+   "skills/pvpc/runs/<time>/quick-0.png"
   ]
  },
  "skills/hatch/hatch.py": {

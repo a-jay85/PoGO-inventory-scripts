@@ -102,6 +102,11 @@ MID_BOX = (0.44, 0.76, 0.56, 0.90)
 SIDE_BOXES = ((0.30, 0.76, 0.40, 0.90), (0.60, 0.76, 0.70, 0.90))
 MID_SHARE = 0.35  # berry colour in MID_BOX, at least
 SIDE_GAP = 0.2  # ... and this much more than in either SIDE_BOX
+TAP_BOX = (0.46, 0.77, 0.54, 0.83)  # round BERRY: a berry at rest fills 52-97 % of it, none 0-16 %. A berry still
+TAP_SHARE = 0.4  # rising into MID_BOX doesn't reach it yet
+OLD_BERRY = 2.0  # seconds after a tap: a berry seen later is the next one. The one tapped shows up to 1.3 s on a
+# full Pokémon; the next comes 2.3 s after at the soonest (both phones, 2026-11-06 to 11-30)
+QUICK_SHOTS = 3  # the first quick taps of a run keep the look that set them off (quick-*.png), to check the spot
 QUICK_BAND = (0.68, 0.95)  # the rows the quick look takes (phone fractions on the Pixel, capture ones on the iPhone)
 QUICK_GAP = 0.03  # seconds between quick looks. An iPhone one takes 0.0-0.1 s, a Pixel one 0.3-0.55 s
 MAX_TAPS = 14  # taps on one Pokémon at most: the game takes 10 per 30 min, so more means the taps aren't feeding
@@ -244,22 +249,30 @@ def berry_share(im, box, span=(0.0, 1.0)):
 
 def berry_centred(im, span=(0.0, 1.0)):
     """a berry sits right where BERRY taps: its colours fill MID_SHARE of MID_BOX, and SIDE_GAP more than either
-    SIDE_BOX. A pink or yellow Pokémon round it fills the sides too: then no quick tap"""
+    SIDE_BOX, and TAP_SHARE of TAP_BOX. A pink or yellow Pokémon round it fills the sides too: then no quick tap"""
     mid = berry_share(im, MID_BOX, span)
-    return mid >= MID_SHARE and mid >= max(berry_share(im, b, span) for b in SIDE_BOXES) + SIDE_GAP
+    return mid >= MID_SHARE and berry_share(im, TAP_BOX, span) >= TAP_SHARE \
+        and mid >= max(berry_share(im, b, span) for b in SIDE_BOXES) + SIDE_GAP
+
+
+quick_shots = 0  # quick-*.png kept this run
 
 
 def quick_berry(gone):
     """quick looks at the berry's rows alone (no OCR) for FULL_WAIT s, until a berry sits in the middle -> when the
-    look that saw it began, or None. gone False: one look without it first (the berry just tapped can still show a
-    moment on a full Pokémon)"""
+    look that saw it began, or None. gone False: one look without it first, or OLD_BERRY s since the tap (the berry
+    just tapped can still show a moment on a full Pokémon)"""
     state = {"gone": gone}
 
     def read():
+        global quick_shots
         t, got = time.time(), ui.band(*QUICK_BAND)
         centred = bool(got) and berry_centred(*got)
-        hit = centred and state["gone"]
+        hit = centred and (state["gone"] or t - base.last_tap >= OLD_BERRY)
         state["gone"] = state["gone"] or (bool(got) and not centred)
+        if hit and quick_shots < QUICK_SHOTS:
+            quick_shots += 1
+            got[0].save(os.path.join(base.RUN_DIR, f"quick-{quick_shots}.png"))
         return t if hit else None
 
     return base.settle(read, lambda t: t is not None, timeout=FULL_WAIT, gap=QUICK_GAP)
@@ -827,7 +840,7 @@ def feed(kind, have, left, me):
     global razz_seen
     floor = FEEDABLE[kind]
     spare = min(have - floor, left)
-    fed, start, why, backs = 0, time.time(), "limit", []
+    fed, start, why, backs, quick = 0, time.time(), "limit", [], 0
     while True:
         # a full Pokémon's berry can still show for a moment. A tap with no berry jumps to the faint Pokémon behind
         # (Blissey and Hitmonchan -> Greninja, 2026-11-06), so no tap before a look BERRY_WAIT after the last one
@@ -836,6 +849,7 @@ def feed(kind, have, left, me):
         seen = screen == "feed" and quick_berry(gone=not (fed and up))  # the page reads as me's: no OCR from here
         if seen:
             up = True
+            quick += 1
         else:
             if screen == "feed":  # the quick looks watched FULL_WAIT s: one whole look says full, or sees a berry
                 # they didn't take as one (a pink or yellow Pokémon round it), which has had time to settle
@@ -878,7 +892,7 @@ def feed(kind, have, left, me):
         spent.add(kind)
     if kind == "RAZZ":
         razz_seen = have - fed
-    log(f"    {kind}: {fed} taps in {time.time() - start:.0f}s, {why}"
+    log(f"    {kind}: {fed} taps in {time.time() - start:.0f}s ({quick} quick), {why}"
         + (f" (berry back {min(backs):.1f}-{max(backs):.1f}s after a tap)" if backs else ""))
     return fed, why
 

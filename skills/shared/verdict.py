@@ -10,8 +10,8 @@ calls final_tag(facts, tables). The answer is one of:
           raid team: raidteams.py, right after the user's own tags, traded or not)
           (a shiny one that doesn't belong is a `tag` with star on: shiny())
   unsure  leave it exactly as it is (tags, name). It goes on the not-sure list with why, for a rule offline
-A Max Battle candy line (rules.MAX_FARM_DEX: Duraludon) never gets Transfer, traded or not: a favorite instead
-(max_farm, the user 2026-11-29).
+A Dynamax or Gigantamax one of a Max Battle candy line (rules.MAX_FARM_DEX: Duraludon) never gets Transfer, traded or
+not: a favorite instead (max_farm, the user 2026-11-29). A plain Duraludon is judged like any other.
 Transfer only comes out when every rule above it was checked and none fits: a fact that didn't read, or a species list
 that's missing, gives unsure, never Transfer.
 
@@ -228,21 +228,25 @@ def max_farm(f, v):
     becomes a favorite (the user's tags that answer took off still come off). Every other answer stays"""
     if v.kind != "tag" or len(v.tags) != 1 or not f.sids:
         return v
-    got = max_kept(f.sids[0], v.tags[0])
+    got = max_kept(f.sids[0], v.tags[0], f.dynamax or f.gigantamax)
     if got is None:
         return v
     kind, why = got
     return Verdict(kind, (), f"{why} (else {v.why})", off=v.off if kind == "keep" else ())
 
 
-def max_kept(sid, tag):
-    """-> ('keep', why) when this species is kept for Max Battle candy instead of `tag`, ('unsure', why) when that
-    can't be told, None when `tag` stands. A rules.MAX_FARM_DEX family (Duraludon) is never Transfer, traded or not. A
+def max_kept(sid, tag, dmax):
+    """-> ('keep', why) when this one is kept for Max Battle candy instead of `tag`, ('unsure', why) when that
+    can't be told, None when `tag` stands. dmax: it's a Dynamax or Gigantamax one (True), plain (False), or not read
+    (None). A Dynamax or Gigantamax one of a rules.MAX_FARM_DEX family (Duraludon) is never Transfer, traded or not:
+    only those go in Power Spots (the user, 2026-11-29). A plain one is judged like any other. A
     legendary that can Dynamax is never Spot Transfer (an untraded one still gets Remote Trade + RT) nor Transfer.
     Meltan (mythical) keeps its Transfer: plenty of its Candy. ../ivc/xxs.py asks this too"""
     sp = pvp.SPECIES[sid]
-    if tag == "Transfer" and sp["dex"] in MAX_FARM_DEX:
-        return "keep", "a Max Battle candy line: a favorite, never Transfer"
+    if tag == "Transfer" and sp["dex"] in MAX_FARM_DEX and dmax is not False:
+        if dmax is None:
+            return "unsure", "a Max Battle candy line: Dynamax or not, not read"
+        return "keep", "a Dynamax one of a Max Battle candy line: a favorite, never Transfer"
     if tag in ("Transfer", "Spot Transfer") and "legendary" in (sp.get("tags") or []):
         can = pvp.can_dynamax()
         if can is None:

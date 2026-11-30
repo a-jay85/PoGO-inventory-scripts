@@ -502,6 +502,19 @@ def squash(s):
     return re.sub(r"[IL1|!]", "I", re.sub(r"\s+", "", s.upper()))
 
 
+def name_in(texts, keep):
+    """the one trainer whose name is in the texts keep(t) passes, or None. Whole in a text first, then a loose read
+    of a small name ('CyrilJan', 'CyrilJaı': the map's, Pixel 2026-11-10)"""
+    from difflib import SequenceMatcher
+    near = lambda a, b: SequenceMatcher(None, squash(a), squash(b)).ratio() >= 0.8
+    ts = [t for t in texts if keep(t)]
+    for match in (lambda n, s: squash(n) in squash(s), near):
+        got = [n for n in TRAINERS if any(match(n, t[4]) for t in ts)]
+        if got:
+            return got[0] if len(got) == 1 else None
+    return None
+
+
 # which account, by the storage limit: HashTagAJay's 12900, CyrillJan's 7875. Under LEAST_STORAGE is a misread
 BIG_STORAGE = 10_000, "HashTagAJay"
 LEAST_STORAGE = 5_000

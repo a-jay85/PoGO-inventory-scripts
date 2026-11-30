@@ -204,6 +204,9 @@ def classify():
         return "meter"
     if "EXIT POK" in j:
         return "exit"
+    tab = ui.trainer_tab(path) if path else None  # the dark line under the open tab: the GPS banner can't hide it
+    if tab and trainer_words():  # (the storage's tabs have the same line: their words tell them apart)
+        return {"ME": "profile", "FRIENDS": "friends", "SOCIAL": "social"}[tab]
     if ("FRIENDS" in w or "FRIENDS" in ui.tab_words(texts)) and ("ME" in w or "SOCIAL" in w):  # ('RIENDS' on the
         # iPhone, 2026-11-28: its ME tab read as unknown, the game got reopened, then a stop)
         if "TOTAL ACTIVITY" in j or "START DATE" in j or w & {"SCRAPBOOK", "JOURNAL", "GYM BADGES", "RECENTLY VISITED"}:
@@ -369,6 +372,15 @@ def trainer_tabs():
     return all(ui.tab(texts + found, w) for w in ("ME", "SOCIAL"))
 
 
+def trainer_words():
+    """a ME / FRIENDS / SOCIAL tab word at the top. Under the GPS banner ME mostly reads and SOCIAL as its end
+    ('OCIAL'); on the SOCIAL tab neither does, and only the banner crop reads it (Pixel, 2026-11-30)"""
+    top = {ui.norm(t[4]) for t in texts if t[1] < 0.13}
+    if top & {"ME", "FRIENDS", "SOCIAL"} or any(w.endswith("CIAL") for w in top) or "FRIENDS" in ui.tab_words(texts):
+        return True
+    return ui.gps_banner() and bool(ui.banner_tabs(path, texts, tabs=ui.TRAINER_TABS))
+
+
 def count():
     """the '(N)' under FRIENDS while a search is on. Under the GPS banner (location off) it reads only from a
     contrast-boosted crop"""
@@ -417,7 +429,9 @@ def to_list():
         acted = (s, time.time())
         if s == "profile" and find(lambda u: "SENT YOU A GIFT" in ui.up(u) or "DAYS AGO" in ui.up(u)):
             drag(0.35, 0.8, 350)  # the friend list, scrolled down past its search box: back up to it
-        elif s == "profile":
+        elif s in ("profile", "social"):
+            if s == "profile" and not trainer:
+                seen_me()  # the ME tab is open on the way: its name says whose account, with no tap back to it
             t = label("FRIENDS")
             tap_text(t, dy=ui.TAB_DY) if t else tap(0.5, 0.1 + ui.TAB_DY)  # (under the word, as every tab tap)
         elif s == "map":
@@ -1613,38 +1627,77 @@ def wait_ok():
     return trainer in GIFT_WAIT
 
 
-def whose():
-    """from the friend list: our trainer name on the ME tab -> trainer, and which gifts this account sends (San Francisco
-    only when it can't be read)"""
-    global whole_state, trainer
+def my_name(lo, hi, x_hi=1.0):
+    """our trainer name in the texts between y lo and hi (left of x_hi), or None. OCR mixes up I, l, 1 and |
+    (home.squash) and can drop a name's last letters (home.clipped_names: 'HashTagAJa', iPhone 2026-11-10)"""
     import home
-    me = None
+    me = home.name_in(texts, lambda t: lo <= t[1] < hi and t[0] < x_hi)
+    if me:
+        return me
+    clipped = home.clipped_names([t for t in texts if lo <= t[1] and t[0] < x_hi], hi)
+    return clipped[0] if len(clipped) == 1 else None
+
+
+seen = {"me": None}  # our trainer name, read on the ME tab on the way to the friend list (to_list)
+
+
+def seen_me():
+    """on the ME tab: its trainer name, kept for whose() (this look only: a miss costs nothing, whose() reads again)"""
+    seen["me"] = seen["me"] or my_name(0.0, 0.4)
+
+
+def list_name():
+    """on the friend list with no search on: our trainer name under our picture, top left, by the ADD FRIEND row. It
+    takes turns with ONLINE / OFFLINE there (Pixel, 2026-11-30: 'CyrillJan', then 'ONLINE' 2 s later), so a few looks"""
+    def read():
+        look()
+        return my_name(0.18, 0.28, 0.35) if search_gone() else "none"
+    got = base.settle(read, lambda n: n is not None, timeout=3 * LAG)
+    return got if got != "none" else None
+
+
+def tap_me():
+    """the ME tab from the friend list -> True when it opened. Its word, else its spot: the red GPS banner can hide the
+    word, and a tap there goes through the banner (ui.gps_banner)"""
+    t = label("ME", 0.0, 0.13)
+    if not t:
+        sp = ui.TAB_LINES["ME"]
+        t = (sp[0] + (sp[1] - sp[0]) / 2 - 0.03, 0.075, 0.06, 0.015, "ME")  # (the word's box from a clean read)
+        log("  no ME read at the top: its spot")
+    try:
+        return tap_into(t, "profile", dy=ui.TAB_DY, timeout=6 * LAG) == "profile"
+    except base.Lost:
+        return False
+
+
+def whose():
+    """from the friend list: our trainer name -> trainer, and which gifts this account sends (San Francisco only when
+    it can't be read). First what the way here read (the ME tab, seen_me), then the name under our picture on the
+    friend list, and last the ME tab, tapped"""
+    global whole_state, trainer
+    me, how = seen["me"], "the ME tab on the way"
     if ui.gift_banner(texts):  # a friend's banner hides the tabs: wait for it to go (base.banner_gone)
         base.banner_gone()
         look()
-    t = label("ME", 0.0, 0.12)
-    if t:
-        if tap_into(t, "profile", dy=ui.TAB_DY, timeout=6 * LAG) == "profile":
-            # the name can show a moment after the tab (2026-10-27: one look 0.7 s in read none, so a HashTagAJay
-            # run went San Francisco only). OCR mixes up I, l, 1 and |: home.squash, as home.trainer() reads it
-            for _ in range(int(4 * LAG)):
-                time.sleep(0.5)
-                look()
-                top = home.squash(" ".join(u[4] for u in texts if u[1] < 0.4))
-                me = next((k for k in home.TRAINERS if home.squash(k) in top), None)
-                if me:
-                    break
-                clipped = home.clipped_names(texts, 0.4)  # (2026-11-10 iPhone: 'HashTagAJa' all ten looks)
-                if len(clipped) == 1:
-                    me = clipped[0]
-                    break
-            else:
-                keep_capture("whose")
-                log(f"  can't read the trainer name on the ME tab: {[u[4] for u in texts if u[1] < 0.4]}")
+    if not me:
+        me, how = list_name(), "under our picture"
+    if not me and tap_me():
+        how = "the ME tab"
+        # the name can show a moment after the tab (2026-10-27: one look 0.7 s in read none, so a HashTagAJay
+        # run went San Francisco only)
+        me = base.settle(lambda: (look(), my_name(0.0, 0.4))[1], lambda n: n is not None, timeout=2 * LAG)
+        if not me:
+            keep_capture("whose")
+            log(f"  can't read the trainer name on the ME tab: {[u[4] for u in texts if u[1] < 0.4]}")
+        to_list()
+    elif not me:
+        keep_capture("whose")
+        log(f"  the ME tab didn't open: {[u[4] for u in texts if u[1] < 0.3]}")
         to_list()
     trainer = me
     whole_state = me in CALIFORNIA
-    log(f"account {me or 'unread'}: {'California' if whole_state else 'San Francisco'} gifts only")
+    log(f"account {me or 'unread'}{' (' + how + ')' if me else ''}: "
+        f"{'California' if whole_state else 'San Francisco'} gifts only")
 
 
 def today():

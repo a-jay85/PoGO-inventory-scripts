@@ -429,6 +429,7 @@ PAGES = {
     "gift: gift list": texts((0.1, "Which gift would you like to send?")),
     "gift: preview": texts((0.8, "ADD STICKER"), (0.9, "SEND")),
     "gift: gift box": texts((0.3, "Greetings fro.."), (0.8, "OPEN")),
+    "gift: gift box, OPEN read 'OPENI'": texts((0.3, "Greetings from"), (0.6, "TrainerOne"), (0.8, "OPENI")),
     "gift: Lucky Trade request": texts((0.4, "Review Lucky Trade request")),
     "gift: raid": texts((0.7, "REMOTE RAID PASS"), (0.85, "BATTLE")),
     "gift: sort menu": [box(.2, .6, "OCAN RECEIVE A GIFT"), box(.2, .7, "FRIENDSHIP LEVEL")],

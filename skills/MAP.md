@@ -408,6 +408,7 @@ Whole screens that belong to one script, and the way out of each, for every othe
 - `trade_select(texts)`: a Pokémon picked in the trade, NEXT under it
 - `trade_detail(texts)`: a Pokémon's info over the confirm screen (its card tapped): CP 434 > CP 407 - 509, no NEXT
 - `trade_result(texts)`: after a trade: the Pokémon that came, with its STARDUST and candy
+- `gift_open(texts)`: a gift box's OPEN button, or None
 - `trade_gift(texts)`: a friend's gift box over their page, as /trade reads it
 - `gift_picker(texts)`
 - `gift_preview(texts)`
@@ -1276,6 +1277,7 @@ Evolve every free trade evolution tagged Evo, as fast as the game lets it
 - `untag(nick, listed)`: take the WAIT / SENT / EGG tag off a friend who leveled up -> True when the nickname changed
 - `held(name, nick, listed)`: a friend whose gift waits: OPEN, or close to leveling up
 - `open_one(row, done, anytime)`: open the gift row's friend sent me, unless held() -> "opened", None (left on purpose), "missed" or "raid"
+- `open_button()`: the gift box's OPEN, low on the screen, or None ('OPENI' too: pages.gift_open)
 - `opened(name, nick, t0)`: tap OPEN on the box from name and wait for their page -> "opened"
 - `open_searches(limit, anytime=False)`: the open pass -> (gifts opened, why it ended)
 - `one_phone(a)`

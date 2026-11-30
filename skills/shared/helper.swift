@@ -113,8 +113,9 @@ let SIZE = (w: 406, h: 890)
 func toSize(_ img: CGImage) -> CGImage {
     if img.width == SIZE.w && img.height == SIZE.h { return img }
     guard let ctx = CGContext(data: nil, width: SIZE.w, height: SIZE.h, bitsPerComponent: 8, bytesPerRow: 0,
-                              space: CGColorSpaceCreateDeviceRGB(),
+                              space: img.colorSpace ?? CGColorSpaceCreateDeviceRGB(),
                               bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return img }
+    // the window's own color space: a converted one shifts the colors the pixel checks match (teal 32,122,141 read as 31,134,153)
     ctx.interpolationQuality = .high
     ctx.draw(img, in: CGRect(x: 0, y: 0, width: SIZE.w, height: SIZE.h))
     return ctx.makeImage() ?? img

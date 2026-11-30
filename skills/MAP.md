@@ -1351,7 +1351,7 @@ Feed berries to the Pokémon in the gyms you're defending, from the gym badge li
 - `is_heart(p)`: a pixel of the pink motivation heart over a gym Pokémon (iPhone, a red gym, 2026-11-23: about 245,95,125)
 - `hearts(path)`: the gym view's pink hearts, one over each Pokémon -> [(cx, the heart's bottom y)], left to right
 - `berry_colours(path)`: -> (share of warm or green pixels, share of magenta ones) in BERRY_BOX, where the berry floats
-- `berry_up(path)`: a berry floats on this gym Pokémon's page: it's hungry
+- `berry_up(path)`: a berry floats on this gym Pokémon's page, where BERRY taps: it's hungry (berry_centred)
 - `berry_share(im, box, span=(0.0, 1.0))`: the share of box (capture fractions) in a berry's colours, magenta or warm, on im, which shows the capture's rows span[0]..span[1]
 - `berry_centred(im, span=(0.0, 1.0))`: a berry sits right where BERRY taps: its colours fill MID_SHARE of MID_BOX, and SIDE_GAP more than either SIDE_BOX, and TAP_SHARE of TAP_BOX. A pink or yellow Pokémon …
 - `quick_berry(gone)`: quick looks at the berry's rows alone (no OCR) for FULL_WAIT s, until a berry sits in the middle -> when the look that saw it began, or None

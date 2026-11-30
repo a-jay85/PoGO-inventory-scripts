@@ -92,7 +92,6 @@ GYM_SIZE = 6  # the most a gym holds. The CP labels can't count them: 4 labels, 
 BERRY_SHARE = 0.03  # a floating Razz fills 7-22 % of BERRY_BOX with warm or green pixels and 24-32 % with magenta;
 # no berry is 0 % of each (both phones, 2026-11-08). The Pixel's berry is darker: a test for bright colour missed it
 BERRY_BOX = (0.36, 0.72, 0.64, 0.88)
-WARM_SHARE = 0.1  # yellow with no magenta that makes a berry: Empoleon's feet are 8 %, a Nanab 12-17 %
 # the quick tap: right as the berry floats back in, if it sits in the middle, where BERRY taps. A tap on a berry not
 # there yet lands on the Pokémon round it, and that one's page opens. Magenta or yellow fills 38-72 % of MID_BOX with
 # a berry, 0-17 % of each SIDE_BOX. With none: Metagross 19-21 % (its sides 27 %), Empoleon's feet 6 % (sides 16 %).
@@ -224,12 +223,12 @@ def berry_colours(path):
 
 
 def berry_up(path):
-    """a berry floats on this gym Pokémon's page: it's hungry. Some magenta (Razz 22-25 %, Nanab's tips 8-9 %), or
-    WARM_SHARE of yellow alone (a Pinap). Empoleon's yellow feet, 8 % warm and no magenta, read as a berry with
-    BERRY_SHARE alone: 14 taps counted, 2 fed (2026-11-23). The bag count under the berry can't tell: OCR misses a
-    lone '1'"""
-    warm, magenta = berry_colours(path)
-    return magenta >= BERRY_SHARE or warm >= WARM_SHARE
+    """a berry floats on this gym Pokémon's page, where BERRY taps: it's hungry (berry_centred). Colour in a box
+    alone read floors and feet as berries: Empoleon's yellow feet, 14 taps counted, 2 fed (2026-11-23); Mission Creek
+    Park's green floor (23-49 % warm), 14 taps for 10 fed on 4 Pokémon (iPhone, 2026-11-30). The bag count under the
+    berry can't tell: OCR misses a lone '1'"""
+    from PIL import Image
+    return berry_centred(Image.open(path).convert("RGB"))
 
 
 def berry_share(im, box, span=(0.0, 1.0)):
@@ -843,22 +842,23 @@ def feed(kind, have, left, me):
     fed, start, why, backs, quick = 0, time.time(), "limit", [], 0
     while True:
         # a full Pokémon's berry can still show for a moment. A tap with no berry jumps to the faint Pokémon behind
-        # (Blissey and Hitmonchan -> Greninja, 2026-11-06), so no tap before a look BERRY_WAIT after the last one
+        # (Blissey and Hitmonchan -> Greninja, 2026-11-06), so no tap before a look BERRY_WAIT after the last one,
+        # and only on a berry in the middle (berry_up)
         screen, texts, path, bounds = steady_look(me)
-        up = screen == "feed" and berry_up(path)
-        seen = screen == "feed" and quick_berry(gone=not (fed and up))  # the page reads as me's: no OCR from here
+        # me's page, or me's page under '+10 STARDUST' or the badge, which reads as the gym view for 2-3 s after each
+        # tap (iPhone, 2026-11-30). A berry in the middle shows only on a gym Pokémon's page, and every look that
+        # reads another name stops the feeding (moved)
+        seen = up = False
+        if not moved(screen, texts, me):
+            seen = quick_berry(gone=not (fed and berry_up(path)))  # no OCR from here
         if seen:
             up = True
             quick += 1
-        else:
-            if screen == "feed":  # the quick looks watched FULL_WAIT s: one whole look says full, or sees a berry
-                # they didn't take as one (a pink or yellow Pokémon round it), which has had time to settle
-                screen, texts, path, bounds = look()
-                up = screen == "feed" and berry_up(path)
-                if not up and screen != "feed" and not moved(screen, texts, me):
-                    up, screen, texts, path, bounds = uncover(me)
-            elif not moved(screen, texts, me):
-                up, screen, texts, path, bounds = berry_back(me)
+        elif not moved(screen, texts, me):  # the quick looks watched FULL_WAIT s: one whole look says full
+            screen, texts, path, bounds = look()
+            up = screen == "feed" and berry_up(path)
+            if not up and screen != "feed" and not moved(screen, texts, me):
+                up, screen, texts, path, bounds = uncover(me)
             seen = base.LAST_LOOK[0]
         if up and fed:
             backs.append(seen - base.last_tap)  # the look that saw it began this long after the tap

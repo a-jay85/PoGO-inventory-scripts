@@ -7,7 +7,8 @@ Every script gets past them the same way, from two places:
   the game again (iPhone). Every script's "unknown screen" path ends in unstick, so all of them know every box here.
 
 Only safe taps: OK on a box that only tells something, CANCEL, NO, X, MAYBE LATER, I'M A PASSENGER, and the one
-button of a box that has nothing else (CLAIM REWARD, LET'S GO!, EQUIP). Never CONFIRM, EVOLVE, or a trade's YES.
+button of a box that has nothing else (CLAIM REWARD, LET'S GO!, EQUIP), a catch screen's running man and the YES on 'leave this encounter?'
+(a Party Play encounter stays on the party page). Never CONFIRM, EVOLVE, or a trade's YES.
 
 A script that handles a box itself puts its name in HANDS_OFF (trade/phone.py: the trade boxes, since trade.py
 starts the round over on them). A box that comes back right after each close stops the run instead of looping.
@@ -27,6 +28,7 @@ MANAGE_X = (0.5, 0.906)  # the round X that closes the Manage Favorite Search bo
 FRIEND_CARD_X = (0.5, 0.918)  # its round X, in the same spot on both phones: higher than X_BUTTON, which grazes its edge
 SAFETY_TO_OK = 0.08  # the safety warning: its OK this far under 'playing Pokémon GO.' (iPhone 0.645 -> 0.723)
 WALK_X = (0.5, 0.86)  # the weekly walk reward's round X after CLAIM REWARD (Pixel 2026-11-16: where the button was)
+RUN_ICON = (0.086, 0.09)  # the running man top left on a catch screen: leave the encounter (Pixel 2026-11-28 png)
 EGG_TO_X = 0.082  # a friend card with USE LUCKY EGG: its X sits this far under the button's middle (Pixel 0.849 -> 0.931)
 
 
@@ -171,6 +173,33 @@ def party_ended(texts):
     return ui.center(hit) if hit and "THE PARTY HAS ENDED" in ui.joined(texts) else None
 
 
+CATCH_CP = re.compile(r"C[PR]\s*\d{2,4}")
+
+
+def encounter(texts):
+    """a wild Pokémon's catch screen: the name and CP pill mid-screen, the ball count at the bottom, little else.
+    Party Play leaves one up after REJOIN PARTY and CLAIM REWARD (Pixel 2026-11-28, Magnemite 'CR575' / 'CP 575',
+    ball count '648'), and the game reopens straight into it, so every script stopped on it (backlog #34). The
+    running man top left leaves it: it asks 'leave this encounter?' (encounter_leave)"""
+    if len(texts) > 10:
+        return None
+    pills = [t for t in texts if CATCH_CP.fullmatch(t[4].strip()) and 0.25 < t[1] < 0.5]
+    if len(pills) != 1 or sum(bool(CATCH_CP.search(t[4])) for t in texts) != 1:  # a gym shows many CPs
+        return None
+    pill = pills[0]
+    name = any(abs(t[1] - pill[1]) < 0.02 and t[0] < pill[0] and any(c.isalpha() for c in t[4]) for t in texts)
+    balls = any(re.fullmatch(r"\d{1,4}", t[4].strip()) and t[1] > 0.9 for t in texts)
+    return RUN_ICON if name and balls else None
+
+
+def encounter_leave(texts):
+    """'Are you sure you want to leave this encounter? Only one Pokémon encounter can be kept on the party page at a
+    time.' (what Back or the running man on a Party Play catch screen opens, Pixel 2026-11-28): YES. The encounter
+    stays on the party page, so nothing is lost (backlog #34)"""
+    hit = ui.label(texts, "YES")
+    return ui.center(hit) if hit and "LEAVE THIS ENCOUNTER" in ui.joined(texts) else None
+
+
 def party_summary(texts):
     """the party's summary after it: only its round X closes it"""
     return base.X_BUTTON if "TOTAL KM EXPLORED" in ui.joined(texts) else None
@@ -270,6 +299,8 @@ BOXES = (
     ("party leave", party_leave, "'leave your party?' is up: tapping NO", 1.5),
     ("party ended", party_ended, "the party has ended: tapping OK", 1.5),
     ("party summary", party_summary, "the party's summary is up: closing it", 1.5),
+    ("leave encounter", encounter_leave, "'leave this encounter?' is up: YES (it stays on the party page)", 2.0),
+    ("encounter", encounter, "a catch screen is up (Party Play): the running man to leave it", 2.0),
     ("news", news, "an event's news card is up: tapping DISMISS", 1.5),
     ("weather", weather, "a Weather warning is up: tapping I AM SAFE", 1.5),
     ("safety", safety, "the 'Stay Aware of Your Surroundings' warning is up: tapping OK", 1.5),

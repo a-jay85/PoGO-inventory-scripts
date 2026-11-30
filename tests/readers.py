@@ -471,6 +471,21 @@ REQUESTS = {
 }
 
 
+# a friend page's top: the name, the nickname under it, the buddy and Lucky Friend lines (Pixel 2026-11-30; names made up)
+FRIEND_TOPS = {
+    "nickname in quotes": [box(.049, .092, "TrainerOne"), box(.043, .114, '"ZoneA"')],
+    "nickname, quotes lost": [box(.049, .092, "TrainerOne221301"), box(.043, .114, "ZoneA")],
+    "no nickname, a buddy": [box(.049, .092, "TrainerOne"), box(.049, .12, "& Mew")],
+    "no nickname, Lucky Friend": [box(.049, .092, "TrainerOne"), box(.044, .12, ".. Lucky Friend")],
+    "name not drawn yet": [box(.079, .121, "ZoneA"), box(.049, .148, "& Mew"), box(.044, .175, ".. Lucky Friend")],
+}
+
+
+def friend_top(ts):
+    gift.texts = ts
+    return [gift.page_name(), gift.page_nickname()[0]]
+
+
 BANNER_UP = ["gymfeed: badge list under the GPS banner",
              "a 3x3 name grid under the GPS banner, with CP labels"]  # PAGES keys read as if the red GPS banner were up (ocr_once drops it, ui.gps_banner says so)
 
@@ -612,6 +627,7 @@ def answers():
     for whole_state in (False, True):
         gift.whole_state = whole_state
         out[f"gift.ours, whole_state {whole_state}"] = {f"{t} | {c}": answer(gift.ours, t, c) for t, c in GIFTS}
+    out["gift.page_name, page_nickname"] = {k: answer(friend_top, ts) for k, ts in FRIEND_TOPS.items()}
     out["gift.ends_query"] = {f"{g}\t{q}": answer(lambda g, q: gift.ends_query(gift.box_end(box(.1, .2, g)), q), g, q)
                               for g, q in BOX_ENDS}
     gift.whole_state = False

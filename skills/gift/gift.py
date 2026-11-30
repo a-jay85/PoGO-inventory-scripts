@@ -886,19 +886,31 @@ def never_gift(name, nick):
 
 # ---------- one friend ----------
 
-def page_name():
+def name_line():
+    """the trainer name's OCR line at the page's top, or None"""
     top = [t for t in texts if 0.07 < t[1] < 0.16 and t[0] < 0.25 and '"' not in t[4]
            and not t[4].strip().startswith("&")  # (the buddy line, '& Mew': read as the name while it drew, Pixel 2026-11-29)
            and re.fullmatch(r"[\w&|]{3,}", clean(t[4]))]  # (below the status bar's clock; OCR reads an 8 as &: "Gr&estGuyEver",
     # an l as |: "dulces|79")
-    return clean(sorted(top, key=lambda t: t[1])[0][4]) if top else None
+    return min(top, key=lambda t: t[1]) if top else None
+
+
+def page_name():
+    t = name_line()
+    return clean(t[4]) if t else None
 
 
 def page_nickname():
-    """the nickname under the name, in straight quotes -> (text, its line) / ("", None) when there's none"""
+    """the nickname under the name, in straight quotes -> (text, its line) / ("", None) when there's none.
+    The Pixel's OCR can drop the quotes ('JapanKnagawa' for MImochan221301, 'Germany' for matilda249, 2026-11-30:
+    a SENT tag left to the user): then the line right under the name, if it's no buddy ('& Mew') or Lucky Friend line"""
     for t in sorted(texts, key=lambda t: t[1]):
         if t[1] < 0.2 and t[0] < 0.25 and re.match(r'^["“”]', t[4].strip()):
             return t[4].strip().strip('"“”').strip(), t
+    n = name_line()
+    under = sorted((t for t in texts if n and t[0] < 0.25 and 0 < t[1] - n[1] < 0.04 and t[4].strip()), key=lambda t: t[1])
+    if under and not re.match(r"^[&•.]", under[0][4].strip()) and "LUCKY" not in ui.up(under[0]):
+        return under[0][4].strip().strip('"“”').strip(), under[0]
     return "", None
 
 
@@ -1476,6 +1488,9 @@ def whose_page(row, done):
             keep_capture("noname")
         log(f"  opened {name!r}, wanted {row['name']!r}: skipped")
         return row, None
+    if cut_of(name, row["name"]):
+        name = row["name"]  # (the page's read cut short while it drew: 'Mimocha' for MImochan221301, Pixel
+        # 2026-11-30. The list's whole read, for the log and the CPD check)
     if done is not None:
         done.add(name_key(name))
         done.add(name_key(row["name"]))  # (the list's read too, when the page cut it short)

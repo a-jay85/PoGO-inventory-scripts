@@ -949,6 +949,28 @@
   "Sea Lion | San Francisco, CA, United": false,
   "Tree | Oakland, California,": false
  },
+ "gift.page_name, page_nickname": {
+  "name not drawn yet": [
+   "ZoneA",
+   ""
+  ],
+  "nickname in quotes": [
+   "TrainerOne",
+   "ZoneA"
+  ],
+  "nickname, quotes lost": [
+   "TrainerOne221301",
+   "ZoneA"
+  ],
+  "no nickname, Lucky Friend": [
+   "TrainerOne",
+   ""
+  ],
+  "no nickname, a buddy": [
+   "TrainerOne",
+   ""
+  ]
+ },
  "gift.same_name": {
   "\t": true,
   "\t96": false,

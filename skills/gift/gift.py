@@ -71,7 +71,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "shared"))
 import ui
 import base
 from base import Stop, keep_capture
-import session, popups, pages
+import session, pages
 from search import amp, nudge_bar
 
 CITY = "SAN FRANCISCO"  # the only gifts sent: the rest (Chicago, North Carolina ...) are kept for sending by hand
@@ -410,7 +410,7 @@ def search_gone():
 def to_list():
     import home
     unknown, acted, end = 0, (None, 0.0), time.time() + 90
-    loading, hatched = 0.0, 0.0  # loading: until when unknown screens are the game loading after a reopen
+    loading = 0.0  # until when unknown screens are the game loading after a reopen
     while time.time() < end:
         s = look()
         if s == "friends":
@@ -439,10 +439,8 @@ def to_list():
         elif s == "exit":
             t = label("CANCEL")
             tap_text(t) if t else time.sleep(POLL)
-        elif s == "unknown" and popups.clear(texts, bounds):  # a box any script may meet (popups.py)
-            unknown = 0
-        elif s == "unknown" and (step := home.through_hatch(texts, bounds, hatched)) is not None:
-            hatched, unknown = step, 0
+        elif s == "unknown" and home.safe_step(texts, path, bounds):  # a box any script may meet, a hatch, another
+            unknown = 0  # script's page (a trade's, a gym...): its way out on the first look, not after 3
         elif s == "unknown" and ui.classify(texts) in ("list", "tag-tab", "detail"):
             close()  # Pokémon storage: its X goes back to the map
         elif s == "unknown" and unknown > 2 and time.time() > loading:

@@ -842,6 +842,7 @@
    "BERRY_WAIT",
    "BODY_SPOTS",
    "BODY_TAPS",
+   "COVER_WAIT",
    "CP_RE",
    "DEFENDER_SHARE",
    "DEFEND_RE",

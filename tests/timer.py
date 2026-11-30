@@ -29,12 +29,12 @@ def stub(name, body):
 stub("osascript", "exit 0")
 
 
-def pixel(there, idle=60, locked=True, charging=False):
-    """the Pixel on adb or not; idle: minutes since its last touch; charging: on AC power"""
+def pixel(there, idle=60, locked=True, charging=False, awake=True):
+    """the Pixel on adb or not; idle: minutes since its last touch; charging: on AC power; awake: screen on"""
     if not there:
         return stub("adb", 'echo "error: no devices/emulators found" >&2; exit 1')
     stub("adb", f'if [ "$1" = shell ]; then echo "  lastUserActivityTime=5 ({int(idle * 60000)} ms ago)"; '
-                f'echo "  isKeyguardShowing={str(locked).lower()}"; echo "  AC powered: {str(charging).lower()}"; '
+                f'echo "  mWakefulness={'Awake' if awake else 'Dozing'}"; echo "  isKeyguardShowing={str(locked).lower()}"; echo "  AC powered: {str(charging).lower()}"; '
                 f'echo "  USB powered: false"; else echo device; fi')
 
 
@@ -134,6 +134,12 @@ check("pix didn't run", "pix: start" not in log())
 check("pix still due now", timer.due().get("pix", 0) <= time.time())
 check("the skip is in the log", "skipped: you're using the Pixel" in log())
 check("no away count", not os.path.exists(timer.AWAY) or "android" not in json.load(open(timer.AWAY)))
+
+print("Pixel locked and dozing, touched a minute ago by its slow clock (a script's tap): runs")
+pixel(True, idle=1, awake=False)
+fresh(pix=now - 60)
+timer.tick()
+check("pix ran", "pix: start" in log())
 
 print("Pixel unlocked, touched 5 min ago: skip")
 pixel(True, idle=5, locked=False)

@@ -12,7 +12,8 @@ a launchd job runs `timer.py tick` every minute, and tick runs a script whose ti
   script on the other phone doesn't hold it up, and a job that can't run doesn't hold up the next due one
   (the user, 2026-11-23: gymfeed-iphone sat 43 min behind a Pixel run).
 - tick skips, and tries again next minute, while you're using the phone (the user, 2026-11-16). The Pixel: touched
-  in the last 3 min, or unlocked and touched in the last 10 min (pixel_in_use). Its screen being on says nothing:
+  in the last 3 min, or unlocked and touched in the last 10 min (pixel_in_use). Locked with its screen off: free,
+  whatever its last-touch age says (that clock stops while it sleeps). Its screen being on says nothing on its own:
   it stays on while plugged in. The iPhone: iPhone Mirroring says "iPhone in Use" (session.connect stops on it at
   once); that run tries again in 5 min, since each try opens Mirroring and takes the Mac's keyboard.
   Mid-run, a run waits for it (base.wait_for_phone, up to 30 min: a call; it clicks Connect) and stops in the same words if it's still
@@ -156,14 +157,20 @@ def busy(phone):
 
 
 def pixel_in_use():
-    """-> True while you look to be using the Pixel. Its last touch from PowerManager's own "(N ms ago)": its clock
-    leaves out deep sleep, so /proc/uptime can't be set against it. adb taps count as touches too, so the minutes
-    right after a run count as in use: that only puts the next run off a little. A read it can't make: not in use"""
+    """-> True while you look to be using the Pixel. Its last touch from PowerManager's own "(N ms ago)". That age
+    runs on a clock that stops in deep sleep, so on a sleeping phone it grows at a quarter of real time or less: a
+    script's last tap at 13:17 still read "2 min ago" at 13:23, and hatch waited on it (2026-11-30). So a Pixel that
+    is locked with its screen off (asleep or dozing) is never in use, whatever the age says. adb taps count as
+    touches too, so the minutes right after a run count as in use: that only puts the next run off a little.
+    A read it can't make: not in use"""
     out = subprocess.run(["adb", "shell", "dumpsys power | grep -m1 ' lastUserActivityTime='; "
+                          "dumpsys power | grep -m1 ' mWakefulness='; "
                           "dumpsys window displays | grep isKeyguardShowing=; dumpsys window policy | grep mIsShowing="],
                          capture_output=True, text=True).stdout
     m = re.search(r"lastUserActivityTime=\d+ \((\d+) ms ago\)", out)
     if not m:
+        return False
+    if "=true" in out and re.search(r"mWakefulness=(Asleep|Dozing)", out):
         return False
     idle = int(m.group(1)) / 60000
     return idle < TOUCHED or ("=true" not in out and idle < TOUCHED_UNLOCKED)

@@ -136,7 +136,8 @@ def probe(path):
             r = rel(p)
             if "/runs" in "/" + r or r.endswith("/runs"):
                 if x is m:  # (the run folder made at import is named by the time: pin where, not when)
-                    runs.add(re.sub(r"\d{8}-\d{6}", "<time>", r))
+                    runs.add(re.sub(r"\d{8}-\d{6}|(?<=-)\d{6}(?=\.png$)", "<time>", r))  # (a picture
+                    # named by the clock, 'feed-000126.png', is pinned as 'feed-<time>.png')
             elif "." in os.path.basename(r) and not os.path.basename(r).startswith(".") \
                     and not re.search(r"\*|\d{8}", r) and not os.path.exists(p):  # (not local state, globs or dated)
                 errors.append(f"{rel(x.__file__)}:{n.lineno}: {r} doesn't exist")

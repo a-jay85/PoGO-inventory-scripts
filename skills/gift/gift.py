@@ -206,8 +206,8 @@ def classify():
         return "meter"
     if "EXIT POK" in j:
         return "exit"
-    tab = ui.trainer_tab(path) if path else None  # the dark line under the open tab: the GPS banner can't hide it
-    if tab and trainer_words():  # (the storage's tabs have the same line: their words tell them apart)
+    tab = ui.trainer_tab(path, texts) if path else None  # the dark line under the open tab: the GPS banner can't hide it
+    if tab:
         return {"ME": "profile", "FRIENDS": "friends", "SOCIAL": "social"}[tab]
     if ("FRIENDS" in w or "FRIENDS" in ui.tab_words(texts)) and ("ME" in w or "SOCIAL" in w):  # ('RIENDS' on the
         # iPhone, 2026-11-28: its ME tab read as unknown, the game got reopened, then a stop)
@@ -372,15 +372,6 @@ def trainer_tabs():
     """the ME / FRIENDS / SOCIAL tabs are under the GPS banner (ui.banner_tabs reads ME and SOCIAL from under it)"""
     found = ui.banner_tabs(path, texts, tabs=ui.TRAINER_TABS)
     return all(ui.tab(texts + found, w) for w in ("ME", "SOCIAL"))
-
-
-def trainer_words():
-    """a ME / FRIENDS / SOCIAL tab word at the top. Under the GPS banner ME mostly reads and SOCIAL as its end
-    ('OCIAL'); on the SOCIAL tab neither does, and only the banner crop reads it (Pixel, 2026-11-30)"""
-    top = {ui.norm(t[4]) for t in texts if t[1] < 0.13}
-    if top & {"ME", "FRIENDS", "SOCIAL"} or any(w.endswith("CIAL") for w in top) or "FRIENDS" in ui.tab_words(texts):
-        return True
-    return ui.gps_banner() and bool(ui.banner_tabs(path, texts, tabs=ui.TRAINER_TABS))
 
 
 def count():
@@ -1629,15 +1620,18 @@ def wait_ok():
     return trainer in GIFT_WAIT
 
 
-def my_name(lo, hi, x_hi=1.0):
-    """our trainer name in the texts between y lo and hi (left of x_hi), or None. OCR mixes up I, l, 1 and |
-    (home.squash) and can drop a name's last letters (home.clipped_names: 'HashTagAJa', iPhone 2026-11-10)"""
+def my_name(keep):
+    """our trainer name in the texts keep(t) passes, or None. OCR mixes up I, l, 1 and | (home.squash) and can drop a
+    name's last letters (home.clipped_names: 'HashTagAJa', iPhone 2026-11-10)"""
     import home
-    me = home.name_in(texts, lambda t: lo <= t[1] < hi and t[0] < x_hi)
+    me = home.name_in(texts, keep)
     if me:
         return me
-    clipped = home.clipped_names([t for t in texts if lo <= t[1] and t[0] < x_hi], hi)
+    clipped = home.clipped_names([t for t in texts if keep(t)], 1.0)
     return clipped[0] if len(clipped) == 1 else None
+
+
+ON_ME = lambda t: t[1] < 0.4  # the ME tab's top, where its trainer name is
 
 
 seen = {"me": None}  # our trainer name, read on the ME tab on the way to the friend list (to_list)
@@ -1645,15 +1639,17 @@ seen = {"me": None}  # our trainer name, read on the ME tab on the way to the fr
 
 def seen_me():
     """on the ME tab: its trainer name, kept for whose() (this look only: a miss costs nothing, whose() reads again)"""
-    seen["me"] = seen["me"] or my_name(0.0, 0.4)
+    seen["me"] = seen["me"] or my_name(ON_ME)
 
 
 def list_name():
     """on the friend list with no search on: our trainer name under our picture, top left, by the ADD FRIEND row. It
     takes turns with ONLINE / OFFLINE there (Pixel, 2026-11-30: 'CyrillJan', then 'ONLINE' 2 s later), so a few looks"""
+    import home
+
     def read():
         look()
-        return my_name(0.18, 0.28, 0.35) if search_gone() else "none"
+        return my_name(home.UNDER_PIC) if search_gone() else "none"
     got = base.settle(read, lambda n: n is not None, timeout=3 * LAG)
     return got if got != "none" else None
 
@@ -1687,7 +1683,7 @@ def whose():
         how = "the ME tab"
         # the name can show a moment after the tab (2026-10-27: one look 0.7 s in read none, so a HashTagAJay
         # run went San Francisco only)
-        me = base.settle(lambda: (look(), my_name(0.0, 0.4))[1], lambda n: n is not None, timeout=2 * LAG)
+        me = base.settle(lambda: (look(), my_name(ON_ME))[1], lambda n: n is not None, timeout=2 * LAG)
         if not me:
             keep_capture("whose")
             log(f"  can't read the trainer name on the ME tab: {[u[4] for u in texts if u[1] < 0.4]}")

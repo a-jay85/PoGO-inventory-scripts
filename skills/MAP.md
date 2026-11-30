@@ -833,7 +833,9 @@ Screen reader + tap planner for every script, and the readers under the red GPS 
 - `ocr_turned(path)`: the png's text read from a copy turned upside down, each box put back where it is on the png
 - `ocr_2x(path)`: OCR a 2x copy: it reads white on green (a GIV chip, YES) and upside-down lines the 1x read misses
 - `ocr(path)`: the png's text. A list with more tile CPs than names read: once more from a 2x copy, kept if it finds more tiles. A list with no TAGS or EGGS tab read: at 2x, kept if …
-- `trainer_tab(path)`: which profile tab is open (ME, FRIENDS or SOCIAL), by the dark line under it, or None
+- `trainer_tab(path, texts)`: which profile tab is open (ME, FRIENDS or SOCIAL), by the dark line under it, or None
+- `trainer_words(path, texts)`: a ME / FRIENDS / SOCIAL tab word at the top
+- `tab_line(path)`: the tab with the dark line under it (TAB_LINES), from the picture alone, or None
 - `banner_tabs(path, texts, pokemon=False, tabs=STORAGE_TABS)`: tabs: (word, what of it reads, crop) each
 - `orphan_names(texts)`: a list's text lower than a CP label could hide under the search bar (y 0.38+), above the round buttons, that is no CP label and no tile name under one, 2+ in one row, …
 - `size_lost(texts)`: the units ('kg', 'm') whose value didn't read while the other's value or a WEIGHT / HEIGHT label did (the size row is on screen)
@@ -1200,7 +1202,6 @@ Evolve every free trade evolution tagged Evo, as fast as the game lets it
 - `close()`: the X. No pause after it: every caller waits for the screen it opens (to_list won't X twice within 3 LAG)
 - `close_popup(*screens, timeout=6, also=())`: X on a gift or Lucky Trade popup over a friend page -> one of the screens
 - `trainer_tabs()`: the ME / FRIENDS / SOCIAL tabs are under the GPS banner (ui.banner_tabs reads ME and SOCIAL from under it)
-- `trainer_words()`: a ME / FRIENDS / SOCIAL tab word at the top
 - `count()`: the '(N)' under FRIENDS while a search is on
 - `search_line()`: the search box's text, when it's on screen (it scrolls away with the list)
 - `search_gone()`: the friend list's button row under the picture (ADD FRIEND, INVITE) shows only with no search on
@@ -1268,7 +1269,7 @@ Evolve every free trade evolution tagged Evo, as fast as the game lets it
 - `next_friend()`: on a friend page, not scrolled: the hidden next button (taps.tap_next, the one a Pokémon page has) opens the search list's next friend (Pixel, 2026-11-29: 17 of 17 in …
 - `one_friend(row, check=False, done=None)`: open the row's friend page, check, gift and/or tag
 - `wait_ok()`: a friend tagged WAIT gets a gift anyway on this account (GIFT_WAIT)
-- `my_name(lo, hi, x_hi=1.0)`: our trainer name in the texts between y lo and hi (left of x_hi), or None
+- `my_name(keep)`: our trainer name in the texts keep(t) passes, or None
 - `seen_me()`: on the ME tab: its trainer name, kept for whose() (this look only: a miss costs nothing, whose() reads again)
 - `list_name()`: on the friend list with no search on: our trainer name under our picture, top left, by the ADD FRIEND row
 - `tap_me()`: the ME tab from the friend list -> True when it opened

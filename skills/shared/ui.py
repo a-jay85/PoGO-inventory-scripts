@@ -370,10 +370,26 @@ TAB_LINE_Y = (0.12, 0.16)  # the rows looked at for it
 TAB_LINE_FILL = 0.6  # this much of a tab's span dark on one row is its line; the other two under a sixth
 
 
-def trainer_tab(path):
+def trainer_tab(path, texts):
     """which profile tab is open (ME, FRIENDS or SOCIAL), by the dark line under it, or None. It reads with the red GPS
     banner over the tab words: after the profile picture's tap, ME and FRIENDS read the same under the banner, and
-    SOCIAL's picture has no words at all (Pixel, 2026-11-30: /gift's account went unread 4 runs in a row)"""
+    SOCIAL's picture has no words at all (Pixel, 2026-11-30: /gift's account went unread 4 runs in a row). The
+    storage's tabs have the same line, so a tab word must read too (trainer_words)"""
+    tab = tab_line(path)
+    return tab if tab and trainer_words(path, texts) else None
+
+
+def trainer_words(path, texts):
+    """a ME / FRIENDS / SOCIAL tab word at the top. Under the GPS banner ME mostly reads and SOCIAL as its end
+    ('OCIAL'); on the SOCIAL tab neither does, and only the banner crop reads it (Pixel, 2026-11-30)"""
+    top = {norm(t[4]) for t in texts if t[1] < 0.13}
+    if top & {"ME", "FRIENDS", "SOCIAL"} or any(w.endswith("CIAL") for w in top) or "FRIENDS" in tab_words(texts):
+        return True
+    return gps_banner() and bool(banner_tabs(path, texts, tabs=TRAINER_TABS))
+
+
+def tab_line(path):
+    """the tab with the dark line under it (TAB_LINES), from the picture alone, or None"""
     im = Image.open(path).convert("RGB")
     w, h = im.size
     dark = lambda p: sum(p) < 300 and max(p) - min(p) < 80  # (the line is dark grey; the banner's red isn't)

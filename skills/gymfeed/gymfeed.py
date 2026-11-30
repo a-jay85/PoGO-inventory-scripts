@@ -92,7 +92,22 @@ GYM_SIZE = 6  # the most a gym holds. The CP labels can't count them: 4 labels, 
 BERRY_SHARE = 0.03  # a floating Razz fills 7-22 % of BERRY_BOX with warm or green pixels and 24-32 % with magenta;
 # no berry is 0 % of each (both phones, 2026-11-08). The Pixel's berry is darker: a test for bright colour missed it
 BERRY_BOX = (0.36, 0.72, 0.64, 0.88)
-WARM_SHARE = 0.1  # yellow with no magenta that makes a berry: Empoleon's feet are 8 %, a Nanab 12-17 %
+# the quick tap: right as the berry floats back in, if it sits in the middle, where BERRY taps. A tap on a berry not
+# there yet lands on the Pokémon round it, and that one's page opens. Magenta or yellow fills 38-72 % of MID_BOX with
+# a berry, 0-17 % of each SIDE_BOX. With none: Metagross 19-21 % (its sides 27 %), Empoleon's feet 6 % (sides 16 %).
+# Jigglypuff's pink fills the sides as much as the middle. A Nanab on 84_H: 24-30 %, too dark (no quick tap: the
+# whole look takes it). 322 saved pages, both phones, 2026-11-08 to 11-30
+MID_BOX = (0.44, 0.76, 0.56, 0.90)
+SIDE_BOXES = ((0.30, 0.76, 0.40, 0.90), (0.60, 0.76, 0.70, 0.90))
+MID_SHARE = 0.35  # berry colour in MID_BOX, at least
+SIDE_GAP = 0.2  # ... and this much more than in either SIDE_BOX
+TAP_BOX = (0.46, 0.77, 0.54, 0.83)  # round BERRY: a berry at rest fills 52-97 % of it, none 0-16 %. A berry still
+TAP_SHARE = 0.4  # rising into MID_BOX doesn't reach it yet
+OLD_BERRY = 2.0  # seconds after a tap: a berry seen later is the next one. The one tapped shows up to 1.3 s on a
+# full Pokémon; the next comes 2.3 s after at the soonest (both phones, 2026-11-06 to 11-30)
+QUICK_SHOTS = 3  # the first quick taps of a run keep the look that set them off (quick-*.png), to check the spot
+QUICK_BAND = (0.68, 0.95)  # the rows the quick look takes (phone fractions on the Pixel, capture ones on the iPhone)
+QUICK_GAP = 0.03  # seconds between quick looks. An iPhone one takes 0.0-0.1 s, a Pixel one 0.3-0.55 s
 MAX_TAPS = 14  # taps on one Pokémon at most: the game takes 10 per 30 min, so more means the taps aren't feeding
 FULL_WAIT = 2.0  # seconds a berry must stay gone to call a Pokémon full
 COVER_WAIT = 8.0  # seconds to wait for a page hidden under floating stardust or the badge to read as the page again
@@ -208,12 +223,58 @@ def berry_colours(path):
 
 
 def berry_up(path):
-    """a berry floats on this gym Pokémon's page: it's hungry. Some magenta (Razz 22-25 %, Nanab's tips 8-9 %), or
-    WARM_SHARE of yellow alone (a Pinap). Empoleon's yellow feet, 8 % warm and no magenta, read as a berry with
-    BERRY_SHARE alone: 14 taps counted, 2 fed (2026-11-23). The bag count under the berry can't tell: OCR misses a
-    lone '1'"""
-    warm, magenta = berry_colours(path)
-    return magenta >= BERRY_SHARE or warm >= WARM_SHARE
+    """a berry floats on this gym Pokémon's page, where BERRY taps: it's hungry (berry_centred). Colour in a box
+    alone read floors and feet as berries: Empoleon's yellow feet, 14 taps counted, 2 fed (2026-11-23); Mission Creek
+    Park's green floor (23-49 % warm), 14 taps for 10 fed on 4 Pokémon (iPhone, 2026-11-30). The bag count under the
+    berry can't tell: OCR misses a lone '1'"""
+    from PIL import Image
+    return berry_centred(Image.open(path).convert("RGB"))
+
+
+def berry_share(im, box, span=(0.0, 1.0)):
+    """the share of box (capture fractions) in a berry's colours, magenta or warm, on im, which shows the capture's
+    rows span[0]..span[1]"""
+    W, H = im.size
+    x0, y0, x1, y1 = box
+    row = lambda y: min(H, max(0, round((y - span[0]) / (span[1] - span[0]) * H)))
+    c = im.crop((int(x0 * W), row(y0), int(x1 * W), row(y1)))
+    if not c.width or not c.height:
+        return 0.0
+    c = c.resize((24, 24))
+    px = [c.getpixel((x, y)) for y in range(24) for x in range(24)]
+    return sum(1 for r, g, b in px if (r - g > 40 and b - g > 20)
+               or ((r - b > 30 or g - b > 30) and max(r, g, b) > 60)) / len(px)
+
+
+def berry_centred(im, span=(0.0, 1.0)):
+    """a berry sits right where BERRY taps: its colours fill MID_SHARE of MID_BOX, and SIDE_GAP more than either
+    SIDE_BOX, and TAP_SHARE of TAP_BOX. A pink or yellow Pokémon round it fills the sides too: then no quick tap"""
+    mid = berry_share(im, MID_BOX, span)
+    return mid >= MID_SHARE and berry_share(im, TAP_BOX, span) >= TAP_SHARE \
+        and mid >= max(berry_share(im, b, span) for b in SIDE_BOXES) + SIDE_GAP
+
+
+quick_shots = 0  # quick-*.png kept this run
+
+
+def quick_berry(gone):
+    """quick looks at the berry's rows alone (no OCR) for FULL_WAIT s, until a berry sits in the middle -> when the
+    look that saw it began, or None. gone False: one look without it first, or OLD_BERRY s since the tap (the berry
+    just tapped can still show a moment on a full Pokémon)"""
+    state = {"gone": gone}
+
+    def read():
+        global quick_shots
+        t, got = time.time(), ui.band(*QUICK_BAND)
+        centred = bool(got) and berry_centred(*got)
+        hit = centred and (state["gone"] or t - base.last_tap >= OLD_BERRY)
+        state["gone"] = state["gone"] or (bool(got) and not centred)
+        if hit and quick_shots < QUICK_SHOTS:
+            quick_shots += 1
+            got[0].save(os.path.join(base.RUN_DIR, f"quick-{quick_shots}.png"))
+        return t if hit else None
+
+    return base.settle(read, lambda t: t is not None, timeout=FULL_WAIT, gap=QUICK_GAP)
 
 
 def razz_up(path):
@@ -757,13 +818,18 @@ def berry_back(me):
         if up or time.time() >= end or moved(screen, texts, me):
             break
     if not up and screen != "feed" and not moved(screen, texts, me):
-        # '+10 STARDUST' or BADGE PROGRESS over the defending time: the page read as the gym view (its CP label) with
-        # the berry still up, and 100, Metagross and Snorlax were called full at 3-4 berries (iPhone, 2026-11-30).
-        # Only a look that reads as the page may call it full
-        screen, texts, path, bounds = base.settle(look, lambda g: g[0] == "feed" or moved(g[0], g[1], me),
-                                                  timeout=COVER_WAIT, gap=0.5)
-        up = screen == "feed" and berry_up(path)
+        return uncover(me)
     return up, screen, texts, path, bounds
+
+
+def uncover(me):
+    """'+10 STARDUST' or BADGE PROGRESS over the defending time: the page read as the gym view (its CP label) with
+    the berry still up, and 100, Metagross and Snorlax were called full at 3-4 berries (iPhone, 2026-11-30). Only a
+    look that reads as the page may call it full: looks for COVER_WAIT s -> (a berry floats, screen, texts, path,
+    bounds)"""
+    screen, texts, path, bounds = base.settle(look, lambda g: g[0] == "feed" or moved(g[0], g[1], me),
+                                              timeout=COVER_WAIT, gap=0.5)
+    return screen == "feed" and berry_up(path), screen, texts, path, bounds
 
 
 def feed(kind, have, left, me):
@@ -773,16 +839,29 @@ def feed(kind, have, left, me):
     global razz_seen
     floor = FEEDABLE[kind]
     spare = min(have - floor, left)
-    fed, start, why, backs = 0, time.time(), "limit", []
+    fed, start, why, backs, quick = 0, time.time(), "limit", [], 0
     while True:
         # a full Pokémon's berry can still show for a moment. A tap with no berry jumps to the faint Pokémon behind
-        # (Blissey and Hitmonchan -> Greninja, 2026-11-06), so no tap before a look BERRY_WAIT after the last one
+        # (Blissey and Hitmonchan -> Greninja, 2026-11-06), so no tap before a look BERRY_WAIT after the last one,
+        # and only on a berry in the middle (berry_up)
         screen, texts, path, bounds = steady_look(me)
-        up = screen == "feed" and berry_up(path)
-        if not up and not moved(screen, texts, me):
-            up, screen, texts, path, bounds = berry_back(me)
+        # me's page, or me's page under '+10 STARDUST' or the badge, which reads as the gym view for 2-3 s after each
+        # tap (iPhone, 2026-11-30). A berry in the middle shows only on a gym Pokémon's page, and every look that
+        # reads another name stops the feeding (moved)
+        seen = up = False
+        if not moved(screen, texts, me):
+            seen = quick_berry(gone=not (fed and berry_up(path)))  # no OCR from here
+        if seen:
+            up = True
+            quick += 1
+        elif not moved(screen, texts, me):  # the quick looks watched FULL_WAIT s: one whole look says full
+            screen, texts, path, bounds = look()
+            up = screen == "feed" and berry_up(path)
+            if not up and screen != "feed" and not moved(screen, texts, me):
+                up, screen, texts, path, bounds = uncover(me)
+            seen = base.LAST_LOOK[0]
         if up and fed:
-            backs.append(base.LAST_LOOK[0] - base.last_tap)  # the look that saw it began this long after the tap
+            backs.append(seen - base.last_tap)  # the look that saw it began this long after the tap
         if moved(screen, texts, me):
             keep_capture(f"moved-{me[0]}")
             log(f"    the page changed from {me[0]} to {page_name(texts)}: stopping")
@@ -813,7 +892,7 @@ def feed(kind, have, left, me):
         spent.add(kind)
     if kind == "RAZZ":
         razz_seen = have - fed
-    log(f"    {kind}: {fed} taps in {time.time() - start:.0f}s, {why}"
+    log(f"    {kind}: {fed} taps in {time.time() - start:.0f}s ({quick} quick), {why}"
         + (f" (berry back {min(backs):.1f}-{max(backs):.1f}s after a tap)" if backs else ""))
     return fed, why
 

@@ -534,6 +534,23 @@ def squash(s):
     return re.sub(r"[IL1|!]", "I", re.sub(r"\s+", "", s.upper()))
 
 
+UNDER_PIC = lambda t: 0.18 <= t[1] < 0.28 and t[0] < 0.35  # our name under our picture on the friend list (Pixel,
+# 2026-11-30: y 0.24, x 0.1. It takes turns with ONLINE / OFFLINE, and a typed search hides it)
+
+
+def name_in(texts, keep):
+    """the one trainer whose name is in the texts keep(t) passes, or None. Whole in a text first, then a loose read
+    of a small name ('CyrilJan', 'CyrilJaı': the map's, Pixel 2026-11-10)"""
+    from difflib import SequenceMatcher
+    near = lambda a, b: SequenceMatcher(None, squash(a), squash(b)).ratio() >= 0.8
+    ts = [t for t in texts if keep(t)]
+    for match in (lambda n, s: squash(n) in squash(s), near):
+        got = [n for n in TRAINERS if any(match(n, t[4]) for t in ts)]
+        if got:
+            return got[0] if len(got) == 1 else None
+    return None
+
+
 # which account, by the storage limit: HashTagAJay's 12900, CyrillJan's 7875. Under LEAST_STORAGE is a misread
 BIG_STORAGE = 10_000, "HashTagAJay"
 LEAST_STORAGE = 5_000
@@ -691,7 +708,21 @@ def trainer(fast=True):
             base.tap_x(bounds)
             time.sleep(1.5)
             return got[0]
-        if ("FRIENDS" in j and "ADD FRIEND" in j or ui.profile_tabs(texts)) and press_text(texts, bounds, "ME",
+        tab = ui.trainer_tab(path, texts)  # (the red GPS banner hides FRIENDS, and SOCIAL has no words under it)
+        who = name_in(texts, UNDER_PIC) if tab == "FRIENDS" else None
+        if who:
+            log(f"signed in: {who} (under the picture on the friend list)")
+            pokedb.set_account(who)
+            base.tap_x(bounds)
+            time.sleep(1.5)
+            return who
+        if tab in ("FRIENDS", "SOCIAL") and not press_text(texts, bounds, "ME", dy=ui.TAB_DY):
+            x0, x1 = ui.TAB_LINES["ME"]
+            search.click((x0 + x1) / 2, 0.08 + ui.TAB_DY, bounds)  # (its word hidden: its spot, through the banner)
+            time.sleep(1.5)
+        elif tab in ("FRIENDS", "SOCIAL"):
+            time.sleep(1.5)
+        elif ("FRIENDS" in j and "ADD FRIEND" in j or ui.profile_tabs(texts)) and press_text(texts, bounds, "ME",
                                                                                          dy=ui.TAB_DY):
             time.sleep(1.5)  # the profile opens on its last tab: Friends after /gift. A gift banner can hide ADD FRIEND
             # (iPhone 2026-11-28, left on the friend list by /trade: ME | FRIENDS | SOCIAL read, it stopped): the tabs tell it

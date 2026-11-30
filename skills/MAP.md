@@ -345,6 +345,7 @@ Start from anywhere: every script calls start() first, so the phone can be on an
 - `start(storage=True)`: from wherever the phone is to the Pokémon screens
 - `reach(storage)`: start()'s walk to the screens it wants, from wherever the phone is
 - `squash(s)`: OCR mixes up I, l, 1 and | in names: one letter for all of them, spaces out
+- `name_in(texts, keep)`: the one trainer whose name is in the texts keep(t) passes, or None
 - `by_storage(limit)`: the trainer a storage limit belongs to, or None if it can't be either's
 - `forget_storage()`: the account is changing
 - `storage_limit(texts)`: the Pokémon screens' header count 'N / LIMIT' (TAGS / POKÉMON / EGGS showing) -> LIMIT, or None
@@ -834,6 +835,9 @@ Screen reader + tap planner for every script, and the readers under the red GPS 
 - `ocr_turned(path)`: the png's text read from a copy turned upside down, each box put back where it is on the png
 - `ocr_2x(path)`: OCR a 2x copy: it reads white on green (a GIV chip, YES) and upside-down lines the 1x read misses
 - `ocr(path)`: the png's text. A list with more tile CPs than names read: once more from a 2x copy, kept if it finds more tiles. A list with no TAGS or EGGS tab read: at 2x, kept if …
+- `trainer_tab(path, texts)`: which profile tab is open (ME, FRIENDS or SOCIAL), by the dark line under it, or None
+- `trainer_words(path, texts)`: a ME / FRIENDS / SOCIAL tab word at the top
+- `tab_line(path)`: the tab with the dark line under it (TAB_LINES), from the picture alone, or None
 - `banner_tabs(path, texts, pokemon=False, tabs=STORAGE_TABS)`: tabs: (word, what of it reads, crop) each
 - `orphan_names(texts)`: a list's text lower than a CP label could hide under the search bar (y 0.38+), above the round buttons, that is no CP label and no tile name under one, 2+ in one row, …
 - `size_lost(texts)`: the units ('kg', 'm') whose value didn't read while the other's value or a WEIGHT / HEIGHT label did (the size row is on screen)
@@ -1269,7 +1273,11 @@ Evolve every free trade evolution tagged Evo, as fast as the game lets it
 - `next_friend()`: on a friend page, not scrolled: the hidden next button (taps.tap_next, the one a Pokémon page has) opens the search list's next friend (Pixel, 2026-11-29: 17 of 17 in …
 - `one_friend(row, check=False, done=None)`: open the row's friend page, check, gift and/or tag
 - `wait_ok()`: a friend tagged WAIT gets a gift anyway on this account (GIFT_WAIT)
-- `whose()`: from the friend list: our trainer name on the ME tab -> trainer, and which gifts this account sends (San Francisco only when it can't be read)
+- `my_name(keep)`: our trainer name in the texts keep(t) passes, or None
+- `seen_me()`: on the ME tab: its trainer name, kept for whose() (this look only: a miss costs nothing, whose() reads again)
+- `list_name()`: on the friend list with no search on: our trainer name under our picture, top left, by the ADD FRIEND row
+- `tap_me()`: the ME tab from the friend list -> True when it opened
+- `whose()`: from the friend list: our trainer name -> trainer, and which gifts this account sends (San Francisco only when it can't be read)
 - `today()`
 - `iii_file()`
 - `iii_finished()`: the "iii" zones this account has finished today, and "iii rest" / "lll rest" for a whole search finished

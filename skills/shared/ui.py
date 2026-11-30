@@ -363,6 +363,47 @@ STORAGE_TABS = (("TAGS", "TAGS", (0.0, 0.05, 0.5, 0.13)), ("EGGS", "EGGS", (0.55
 TRAINER_TABS = (("ME", "ME", (0.0, 0.06, 0.3, 0.13)), ("SOCIAL", "CIAL", (0.6, 0.06, 1.0, 0.13)))
 
 
+# the dark line under the chosen ME / FRIENDS / SOCIAL tab: one pixel row at y 0.137, under the GPS banner's bottom
+# edge, so it shows with the tab words hidden (Pixel, 2026-11-30: ME 0.06-0.30, FRIENDS 0.38-0.62, SOCIAL 0.69-0.94)
+TAB_LINES = {"ME": (0.06, 0.30), "FRIENDS": (0.38, 0.62), "SOCIAL": (0.69, 0.94)}
+TAB_LINE_Y = (0.12, 0.16)  # the rows looked at for it
+TAB_LINE_FILL = 0.6  # this much of a tab's span dark on one row is its line; the other two under a sixth
+
+
+def trainer_tab(path, texts):
+    """which profile tab is open (ME, FRIENDS or SOCIAL), by the dark line under it, or None. It reads with the red GPS
+    banner over the tab words: after the profile picture's tap, ME and FRIENDS read the same under the banner, and
+    SOCIAL's picture has no words at all (Pixel, 2026-11-30: /gift's account went unread 4 runs in a row). The
+    storage's tabs have the same line, so a tab word must read too (trainer_words)"""
+    tab = tab_line(path)
+    return tab if tab and trainer_words(path, texts) else None
+
+
+def trainer_words(path, texts):
+    """a ME / FRIENDS / SOCIAL tab word at the top. Under the GPS banner ME mostly reads and SOCIAL as its end
+    ('OCIAL'); on the SOCIAL tab neither does, and only the banner crop reads it (Pixel, 2026-11-30)"""
+    top = {norm(t[4]) for t in texts if t[1] < 0.13}
+    if top & {"ME", "FRIENDS", "SOCIAL"} or any(w.endswith("CIAL") for w in top) or "FRIENDS" in tab_words(texts):
+        return True
+    return gps_banner() and bool(banner_tabs(path, texts, tabs=TRAINER_TABS))
+
+
+def tab_line(path):
+    """the tab with the dark line under it (TAB_LINES), from the picture alone, or None"""
+    im = Image.open(path).convert("RGB")
+    w, h = im.size
+    dark = lambda p: sum(p) < 300 and max(p) - min(p) < 80  # (the line is dark grey; the banner's red isn't)
+    for y in range(int(h * TAB_LINE_Y[0]), int(h * TAB_LINE_Y[1]) + 1):
+        fill = {}
+        for name, (x0, x1) in TAB_LINES.items():
+            xs = range(int(w * x0), int(w * x1))
+            fill[name] = sum(dark(im.getpixel((x, y))) for x in xs) / len(xs)
+        on = [n for n, f in fill.items() if f >= TAB_LINE_FILL]
+        if len(on) == 1 and all(f < 1 / 6 for n, f in fill.items() if n != on[0]):
+            return on[0]
+    return None
+
+
 def banner_tabs(path, texts, pokemon=False, tabs=STORAGE_TABS):
     """tabs: (word, what of it reads, crop) each. The storage's TAGS and EGGS tab words (or tabs=TRAINER_TABS: ME and
     SOCIAL) the red GPS banner hid (not in texts), read from under it

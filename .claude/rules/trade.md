@@ -11,3 +11,4 @@ paths:
 - HashTagAJay's 2XL pile is small, which limits Friday trades.
 - Open: the iPhone near-needy search read (8), then (0), with no trade between. Cause unknown.
 - Never seen live: the cooldown-box reader, the out-of-range retry loop, the back-out after a failure, a long Mac-pause trade expiry, and one-phone mode's 5-empty ending, friend-gave-up, wrong cost and iPhone.
+- Whose account each phone is on: read on the ME tab only (`home.trainer`). The name under the top left picture on the friend list isn't always ours: on 2026-11-30 23:20 both phones read the other one's there, then each searched for itself. A search for a trainer's name that finds nobody means that phone is on that account (the user, 2026-11-30).

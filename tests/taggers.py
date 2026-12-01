@@ -22,6 +22,7 @@ import pvp  # noqa: E402
 import rules  # noqa: E402
 import tradeable as tr  # noqa: E402
 import transfersearch as ts  # noqa: E402
+import cleantrades as ct  # noqa: E402
 from ivc import GYM_DEFENDERS  # noqa: E402
 
 TODAY = datetime.date(2026, 11, 4)
@@ -45,7 +46,8 @@ TABLES = {  # made up
 PLAN = {"tags": {"Luckydex": ["&66", "&29&female"], "Reroll": ["&111", "&74,129,924"], "GIV": []}, "2xl": ["&111-112"],
         "dmax_reroll": ["&831"], "giv_evolved": ["&76"]}  # tradeable.build_plan's answer for TABLES[TAKER]
 SIDS = ["PIDGEY_NORMAL", "MACHOP_NORMAL", "NIDORAN_FEMALE_NORMAL", "RHYHORN_NORMAL", "RHYDON_NORMAL", "GEODUDE_NORMAL", "MAGIKARP_NORMAL", "GOLEM_NORMAL", "TANDEMAUS_NORMAL", "BLISSEY_NORMAL",
-        "HAUNTER_NORMAL", "MEWTWO_NORMAL", "MELTAN_NORMAL", "MEW_NORMAL", "NIHILEGO_NORMAL", "WOOLOO_NORMAL"]
+        "HAUNTER_NORMAL", "MEWTWO_NORMAL", "MELTAN_NORMAL", "MEW_NORMAL", "NIHILEGO_NORMAL", "WOOLOO_NORMAL",
+        "SHUCKLE_NORMAL"]  # Shuckle: no PvP league ranks it, so Clean Trades gives it Transfer (the rest: PvpC)
 FLAGS = ["lucky", "shiny", "shadow", "costume", "background", "gigantamax", "dynamax"]
 DATES = [datetime.date(2019, 6, 1), datetime.date(2025, 6, 1), datetime.date(2026, 10, 1), datetime.date(2026, 11, 1)]  # (the last: this week, in Leftovers)
 
@@ -121,7 +123,9 @@ def clean_bulk(f):
     pile = fits(CLEAN_TRADES[f.account] + rules.BULK_GUARD + "&!xxs", f)
     if pile and f.account == rules.EVO_FOR and fits(rules.TRADE_EVOS, f):
         return rules.EVO
-    return rules.TRANSFER if pile else None
+    if not pile:
+        return None
+    return rules.TRANSFER if fits(ct.NEVER_RANK, f) else "PvpC"
 
 
 MODEL = tr.Model()
@@ -186,6 +190,11 @@ def main():
                 continue
             tagged += 1
             want = v.final_tag(g, TABLES[v.TO[who]], today=TODAY)
+            if got == "PvpC":  # /pvpc opens it and gives its final tag: the rule book's Transfer, or PvpC for its IVs
+                want = v.final_tag(v.replace(g, ivs=None), TABLES[v.TO[who]], today=TODAY)
+                if not (want.kind == "unsure" and "IVs not read" in want.why):
+                    bad.append(f"{name} {who}: tags PvpC, the rule book says {want.kind} {want.tags} ({want.why}): {g}")
+                continue
             if want.kind != "tag" or want.tags != (got,) or want.star:
                 bad.append(f"{name} {who}: tags {got}, the rule book says {want.kind} {want.tags} ({want.why}): {g}")
         for who, q in transfer.items():  # level left out (the user, 2026-11-21): only ones under level 26 count

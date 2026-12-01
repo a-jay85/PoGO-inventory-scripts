@@ -33,6 +33,7 @@ from base import Stop, log
 NOT_SURE = os.path.join(HERE, "runs", "not-sure.json")
 LUCKY_OUT = os.path.join(HERE, "runs", "lucky-out.json")
 LUCKY_OUT_DAYS = 7  # an older entry is dropped: by then the line may have changed
+PVP_OUT = os.path.join(HERE, "runs", "pvp-out.json")  # ones /pvpc's door judged no keeper (pvp_cleared)
 
 
 def code_of(f):
@@ -314,6 +315,8 @@ class Door:
             log(f"  door: page bottom not needed ({v.kind} {'+'.join(v.tags)})")
         if f.lucky and iv_top is False:
             ranked_out(self.account, sp, ivs)
+        if self.tag.upper() == "PVPC" and v.kind == "tag":
+            pvp_cleared(self.account, sp, ivs)
         if hold and v.kind == "tag" and "Transfer" in v.tags:
             log(f"  door: would be {'+'.join(v.tags)} ({v.why}): {hold} instead")
             base.set_tags(on=[hold])
@@ -375,7 +378,7 @@ class Door:
                      raid_team=raidteams.on_team(self.account, list(sp), base.is_shadow(texts), info["cp"] or tile_cp,
                                                  info["hp"], *base.who(info)[2:], iv_sum=sum(ivs) if ivs else None),
                      raid=self.has("raid", tile) if "raid" in self.sets else None,
-                     iv_top=iv_top, pure_top=pure_top, pvp_judged=self.tag.upper() == "PVPC", ivc_judged=self.tag.upper() == "IVC",
+                     iv_top=iv_top, pure_top=pure_top, pvp_judged=self.tag.upper() == "PVPC" or was_pvp_cleared(self.account, sp, ivs), ivc_judged=self.tag.upper() == "IVC",
                      other_tags=[t for t in chips
                                  if t not in (self.tag.upper(), *((self.other.upper(),) if self.source else ()))])
         if f.lucky and f.iv_top is None and was_ranked_out(self.account, sp, ivs):
@@ -676,9 +679,23 @@ def was_ranked_out(account, sp, ivs):
     return bool(ivs) and any(e["key"] == lucky_key(account, sp, ivs) for e in load_lucky_out())
 
 
-def load_lucky_out():
+def pvp_cleared(account, sp, ivs):
+    """one /pvpc's door gave a tag (no PvP keeper): saved for LUCKY_OUT_DAYS, so verdict.pvp_first and /ivc's xxs
+    step don't send it back to /pvpc (an untraded xxs one goes PvpC -> IVC -> /ivc's xxs step -> Transfer)"""
+    if not ivs:
+        return
+    k, today = lucky_key(account, sp, ivs), time.strftime("%Y-%m-%d")
+    got = [e for e in load_lucky_out(PVP_OUT) if e["key"] != k] + [{"key": k, "day": today}]
+    base.write_json(PVP_OUT, got, indent=1, ensure_ascii=False)
+
+
+def was_pvp_cleared(account, sp, ivs):
+    return bool(ivs) and any(e["key"] == lucky_key(account, sp, ivs) for e in load_lucky_out(PVP_OUT))
+
+
+def load_lucky_out(path=LUCKY_OUT):
     try:
-        got = json.load(open(LUCKY_OUT))
+        got = json.load(open(path))
     except FileNotFoundError:
         return []
     cut = time.strftime("%Y-%m-%d", time.localtime(time.time() - LUCKY_OUT_DAYS * 86400))

@@ -13,7 +13,9 @@ calls final_tag(facts, tables). The answer is one of:
 A Dynamax or Gigantamax one of a Max Battle candy line (rules.MAX_FARM_DEX: Duraludon) never gets Transfer, traded or
 not: a favorite instead (max_farm, the user 2026-11-29). A plain Duraludon is judged like any other. The same for a
 Dynamax legendary's Spot Transfer: only Dynamax ones go in Power Spots.
-Transfer only comes out when every rule above it was checked and none fits: a fact that didn't read, or a species list
+Every Transfer is checked for PvP first (pvp_first, the user 2026-12-01): IVs that make a Pvp name go to /pvpc
+(PvpC) instead, unless /pvpc already judged it. A species-only judge (no IVs) never gives Transfer to a line that
+could rank. Transfer only comes out when every rule above it was checked and none fits: a fact that didn't read, or a species list
 that's missing, gives unsure, never Transfer.
 
 The order is tradeable.py's (its docstring has the reasons), judged for the other account, the one it would be traded
@@ -145,6 +147,7 @@ class Facts:
     iv_top: bool = None  # a lucky one: in /ivc's spots for its line (strong: top 5/6 IV or the best lucky; weak: top IV per final)
     pure_top: bool = None  # a shadow: a non-shadow spot of its line once purified (/ivc's sort; None: nobody checked)
     pvp_judged: bool = False  # /pvpc already found it's no PvP keeper
+    species_only: bool = False  # judged by species with made-up IVs (specieswise, transfersearch): pvp_first can't see them
     ivc_judged: bool = False  # /ivc or /ivc is judging it: IVC is the tag coming off
     other_tags: list = field(default_factory=list)  # the user's tags besides the one this script works on
     raid_team: object = ()  # raidteams.on_team: the bosses whose team it's on ([] none, () no count), None not sure
@@ -218,10 +221,44 @@ def final_tag(f, t, today=None):
     if f.size == "xxl":  # first: shiny() below hides a traded one's tags, and no other rule applies
         return xxl(f)
     if not f.shiny:
-        return max_farm(f, usual(f, t, today))
+        return max_farm(f, pvp_first(f, usual(f, t, today)))
     # a traded one's tags all come off. An untraded one that already has Remote Trade or RT has what the rule gives it
     tags = [] if f.traded else [x for x in f.other_tags if canon(x) not in REMOTE_TAGS]
-    return shiny(f, max_farm(f, usual(replace(f, other_tags=tags), t, today)))
+    return shiny(f, max_farm(f, pvp_first(f, usual(replace(f, other_tags=tags), t, today))))
+
+
+def pvp_forms(f, purify=False):
+    """[(form, ivs, level)] to rank for PvP: a shadow as its shadow form, and (purify) as its plain form with the
+    purified IVs (level None: purifying lifts it to 25)"""
+    level = min(f.levels) if f.levels else None
+    out = []
+    for s in (x.removesuffix("_SHADOW") for x in f.sids or ()):
+        if f.shadow and s + "_SHADOW" in pvp.SPECIES:
+            out.append((s + "_SHADOW", tuple(f.ivs), level))
+        if not f.shadow:
+            out.append((s, tuple(f.ivs), level))
+        elif purify:
+            out.append((s, tuple(min(15, i + 2) for i in f.ivs), None))
+    return out
+
+
+def pvp_first(f, v):
+    """every Transfer is checked for PvP first (the user, 2026-12-01: about 45 with top-100 PvP IVs got Transfer and never
+    reached /pvpc). Already judged by /pvpc (pvp_judged): the answer stays. IVs that make a Pvp name (pvp.make_name,
+    /pvpc's own bar) -> PvpC: /pvpc compares it with the ones you own, and its door gives the final tag. IVs not read:
+    unsure. A species-only judge: unsure for a line that could rank at all (pvp.could_rank), since it can't see IVs"""
+    if v.kind != "tag" or "Transfer" not in v.tags or f.pvp_judged:
+        return v
+    if f.species_only:
+        if any(pvp.could_rank(s) for s in f.sids or ()):
+            return unsure(f"{v.why}, but a PvP line: /pvpc needs its IVs first")
+        return v
+    if f.ivs is None:
+        return unsure(f"{v.why}, but IVs not read (a Transfer is checked for PvP first)")
+    for s, ivs, level in pvp_forms(f, v.purify):
+        if s in pvp.SPECIES and (name := pvp.make_name(s, ivs, level)[0]):
+            return tag("PvpC", why=f"{name} (else Transfer: {v.why})", off=v.off)
+    return v
 
 
 def max_farm(f, v):

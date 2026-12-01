@@ -47,7 +47,7 @@ Before writing a helper, grep `skills/MAP.md` (every function, its arguments and
 - `skills/shared/verdict.py`: The final tag for a Pokémon that just fell short of a keeper, judged right where it was judged (no Nope)
 
 ## skills/cleanup
-- `skills/cleanup/cleantrades.py`: Cleanup after trading: tag the saved searches, power up the Clean Trades ones that cross an XL tier, tag them Transfer
+- `skills/cleanup/cleantrades.py`: Cleanup after trading: tag the saved searches, power up the Clean Trades ones that cross an XL tier, tag them Transfer (only a species no PvP league ranks) or PvpC (the …
 - `skills/cleanup/dbfill.py`: Fills the Pokémon database (../shared/pokedb.py) with the IVs of one search's Pokémon: the ones it doesn't know yet get opened and appraised
 - `skills/cleanup/dbsweep.py`: Deletes from the Pokémon database (../shared/pokedb.py) the ones a bulk tagger tagged Transfer without opening them (savedsearch.tag_pile)
 - `skills/cleanup/leftovers.py`: Tag HashTagAJay's Leftovers saved search by what a trade to another account is worth (CyrillJan, or the user's wife's account, which is further behind: good for any …

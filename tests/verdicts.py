@@ -49,10 +49,24 @@ def plain(**kw):
     d = dict(account=GIVER, sids=["PIDGEY_NORMAL"], iv_sum=30, traded=False, caught=NEW, gender="male", size="",
              kg=1.0, candy_xl=400, candy=2000, levels=[20], far=False, gym_top20=None)
     d.update(kw)
+    if "ivs" not in kw and d["iv_sum"] is not None:  # attack first: IVs no PvP rank wants (pvp_first's own cases set theirs)
+        n = d["iv_sum"]
+        d["ivs"] = (min(15, n), min(15, max(0, n - 15)), max(0, n - 30))
     return Facts(**d)
 
 
 CASES = {
+    # every Transfer is checked for PvP first (verdict.pvp_first, the user 2026-12-01)
+    "pvp: plain 0/15/15 Pidgey -> PvpC": plain(ivs=(0, 15, 15)),
+    "pvp: traded 0/15/14 Meowth -> PvpC": plain(sids=["MEOWTH_NORMAL"], ivs=(0, 15, 14), traded=True,
+                                                 other_tags=["GIV"]),
+    "pvp: traded 0/15/14 Meowth, /pvpc judged -> Transfer": plain(sids=["MEOWTH_NORMAL"], ivs=(0, 15, 14), traded=True,
+                                                                  pvp_judged=True),
+    "pvp: traded, IVs not read -> unsure": plain(traded=True, ivs=None),
+    "pvp: Shuckle 0/15/15 never ranks -> Transfer": plain(sids=["SHUCKLE_NORMAL"], ivs=(0, 15, 15), traded=True),
+    "pvp: species only, Pidgey -> unsure": plain(species_only=True),
+    "pvp: species only, Shuckle -> Transfer": plain(sids=["SHUCKLE_NORMAL"], species_only=True, traded=True),
+    "pvp: shadow 0/15/15 Pidgey, purify and transfer -> PvpC": plain(shadow=True, ivs=(0, 15, 15), candy_xl=10),
     # never Transfer by default: a fact not read -> unsure
     "plain": plain(),
     "no account": plain(account=None),
@@ -84,7 +98,7 @@ CASES = {
     "untraded, Remote Trade and RT": plain(other_tags=["REMOTE TRADE", "RT"]),
     "untraded, RT only (hidden from a partner)": plain(other_tags=["RT"]),
     "traded, Remote Trade and RT come off": plain(traded=True, other_tags=["REMOTE TRADE", "RT"]),
-    "shadow": plain(shadow=True),
+    "shadow": plain(shadow=True, ivs=None),
     "lucky": plain(lucky=True),
     "costume": plain(costume=True),
     "background": plain(background=True),
@@ -140,8 +154,8 @@ CASES = {
     "shadow legendary": plain(shadow=True, sids=["ENTEI_NORMAL"], ivs=(10, 10, 10)),
     "shadow costume": plain(shadow=True, costume=True, ivs=(10, 10, 10)),
     "shadow background": plain(shadow=True, background=True, ivs=(10, 10, 10)),
-    "costume 93%": plain(costume=True, iv_sum=42),
-    "costume 96%": plain(costume=True, iv_sum=43),
+    "costume 93%": plain(costume=True, iv_sum=42, ivs=None),
+    "costume 96%": plain(costume=True, iv_sum=43, ivs=None),
     "costume raid attacker line": plain(costume=True, sids=["RHYHORN_NORMAL"]),
     "costume raid attacker line, can't evolve": plain(costume=True, sids=["RHYHORN_NORMAL"], evolves=False),
     "costume raid attacker line, can't evolve, under 360 XL": plain(costume=True, sids=["RHYHORN_NORMAL"], evolves=False,
@@ -191,9 +205,9 @@ CASES = {
     "ultra beast": plain(sids=["NIHILEGO_NORMAL"]),
     # gym defenders
     "gym not checked": plain(sids=["SNORLAX_NORMAL"]),
-    "gym top 20": plain(sids=["SNORLAX_NORMAL"], gym_top20=True),
+    "gym top 20": plain(sids=["SNORLAX_NORMAL"], gym_top20=True, ivs=None),
     "gym not top 20": plain(sids=["SNORLAX_NORMAL"], gym_top20=False),
-    "gym top 20 traded": plain(sids=["SNORLAX_NORMAL"], gym_top20=True, traded=True),
+    "gym top 20 traded": plain(sids=["SNORLAX_NORMAL"], gym_top20=True, traded=True, ivs=None),
     # raid teams (raidteams.on_team's answer): the holder's own team keeps, before every Transfer and GIV
     "raid team": plain(sids=["RHYHORN_NORMAL"], raid_team=["Mega Venusaur (party 1)"]),
     "raid team, many bosses": plain(sids=["RHYHORN_NORMAL"], raid_team=[f"Boss {i} (party 1)" for i in range(5)]),

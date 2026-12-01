@@ -1,4 +1,69 @@
 {
+ "pvp: plain 0/15/15 Pidgey -> PvpC": [
+  "tag",
+  [
+   "PvpC"
+  ],
+  null,
+  "Pvp L1 (else Transfer: no rule wants it)"
+ ],
+ "pvp: traded 0/15/14 Meowth -> PvpC": [
+  "tag",
+  [
+   "PvpC"
+  ],
+  null,
+  "Pvp L7 G3 (else Transfer: traded: can't trade again)",
+  {
+   "off": [
+    "GIV"
+   ]
+  }
+ ],
+ "pvp: traded 0/15/14 Meowth, /pvpc judged -> Transfer": [
+  "tag",
+  [
+   "Transfer"
+  ],
+  null,
+  "traded: can't trade again"
+ ],
+ "pvp: traded, IVs not read -> unsure": [
+  "unsure",
+  [],
+  null,
+  "traded: can't trade again, but IVs not read (a Transfer is checked for PvP first)"
+ ],
+ "pvp: Shuckle 0/15/15 never ranks -> Transfer": [
+  "tag",
+  [
+   "Transfer"
+  ],
+  null,
+  "traded: can't trade again"
+ ],
+ "pvp: species only, Pidgey -> unsure": [
+  "unsure",
+  [],
+  null,
+  "no rule wants it, but a PvP line: /pvpc needs its IVs first"
+ ],
+ "pvp: species only, Shuckle -> Transfer": [
+  "tag",
+  [
+   "Transfer"
+  ],
+  null,
+  "traded: can't trade again"
+ ],
+ "pvp: shadow 0/15/15 Pidgey, purify and transfer -> PvpC": [
+  "tag",
+  [
+   "PvpC"
+  ],
+  null,
+  "Pvp L46 G8 (else Transfer: shadow, under 360 Candy XL: purify and transfer)"
+ ],
  "plain": [
   "tag",
   [

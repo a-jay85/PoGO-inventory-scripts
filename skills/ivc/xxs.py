@@ -13,6 +13,8 @@ tag:
   untraded, CyrillJan: some stage of its line (itself too) would set a sure record or fill an empty xxs entry in
     HashTagAJay's Pokédex -> GIV, named xxs. Else some later stage would set a sure record in CyrillJan's own ->
     evolve to the stop. A fork or a special need -> Evo. The end -> GIV, named xxs. Else -> Transfer.
+  untraded, either account, that would get Transfer: caught in rules.LUCKY_YEARS -> GuaranteedLucky, caught
+    rules.OLD_AGE days ago or more -> Old, catch date not read -> unsure (verdict.py's order: both come before xxs).
 
 The stop: the first stage with two or more evolutions (a fork: the user picks), or whose evolution needs more than
 candy (an item, a quest, a buddy walk, a gender, a trade: gamedata.evolve_cost), or the end of the line. "Its line" is
@@ -31,7 +33,7 @@ for the whole way -> Evo, IVC off.
   python3 xxs.py plan <account> <species> <kg> <m> [traded]   -> the plan for one
   python3 xxs.py test                                          -> run the examples
 """
-import os, sys
+import datetime, os, sys
 from dataclasses import dataclass, field
 
 HERE = os.path.dirname(os.path.realpath(__file__))
@@ -134,10 +136,21 @@ def unread(sid, records, missing, stages):
     return f"no record box read for {', '.join(no_row[:3])}" if no_row else None
 
 
-def plan(account, sid, kg, m, traded, records, missing, shadow=False, gender=None, dmax=False):
+def plan(account, sid, kg, m, traded, records, missing, shadow=False, gender=None, dmax=False, caught=None,
+         today=None):
     """records, missing: {account: dex_records rows by dex number}, {account: the xxs page's missing numbers or None}.
-    gender: 'male', 'female' or None (not read). dmax: a Dynamax or Gigantamax one"""
+    gender: 'male', 'female' or None (not read). dmax: a Dynamax or Gigantamax one. caught: the catch date read off
+    the page (None: not read)"""
     p = judge(account, sid, kg, m, traded, records, missing, gender)
+    if p.tag == "Transfer" and not traded:  # verdict.py's order: GuaranteedLucky and Old come before xxs
+        import verdict
+        if caught is None:
+            return Plan(p.path, None, None, p.candy, p.why + ["unsure: untraded, catch date not read (Old?)"])
+        age = verdict.age_of(caught, today)
+        if age == "lucky":
+            return Plan(p.path, "GuaranteedLucky", None, p.candy, p.why + [f"but caught {caught.year}: lucky once traded"])
+        if age == "old":
+            return Plan(p.path, rules.OLD, None, p.candy, p.why + [f"but caught {caught}: {verdict.OLD_DAYS}+ days ago"])
     if p.tag == "Transfer":
         import verdict  # (a Max Battle candy line or a legendary that can Dynamax: a favorite, the user 2026-11-29)
         if got := verdict.max_kept(p.path[-1] if p.path else sid, "Transfer", dmax):
@@ -223,7 +236,8 @@ def act(account, sid, shadow, tile, ivs=None):
     if kg is None or m is None or traded is None:
         p = Plan([], None, why=[f"unsure: read {kg} kg, {m} m, traded {traded}"])
     else:
-        p = plan(account, sid, kg, m, traded, records, missing, shadow, dmax=base.dynamax(texts))
+        p = plan(account, sid, kg, m, traded, records, missing, shadow, dmax=base.dynamax(texts),
+                 caught=page.get("caught"))
     have = page.get("candy")
     log(f"  xxs: {sid} {kg} kg {m} m, {'traded' if traded else 'untraded'}, {have} candy -> "
         f"{' -> '.join(p.path) or 'no evolving'}{f' ({p.candy} candy)' if p.path else ''}, then {p.tag}: {'; '.join(p.why)}")
@@ -308,9 +322,18 @@ def test():
     check("CJ, own record past a fork", p(GIVER, "POLIWAG_NORMAL", 5.0, 0.3, False,
                                          {TAKER: {}, GIVER: {186: box(99, 9)}}, unread), (["POLIWHIRL_NORMAL"], rules.EVO, None))
     read = {TAKER: set(), GIVER: None}
-    check("CJ, nothing anywhere", p(GIVER, "BULBASAUR_NORMAL", 3.0, 0.3, False,
-                                    {TAKER: mine[TAKER], GIVER: {2: box(1.0, 0.1), 3: box(1.0, 0.1)}}, read),
-          ([], "Transfer", None))
+    nothing = {TAKER: mine[TAKER], GIVER: {2: box(1.0, 0.1), 3: box(1.0, 0.1)}}
+    day = datetime.date(2026, 12, 1)
+    on = lambda caught, traded=False: p(GIVER, "BULBASAUR_NORMAL", 3.0, 0.3, traded, nothing, read, False, None,
+                                        False, caught, day)
+    check("CJ, nothing anywhere, caught last month", on(datetime.date(2026, 11, 1)), ([], "Transfer", None))
+    check("CJ, nothing anywhere, caught 299 days ago", on(day - datetime.timedelta(299)), ([], "Transfer", None))
+    check("CJ, nothing anywhere, caught 300 days ago: Old", on(day - datetime.timedelta(300)), ([], rules.OLD, None))
+    check("CJ, nothing anywhere, caught 2018: GuaranteedLucky", on(datetime.date(2018, 5, 1)),
+          ([], "GuaranteedLucky", None))
+    check("CJ, nothing anywhere, date not read: unsure", on(None), ([], None, None))
+    check("traded, caught 2018: Transfer still", p(GIVER, "DURALUDON_NORMAL", 30.0, 0.8, True, none, unread, False,
+                                                   None, False, datetime.date(2018, 5, 1), day), ([], "Transfer", None))
     check("CJ, HTAJ xxs page unread: unsure", p(GIVER, "BULBASAUR_NORMAL", 3.0, 0.3, False,
                                                 {TAKER: mine[TAKER], GIVER: {2: box(1.0, 0.1), 3: box(1.0, 0.1)}},
                                                 unread), ([], None, None))

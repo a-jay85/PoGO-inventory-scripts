@@ -19,8 +19,8 @@ switches to the other one (account.py, Pixel only), so both on HashTagAJay puts 
 CyrillJan puts HashTagAJay on the Pixel and the phones trade the other way round (the user, 2026-11-22). A touch on the Mac pauses the iPhone's side until the Mac has been idle 5 s (base.yield_to_user).
 
 Each round: both phones go to the other account's friend page (map -> profile -> FRIENDS -> SEARCH -> name -> X on
-the gift), both tap LOCAL TRADE, each picks the newest Pokémon of a search (the saved "0-100km" / "100+km"
-shortcuts, or one of them typed with '&countcandy0-2499' added), NEXT, and on the confirm screen both costs must read
+the gift), both tap LOCAL TRADE, each picks the newest Pokémon of a typed search (its pile and a distance, maybe
+with '&countcandy0-2499' added; never a favorite, NO_FAV), NEXT, and on the confirm screen both costs must read
 a regular 100 Stardust, 80 on a Friday (white on blue; a special trade shows purple on pink) and, for a far-apart pair, the catch
 spots must be 100+ km apart. Then CONFIRM on both. Each phone goes at its own speed: it picks as soon as its own search
 is on, and closes its result screen and taps LOCAL TRADE again as soon as its result screen shows.
@@ -72,19 +72,26 @@ PER_DAY = 99  # the game allows 100: one is kept for a special trade made by han
 PER_RUN = 48  # a run makes at most this many (--limit): two runs (96) stay under PER_DAY, one leaves trades for other friends
 NEED = "&countcandy0-2499"  # typed after a pile: only species this account has under 2,500 candy of
 BAR_A = 30  # the Pixel's bar shows about this many characters of a long search, from its start
+# Every pile leaves out favorites (the user, 2026-12-01): a starred GIV Elgyem hung the iPhone's NEXT three times in a
+# night (2026-11-30). On the iPhone it goes right after the pile (its bar shows a search's end), on the Pixel last
+# (its bar shows a search's start): either way the part each bar shows, that tells the plans apart, stays as it was.
+# So the saved 0-100km / 100+km searches (plain, the user taps them by hand) aren't used: every search is typed
+NO_FAV = "&!favorite"
 
 
 def needy(q):
-    """q with NEED: at the end, or right after the distance when q starts with it (a long Android pile)"""
+    """q with NEED: at the end, or right after the distance when q starts with it (a long Android pile). Before a last
+    NO_FAV (the Pixel's), so the Pixel's bar still shows it"""
+    tail = NO_FAV if q.endswith(NO_FAV) else ""
+    q = q[:len(q) - len(tail)]
     if q.startswith("distance"):
         head, rest = q.split("&", 1)
-        return f"{head}{NEED}&{rest}"
-    return q + NEED
+        return f"{head}{NEED}&{rest}{tail}"
+    return q + NEED + tail
 
 
-def set_piles(tags, saved, tags_a=None):
-    """what this run trades: each phone's two piles (their saved searches, on both accounts, if they have them) and
-    PLANS. tags: the iPhone's pile, tags_a the Android's (None: the same). NEAR_I, FAR_I and NEAR_A, FAR_A: 0-100 km
+def set_piles(tags, tags_a=None):
+    """what this run trades: each phone's two piles, typed, favorites left out (NO_FAV), and PLANS. tags: the iPhone's pile, tags_a the Android's (None: the same). NEAR_I, FAR_I and NEAR_A, FAR_A: 0-100 km
     and 100+ km. RICH_I, RICH_A: the 0-100km ones of species this account has 2,500+ candy of.
     A long search doesn't fit in the bar: the iPhone shows its end, the Pixel its first ~30 characters. So the candy
     part goes last on the iPhone and right after the distance on the Pixel: NEAR_A + NEED and NEAR_A +
@@ -94,15 +101,15 @@ def set_piles(tags, saved, tags_a=None):
     with Pokémon left on both phones is traded. Each account gets candy for the one it sends, so a needy search keeps
     the far-apart bonus for species that account needs.
     0-100km with 0-100km trades the 2,500+ candy ones first: the needy 0-100km ones are kept for a far-apart pair later"""
-    global NEAR_I, FAR_I, NEAR_A, FAR_A, SAVED, RICH_I, RICH_A, PLANS
+    global NEAR_I, FAR_I, NEAR_A, FAR_A, RICH_I, RICH_A, PLANS
     tags_a = tags_a or tags
-    NEAR_I, FAR_I = f"{tags}&distance0-100", f"{tags}&distance100-"
+    NEAR_I, FAR_I = f"{tags}{NO_FAV}&distance0-100", f"{tags}{NO_FAV}&distance100-"
     NEAR_A, FAR_A = f"{tags_a}&distance0-100", f"{tags_a}&distance100-"
     if len(f"{tags_a}&distance100-&c") > BAR_A:  # the Pixel's bar would show the pile alone: the distance goes first
         NEAR_A, FAR_A = f"distance0-100&{tags_a}", f"distance100-&{tags_a}"
-    SAVED = {NEAR_I: SHORTCUTS[0], FAR_I: SHORTCUTS[1]} if saved and tags == tags_a else {}
+    NEAR_A, FAR_A = NEAR_A + NO_FAV, FAR_A + NO_FAV
     RICH_I = NEAR_I + "&countcandy2500-"
-    RICH_A = f"distance0-100&countcandy2500-&{tags_a}"
+    RICH_A = f"distance0-100&countcandy2500-&{tags_a}{NO_FAV}"
     PLANS = [(needy(NEAR_I), needy(FAR_A), "both need the candy"), (needy(FAR_I), needy(NEAR_A), "both need the candy"),
              (needy(NEAR_I), FAR_A, "{ios} needs the candy"), (needy(FAR_I), NEAR_A, "{ios} needs the candy"),
              (NEAR_I, needy(FAR_A), "{android} needs the candy"), (FAR_I, needy(NEAR_A), "{android} needs the candy"),
@@ -112,7 +119,6 @@ def set_piles(tags, saved, tags_a=None):
              (NEAR_I, NEAR_A, "0-100km with 0-100km")]  # no far-apart bonus: the 100+km ones are kept for another day
 
 
-SHORTCUTS = ("0-100km", "100+km")  # the saved GIV searches' labels, on both accounts
 # A lucky-trade event (the user, 2026-11-24): while one is on, CyrillJan's #Reroll pile goes to HashTagAJay, for
 # HashTagAJay's Pokémon caught 366-730 days ago (an old one raises the lucky odds; a lucky Reroll has every IV 12+.
 # Nothing 2 years or older is spent: the user).
@@ -142,9 +148,9 @@ def plain_piles(ios=rules.TAKER, android=rules.GIVER):
         for acct in (ios, android):
             if acct not in ev:
                 raise Stop(f"the lucky-trade event has no pile for {acct}")
-        set_piles(ev[ios], saved=False, tags_a=ev[android])
+        set_piles(ev[ios], tags_a=ev[android])
         return f"the lucky-trade event: {ios}'s {ev[ios]} (iPhone) for {android}'s {ev[android]} (Android)"
-    set_piles("giv", saved=True)
+    set_piles("giv")
     return "GIV"
 
 
@@ -153,7 +159,7 @@ def mode():
     return "friday" if friendship_friday() else "event" if event_now() else "giv"
 
 
-set_piles("giv", saved=True)  # main() switches a Friday run to #2xl and an event run to its piles, typed
+set_piles("giv")  # main() switches a Friday run to #2xl and an event run to its piles
 
 
 def friendship_friday():
@@ -407,7 +413,7 @@ def classify(texts, path):
     if popups.trade_limit(texts):
         return "limit"  # the account's 100 trades today are made: the run is done for the day
     if popups.manage_favorite(texts):
-        return "manage"  # the Manage Favorite Search box: a shortcut tap that landed as a long press
+        return "manage"  # the Manage Favorite Search box: a tap in the search panel that landed as a long press
     if popups.trade_box(texts) == "range":
         return "range"  # "... is out of range for trading": OK
     if "EXIT POK" in joined:
@@ -712,64 +718,10 @@ def specials_left(p):
 
 # ---------- the picker ----------
 
-def open_panel(p):
-    """the search panel with the saved shortcuts. Android: the keyboard comes up over them and is put away"""
-    for attempt in range(5):
-        if not label(p, "FAVORITE"):
-            p.tap(0.5, 0.18)
-            time.sleep(1.2)
-            p.look()
-        if less := ui.see_less(p.texts):  # left on its Recent page: SEE LESS, back to the shortcuts
-            p.tap(*ui.center(less))
-            time.sleep(1.0)
-            p.look()
-        keyboard = p.find(lambda t: ui.up(t) in ("?123", "OK") and t[1] > 0.5)
-        if keyboard and p.name == "android":
-            p.key("back")  # Android: hides the keyboard only, the panel stays
-            time.sleep(1.0)
-            p.look()
-        if label(p, "FAVORITE") and all(shortcut(p, n) for n in SHORTCUTS):
-            return
-        if label(p, "FAVORITE"):  # the panel is up, a shortcut isn't read: a banner ("... has connected!") can
-            time.sleep(1.0)       # cover it for a few seconds. (This used to go round on the same look)
-            p.look()
-            if all(shortcut(p, n) for n in SHORTCUTS):
-                return
-    p.keep("panel")
-    raise Stop(f"{p.name}: the search panel with the saved shortcuts didn't show: {p.summary()}")
-
-
-def shortcut(p, name):
-    hits = p.find(lambda t: t[4].strip().lower() == name.lower()) or p.find(lambda t: shortcut_name(t[4], name))
-    return hits[0] if hits else None
-
-
-def shortcut_name(read, name):
-    """a shortcut's label as OCR read it is this name: exactly, or with one stray letter after it (the Pixel read
-    0-100km as '0-100kml' on every look, 2026-11-16). The two piles' labels still differ ('0-100km', '100+km')"""
-    r, n = (read or "").strip().lower(), name.lower()
-    return r == n or (r.startswith(n) and len(r) == len(n) + 1)
-
-
-def long_pressed(p, name):
-    """the shortcut tap landed as a long press: the Manage Favorite Search box is up and the panel stays open.
-    Close it and tap the shortcut again. True when it did"""
-    if not p.find(lambda t: "MANAGE FAVORITE" in ui.up(t)):
-        return False
-    log(f"{p.name}: the shortcut tap was a long press: tapping again")
-    p.tap(*popups.MANAGE_X)
-    time.sleep(1)
-    p.look()
-    if not (b := shortcut(p, name)):
-        raise Stop(f"{p.name}: the {name} shortcut isn't showing after closing Manage Favorite Search: {p.summary()}")
-    p.tap_text(b, dy=-0.055)
-    return True
-
-
 def bar(p):
     for t in p.texts:
         s = re.sub(r"\s", "", ui.search_text(t)).lower()  # (search_text drops the magnifier: 'Q giv,...' read as one
-        # box came out 'qgiv,...', and pick_pile stopped, iPhone 2026-11-19)
+        # box came out 'qgiv,...', and the pick stopped, iPhone 2026-11-19)
         if t[1] < 0.24 and ("distance" in s or "candy" in s):  # ('conntcandy': OCR garbles the bar's letters too)
             return s
     return None
@@ -781,25 +733,39 @@ def results(p):
 
 
 def same_l(s):
-    """OCR mixes up l, i, I, 1 and | in the bar ('xix' for 'xlx'): the searches differ elsewhere"""
-    return re.sub(r"[il1|]", "l", s.lower())
+    """OCR mixes up l, i, I, 1 and | in the bar ('xix' for 'xlx'), and reads NO_FAV's '!' as one of them or ':'
+    (savedsearch.same_l): the searches differ elsewhere"""
+    return re.sub(r"[il1|!:]", "l", s.lower())
 
 
 def in_bar(p, q):
     """the bar shows exactly this search. OCR can miss a '-' (the piles still differ without: 'distance0100',
     'distance100'), and reads a '&' after a digit as an 8 or a 0 as an o. A long search doesn't fit in the bar: the
-    Pixel shows its first ~30 characters, the iPhone its last. Either counts once it's past where they all differ.
+    Pixel shows its first ~30 characters, the iPhone its last. Either counts once it's past where they all differ, and
+    when it isn't the whole of another of this phone's searches (NO_FAV made the iPhone's plain piles long enough to
+    read as their needy ones' start).
     A worse read still counts when it's clearly closest to q of this phone's searches (near_bar)"""
     got = same_l(bar(p) or "").replace("-", "")
-    for q_ in dict.fromkeys((amp(q), q)):  # typed with its '&' (search.amp), a saved one without
+    for q_ in dict.fromkeys((amp(q), q)):  # typed with its '&' (search.amp), or read without it
         want = same_l(q_).replace("-", "").lstrip("#")  # (a '#' can read as a 9)
         g0 = got[got.find(want[:3]):] if 0 < got.find(want[:3]) <= 2 else got  # (the magnifier can read as a letter
         for g in (g0, g0[1:]):  # or two in front)
             if amp_as_8(g, want) == want:
                 return True
-            if len(g) >= 22 and any(amp_as_8(g, w) == w for w in (want[:len(g)], want[-len(g):])):
+            if len(g) >= 22 and not whole_other(p, g, q) and any(
+                    amp_as_8(g, w) == w for w in (want[:len(g)], want[-len(g):])):
                 return True
     return near_bar(p, q)
+
+
+def whole_other(p, g, q):
+    """the bar read g is the whole of another of this phone's searches than q"""
+    col = 0 if p.name == "ios" else 1
+    for s in {plan[col] for plan in PLANS} - {q}:
+        w = same_l(amp(s)).replace("-", "").lstrip("#")
+        if amp_as_8(g, w) == w:
+            return True
+    return False
 
 
 def pile(s):
@@ -848,41 +814,6 @@ def shown(p, q):
     if p.screen == "picker" and not label(p, "FAVORITE") and in_bar(p, q):
         return results(p)
     return None
-
-
-def tap_shortcut(p, q):
-    """tap q's saved shortcut and wait for the panel to close on its results. -> how many it found (None: not shown)"""
-    name = SAVED[q]
-    if not (b := shortcut(p, name)):
-        raise Stop(f"{p.name}: the {name} shortcut isn't showing: {p.summary()}")
-    p.tap_text(b, dy=-0.055)  # the round button above the label
-    for _ in range(12):
-        time.sleep(0.4)
-        p.look()
-        if long_pressed(p, name):
-            continue
-        n = shown(p, q)  # the panel closed and the search ran
-        if n is not None:
-            return n
-    return None
-
-
-def pick_pile(p, q):
-    """tap the saved search and check the bar shows exactly it. -> how many it found.
-    A tap on the shortcut of the search already in the bar changes nothing: the panel stays open over the list
-    (2026-11-10, twice). Then the bar is emptied with its (x) and the shortcut tapped once more"""
-    n = tap_shortcut(p, q)
-    if n is None and label(p, "FAVORITE") and in_bar(p, q):
-        log(f"{p.name}: the panel stays open over {q}, already in the bar: emptying the bar, then the shortcut again")
-        p.tap(0.905, 0.183, fuzz=0.004)  # the (x) at the bar's right end: empties it
-        time.sleep(1.3)
-        p.look()
-        open_panel(p)  # (the (x) can close the panel too: this opens it again)
-        n = tap_shortcut(p, q)
-    if n is not None:
-        return n
-    p.keep("search")
-    raise Stop(f"{p.name}: the search bar doesn't show {q}: {bar(p)!r}, {p.summary()}")
 
 
 def type_search(p, q):
@@ -948,7 +879,7 @@ def rerun_empty(p, q):
 
 
 def search_for(p, q):
-    """q's results in the picker, its saved shortcut or typed. The last trade's search stays on in the list: then
+    """q's results in the picker, typed. The last trade's search stays on in the list: then
     nothing to run again. One left from before this run is run again: its end can match q while its tag doesn't (a
     Thursday search's end on a Friday). -> how many it found"""
     p.now()
@@ -958,10 +889,7 @@ def search_for(p, q):
         if n is None:
             n = base.settle(lambda: (p.look(), shown(p, q))[1], lambda v: v is not None, timeout=2)
     fresh = n is None
-    if n is None and q in SAVED:
-        open_panel(p)
-        n = pick_pile(p, q)
-    elif n is None:
+    if n is None:
         n = type_search(p, q)
     if fresh and blank_list(p, n):
         n = rerun_empty(p, q)
@@ -1557,7 +1485,7 @@ def solo_main(a, name, android):
             set_made(a.done)
         friday = friendship_friday()
         if friday:
-            set_piles("#2xl", saved=False)
+            set_piles("#2xl")
             COST, COST_READS = FRIDAY_COST, FRIDAY_READS
             log("Friendship Friday: only the ones tagged 2XL")
         else:
@@ -1647,7 +1575,7 @@ def main():
             set_made(a.done)
         friday = friendship_friday()
         if friday:
-            set_piles("#2xl", saved=False)
+            set_piles("#2xl")
             COST, COST_READS = FRIDAY_COST, FRIDAY_READS
             log("Friendship Friday: only the ones tagged 2XL")
         else:

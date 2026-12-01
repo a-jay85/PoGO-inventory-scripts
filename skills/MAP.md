@@ -1792,7 +1792,7 @@ One phone for /trade, run as its own process: trade.py starts one for the iPhone
 /trade: local trades between the user's two accounts, regular trades only
 
 - `needy(q)`: q with NEED: at the end, or right after the distance when q starts with it (a long Android pile)
-- `set_piles(tags, saved, tags_a=None)`: what this run trades: each phone's two piles (their saved searches, on both accounts, if they have them) and PLANS. tags: the iPhone's pile, tags_a the Android's (None: …
+- `set_piles(tags, tags_a=None)`: what this run trades: each phone's two piles, typed, favorites left out (NO_FAV), and PLANS. tags: the iPhone's pile, tags_a the Android's (None: the same)
 - `event_now()`: the lucky-trade event on now: {account: its pile}, or None
 - `plain_piles(ios=rules.TAKER, android=rules.GIVER)`: a day with no Friendship Friday: the event's piles while one is on, else GIV on both
 - `mode()`: what a run may trade now: "friday", "event" or "giv"
@@ -1837,24 +1837,19 @@ One phone for /trade, run as its own process: trade.py starts one for the iPhone
 - `open_trade(phones)`: LOCAL TRADE on both
 - `to_picker(p)`
 - `specials_left(p)`
-- `open_panel(p)`: the search panel with the saved shortcuts
-- `shortcut(p, name)`
-- `shortcut_name(read, name)`: a shortcut's label as OCR read it is this name: exactly, or with one stray letter after it (the Pixel read 0-100km as '0-100kml' on every look, 2026-11-16)
-- `long_pressed(p, name)`: the shortcut tap landed as a long press: the Manage Favorite Search box is up and the panel stays open
 - `bar(p)`
 - `results(p)`: the picker's 'Q (7)' count, or None (the shared reader: Q read as 9, (0) as (O))
-- `same_l(s)`: OCR mixes up l, i, I, 1 and | in the bar ('xix' for 'xlx'): the searches differ elsewhere
+- `same_l(s)`: OCR mixes up l, i, I, 1 and | in the bar ('xix' for 'xlx'), and reads NO_FAV's '!' as one of them or ':' (savedsearch.same_l): the searches differ elsewhere
 - `in_bar(p, q)`: the bar shows exactly this search
+- `whole_other(p, g, q)`: the bar read g is the whole of another of this phone's searches than q
 - `pile(s)`: which distance a search or a bar read is, by where the '-' sits after 'distance': "near" ('0-100'), "far" ('100-'), or None (no '-' read, or 'distance' cut off)
 - `edits(a, b)`: how many letters added, dropped or changed turn a into b
 - `near_bar(p, q)`: a bar the OCR garbled ('giv,xl&distanceo-1i0&conntcandy' for the Pixel's then giv,xlx&distance0-100&countcandy0-2499) still shows q when the '-' puts it in q's pile and, …
 - `shown(p, q)`: the picker shows q's results: -> how many, 0 too (None: not yet)
-- `tap_shortcut(p, q)`: tap q's saved shortcut and wait for the panel to close on its results
-- `pick_pile(p, q)`: tap the saved search and check the bar shows exactly it
 - `type_search(p, q)`: a search that isn't saved: empty the bar, type it, Return
 - `blank_list(p, n)`: the search says n: is the list blank? (0, or a count and no tiles once they've had a moment to show)
 - `rerun_empty(p, q)`: q came back blank: an A and a delete make sure the game really ran it (a search read empty is never run again) -> how many it found
-- `search_for(p, q)`: q's results in the picker, its saved shortcut or typed
+- `search_for(p, q)`: q's results in the picker, typed
 - `sorted_recent(path)`: the sort button already shows Recent (the clock) with the arrow down: newest first, nothing to set
 - `sort_recent(p)`: Recent, newest first
 - `tile(p, i=0)`: the results' i-th tile in reading order (0: top left): its CP line

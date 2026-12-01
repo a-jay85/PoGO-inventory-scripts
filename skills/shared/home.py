@@ -72,8 +72,9 @@ MAP_TEXTS = 12  # the map has few words. A busy night map (raid/Rocket timers, t
 
 def map_or_blank(path, texts):
     """the end of every screen classify (home.where, gift's, trade's): the map (few words, the Poké Ball at the
-    bottom middle), blank (only the status bar, or nothing: the game is loading), else unknown"""
-    if len(texts) <= MAP_TEXTS and path and search.pokeball(path):
+    bottom middle), blank (only the status bar, or nothing: the game is loading), else unknown. The words are counted
+    under the top strip (ui.below_banners), so a banner over the map never makes it unknown"""
+    if len(ui.below_banners(texts)) <= MAP_TEXTS and path and search.pokeball(path):
         return "map"
     if all(t[1] < 0.08 for t in texts):
         return "blank"

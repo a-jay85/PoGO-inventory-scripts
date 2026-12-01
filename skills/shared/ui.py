@@ -612,6 +612,13 @@ def gift_banner(texts):
                                       or re.search(r"\bRECEIVED \d+ ITEMS?\b", t[4].upper())) for t in texts)
 
 
+def below_banners(texts):
+    """the text under the strip where the game's boxes drop in at the top (a friend's gift banner, the GPS banner,
+    'Friendship level increased', any new one), whatever its words: for counts like the map's few words, which one
+    box up there tipped to unknown"""
+    return [t for t in texts if t[1] >= BANNER_LOW]
+
+
 def profile_page(texts):
     """the profile (ME / FRIENDS / SOCIAL tabs across the top) or the Scopely Explore page its EXPLORE button opens.
     Both have text where the list's search bar sits (a friend's hearts '000', 'Scopely Explore Profile!'): read as

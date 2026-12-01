@@ -41,7 +41,7 @@ FAILED = "POGO_CHAIN_FAILED"  # the bad steps so far, carried over a heal's rest
 STEPS = {
     "pvpc":        ("pvpc/run.py", {"fallen", "act-fallen", "keepers"}, set()),
     "ivc":         ("ivc/run.py", {"sort", "names", "fallen", "act-fallen", "resort", "search"}, set()),
-    "cleantrades": ("cleanup/cleantrades.py", {"evo", "transfer"}, set()),
+    "cleantrades": ("cleanup/cleantrades.py", {"evo", "transfer", "pvpfirst"}, set()),
     "sizes":       ("cleanup/sizes.py", set(), set()),
     "dbsweep":     ("cleanup/dbsweep.py", set(), set()),
     "dbfill":      ("cleanup/dbfill.py", set(), set()),

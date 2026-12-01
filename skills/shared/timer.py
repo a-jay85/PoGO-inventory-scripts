@@ -1,48 +1,59 @@
 #!/usr/bin/env python3
-"""One local timer for the scripts that run by themselves (gymfeed, hatch, goplus). Each one says when it should run next;
-a launchd job runs `timer.py tick` every minute, and tick runs a script whose time has come.
+"""One local timer for the scripts that run by themselves (gymfeed, hatch, goplus). Each one says
+when it should run next; a launchd job runs `timer.py tick` every minute, and tick runs a script
+whose time has come.
 
-- ~/.config/pogo/timers.json holds {script: when it's due (epoch seconds)}. A script not in it is off.
+- ~/.config/pogo/timers.json holds {script: when it's due (epoch seconds)}. A script not in it is
+  off.
 - A script sets its own next run while it runs: at(name, epoch), later(name, minutes) or off(name).
   One that ended fine and didn't gets its job's AFTER minutes from when it ended.
-- A run that stops or crashes (any exit but 0) turns its own timer off, with a log line and a macOS notice, so a
-  broken run doesn't come back every 15 min (hatch, 4 times on 2026-11-15). Not when it only found another script
-  on the phone: that one tries again. Back on: run the script once by hand, or `timer.py in <name> 0`.
-- tick skips a job, and tries again next minute, while another script is running on that job's phone (its lock). A
-  script on the other phone doesn't hold it up, and a job that can't run doesn't hold up the next due one
-  (the user, 2026-11-23: gymfeed-iphone sat 43 min behind a Pixel run).
-- tick skips, and tries again next minute, while you're using the phone (the user, 2026-11-16). The Pixel: touched
-  in the last 3 min, or unlocked and touched in the last 10 min (pixel_in_use). Locked with its screen off: free,
-  whatever its last-touch age says (that clock stops while it sleeps). Its screen being on says nothing on its own:
-  it stays on while plugged in. The iPhone: iPhone Mirroring says "iPhone in Use" (session.connect stops on it at
-  once); that run tries again in 5 min, since each try opens Mirroring and takes the Mac's keyboard.
-  Mid-run, a run waits for it (base.wait_for_phone, up to 30 min: a call; it clicks Connect) and stops in the same words if it's still
-  in use, or if the game came back on another screen.
-- A phone out of reach turns its timers off, so a run never starts by itself the moment the phone is back in range
-  (coming home with it, 2026-11-15). The Pixel: off once it has been off adb for 5 min in a row while a job is due
-  (a shorter miss is a Wi-Fi blip: adbwifi.py reconnects within a minute). The iPhone: off when a run stops on
-  "can't reach the iPhone" (no cheap look first: that takes opening iPhone Mirroring). A Pixel run that stops on
-  "phone not connected" goes off too. Back on: run the script once by hand, or `timer.py in <name> 0`.
-  Each off goes to the log and a macOS notice.
-  One script per tick. Its STOPPED / CRASHED / done lines go to ~/.config/pogo/timer.log.
-- gymfeed has one timer per phone: gymfeed-pixel and gymfeed-iphone, each with its own 30-32 min and its own off
-  (the user, 2026-11-16: both phones feed). A gymfeed run sets the one of the phone it ran on. hatch, goplus: the Pixel.
-  An iPhone run goes through iPhone Mirroring, so the Mac must stay awake and unlocked for it.
-- goplus runs again 60 min after it connects (or finds it already on). HashTagAJay signed in: its timer goes off,
-  till a CyrillJan run connects again. Any other stop (no ball, didn't connect) turns it off, like every stop.
-- hatch waits while the Pixel is charging (any power: the Mac's cable or a wall charger): eggs don't move on a
-  charger (the user, 2026-11-22). It stays due and runs the first minute the Pixel is off power. The other jobs
-  still run in the meantime. Plugged in between the check and the run: hatch.py stops on it, and the timer stays on.
-- An account switch (account.py) turns hatch and goplus off first: their times were the old account's. Its egg
-  check then sets hatch for the new one, and a switch to CyrillJan (GOPLUS_FOR) sets goplus for the next minute.
+- A run that stops or crashes (any exit but 0) turns its own timer off, with a log line and a macOS
+  notice, so a broken run doesn't come back every 15 min (hatch, 4 times on 2026-11-15). Not when it
+  only found another script on the phone: that one tries again. Back on: run the script once by
+  hand, or `timer.py in <name> 0`.
+- tick skips a job, and tries again next minute, while another script is running on that job's phone
+  (its lock). A script on the other phone doesn't hold it up, and a job that can't run doesn't hold
+  up the next due one (the user, 2026-11-23: gymfeed-iphone sat 43 min behind a Pixel run).
+- tick skips, and tries again next minute, while you're using the phone (the user, 2026-11-16). The
+  Pixel: touched in the last 3 min, or unlocked and touched in the last 10 min (pixel_in_use).
+  Locked with its screen off: free, whatever its last-touch age says (that clock stops while it
+  sleeps). Its screen being on says nothing on its own: it stays on while plugged in. The iPhone:
+  iPhone Mirroring says "iPhone in Use" (session.connect stops on it at once); that run tries again
+  in 5 min, since each try opens Mirroring and takes the Mac's keyboard. Mid-run, a run waits for it
+  (base.wait_for_phone, up to 30 min: a call; it clicks Connect) and stops in the same words if it's
+  still in use, or if the game came back on another screen.
+- A phone out of reach turns its timers off, so a run never starts by itself the moment the phone is
+  back in range (coming home with it, 2026-11-15). The Pixel: off once it has been off adb for 5 min
+  in a row while a job is due (a shorter miss is a Wi-Fi blip: adbwifi.py reconnects within a
+  minute). The iPhone: off when a run stops on "can't reach the iPhone" (no cheap look first: that
+  takes opening iPhone Mirroring). A Pixel run that stops on "phone not connected" goes off too.
+  Back on: run the script once by hand, or `timer.py in <name> 0`. Each off goes to the log and a
+  macOS notice. One script per tick. Its STOPPED / CRASHED / done lines go to
+  ~/.config/pogo/timer.log.
+- gymfeed has one timer per phone: gymfeed-pixel and gymfeed-iphone, each with its own 30-32 min and
+  its own off (the user, 2026-11-16: both phones feed). A gymfeed run sets the one of the phone it
+  ran on. hatch, goplus: the Pixel. An iPhone run goes through iPhone Mirroring, so the Mac must
+  stay awake and unlocked for it.
+- goplus runs again 60 min after it connects (or finds it already on). HashTagAJay signed in: its
+  timer goes off, till a CyrillJan run connects again. Any other stop (no ball, didn't connect)
+  turns it off, like every stop.
+- hatch waits while the Pixel is charging (any power: the Mac's cable or a wall charger): eggs don't
+  move on a charger (the user, 2026-11-22). It stays due and runs the first minute the Pixel is off
+  power. The other jobs still run in the meantime. Plugged in between the check and the run:
+  hatch.py stops on it, and the timer stays on.
+- An account switch (account.py) turns hatch and goplus off first: their times were the old
+  account's. Its egg check then sets hatch for the new one, and a switch to CyrillJan (GOPLUS_FOR)
+  sets goplus for the next minute.
 
-Replaces the gymfeed-only timer (gymfeed_cron.sh and gymfeed_timer.sh with their own launchd job, 2026-10-28 to
+Replaces the gymfeed-only timer (gymfeed_cron.sh and gymfeed_timer.sh with their own launchd job,
+2026-10-28 to
 2026-11-13). Its rule stays: a gymfeed run is due 30-32 min (random) after the last one ended.
 
   python3 timer.py status               what's due when
   python3 timer.py in <name> <minutes>  run it that many minutes from now (0: next minute)
   python3 timer.py off <name>           no more timed runs of it
-  python3 timer.py install              load the launchd job (run from the main checkout: it runs this file)
+  python3 timer.py install              load the launchd job (run from the main checkout:
+                                        it runs this file)
   python3 timer.py uninstall            unload it
   python3 timer.py tick                 what launchd runs each minute
 """

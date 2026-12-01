@@ -540,8 +540,9 @@ def squash(s):
     return re.sub(r"[IL1|!]", "I", re.sub(r"\s+", "", s.upper()))
 
 
-UNDER_PIC = lambda t: 0.18 <= t[1] < 0.28 and t[0] < 0.35  # our name under our picture on the friend list (Pixel,
-# 2026-11-30: y 0.24, x 0.1. It takes turns with ONLINE / OFFLINE, and a typed search hides it)
+UNDER_PIC = lambda t: 0.18 <= t[1] < 0.28 and t[0] < 0.35  # a name under the top left picture on the friend list (Pixel,
+# 2026-11-30: y 0.24, x 0.1. It takes turns with ONLINE / OFFLINE, and a typed search hides it). Not always ours (the
+# user, 2026-11-30): /trade read the other account's there. trainer() reads the ME tab instead
 
 
 def name_in(texts, keep):
@@ -715,13 +716,8 @@ def trainer(fast=True):
             time.sleep(1.5)
             return got[0]
         tab = ui.trainer_tab(path, texts)  # (the red GPS banner hides FRIENDS, and SOCIAL has no words under it)
-        who = name_in(texts, UNDER_PIC) if tab == "FRIENDS" else None
-        if who:
-            log(f"signed in: {who} (under the picture on the friend list)")
-            pokedb.set_account(who)
-            base.tap_x(bounds)
-            time.sleep(1.5)
-            return who
+        # The friend list's top left isn't always our name: both /trade phones read the other one's there (2026-11-30
+        # 23:20, each then searched for itself). Only the ME tab tells it
         if tab in ("FRIENDS", "SOCIAL") and not press_text(texts, bounds, "ME", dy=ui.TAB_DY):
             x0, x1 = ui.TAB_LINES["ME"]
             search.click((x0 + x1) / 2, 0.08 + ui.TAB_DY, bounds)  # (its word hidden: its spot, through the banner)

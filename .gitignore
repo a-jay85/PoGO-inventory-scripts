@@ -12,6 +12,7 @@ skills/shared/.state.json
 skills/shared/.calib.json
 skills/trade/.state.json
 skills/shared/helper
+skills/shared/helper.[0-9]*
 skills/shared/pokedb.sqlite
 # a write stopped mid-way (jsonfile.write): the temp file it swaps in
 *.json.tmp

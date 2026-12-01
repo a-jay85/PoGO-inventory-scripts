@@ -673,10 +673,11 @@ def to_map():
     raise Stop("couldn't get to the map")
 
 
-def trainer(fast=True):
+def trainer(fast=True, close=True):
     """the signed-in trainer's name. fast: the storage limit tells it, read twice the same. The header only shows it
     over an empty search ('Q (33)' over any other), so a look on the way in counts, and otherwise the bar gets cleared
-    (ends on the Pokémon screen). Else read off the profile (ME tab) from the map, ending on the map. Starts anywhere"""
+    (ends on the Pokémon screen). Else read off the profile (ME tab) from the map, ending on the map. close False:
+    the profile stays open on its ME tab (/trade taps FRIENDS next, with no trip to the map and back). Starts anywhere"""
     session.ready()  # the first look needs the phone: iPhone Mirroring open (2026-11-18: closed, the look crashed)
     if fast and not profile(look()[1]):  # (on the profile: the name is right there)
         start()
@@ -714,8 +715,9 @@ def trainer(fast=True):
                 raise Stop(f"can't read the trainer name on the profile: {[t[4] for t in texts if t[1] < 0.3]}")
             log(f"signed in: {got[0]}")
             pokedb.set_account(got[0])
-            base.tap_x(bounds)
-            time.sleep(1.5)
+            if close:
+                base.tap_x(bounds)
+                time.sleep(1.5)
             return got[0]
         tab = ui.trainer_tab(path, texts)  # (the red GPS banner hides FRIENDS, and SOCIAL has no words under it)
         # The friend list's top left isn't always our name: both /trade phones read the other one's there (2026-11-30

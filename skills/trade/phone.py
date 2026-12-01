@@ -11,7 +11,7 @@ Reads one JSON request a line on stdin, answers one JSON line on stdout:
                                     these three -> {"stale": "..."} if the screen changed during a pause: nothing was
                                     sent, look again
   {"op": "search", "q"}             type q into the open search panel's bar -> {"ok"}: the bar reads q
-  {"op": "who"}                     -> {"who"}: the trainer signed in, off the profile (ends on the map)
+  {"op": "who"}                     -> {"who"}: the trainer signed in, off the profile (ends on its ME tab)
   {"op": "switch", "to"}            Pixel only: sign in as that trainer (account.switch) -> {"who"}
   {"op": "restart"}                 force-close Pokémon GO and open it again (doesn't wait for it to load;
                                     Android: waits until it's in front)
@@ -123,7 +123,8 @@ def main():
                     base.log(f"not sent: {e}")
                     out = {"ok": False}
             elif op == "who":
-                out = {"who": home.trainer(fast=False)}  # (the profile, from the map: the storage's bar is left alone)
+                out = {"who": home.trainer(fast=False, close=False)}  # (the profile, from the map: the storage's bar
+                # is left alone. Left open on ME: to_friend taps FRIENDS next, not the profile picture again)
             elif op == "switch":
                 import account  # (here: only a run whose phones share one account needs it)
                 out = {"who": account.switch(req["to"])}

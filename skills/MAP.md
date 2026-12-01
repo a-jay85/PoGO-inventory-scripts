@@ -1577,6 +1577,7 @@ Rules for /ivc: which IVC Pokémon to keep (favorite + untag) and which to send 
 - `gains(sid, kg, m, stages, records, missing)`: what each stage would give one account: a sure small-side record (records: {dex: dex_records row}) or an empty xxs entry (missing: its xxs page's missing dex numbers, …
 - `evolve(sid, why, end_tag, end_name, gender=None)`: evolve to the stop: a fork or a special need -> Evo, the end -> end_tag
 - `unread(sid, records, missing, stages)`: what's not read yet that a Transfer would rest on -> a reason, or None
+- `first(account, sid, kg, caught, dmax, gender, t, today=None)`: the rules verdict.py's usual() runs before its xxs step, for an untraded one, in its order (the user, 2026-12-01: an old xxs Yamper and four ★100% holes got Transfer …
 - `plan(account, sid, kg, m, traded, records, missing, shadow=False, gender=None, dmax=False, …)`: records, missing: {account: dex_records rows by dex number}, {account: the xxs page's missing numbers or None}. gender: 'male', 'female' or None (not read)
 - `judge(account, sid, kg, m, traded, records, missing, gender)`
 - `load()`: (records, missing) for both accounts, from the Pokémon database and the newest xxs page read

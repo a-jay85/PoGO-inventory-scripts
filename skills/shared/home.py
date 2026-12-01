@@ -239,7 +239,9 @@ def safe_step(texts, path, bounds, leave_pages=True):
     screen pages.py knows (another script's: only when leave_pages), Scopely's way back. A walk calls it on its first
     unknown look, and unstick (the last resort) when it's out of looks. -> True if it took a step"""
     if base.size_title(texts):  # a New Size/Height/Weight Record card over a Pokémon (a trade's result: no Back on
-        base.close_size_record(texts, path, bounds)  # the iPhone, 2026-11-14): its own X
+        if not base.close_size_record(texts, path, bounds):  # the iPhone, 2026-11-14): its own X
+            time.sleep(0.5)  # only its title so far: its lines and X are fading in, so look again
+            return True
         time.sleep(1.0)
         return True
     if (step := through_hatch(texts, bounds, hatched_at[0])) is not None:  # an egg hatch mid-run: Back does

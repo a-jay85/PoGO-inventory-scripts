@@ -205,7 +205,7 @@ def clean(limit, who):
 
 if __name__ == "__main__":
     a = sys.argv[1:]
-    if any(x not in ("--limit", "--look", "evo", "transfer") and not x.isdigit() for x in a):
+    if any(x not in ("--limit", "--look", "evo", "transfer", "pvpfirst") and not x.isdigit() for x in a):
         sys.exit(__doc__)
     LOOK = "--look" in a
     powerup.LOOK = LOOK  # power_up reads it there

@@ -419,6 +419,7 @@ Whole screens that belong to one script, and the way out of each, for every othe
 - `gift_popup(texts)`: (a long title cuts the line short: 'Greetings fro..', crecos1's Yacht Club gift, 2026-11-07)
 - `gift_bag_full(texts)`: 'Your Item Bag is full!' over a gift box that OPEN was tapped on (MANAGE ITEMS, UPGRADE ITEM BAG, Pixel 2026-11-25)
 - `lucky_trade(texts)`: a friend's Lucky Trade request over their page: its X shows the page
+- `remote_trade_done(texts)`: '<friend> completed the Lucky Remote Trade!' over the whole screen (iPhone 2026-12-01: up when the game came to the front, the friend having finished the trade from …
 - `raid(texts)`: a raid's gym screen (2026-10-27: a friend-row tap opened one)
 - `buddy(texts)`: the buddy's history page (a stray tap on the ME tab's buddy): its X goes back
 - `trainer_code(texts)`: (a tap on our own picture in the friend list)

@@ -1670,6 +1670,20 @@
  "pages.which": {
   "a 3x3 name grid under the GPS banner, with CP labels": null,
   "a 3x3 name grid, no GPS banner": null,
+  "a friend's Remote Trade finished": [
+   "trade: a friend's Remote Trade finished",
+   [
+    0.5,
+    0.6
+   ]
+  ],
+  "a friend's Remote Trade finished, Lucky misread": [
+   "trade: a friend's Remote Trade finished",
+   [
+    0.5,
+    0.6
+   ]
+  ],
   "friend page": [
    "gift: friend page",
    [
@@ -1771,6 +1785,7 @@
   "map": null,
   "storage list": null,
   "tag list (a gym's CP labels, and a search bar)": null,
+  "the trade's animation (waits, no tap)": null,
   "trade: Pokémon list": [
    "trade: Pokémon list",
    [

@@ -245,7 +245,6 @@ NAMED = {
     "names.same_name": ivc_names.same_name,
     "ivc.same_name": ivc_run.same_name,
     "gift.same_name": gift.same_name,
-    "trade.shortcut_name": trade.shortcut_name,
     "base.opened_right name": lambda g, w: base.opened_right({"cp": 1, "name": g}, w, 1),  # (same CP, iPhone: no look)
 }
 COUNTERS = {

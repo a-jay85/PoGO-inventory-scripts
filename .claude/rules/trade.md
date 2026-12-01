@@ -5,7 +5,7 @@ paths:
 # /trade notes (the rules are in trade.py's top comment)
 
 - Why: the user wants max candy (>100 km apart) with no token spend.
-- The saved 0-100km/100+km favorites stay plain: a filtered favorite hides ones the user wants traded.
+- The saved 0-100km/100+km favorites stay plain: a filtered favorite hides ones the user wants traded. /trade doesn't use them: it types every search with `&!favorite` (NO_FAV), so a starred Pokémon is never offered (the user, 2026-12-01, after a starred GIV Elgyem hung the iPhone's NEXT three times).
 - A dead Pixel LOCAL TRADE spell means the game was left running for hours. Restart the game. Tap timing was ruled out.
 - A plain `adb shell input tap` on the lobby exit door does nothing. `base.click` works.
 - HashTagAJay's 2XL pile is small, which limits Friday trades.

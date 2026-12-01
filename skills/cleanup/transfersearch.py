@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Each account's saved search Transfer: the Pokémon in its pile (HashTagAJay's Leftovers, CyrillJan's Tradeable),
-never tagged, that ../shared/verdict.py would give Transfer by their species alone. Transfer them straight from it,
+"""Each account's saved search Transfer: the Pokémon in its pile (HashTagAJay's Leftovers, CyrillJan's Tradeable, and
+traded ones on both, the user 2026-12-01), never tagged, that ../shared/verdict.py would give Transfer by their
+species alone. Transfer them straight from it,
 with no tag (the user, 2026-11-21). Android only for now.
 
   python3 transfersearch.py plan [HashTagAJay|CyrillJan]                 the Mac: each account's search
@@ -9,15 +10,18 @@ with no tag (the user, 2026-11-21). Android only for now.
 
 What it finds can all be transferred: none fits another tag or use on either account (the user, 2026-12-01). So each
 species is judged at every value the search can't see (always_transfer: levels under 26, IVs inside 0-2*, catch dates,
-gender, plain and Dynamax), and is in only if every one gives Transfer. Each dex gets its own CP cap (cap_terms):
-under its CP at level 26 with 0/0/0 IVs, so no level 26+ one comes in (GIV at level 26+ comes before Transfer), and
-under the holder's own raid team bars (raidteams.py; a species that could make a Team Potential at 0-2* is out).
+gender, plain and Dynamax, traded and not), and is in only if every one gives Transfer. Its CP cap: under its CP at
+level 26 with 0/0/0 IVs, so no level 26+ one comes in (GIV at level 26+ comes before Transfer), and under the
+holder's own raid team bars (raidteams.py; a species that could make a Team Potential at 0-2* is out). One cap per
+species makes the search far too long, so each is rounded down to CAP_STEPS (CP 500, or 1500 for a big species; CP
+500 alone when that's too long), and a species whose cap is under 500 is out (Pidgey, Caterpie...).
+PvP IVs aren't checked (the user, 2026-12-01): a line with a form in PvPoke's top 100 in Great, Ultra or Little
+League is out instead (pvp_meta), and the rest are transferred at any IVs.
 Everything else verdict.py looks at that a search can't see keeps a species out: a dex number whose forms disagree,
 gym defenders, the medal species, rules.BY_HAND on both accounts (Spinda's patterns are new dex entries for
-HashTagAJay), any species some IVs of make a PvP name (pvp.could_rank: every Transfer is checked for PvP first, the
-user 2026-12-01), and on HashTagAJay a family that can Dynamax (its GIV turns on the Candy count). The rest is in the search's
-own terms, so only plain ones come in: never traded, 0-2*, no tag or star, not shiny, lucky, shadow, costume,
-background, XXL, XXS, Gigantamax, not caught 300+ days ago (Old and GuaranteedLucky) or 100 km+ away.
+HashTagAJay), and on HashTagAJay a family that can Dynamax (its GIV turns on the Candy count). The rest is in the
+search's own terms, so only plain ones come in: traded or not, 0-2*, no tag or star, not shiny, lucky, shadow,
+costume, background, XXL, XXS, Gigantamax, not caught 300+ days ago (Old and GuaranteedLucky) or 100 km+ away.
 A Dynamax one comes in too: a species is in only if a Dynamax one of it gets Transfer as well (a PokéChespin first
 place gets Reroll, the user 2026-11-28). HashTagAJay's starts from Leftovers' own terms, so it holds only the last 8
 days of catches (age0-7: older ones were kept on purpose, the user 2026-11-26), and ends with countcandyxl360- (2XL
@@ -46,10 +50,10 @@ NAME = rules.TRANSFER
 MAX_LEN = 1397  # the longest search that always typed right (SEARCH.md)
 # Leftovers' own terms (cleanup.md), legendary, mythical and Ultra Beasts left to the list (it holds none)
 TAKER_SAFE = ("&!4*&!3*&!#&!favorite&!shiny&!lucky&!shadow&!pvp&age0-7&!xxl&!gigantamax"
-              "&!traded&!costume&!background&!xxs&!age300-&!distance100-"
+              "&!costume&!background&!xxs&!age300-&!distance100-"
               + rules.UNDER_360_XL.replace(f"0-{rules.XL_CAP - 1}", f"{rules.XL_CAP}-"))  # a count term goes last
 # Tradeable's terms (rules.SAVED), cyrill_groups' left-out ones, its last step's, and 348+ Candy and 360+ Candy XL
-GIVER_SAFE = ("&!traded&!3*&!4*&!favorite&!shadow&!#&!shiny&!lucky&!costume&!background&!xxl&!xxs&!gigantamax"
+GIVER_SAFE = ("&!3*&!4*&!favorite&!shadow&!#&!shiny&!lucky&!costume&!background&!xxl&!xxs&!gigantamax"
               "&!age300-&!distance100-"
               f"&countcandy{rules.LUCKY_CANDY}-&countcandyxl{rules.XL_CAP}-")
 
@@ -63,11 +67,25 @@ DAYS = (0, 7, 30, 299)  # caught that many days ago: !age300- keeps older ones o
 GENDERS = ("male", "female", "")
 
 
+CAP_STEPS = ((500, 1500), (500,))  # the CP caps, rounded down to these: the first that fits MAX_LEN (one cap per
+#                                      species made a search 300,000 characters long)
+LEAGUES = "GUL"  # Great, Ultra, Little: Master League's top 20 is verdict.py's own Reroll
+
+
+def pvp_meta(sid):
+    """some form of sid's line is in PvPoke's top pvp.VIABLE_TOP in a league: out of the search (the user, 2026-12-01:
+    the search checks no IVs for PvP, so a meta line is kept whole)"""
+    forms = {sid, *pvp.family(sid, (15, 15, 15)), *pvp.family(sid, (0, 15, 15))}
+    return any(pvp.viable(f, lg) for f in forms for lg in LEAGUES)
+
+
 def always_transfer(bases, t, vd, today):
-    """every Facts in bases, tried at every value above, plain and Dynamax -> a plain Transfer every time"""
-    for f0, lv, ivs, days, g, dyn in itertools.product(bases, LEVELS, IVS, DAYS, GENDERS, (False, True)):
+    """every Facts in bases, tried at every value above, plain and Dynamax, traded and not -> a plain Transfer every
+    time. PvP IVs aren't looked at (pvp_judged): pvp_meta keeps the lines that matter out"""
+    for f0, lv, ivs, days, g, dyn, traded in itertools.product(bases, LEVELS, IVS, DAYS, GENDERS, (False, True),
+                                                               (False, True)):
         f = dataclasses.replace(f0, levels=[lv], ivs=ivs, iv_sum=sum(ivs), gender=g, dynamax=dyn, raid_team=[],
-                                caught=today - datetime.timedelta(days=days))
+                                traded=traded, pvp_judged=True, caught=today - datetime.timedelta(days=days))
         v = vd.final_tag(f, t, today)
         if not (v.kind == "tag" and list(v.tags) == [NAME]
                 and not (v.name or v.purify or v.clear or v.star or v.unstar)):
@@ -127,7 +145,7 @@ def hashtag_caps():
     for sid, p in pvp.PLAIN.items():
         if not p.get("released", True) or set(p.get("tags") or []) & set(rules.SPECIAL):
             continue
-        ok = sid not in dmax and p["dex"] not in skip and sid not in rules.BY_HAND
+        ok = sid not in dmax and p["dex"] not in skip and sid not in rules.BY_HAND and not pvp_meta(sid)
         by_dex[p["dex"]][sid] = ok and always_transfer([sw.species_facts(sid, t, counts, vd)], t, vd, today)
     return species_caps(rules.TAKER, by_dex)
 
@@ -154,7 +172,7 @@ def cyrill_caps():
         bases = [vd.Facts(account=rules.GIVER, sids=[sid], traded=False, species_only=True, size="", kg=None,
                           candy_xl=x, candy=c, xl=x, evolves=vd.plain_evolves(sid), far=False, gym_top20=False)
                  for c, x in corners]
-        by_dex[p["dex"]][sid] = (p["dex"] not in skip and sid not in rules.BY_HAND and bool(bases)
+        by_dex[p["dex"]][sid] = (p["dex"] not in skip and sid not in rules.BY_HAND and bool(bases) and not pvp_meta(sid)
                                  and always_transfer(bases, t, vd, today))
     return species_caps(rules.GIVER, by_dex)
 
@@ -168,9 +186,14 @@ def query(who):
         caps, safe = cyrill_caps(), GIVER_SAFE
     else:
         raise Stop(f"no Transfer search for {who!r}")
-    if not caps:
-        raise Stop(f"no species for {who}'s {NAME} search")
-    return ",".join(search.dex_ranges(sorted(caps))), cap_terms(caps) + safe
+    for steps in CAP_STEPS:
+        rounded = {d: max(s for s in steps if s <= c) for d, c in caps.items() if c >= min(steps)}
+        if not rounded:
+            raise Stop(f"no species for {who}'s {NAME} search")
+        part, rest = ",".join(search.dex_ranges(sorted(rounded))), cap_terms(rounded) + safe
+        if len(part + rest) <= MAX_LEN:
+            return part, rest
+    raise Stop(f"{who}'s {NAME} search is {len(part + rest)} characters: over {MAX_LEN}")
 
 
 def cmd_plan(whos):
@@ -183,8 +206,6 @@ def script(only_check=False):
     import home, favorites
     who = home.trainer()
     part, safe = query(who)
-    if len(part + safe) > MAX_LEN:
-        raise Stop(f"{who}'s {NAME} search is {len(part + safe)} characters: over {MAX_LEN}")
     log(f"{who}'s {NAME}: {len(search.dexes_of(part))} dex numbers, {len(part + safe)} characters\n  {part + safe}")
     home.start()
     n = favorites.put(NAME, part, safe, only_check)

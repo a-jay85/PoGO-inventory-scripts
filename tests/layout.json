@@ -389,11 +389,13 @@
  "skills/cleanup/transfersearch.py": {
   "copies": {},
   "names": [
+   "CAP_STEPS",
    "DAYS",
    "GENDERS",
    "GIVER_SAFE",
    "HERE",
    "IVS",
+   "LEAGUES",
    "LEVELS",
    "MAX_LEN",
    "MAX_SUM",
@@ -407,6 +409,7 @@
    "defaultdict",
    "hashtag_caps",
    "log",
+   "pvp_meta",
    "query",
    "raid_cap",
    "script",

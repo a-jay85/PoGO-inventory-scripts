@@ -29,7 +29,6 @@ TODAY = datetime.date(2026, 11, 4)
 CLEAN_TRADES = {GIVER: "!4*&!3*&traded&!favorite&!#", TAKER: "traded&!3*&!4*&!lucky&!favorite&!xxl&!#"}
 TRADEABLE = "!traded&!4*&!3*&!favorite&!xxl&!shiny&!shadow&!legendary&!ultra beasts&!#"
 LEFTOVERS = "!4*&!3*&!#&!favorite&!shiny&!lucky&!shadow&!legendary&!mythical&!ultrabeasts&!pvp&age0-7&!xxl&!gigantamax"
-PILES = {TAKER: LEFTOVERS, GIVER: TRADEABLE}  # transfersearch.py's Transfer favorite is a part of these
 
 TABLES = {  # made up
     TAKER: {"to": TAKER, "why": {"MACHOP_NORMAL": ("Luckydex", "hole"), "NIDORAN_FEMALE_NORMAL": ("Luckydex", "hole"),
@@ -48,7 +47,8 @@ PLAN = {"tags": {"Luckydex": ["&66", "&29&female"], "Reroll": ["&111", "&74,129,
         "dmax_reroll": ["&831"], "giv_evolved": ["&76"]}  # tradeable.build_plan's answer for TABLES[TAKER]
 SIDS = ["PIDGEY_NORMAL", "MACHOP_NORMAL", "NIDORAN_FEMALE_NORMAL", "RHYHORN_NORMAL", "RHYDON_NORMAL", "GEODUDE_NORMAL", "MAGIKARP_NORMAL", "GOLEM_NORMAL", "TANDEMAUS_NORMAL", "BLISSEY_NORMAL",
         "HAUNTER_NORMAL", "MEWTWO_NORMAL", "MELTAN_NORMAL", "MEW_NORMAL", "NIHILEGO_NORMAL", "WOOLOO_NORMAL",
-        "SHUCKLE_NORMAL"]  # Shuckle: no PvP league ranks it, so Clean Trades gives it Transfer (the rest: PvpC)
+        "SHUCKLE_NORMAL", "PONYTA_NORMAL"]  # Shuckle: no PvP league ranks it, so Clean Trades gives it Transfer (the
+#                                             rest: PvpC). Ponyta: in both Transfer searches (CP cap 500)
 FLAGS = ["lucky", "shiny", "shadow", "costume", "background", "gigantamax", "dynamax"]
 DATES = [datetime.date(2019, 6, 1), datetime.date(2025, 6, 1), datetime.date(2026, 10, 1), datetime.date(2026, 11, 1)]  # (the last: this week, in Leftovers)
 
@@ -143,7 +143,8 @@ def cyrill_short():
 
 
 def transfer_search(who):
-    """transfersearch.py's Transfer favorite, from TABLES -> the whole search, its pile's terms first"""
+    """transfersearch.py's Transfer favorite, from TABLES -> the whole search, as favorites.put types it (traded ones
+    too, so it's no longer a part of Tradeable: the user, 2026-12-01)"""
     import raidteams
     real, real_teams = v.tables, raidteams.newest
     v.tables = lambda to: TABLES[to]
@@ -152,7 +153,7 @@ def transfer_search(who):
         part, safe = ts.query(who)
     finally:
         v.tables, raidteams.newest = real, real_teams
-    return PILES[who] + "&" + part + safe
+    return part + safe
 
 
 def grid():
@@ -209,7 +210,8 @@ def main():
                 continue
             tagged += 1
             found[who] += 1
-            want = v.final_tag(g, TABLES[v.TO[who]], today=TODAY)
+            # its IVs aren't checked for PvP (pvp_judged): it keeps PvPoke's meta lines out instead (the user, 2026-12-01)
+            want = v.final_tag(v.replace(g, pvp_judged=True), TABLES[v.TO[who]], today=TODAY)
             if want.kind != "tag" or want.tags != (rules.TRANSFER,) or want.star or want.purify or want.name:
                 bad.append(f"transfersearch {who}: finds it, the rule book says {want.kind} {want.tags} ({want.why}): {g}")
     bad += [f"transfersearch {who}: finds none of the made-up Pokémon, so nothing was checked" for who, n in found.items() if not n]

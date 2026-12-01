@@ -283,9 +283,14 @@ def size_title(texts):
 
 def close_size_record(texts, path, bounds):
     """tap the card's own X, a pale circle at the bottom centre, under its height and weight lines. It sits about
-    where the detail page's X does, so it's found on the picture, never guessed"""
+    where the detail page's X does, so it's found on the picture, never guessed. -> False, with no tap, while the
+    title is up but the lines under it haven't faded in yet (Snover's evolve, /ivc, Pixel, 2026-12-01): the caller
+    looks again"""
     title = size_title(texts)
-    low = max(t[1] + t[3] for t in texts if t[1] > title[1])  # the bottom of the card's last line (the weight)
+    lines = [t[1] + t[3] for t in texts if t[1] > title[1]]
+    if not lines:
+        return False
+    low = max(lines)  # the bottom of the card's last line (the weight)
     im = ui.Image.open(path).convert("RGB")
     W, H = im.size
     x, y0 = W // 2, int((low + 0.02) * H)
@@ -297,6 +302,7 @@ def close_size_record(texts, path, bounds):
         raise Lost("a New Size Record card is up and its X isn't where it should be")
     log("  a New Size Record card is up: closing it")
     click(0.5, (ys[0] + ys[-1]) / 2 / H, bounds)
+    return True
 
 
 def wait_for(*screens, timeout=10, capture=True, look=None, poll=None, catch=True, detail=False):
@@ -319,10 +325,8 @@ def wait_for(*screens, timeout=10, capture=True, look=None, poll=None, catch=Tru
         else:
             if screen == "detail" and cards < 10 and size_record(path):
                 cards += 1  # a "New Size Record" card slid up over the detail: it hides the candy and the X
-                if size_title(texts):
-                    close_size_record(texts, path, bounds)
-                else:
-                    time.sleep(poll_gap(0.3))  # still blank: its words and X are fading in
+                if not (size_title(texts) and close_size_record(texts, path, bounds)):
+                    time.sleep(poll_gap(0.3))  # still blank, or only its title: its words and X are fading in
                 end = max(end, time.time() + 3)
                 continue
             if ui.gps_banner_solid() and session.unbanner():

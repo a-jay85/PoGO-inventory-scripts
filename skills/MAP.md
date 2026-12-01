@@ -1023,6 +1023,7 @@ An XXL Pokémon, traded or not, is kept: favorite on, its trade, Transfer and IV
 Re-judge HashTagAJay's #GIV, #Transfer or #Reroll pile by species alone, with no Pokémon opened (the user, 2026-11-16; #Reroll 2026-11-22, after its raid Rerolls began …
 
 - `species_tag(sid, t, counts, vd, dynamax=False)`: -> verdict.Verdict for a plain one of this species on HashTagAJay (or a Dynamax one)
+- `species_facts(sid, t, counts, vd, dynamax=False)`: -> the verdict.Facts species_tag judges: a plain one of this species on HashTagAJay, its Candy from counts
 - `groups(pile, split='both')`: -> ({tag: [search part]}, {tag: n species}, [(sid, why) not sure]), for one of SPLITS
 - `under26(sids)`: the highest CP no level 26+ one of these forms can have: one under the lowest one's CP at level 26, 0/0/0
 - `tiers(caps)`: {key: CP cap} -> {key: its tier's cap}: caps sorted low to high, a new tier once one is over TIER x the tier's lowest
@@ -1106,9 +1107,13 @@ Tag CyrillJan's Tradeable saved search by what a trade to HashTagAJay is worth, 
 ## skills/cleanup/transfersearch.py
 Each account's saved search Transfer: the Pokémon in its pile (HashTagAJay's Leftovers, CyrillJan's Tradeable), never tagged, that ../shared/verdict.py would give …
 
-- `hashtag_part()`: HashTagAJay's species that get Transfer as a plain one, every form agreeing -> the dex ranges
-- `cyrill_part()`: CyrillJan's species that get Transfer at every count of 348+ Candy and 360+ Candy XL, in cyrill_groups' last step, every form agreeing -> the dex ranges
-- `query(who)`: -> (the dex ranges, the terms after them)
+- `always_transfer(bases, t, vd, today)`: every Facts in bases, tried at every value above, plain and Dynamax -> a plain Transfer every time
+- `raid_cap(teams, sid)`: the highest CP a 0-2* one of sid can have and make none of its holder's raid teams (raidteams.py's bars: the lowest CP that could make a Team Available, the lowest IV …
+- `species_caps(who, by_dex)`: {dex: {sid: proven Transfer}} -> {dex: its CP cap}, for every dex whose forms are all proven: under level 26 (specieswise.under26) and under the holder's own raid team …
+- `cap_terms(caps)`: {dex: CP cap} -> the AND groups that hold each dex to its own cap (no parentheses: for each cap but the top one, "a dex with a higher cap, or cp-<cap>"; then cp-<the top …
+- `hashtag_caps()`: HashTagAJay's species that get Transfer as a plain one, every form agreeing, at every value the search can't see -> {dex: CP cap}
+- `cyrill_caps()`: CyrillJan's species that get Transfer at every count of 348+ Candy and 360+ Candy XL, every form agreeing, at every value the search can't see -> {dex: CP cap}. Under …
+- `query(who)`: -> (the dex ranges, the CP caps and the terms after them)
 - `cmd_plan(whos)`
 - `script(only_check=False)`
 

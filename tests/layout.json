@@ -250,6 +250,7 @@
    "query",
    "ranges",
    "runs",
+   "species_facts",
    "species_tag",
    "step_probe",
    "tiers",
@@ -388,19 +389,28 @@
  "skills/cleanup/transfersearch.py": {
   "copies": {},
   "names": [
+   "DAYS",
+   "GENDERS",
    "GIVER_SAFE",
    "HERE",
+   "IVS",
+   "LEVELS",
    "MAX_LEN",
+   "MAX_SUM",
    "NAME",
    "Stop",
    "TAKER_SAFE",
+   "always_transfer",
+   "cap_terms",
    "cmd_plan",
-   "cyrill_part",
+   "cyrill_caps",
    "defaultdict",
-   "hashtag_part",
+   "hashtag_caps",
    "log",
    "query",
-   "script"
+   "raid_cap",
+   "script",
+   "species_caps"
   ],
   "runs": [
    "skills/cleanup/runs"

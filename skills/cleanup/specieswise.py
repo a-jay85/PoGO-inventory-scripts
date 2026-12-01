@@ -77,6 +77,11 @@ CAP_TAGS = (rules.TRANSFER,)  # the tags verdict.py puts after GIV (level 26+): 
 
 def species_tag(sid, t, counts, vd, dynamax=False):
     """-> verdict.Verdict for a plain one of this species on HashTagAJay (or a Dynamax one)"""
+    return vd.final_tag(species_facts(sid, t, counts, vd, dynamax), t)
+
+
+def species_facts(sid, t, counts, vd, dynamax=False):
+    """-> the verdict.Facts species_tag judges: a plain one of this species on HashTagAJay, its Candy from counts"""
     c = counts.get(pvp.candy_family(sid)) or {}
     candy, xl = c.get("candy"), c.get("xl")
     costly = pvp.SPECIES[sid]["dex"] in vd.COSTLY_DEX  # (no count: plenty, but a costly line's 5000 bar needs one)
@@ -84,11 +89,10 @@ def species_tag(sid, t, counts, vd, dynamax=False):
     # (no count: 360+ XL, but a Team Future/Ideal line's bar can be higher, so its count stays unread: not sure)
     read = None if xl is None and sid in t.get("team_xl", {}) else xl
     xl = 10 ** 6 if xl is None else xl
-    f = vd.Facts(account=WHO, sids=[sid], iv_sum=30, ivs=(10, 10, 10), traded=False, species_only=True,
-                 caught=datetime.date.today() - datetime.timedelta(days=30), gender="", size="", kg=None,
-                 candy_xl=xl, candy=candy, xl=xl if read is not None else None, levels=[20.0], evolves=True,
-                 far=False, gym_top20=False, dynamax=dynamax)
-    return vd.final_tag(f, t)
+    return vd.Facts(account=WHO, sids=[sid], iv_sum=30, ivs=(10, 10, 10), traded=False, species_only=True,
+                    caught=datetime.date.today() - datetime.timedelta(days=30), gender="", size="", kg=None,
+                    candy_xl=xl, candy=candy, xl=xl if read is not None else None, levels=[20.0], evolves=True,
+                    far=False, gym_top20=False, dynamax=dynamax)
 
 
 def groups(pile, split="both"):

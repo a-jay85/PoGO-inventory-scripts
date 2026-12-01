@@ -43,6 +43,7 @@ TABLES = {  # made up
             "no_dmax": {"WOOLOO_NORMAL"}, "xl_full": set(), "raid": {"RHYHORN_NORMAL", "RHYDON_NORMAL"},
             "raid_self": {"RHYDON_NORMAL"}, "hard": {}, "by_hand": set(), "dmax": {"WOOLOO_NORMAL": 480}, "dmax_top": {"WOOLOO_NORMAL": "PokéChespin first place: test"}},
 }
+TEAMS = {"bars": {}, "bars50": {}, "copies": []}  # a made-up raid team count: no species could make a team
 PLAN = {"tags": {"Luckydex": ["&66", "&29&female"], "Reroll": ["&111", "&74,129,924"], "GIV": []}, "2xl": ["&111-112"],
         "dmax_reroll": ["&831"], "giv_evolved": ["&76"]}  # tradeable.build_plan's answer for TABLES[TAKER]
 SIDS = ["PIDGEY_NORMAL", "MACHOP_NORMAL", "NIDORAN_FEMALE_NORMAL", "RHYHORN_NORMAL", "RHYDON_NORMAL", "GEODUDE_NORMAL", "MAGIKARP_NORMAL", "GOLEM_NORMAL", "TANDEMAUS_NORMAL", "BLISSEY_NORMAL",
@@ -61,7 +62,7 @@ def term(t, f, tags=()):
 
     def within(x, val):
         a, _, b = x.partition("-")
-        return int(a) <= val and (not b or val <= int(b)) if "-" in x else val == int(x)
+        return (not a or int(a) <= val) and (not b or val <= int(b)) if "-" in x else val == int(x)
 
     if t == "#":
         return bool(tags)
@@ -91,6 +92,8 @@ def term(t, f, tags=()):
         return within(m[2], val)
     if re.fullmatch(r"\d+(-\d+)?", t):
         return within(t, pvp.SPECIES[f.sids[0]]["dex"])
+    if m := re.fullmatch(r"cp([\d-]+)", t):
+        return within(m[1], pvp.cp(pvp.SPECIES[f.sids[0]]["baseStats"], f.ivs, min(f.levels)))
     raise SystemExit(f"tests/taggers.py doesn't know the search term {t!r}")
 
 
@@ -141,12 +144,14 @@ def cyrill_short():
 
 def transfer_search(who):
     """transfersearch.py's Transfer favorite, from TABLES -> the whole search, its pile's terms first"""
-    real = v.tables
+    import raidteams
+    real, real_teams = v.tables, raidteams.newest
     v.tables = lambda to: TABLES[to]
+    raidteams.newest = lambda who: (TEAMS, 0)
     try:
         part, safe = ts.query(who)
     finally:
-        v.tables = real
+        v.tables, raidteams.newest = real, real_teams
     return PILES[who] + "&" + part + safe
 
 
@@ -197,9 +202,10 @@ def main():
                 continue
             if want.kind != "tag" or want.tags != (got,) or want.star:
                 bad.append(f"{name} {who}: tags {got}, the rule book says {want.kind} {want.tags} ({want.why}): {g}")
-        for who, q in transfer.items():  # level left out (the user, 2026-11-21): only ones under level 26 count
-            g = v.replace(base, account=who)
-            if min(g.levels) >= rules.XLX_LEVEL or not fits(q, g):
+        # level 26+ too: its CP caps keep them out (the user, 2026-12-01). Level 10 too: the caps are low
+        for (who, q), lv in itertools.product(transfer.items(), {*base.levels, 10}):
+            g = v.replace(base, account=who, levels=[lv])
+            if not fits(q, g):
                 continue
             tagged += 1
             found[who] += 1

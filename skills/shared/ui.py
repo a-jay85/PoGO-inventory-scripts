@@ -91,7 +91,11 @@ def sh(*a):
 def ensure_helper():
     src = os.path.join(HERE, "helper.swift")
     if not os.path.exists(HELPER) or os.path.getmtime(HELPER) < os.path.getmtime(src):
-        sh("swiftc", "-O", src, "-o", HELPER)
+        # each process builds its own copy, then moves it in: /trade's two phone processes built it at once in a new
+        # worktree, into one file, and one swiftc failed (2026-12-01)
+        tmp = f"{HELPER}.{os.getpid()}"
+        sh("swiftc", "-O", src, "-o", tmp)
+        os.replace(tmp, HELPER)
 
 
 def window():

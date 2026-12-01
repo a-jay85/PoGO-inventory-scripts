@@ -284,6 +284,26 @@ def all_ranks(species, ivs, level=None):
     return out
 
 
+def could_rank(species):
+    """some IVs of it make a Pvp name: a form of its line plays some league (all_ranks with no level: each league a
+    form plays ranks every IV, so some are top 100). False only for a line that can't get near any cap (Shuckle,
+    Delibird, Smeargle...). One not in the game master: True (not sure, so it's checked)"""
+    if species not in SPECIES:
+        return True
+    forms = {species} if species in OWN_ONLY else {*family(species, (15, 15, 15)), *family(species, (0, 15, 15))}
+    return any(plays(s, cap) and (tag != "L" or (s == species and lc_eligible(s)))
+               for s in forms for tag, cap in LEAGUES)  # all_ranks' leagues, with no rank worked out: 0.1 s, not 85
+
+
+@lru_cache(None)
+def never_rank_dex():
+    """dex numbers where no form could_rank: a bulk Transfer search can take these without a PvP look"""
+    by_dex = {}
+    for s in PLAIN:
+        by_dex.setdefault(SPECIES[s]["dex"], []).append(s)
+    return sorted(d for d, forms in by_dex.items() if not any(could_rank(s) for s in forms))
+
+
 def display(s):
     return SPECIES[s]["speciesName"].split(" (")[0]
 

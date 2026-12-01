@@ -60,6 +60,7 @@
    "EVO_FOR",
    "HERE",
    "LOOK",
+   "NEVER_RANK",
    "Pass",
    "Skip",
    "Stop",
@@ -1315,6 +1316,7 @@
    "load",
    "path_candy",
    "plan",
+   "pvp_first",
    "test",
    "unread"
   ],
@@ -1948,6 +1950,7 @@
    "LUCKY_OUT_DAYS",
    "NOT_SURE",
    "OLD_DAYS",
+   "PVP_OUT",
    "RAID",
    "RULES",
    "SAID",
@@ -1974,6 +1977,7 @@
    "log",
    "lucky_key",
    "powerup",
+   "pvp_cleared",
    "ranked_out",
    "read_twice",
    "replace",
@@ -1985,11 +1989,13 @@
    "top_counts",
    "vd",
    "walk_parts",
+   "was_pvp_cleared",
    "was_ranked_out"
   ],
   "runs": [
    "skills/shared/runs/lucky-out.json",
-   "skills/shared/runs/not-sure.json"
+   "skills/shared/runs/not-sure.json",
+   "skills/shared/runs/pvp-out.json"
   ]
  },
  "skills/shared/eggs.py": {
@@ -2565,6 +2571,7 @@
    "children",
    "cmd_check",
    "combos",
+   "could_rank",
    "cp",
    "cpm",
    "display",
@@ -2597,6 +2604,7 @@
    "make_name",
    "meta",
    "name_slots",
+   "never_rank_dex",
    "parent",
    "parents",
    "plain",
@@ -3277,6 +3285,8 @@
    "max_kept",
    "odd_one",
    "plain_evolves",
+   "pvp_first",
+   "pvp_forms",
    "replace",
    "shadow_transfer",
    "shiny",

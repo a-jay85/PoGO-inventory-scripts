@@ -9,7 +9,8 @@ with no tag (the user, 2026-11-21). Android only for now.
 
 Level is left out (the user, 2026-11-21): a level 26+ one that would get GIV is in it too. Everything else verdict.py
 looks at that a search can't see keeps a species out: a dex number whose forms disagree, gym defenders, the medal
-species, and on HashTagAJay a family that can Dynamax (its GIV turns on the Candy count). The rest is in the search's
+species, any species some IVs of make a PvP name (pvp.could_rank: every Transfer is checked for PvP first, the user
+2026-12-01), and on HashTagAJay a family that can Dynamax (its GIV turns on the Candy count). The rest is in the search's
 own terms, so only plain ones come in: never traded, 0-2*, no tag or star, not shiny, lucky, shadow, costume,
 background, XXL, XXS, Gigantamax, not caught 300+ days ago (Old and GuaranteedLucky) or 100 km+ away.
 A Dynamax one comes in too: a species is in only if a Dynamax one of it gets Transfer as well (a PokéChespin first

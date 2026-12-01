@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Cleanup after trading: tag the saved searches, power up the Clean Trades ones that cross an XL tier, tag them Transfer.
+"""Cleanup after trading: tag the saved searches, power up the Clean Trades ones that cross an XL tier, tag them Transfer
+(only a species no PvP league ranks) or PvpC (the rest: /pvpc checks their IVs first).
 
   POGO_PHONE=android python3 cleantrades.py [--limit N]
   python3 cleantrades.py [--limit N]    the iPhone, through iPhone Mirroring
@@ -7,6 +8,9 @@
   POGO_PHONE=android python3 cleantrades.py evo       steps 1 and 3
   POGO_PHONE=android python3 cleantrades.py transfer [--limit N]   step 2 for all of #Transfer
                                           (catches up the ones tagged before every tagger powered them up first)
+  POGO_PHONE=android python3 cleantrades.py pvpfirst   once: every #Transfer one but the lucky ones (lucky() checked
+                                          PvP already) -> PvpC, Transfer off, so /pvpc looks at its IVs before it goes
+                                          (the user, 2026-12-01: most were tagged with no PvP check)
 
 Start with Pokémon GO on the Pokémon screen. Four steps, always in this order:
  1. Shortcuts PvpC1 and PvpC2 -> tag PvpC. Shortcut IV Check -> tag IVC. A shortcut this account doesn't have is
@@ -19,7 +23,9 @@ Start with Pokémon GO on the Pokémon screen. Four steps, always in this order:
     (~/claude-plans/_reports/personal/pogo/xl-transfer-roi.md). Anything else: CANCEL. Never below 1,000,000 Stardust.
  3. CyrillJan only (HashTagAJay doesn't need the XP): Clean Trades + a trade evolution (free once traded: Kadabra, Machoke, Graveler, Haunter, Boldore, Gurdurr,
     Karrablast, Shelmet, Phantump, Pumpkaboo) -> tag Evo. Not the base forms (Abra...).
- 4. Clean Trades -> tag Transfer. Then dbsweep.py's sweep deletes the Pokémon database's records of them (they were
+ 4. Clean Trades of a species no PvP league ranks (pvp.never_rank_dex: Ditto, Shuckle, Smeargle...) -> tag Transfer.
+    The rest -> tag PvpC: every Transfer is checked for PvP first (the user, 2026-12-01). /pvpc opens each one, keeps
+    a PvP keeper, and its door gives the rest their final tag (Transfer, with the same XL-tier power-up first). Then dbsweep.py's sweep deletes the Pokémon database's records of them (they were
     never opened, so no tag read deleted them). It searches #Transfer and opens a tile only when two records fit.
 Before step 2, the ones that must not get Transfer leave the pile: Clean Trades &xxl, traded or not -> favorite, and no
 step here touches an XXL one (&!xxl). Clean Trades &xxs -> IVC, in bulk (the user goes through those on their own). The ones with rules of their own in verdict.py (shiny, lucky, legendary, costume,
@@ -56,13 +62,14 @@ import dbsweep
 
 TAGGING = [("PvpC1", "PvpC"), ("PvpC2", "PvpC"), ("IV Check", "IVC")]
 LOOK = False  # --look: only step 2, only reading (set below when run as a script)
+NEVER_RANK = "&" + ",".join(map(str, pvp.never_rank_dex()))  # the only species step 4 tags Transfer
 
 
 def power_walk(limit, query=None):
     """open each Clean Trades one (query: each one in this typed search) with under 360 XL and power up those right
     under a tier. -> how many got it, or None if --limit stopped it"""
     # (an XXL one stays: no power-ups for a transfer. The door's ones go on their own: door_ones. A count term goes last)
-    under = ("&!xxl" if query else BULK_GUARD) + UNDER_360_XL
+    under = ("&!xxl" if query else BULK_GUARD + NEVER_RANK) + UNDER_360_XL  # (the PvpC ones: /pvpc's door powers up)
     if not (long_search(query + under) if query else run_shortcut(CLEAN, under)):
         log(f"no {query or CLEAN} ones under 360 XL")
         return 0
@@ -162,6 +169,9 @@ def script(a):
             tag_pile(name, tag)
         tag_pile(CLEAN, EVO, f"{BULK_GUARD}&{TRADE_EVOS}")
         return
+    if "pvpfirst" in a:
+        tag_pile(f"#{TRANSFER}", "PvpC", off=(TRANSFER,), query=f"#{TRANSFER}&!lucky")
+        return
     if "transfer" in a:  # every Transfer one: the cheap jump to an XL tier before it's transferred
         power_pile(f"#{TRANSFER}", limit)
         return
@@ -188,7 +198,8 @@ def clean(limit, who):
             go("close", "list")
     if who == EVO_FOR:
         tag_pile(CLEAN, EVO, f"{BULK_GUARD}&{TRADE_EVOS}")  # first: these drop out of Clean Trades (!#)
-    tag_pile(CLEAN, TRANSFER, BULK_GUARD)
+    tag_pile(CLEAN, TRANSFER, BULK_GUARD + NEVER_RANK)
+    tag_pile(CLEAN, "PvpC", BULK_GUARD)  # every other Transfer is checked for PvP first: /pvpc gives its final tag
     dbsweep.sweep(who, only_due=True)  # (due from this tag, or one a stopped run left)
 
 

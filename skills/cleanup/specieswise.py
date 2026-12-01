@@ -84,7 +84,7 @@ def species_tag(sid, t, counts, vd, dynamax=False):
     # (no count: 360+ XL, but a Team Future/Ideal line's bar can be higher, so its count stays unread: not sure)
     read = None if xl is None and sid in t.get("team_xl", {}) else xl
     xl = 10 ** 6 if xl is None else xl
-    f = vd.Facts(account=WHO, sids=[sid], iv_sum=30, ivs=(10, 10, 10), traded=False,
+    f = vd.Facts(account=WHO, sids=[sid], iv_sum=30, ivs=(10, 10, 10), traded=False, species_only=True,
                  caught=datetime.date.today() - datetime.timedelta(days=30), gender="", size="", kg=None,
                  candy_xl=xl, candy=candy, xl=xl if read is not None else None, levels=[20.0], evolves=True,
                  far=False, gym_top20=False, dynamax=dynamax)
@@ -247,6 +247,7 @@ def cyrill_tag(sid, t, open_facts, counts, vd, today):
         if isinstance(caught, str):  # days ago
             caught = today - datetime.timedelta(days=int(caught))
         f = vd.Facts(account=GIVER, sids=[sid], iv_sum=sum(ivs), ivs=ivs, traded=False, caught=caught, gender=gender,
+                     species_only=True,
                      size="", kg=None, candy_xl=xl, candy=candy, xl=xl, levels=[20.0], evolves=vd.plain_evolves(sid),
                      far=far, gym_top20=False, dynamax=dyn, raid_team=[])
         v = vd.final_tag(f, t, today)

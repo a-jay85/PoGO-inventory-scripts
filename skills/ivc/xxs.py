@@ -62,6 +62,20 @@ class Plan:
     why: list = field(default_factory=list)
 
 
+def pvp_first(p, account, sid, shadow, ivs, judged):
+    """a Transfer plan is checked for PvP first, as verdict.pvp_first (the user, 2026-12-01): IVs that make a Pvp name
+    -> PvpC, not evolved (its PvP pick may be this stage). judged: /pvpc's door already gave it a tag. IVs not read:
+    unsure"""
+    if judged:
+        return p
+    if ivs is None:
+        return Plan([], None, None, 0, p.why + ["unsure: IVs not read (a Transfer is checked for PvP first)"])
+    import verdict
+    f = verdict.Facts(account=account, sids=[sid], ivs=tuple(ivs), iv_sum=sum(ivs), shadow=bool(shadow))
+    v = verdict.pvp_first(f, verdict.tag("Transfer", why="; ".join(p.why)))
+    return Plan([], "PvpC", None, 0, p.why + [v.why]) if v.tags == ("PvpC",) else p
+
+
 def chain(sid, gender=None):
     """-> (the stages it evolves through to its stop, why it stops: 'end', 'fork' or what the next one needs). gender
     ('male', 'female' or None: not read): an evolution only the other gender gets is the end (a male Combee)"""
@@ -274,6 +288,8 @@ def act(account, sid, shadow, tile, ivs=None):
     else:
         p = plan(account, sid, kg, m, traded, records, missing, shadow, dmax=base.dynamax(texts),
                  caught=page.get("caught"))
+    if p.tag == "Transfer":
+        p = pvp_first(p, account, sid, shadow, ivs, door.was_pvp_cleared(account, [sid], ivs))
     have = page.get("candy")
     log(f"  xxs: {sid} {kg} kg {m} m, {'traded' if traded else 'untraded'}, {have} candy -> "
         f"{' -> '.join(p.path) or 'no evolving'}{f' ({p.candy} candy)' if p.path else ''}, then {p.tag}: {'; '.join(p.why)}")
@@ -366,6 +382,12 @@ def test():
     nothing = {TAKER: mine[TAKER], GIVER: {2: box(1.0, 0.1), 3: box(1.0, 0.1)}}
     on = lambda caught, t=no_lists: p(GIVER, "BULBASAUR_NORMAL", 3.0, 0.3, False, nothing, read, caught=caught, t=t)
     check("CJ, nothing anywhere, caught last month", on(datetime.date(2026, 11, 1)), ([], "Transfer", None))
+    tr = Plan([], "Transfer", None, 0, ["traded"])
+    pf = lambda *a: (lambda r: (r.path, r.tag, r.name))(pvp_first(tr, GIVER, *a))
+    check("Transfer, 0/15/14 Meowth: PvpC first", pf("MEOWTH_NORMAL", False, (0, 15, 14), False), ([], "PvpC", None))
+    check("Transfer, 15/15/0 Meowth: no PvP", pf("MEOWTH_NORMAL", False, (15, 15, 0), False), ([], "Transfer", None))
+    check("Transfer, 0/15/14 Meowth /pvpc judged", pf("MEOWTH_NORMAL", False, (0, 15, 14), True), ([], "Transfer", None))
+    check("Transfer, IVs not read: unsure", pf("MEOWTH_NORMAL", False, None, False), ([], None, None))
     check("CJ, nothing anywhere, caught 299 days ago", on(day - datetime.timedelta(299)), ([], "Transfer", None))
     check("CJ, nothing anywhere, caught 300 days ago: Old", on(day - datetime.timedelta(300)), ([], rules.OLD, None))
     check("CJ, nothing anywhere, caught 2018: GuaranteedLucky", on(datetime.date(2018, 5, 1)),

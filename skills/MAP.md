@@ -238,7 +238,9 @@ The door: a Pokémon /ivc, /pvpc or /ivc just found isn't a keeper gets its fina
 - `lucky_key(account, sp, ivs)`: by dex: /pvpc may read two forms where /ivc read one
 - `ranked_out(account, sp, ivs)`: a lucky one /ivc found out of the top IV: saved for LUCKY_OUT_DAYS
 - `was_ranked_out(account, sp, ivs)`
-- `load_lucky_out()`
+- `pvp_cleared(account, sp, ivs)`: one /pvpc's door gave a tag (no PvP keeper): saved for LUCKY_OUT_DAYS, so verdict.pvp_first and /ivc's xxs step don't send it back to /pvpc (an untraded xxs one goes …
+- `was_pvp_cleared(account, sp, ivs)`
+- `load_lucky_out(path=LUCKY_OUT)`
 
 ## skills/shared/eggs.py
 The Eggs tab: read the eggs, put the mode's one in the free ∞ incubator, and set the hatch timer
@@ -568,6 +570,8 @@ The game master (PokeMiners', built by gamedata.py, ids are its form names like 
 - `plays(form, cap)`: this form can get near the league's cap: its 15/15/15 CP at level 50 is over cap - CP_ROOM (Great: over 1400, Ultra: over 2400, Little: over 400)
 - `live(slot)`: a (league, form) slot a name can still show: the form plays that league
 - `all_ranks(species, ivs, level=None)`: [(league, rank, form)] for every eligible form/league
+- `could_rank(species)`: some IVs of it make a Pvp name: a form of its line plays some league (all_ranks with no level: each league a form plays ranks every IV, so some are top 100)
+- `never_rank_dex()`: dex numbers where no form could_rank: a bulk Transfer search can take these without a PvP look
 - `display(s)`
 - `form_letter(form, top)`
 - `fits(ps, plus)`: ps = list of league texts; the name with the fewest spaces dropped that fits, or None
@@ -933,6 +937,8 @@ The final tag for a Pokémon that just fell short of a keeper, judged right wher
 - `tables(to)`: the species lists for judging a pile that goes to `to`, loaded once a run
 - `canon(t)`: a tag as read ('GUARANTEEDLUCKY') -> its name ('GuaranteedLucky'), when it's one the rules know
 - `final_tag(f, t, today=None)`: f: Facts. t: tables(TO[f.account]). -> Verdict
+- `pvp_forms(f, purify=False)`: [(form, ivs, level)] to rank for PvP: a shadow as its shadow form, and (purify) as its plain form with the purified IVs (level None: purifying lifts it to 25)
+- `pvp_first(f, v)`: every Transfer is checked for PvP first (the user, 2026-12-01: about 45 with top-100 PvP IVs got Transfer and never reached /pvpc)
 - `max_farm(f, v)`: kept for Max Battle candy (the user, 2026-11-29): Power Spots farm the candy of fallen-out legendaries and other uncommon species, so those are never transferred
 - `max_kept(sid, tag, dmax)`: -> ('keep', why) when this one is kept for Max Battle candy instead of `tag`, ('unsure', why) when that can't be told, None when `tag` stands
 - `xxl(f)`: an XXL one, traded or not (the user's rule, 2026-11-04): never traded or transferred, it has value in showcases
@@ -956,7 +962,7 @@ The final tag for a Pokémon that just fell short of a keeper, judged right wher
 - `caught_when(f, today)`: (caught in LUCKY_YEARS?, OLD_DAYS+ ago?, how to say it) from the date read off the page, else from the walk's search (Facts.age)
 
 ## skills/cleanup/cleantrades.py
-Cleanup after trading: tag the saved searches, power up the Clean Trades ones that cross an XL tier, tag them Transfer
+Cleanup after trading: tag the saved searches, power up the Clean Trades ones that cross an XL tier, tag them Transfer (only a species no PvP league ranks) or PvpC (the …
 
 - `power_walk(limit, query=None)`: open each Clean Trades one (query: each one in this typed search) with under 360 XL and power up those right under a tier
 - `power_pile(query, limit)`: power_walk for a pile about to be tagged Transfer
@@ -1570,6 +1576,7 @@ Rules for /ivc: which IVC Pokémon to keep (favorite + untag) and which to send 
 
 - `can_trade(sid, shadow)`: can it go to the other account at all
 - `class Plan`
+- `pvp_first(p, account, sid, shadow, ivs, judged)`: a Transfer plan is checked for PvP first, as verdict.pvp_first (the user, 2026-12-01): IVs that make a Pvp name -> PvpC, not evolved (its PvP pick may be this stage)
 - `chain(sid, gender=None)`: -> (the stages it evolves through to its stop, why it stops: 'end', 'fork' or what the next one needs)
 - `path_candy(sid, path)`
 - `line(sid)`: every species it can still become, past forks too (not itself)

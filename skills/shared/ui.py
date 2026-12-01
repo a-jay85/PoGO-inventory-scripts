@@ -1134,11 +1134,17 @@ def search_box(texts):
     # (the count can read with a comma, 'Q,(74)': iPhone 2026-11-30, a 388 px window, /mega took it for the bar)
     if not hits:  # the magnifier glued to an empty bar's word, mid-screen ('QSearch', Pixel 2026-11-17)
         hits = [t for t in texts if t[1] < 0.3 and re.fullmatch(r"[<‹]?\s*[Q9]Search", t[4].strip())]
+    # where the bar sits: 0.155 to 0.2 of the height, or the same distance under the TAGS / EGGS tabs. On a Pixel set
+    # to another screen shape (wm size 1080x2400) the whole top moves (tabs 0.05, bar 0.137) and SHOW EVOLUTIONARY LINE
+    # (0.198) fell in the fixed band (2026-11-30). The bar sits 0.085 to 0.095 under the tabs on both phones, every shape
+    tabs = tab(texts, "TAGS") or tab(texts, "EGGS")
+    lo = 0.155 + (tabs[1] - 0.085 if tabs else 0)
+    band = lambda t: lo < t[1] < lo + 0.045 and norm(t[4]) != "SHOW EVOLUTIONARY LINE"
     if not hits:  # the magnifier read as a bare 9 ('9 Search'): only where the bar's text starts, as tile names under it
         # read the tag icon as a 9 too ('9 96 HD'), and a result count is '9 (5)'
-        hits = [t for t in texts if 0.155 < t[1] < 0.2 and 0.35 < t[0] < 0.5 and re.match(r"9\s+[^\s(]", t[4])]
+        hits = [t for t in texts if band(t) and 0.35 < t[0] < 0.5 and re.match(r"9\s+[^\s(]", t[4])]
     if not hits:  # the magnifier glued to the text ('Q4&shadow', '< 9113&!#Nope'): go by where the bar sits
-        hits = [t for t in texts if 0.155 < t[1] < 0.2 and t[0] < 0.35 and t[4].strip() not in ("<", "‹", "Q", "9", "< 9", "‹ 9")]
+        hits = [t for t in texts if band(t) and t[0] < 0.35 and t[4].strip() not in ("<", "‹", "Q", "9", "< 9", "‹ 9")]
         # the magnifier as its own box, read as 'a', in front of the text ('a' + '6&!shadow', Pixel 2026-11-18). Only
         # with text to its right: the iPhone's bar_ready types an A alone
         hits.sort(key=lambda t: t[0])

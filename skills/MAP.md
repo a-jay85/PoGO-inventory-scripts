@@ -66,7 +66,8 @@ Android phone for the /pvpc and /ivc scripts
 - `gps_off()`: location off for the run, once the game is up (most scripts never need it; the user, 2026-11-22)
 - `gps_back()`: location on again if a run turned it off
 - `size()`: phone screen in pixels, the space adb input works in ('Override size' wins if set)
-- `shape(im, scale=1)`: shrink to WIDTH, then add the strips (top one in the top row's colour, bottom one in the bottom row's)
+- `layout(W, H, scale=1)`: where a W x H screen's own rows go in a capture -> (their height, the top strip above them)
+- `shape(im, scale=1)`: shrink to WIDTH, then add the strips (top one in the top row's colour, bottom one in the bottom row's), as layout() says
 - `raw_shot()`: the phone's own screenshot (~0.3 s)
 - `phone_shot()`: the phone's own screenshot
 - `band_shot(y0, y1)`: rows y0..y1 (fractions of the phone's height) of the phone's own screenshot, shrunk to WIDTH wide

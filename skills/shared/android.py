@@ -13,6 +13,7 @@ from PIL import Image
 PKG = "com.nianticlabs.pokemongo"
 WIDTH = 406  # captures get shrunk to the width of an iPhone Mirroring capture: some checks count pixels
 IPHONE_H = 890  # ...and padded to its height: the iPhone's insets are taller. With the strips the search bar, tabs,
+PIXEL_SHAPE = 3040 / 1440  # the Pixel's own height / width: the strips are measured for it
 BOTTOM_PAD = 8  # dialogs, bottom buttons and the map's Poké Ball land within a few pixels of where the iPhone code expects them
 CHECK_EVERY = 10  # seconds between ready() checks
 
@@ -181,17 +182,28 @@ bounds = None  # the padded picture of the latest capture, in Mac points (what u
 phone = None  # where the phone itself sits, in Mac points: taps are converted with this
 
 
+def layout(W, H, scale=1):
+    """where a W x H screen's own rows go in a capture -> (their height, the top strip above them). The Pixel's own
+    shape gets the strips the iPhone code was measured with. Any other shape (a Pixel set to wm size 1080x2160 or
+    1080x2400) is stretched or squashed to the full height, no strips: the game keeps its top and its bottom buttons
+    the same pixels from each edge, and strips put on one end moved all of the other end (2026-11-30: at 1080x2160 the
+    top strip moved the tabs and bar 45 px down and /mega and /ivc stopped; squashed, both ends land within ~25 px)"""
+    hh = round(WIDTH * scale * H / W)
+    if abs(H / W - PIXEL_SHAPE) > 0.01 * PIXEL_SHAPE:
+        return IPHONE_H * scale, 0
+    pad = max(0, IPHONE_H * scale - hh)
+    return hh, pad - min(BOTTOM_PAD * scale, pad)
+
+
 def shape(im, scale=1):
-    """shrink to WIDTH, then add the strips (top one in the top row's colour, bottom one in the bottom row's).
-    scale > 1: the same layout, bigger, for reading small text. -> (image, height of the top strip)"""
+    """shrink to WIDTH, then add the strips (top one in the top row's colour, bottom one in the bottom row's), as
+    layout() says. scale > 1: the same layout, bigger, for reading small text. -> (image, height of the top strip)"""
     W = WIDTH * scale
-    if round(W * im.height / im.width) > IPHONE_H * scale:  # a phone taller than the iPhone (20:9): squashed to its
-        return im.resize((W, IPHONE_H * scale), Image.LANCZOS), 0  # height, no strips. Taps go by bounds, so they fit
-    im = im.resize((W, round(W * im.height / im.width)), Image.LANCZOS)
-    pad = max(0, IPHONE_H * scale - im.height)
-    top = pad - min(BOTTOM_PAD * scale, pad)
-    out = Image.new("RGB", (W, im.height + pad), im.getpixel((W // 2, 0)))
-    out.paste(Image.new("RGB", (W, pad - top), im.getpixel((W // 2, im.height - 1))), (0, top + im.height))
+    hh, top = layout(im.width, im.height, scale)
+    im = im.resize((W, hh), Image.LANCZOS)
+    pad = IPHONE_H * scale - hh
+    out = Image.new("RGB", (W, IPHONE_H * scale), im.getpixel((W // 2, 0)))
+    out.paste(Image.new("RGB", (W, pad - top), im.getpixel((W // 2, hh - 1))), (0, top + hh))
     out.paste(im, (0, top))
     return out, top
 
@@ -283,10 +295,8 @@ def band_shot(y0, y1):
     if len(raw) < (r1 - r0) * W * 4:
         return None
     im = Image.frombuffer("RGBA", (W, r1 - r0), raw, "raw", "RGBA", 0, 1).convert("RGB")
-    im = im.resize((WIDTH, max(1, round(WIDTH * (r1 - r0) / W))))
-    hh = min(round(WIDTH * H / W), IPHONE_H)  # the phone's height in the capture, and its top strip (as shape() pads it)
-    pad = max(0, IPHONE_H - hh)
-    top = pad - min(BOTTOM_PAD, pad)
+    hh, top = layout(W, H)  # the phone's height in the capture, and its top strip (as shape() pads it)
+    im = im.resize((WIDTH, max(1, round(hh * (r1 - r0) / H))))  # stretched as shape() stretches it
     return im, ((top + r0 / H * hh) / IPHONE_H, (top + r1 / H * hh) / IPHONE_H)
 
 
@@ -314,7 +324,7 @@ def capture(path):
     W, H = size()
     globals()["phone"] = [0.0, 0.0, float(W), float(H)]
     k = W / WIDTH
-    hh = min(round(WIDTH * H / W), IPHONE_H)  # the phone's own rows in the picture: the rest are shape()'s strips
+    hh = layout(W, H)[0]  # the phone's own rows in the picture: the rest are shape()'s strips
     bounds = [0.0, -top * k, float(W), H + (im.height - hh) * k]
     return path, list(bounds)
 

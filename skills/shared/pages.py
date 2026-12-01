@@ -8,7 +8,8 @@ popups.py, then these, then Back (Android) or opening the game again (iPhone). A
 its own classify knows them first.
 
 Only taps that leave: X, the trade's exit door, NO, CANCEL, the YES on "cancel this trade?", RECENT in the trade's
-sort menu, CAN RECEIVE A GIFT in the gift sort menu. Never CONFIRM, never the trade warning's YES, never BATTLE.
+sort menu, CAN RECEIVE A GIFT in the gift sort menu, a tap on the screen that says a friend's Remote Trade finished.
+Never CONFIRM, never the trade warning's YES, never BATTLE.
 No trade can be live on the phone: /trade holds the phone's lock (session.ready) for its whole run.
 
 Not here: /dex's pages (Pixel only: Back leaves them), the account switch's screens (Back, and never near SIGN OUT),
@@ -23,6 +24,7 @@ import base
 import popups  # once_more: the same 'keeps coming back' rule as its boxes
 
 EXIT_DOOR = (0.09, 0.115)  # the trade's exit door, top left: leave the trade
+SCREEN_MIDDLE = (0.5, 0.6)  # a tap anywhere on a full-screen card that waits for one (iPhone 2026-12-01: under the words)
 GYM_SORT_BUTTON = (0.85, 0.93)  # the gym badge list's sort button, bottom right; its menu's X sits in the same spot
 CP_RE = re.compile(r"^\W*[cC][pP]\s*\d{2,4}\W*$")
 # '0d 3h 7m' on a gym Pokémon's page. OCR reads any 0 as O: 'Od 3h 7m.', 'Od 12h Om'
@@ -142,6 +144,14 @@ def gift_bag_full(texts):
 def lucky_trade(texts):
     """a friend's Lucky Trade request over their page: its X shows the page"""
     return "REVIEW LUCKY" in ui.joined(texts)
+
+
+def remote_trade_done(texts):
+    """'<friend> completed the Lucky Remote Trade!' over the whole screen (iPhone 2026-12-01: up when the game came to
+    the front, the friend having finished the trade from their side). A tap on it starts the trade's animation ('<friend>
+    sent over <Pokémon>.'), which ends by itself on the new Pokémon's page (trade: result, its X). OCR mangles the
+    orange 'Lucky Remote Trade' ('ucky Remote Trade', 'Lucky emor'), so 'COMPLETED THE' is what's read"""
+    return "COMPLETED THE" in ui.joined(texts)
 
 
 def raid(texts):
@@ -340,6 +350,7 @@ PAGES = (
     ("trade: picked", trade_select, x_button),
     ("trade: Pokémon info", trade_detail, x_button),
     ("trade: result", trade_result, x_button),
+    ("trade: a friend's Remote Trade finished", remote_trade_done, lambda texts: SCREEN_MIDDLE),
     ("gift: gift list", gift_picker, x_button),
     ("gift: preview", gift_preview, x_button),
     ("gift: item bag full", gift_bag_full, x_button),

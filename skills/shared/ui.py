@@ -89,13 +89,28 @@ def sh(*a):
 
 
 def ensure_helper():
+    """build the helper when it's missing (a new worktree) or older than helper.swift. Two processes can start at
+    once (/trade's two phone.py): both ran swiftc into the same file and one crashed, the first /trade run in 7 new
+    worktrees (2026-11-27 to 12-01). So one builds at a time (a lock), into a file of its own, then moves it in whole;
+    the other waits and finds it built"""
     src = os.path.join(HERE, "helper.swift")
-    if not os.path.exists(HELPER) or os.path.getmtime(HELPER) < os.path.getmtime(src):
-        # each process builds its own copy, then moves it in: /trade's two phone processes built it at once in a new
-        # worktree, into one file, and one swiftc failed (2026-12-01)
-        tmp = f"{HELPER}.{os.getpid()}"
-        sh("swiftc", "-O", src, "-o", tmp)
-        os.replace(tmp, HELPER)
+    stale = lambda: not os.path.exists(HELPER) or os.path.getmtime(HELPER) < os.path.getmtime(src)
+    if not stale():
+        return
+    import fcntl
+    with open(HELPER + ".lock", "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        if stale():
+            tmp = f"{HELPER}.tmp{os.getpid()}"
+            try:
+                sh("swiftc", "-O", src, "-o", tmp)
+                os.replace(tmp, HELPER)
+            except subprocess.CalledProcessError as e:
+                # swiftc's own words were lost before (capture_output), so the 7 failures never said why
+                raise RuntimeError(f"swiftc failed ({e.returncode}): {(e.stderr or '').strip()[-2000:]}") from e
+            finally:
+                if os.path.exists(tmp):
+                    os.remove(tmp)
 
 
 def window():
@@ -216,37 +231,15 @@ def ask_helper(line):
     return None
 
 
-OCR_OUTAGE = 12 * 60  # seconds to wait out Vision's e5rt outage before the run crashes
-OCR_RETRY_GAP = 20
-
-
 def ocr_lines(path):
-    """the helper's OCR lines for a png. Vision sometimes fails every read for minutes ("e5rtError ...
-    precompiled_compute_operation", on the Neural Engine and the CPU alike: 5 crashed runs 2026-12-01/02, one after
-    5.5 min of failing). It clears by itself (the first good read after takes ~1 min), so that error is waited out,
-    up to OCR_OUTAGE. Any other helper failure crashes at once"""
-    end = time.time() + OCR_OUTAGE
-    while True:
-        lines = ask_helper(os.path.abspath(path))
-        if lines is not None:
-            return lines
-        try:
-            return sh(HELPER, "ocr", path).splitlines()
-        except subprocess.CalledProcessError as e:
-            if "e5rt" not in (e.stderr or "") or time.time() > end:
-                raise
-            print(f"{time.strftime('%H:%M:%S')}   ocr: the Mac's text reader is down (e5rt): reading again in "
-                  f"{OCR_RETRY_GAP} s, till {time.strftime('%H:%M', time.localtime(end))}", flush=True)
-            time.sleep(OCR_RETRY_GAP)
+    """the helper's OCR lines for a png"""
+    lines = ask_helper(os.path.abspath(path))
+    return sh(HELPER, "ocr", path).splitlines() if lines is None else lines
 
 
 GPS_BANNER = re.compile(r"SIGNAL\s*NOT\s*FOUND|FAILED\s*TO\s*DETECT\s*LOCATION", re.I)  # (the 2nd: same red banner, other
 # words, seen once over the friend list, Pixel 2026-11-23)
 _banner = threading.local()  # .up: the last ocr_once on this thread dropped the GPS banner
-
-
-SHEET_TITLE = re.compile(r"TAG.*POK|A?G\s*\d*\s*POK")  # the tag sheet's 'TAG 1 POKÉMON', whole or with the GPS
-# banner over its start ('AG 1 POKEMON', 'G 1 POKEMON')
 
 
 def gps_banner():
@@ -360,13 +353,7 @@ def ocr(path):
                 if m and t[1] > 0.095 and not re.search(r"sign|found", t[4], re.I):
                     count.append(t[:4] + (m.group(0),))
         out = out + tabs + count
-    elif kind == "unknown" and gps_banner() and "DONE" in {norm(t[4]) for t in out}:
-        # the tag sheet with the banner over its whole title and only 2 '•' rows read: unknown for 15 s, and pvpc
-        # stopped 'while ticking tags' (Pixel 2026-12-02). Its 'TAG 1 POKEMON' reads from the contrast crop
-        # (the middle only: across the whole width it read 'G 1 POKEM')
-        out = out + [t for t in under_gps_banner(path, 0.1, 0.06, 0.9, 0.16) if SHEET_TITLE.match(norm(t[4]))]
-        kind = classify(out)
-    thin =kind == "list" and (len(tiles(out)) < len(tile_cps(out)) or not tiles(out) or orphan_names(out))
+    thin = kind == "list" and (len(tiles(out)) < len(tile_cps(out)) or not tiles(out) or orphan_names(out))
     # (orphan names: rows read upside down lose their CPs too, so CPs and names still match. Costume Zubats, Pixel
     # 2026-11-24: 'pegnzo' for Zubat, 'esınippa' for Happiny, 3 tiles of 9; the door's costume search read 9 of 15
     # and called every GIV one not sure. 2x read all 9.) (no tiles at all on a
@@ -559,9 +546,7 @@ LOOKALIKE = str.maketrans("АВСЕНІЈКМОРЅТХУаbesнікмопрѕт
 
 
 def norm(s):
-    """upper case, letters and spaces only. The É is dropped, so POKÉMON reads POKMON. A read with a plain E
-    (the iPhone's 'POKEMON' on the main menu, 2026-12-02: /mega stuck on an unknown screen) folds to the same"""
-    return re.sub(r"POKE(MON|DEX)", r"POK\1", re.sub(r"[^A-Z ]", "", s.translate(LOOKALIKE).upper())).strip()
+    return re.sub(r"[^A-Z ]", "", s.translate(LOOKALIKE).upper()).strip()
 
 
 def count_text(s):
@@ -642,13 +627,6 @@ def gift_banner(texts):
                                       or re.search(r"\bRECEIVED \d+ ITEMS?\b", t[4].upper())) for t in texts)
 
 
-def below_banners(texts):
-    """the text under the strip where the game's boxes drop in at the top (a friend's gift banner, the GPS banner,
-    'Friendship level increased', any new one), whatever its words: for counts like the map's few words, which one
-    box up there tipped to unknown"""
-    return [t for t in texts if t[1] >= BANNER_LOW]
-
-
 def profile_page(texts):
     """the profile (ME / FRIENDS / SOCIAL tabs across the top) or the Scopely Explore page its EXPLORE button opens.
     Both have text where the list's search bar sits (a friend's hearts '000', 'Scopely Explore Profile!'): read as
@@ -683,7 +661,7 @@ def classify(texts):
         return "rename"
     # (the red GPS banner over a multi-select's sheet leaves only the end of its title: 'G 1 POKEMON', Pixel 2026-11-24)
     # (or all of it: then the tag rows, '• IVC', '• GIV'..., and the Remote Trade row's 'Visible to Forever Friends')
-    if "DONE" in words and (any(SHEET_TITLE.match(w) for w in words)
+    if "DONE" in words and (any(w.startswith("TAG") and "POK" in w or re.match(r"A?G\s*\d*\s*POK", w) for w in words)
                             or "VISIBLE TO FOREVER FRIENDS" in words
                             or sum(t[4].lstrip().startswith("•") for t in texts) >= 4):
         return "tags"
@@ -1274,19 +1252,7 @@ def icon_score(path, icon, at, slack=0):
 def evo_box(texts):
     """the SHOW EVOLUTIONARY LINE tick circle under the search bar: (x, y) centre, or None"""
     t = [t for t in texts if t[1] < 0.4 and norm(t[4]) == "SHOW EVOLUTIONARY LINE"]
-    if len(t) != 1:
-        return None
-    x, y, w, h, s = t[0]
-    # Measured from the words' right end, the one edge OCR never moves. Its left edge wanders: the ring read as a
-    # glyph in front (') SHOW…', iPhone), glued on with no glyph (x 0.271, iPhone), or the box just starting 0.018
-    # early (x 0.2857 w 0.4975, Pixel '#PvpC&costume&', 2026-12-02). Each time the centre came out on the ring's edge,
-    # whose ink read as a tick 3 times running. The ring also sits further left of the words on the Pixel
-    return x + w - (EVO_RING_FROM_END_ANDROID if ANDROID else EVO_RING_FROM_END_IPHONE), y + h / 2
-
-
-# the ring's centre, left of the words' right end. Over 30 saved reads (406 px wide) the right end is 0.7771-0.7833 on
-# the Pixel with the ring at 0.2315 (81-107 px), and 0.7707-0.7734 on the iPhone with the ring at 0.2414 (86-110 px)
-EVO_RING_FROM_END_ANDROID, EVO_RING_FROM_END_IPHONE = 0.552, 0.532
+    return (t[0][0] - 0.052, t[0][1] + t[0][3] / 2) if len(t) == 1 else None
 
 
 def evo_ticked(path, texts):

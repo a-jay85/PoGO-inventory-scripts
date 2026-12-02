@@ -6,7 +6,7 @@ Every script gets past them the same way, from two places:
 - home.unstick: the step out of a screen a script doesn't know tries these first, before Back (Android) or opening
   the game again (iPhone; before that, any SAFE_WORDS button or the round X it sees). Every script's "unknown screen" path ends in unstick, so all of them know every box here.
 
-Only safe taps: OK on a box that only tells something, CANCEL, NO, X, MAYBE LATER, I'M A PASSENGER, and the one
+Only safe taps: OK on a box that only tells something, CANCEL, NO, X, MAYBE LATER, LATER, I'M A PASSENGER, and the one
 button of a box that has nothing else (CLAIM REWARD, LET'S GO!, EQUIP), a catch screen's running man and the YES on 'leave this encounter?'
 (a Party Play encounter stays on the party page). Never CONFIRM, EVOLVE, or a trade's YES.
 
@@ -239,6 +239,14 @@ def news(texts):
     return ui.center(hit) if hit and ui.label(texts, "SEE DETAILS") else None
 
 
+def mysterious(texts):
+    """'A mysterious Pokémon has appeared!' (START ENCOUNTER, LATER) as the game comes back to the front (iPhone
+    CyrillJan 2026-12-02, after a Weekly Challenge and a friend level card: /ivc stopped on it): LATER, which leaves
+    the encounter for later and spends nothing"""
+    hit = ui.label(texts, "LATER")
+    return ui.center(hit) if hit and "MYSTERIOUS" in ui.joined(texts) else None
+
+
 def battery_saver(texts):
     """Android's own 'Turn on Extreme Battery Saver?' box at 10% battery, over any screen (Pixel, 2026-11-13: over a
     hatched egg's rewards): No thanks"""
@@ -308,6 +316,7 @@ BOXES = (
     ("mirroring welcome", mirroring_welcome, "iPhone Mirroring's welcome page is up: tapping Not Now", 2.0),
     ("fitness off", fitness_off, "'Adventure Sync: Fitness not enabled' is up: tapping OK", 1.5),
     ("ios update", ios_update, "iOS's 'update not installed' box is up: tapping OK", 1.0),
+    ("mysterious", mysterious, "'A mysterious Pokémon has appeared!' is up: tapping LATER", 1.5),
     ("battery saver", battery_saver, "Android asks to turn on Extreme Battery Saver: tapping No thanks", 1.0),
     ("stop photos", stop_photos, "a PokéStop's photo page is up (a tap landed on the map): its X", 1.5),
 )

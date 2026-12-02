@@ -37,6 +37,7 @@ A fix that needs a phone test, with the phone busy, never waits for the phone. O
 - Every script starts from any screen (`home.start()`). At the end it quits iPhone Mirroring or locks the Pixel. `POGO_KEEP_OPEN=1` leaves it open. `python3 skills/shared/session.py open|close` does just that part.
 - Pixel setup, once: USB debugging on, tap Allow on the phone, and put the PIN in `~/.config/pogo/android-pin` (digits only, `chmod 600`). `POGO_PHONE=android python3 skills/shared/android.py check` checks it.
 - One script per phone. `session.ready()` takes a lock for the whole run (`/tmp/pogo-android.lock`, `/tmp/pogo-iphone.lock`). A second script stops and says what's using the phone. A test script must go through `session.ready()` too. `python3 skills/shared/session.py busy` says what's using each phone now, without touching one (a hook blocks the old `ps | grep` check).
+- To stop a run early, send `kill -INT <pid>` to the one pid `session.py busy` names for that phone. That pid is the script itself. Never kill by a pattern match on the script's path: a `watch.py` run has 3 processes with that path in them (the waiter, its runner and the script), and killing the other 2 cut the script off mid-cleanup. On 2026-12-01 that left the Pixel unlocked.
 - `~/.config/pogo/accounts.json` says which Google account is which trainer (`skills/shared/account.py`).
 
 ## Every change goes in a worktree, a PR and a squash-merge

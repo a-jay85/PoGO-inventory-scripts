@@ -96,6 +96,11 @@ step("bb", "fine", code=0)
 step("cc", "12:00:01 STOPPED: Pixel is using the Pixel: run this after it ends")
 step("dd", "12:00:01 STOPPED: iPhone Mirroring can't reach the iPhone: lock the iPhone")
 step("ee", "12:00:01 interrupted", code=130)
+step("ff", "12:00:01 CRASHED", code=1)  # (below: it Ctrl-Cs pogo.py first, as the terminal does, then ends with 1)
+with open(pogo.STEPS["ff"][0], "r+") as f:
+    body = f.read()
+    f.seek(0)
+    f.write("import os, signal, time\nos.kill(os.getppid(), signal.SIGINT)\ntime.sleep(0.3)\n" + body)
 
 print("signature: " + heal.signature(["x", "12:00 STOPPED: lost tile 7 at /tmp/a/b.png", "run folder: /x"]))
 case("signature drops numbers and paths",
@@ -157,6 +162,10 @@ case("can't reach the iPhone too many times: stop", (r, n), lambda g: g == (("ex
 
 (r, n) = run(["ee"], rerun)
 case("Ctrl-C: never healed", (r, n), lambda g: g == (("exit", 130), 0))
+
+(r, n) = run(["ff", "+", "bb"], rerun)
+case("Ctrl-C, then the step ends with 1 (trade.py does): never healed, the chain stops", (r, n),
+     lambda g: g == (("exit", 130), 0))
 
 
 def bb_runs():

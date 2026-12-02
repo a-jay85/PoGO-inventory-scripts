@@ -84,7 +84,8 @@ def out_file():
 
 def tee(cmd, env, path):
     """run cmd, its output to the pane and to path -> (exit code, its last lines). Ctrl-C reaches the child too
-    (same terminal): wait for it to log its own end, as pogo.run_one does"""
+    (same terminal): wait for it to log its own end, as pogo.run_one does. A Ctrl-C here is always 130, whatever
+    code the step ends with (trade.py ends with 1 after one): a step the user stopped is never healed"""
     lines = collections.deque(maxlen=400)
     env = dict(env, PYTHONUNBUFFERED="1")
     interrupted = False
@@ -102,7 +103,7 @@ def tee(cmd, env, path):
                 break
             except KeyboardInterrupt:
                 interrupted = True
-    return (130 if interrupted and code == 0 else code), list(lines)
+    return (130 if interrupted else code), list(lines)
 
 
 def signature(lines):

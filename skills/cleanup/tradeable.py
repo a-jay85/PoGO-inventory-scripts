@@ -52,8 +52,8 @@ One tag each, the first that fits:
     Potentials (team_lines, the user 2026-11-23) (cyrill_short_searches, verdict.cyrill_short). A line with a Team Future or Team Ideal #1 pick (not as a
     mega) wants 360 Candy XL for each 100 CyrillJan has of it, up to 5 (rules.TEAM_SLOTS: 4 100 Salamence want 1440,
     the user 2026-11-23). team100 counts those 100s (team_xl_need).
-    In rules.NO_TRADE_XL's season (2026-12-01 to 2027-03-01: a regular trade pays the sender no Candy XL) only the
-    Candy half.
+    In rules.NO_TRADE_XL's season (2026-12-01 to 2027-03-01: a regular trade pays the sender no Candy XL) the Candy
+    GIV first, then the XL ones get 2XL.
  8. Transfer: everything else, but a never-traded XXS one gets renamed xxs and tagged IVC (sizes.py)
     (a never-traded trade evolution gets Transfer here: HashTagAJay doesn't need the XP, 2026-11-02).
 An XXL one gets no tag at all and is never powered up: it's made a favorite first (sizes.py, the user 2026-11-04).
@@ -98,7 +98,7 @@ import savedsearch
 import sizes
 from taps import Pass, owned, details
 from ivc import GYM_DEFENDERS
-from rules import trade_xl
+from rules import trade_xl, xl_tag
 from rules import (GIVER, TAKER, TAGS, XLX, OLD_XLX, TRANSFER, LUCKY_CANDY, XL_CAP, TEAM_SLOTS, XLX_LEVEL, REROLL_FOR_TAKER, XLX_FOR,
     PVE_TOP, REROLL_ML, REROLL_ENOUGH, HARD_EGGS, HARD_TO_FARM, BY_HAND, SF_NATIVE, PVP_FLOOR, HARD_CANDY, BABIES, SPECIAL, NO_SPECIAL, DYNAMAX, UNDER_360_XL, UNDER_348_CANDY, TAG_SKIP, GUARANTEED,
     LUCKY_YEAR, OLD, OLD_AGE)
@@ -854,18 +854,19 @@ def cyrill_short_searches(team_xl=None, m=None, team_line=None, today=None):
     (cyrill_species' team_line: team_lines) or under LUCKY_CANDY Candy of the family (verdict.cyrill_short). Then each
     Team Future/Ideal bar (cyrill_species' team_xl): those families, under their bar. A family whose 100s weren't
     counted gets none, nor does any line with no raid team count (team_line None): the door judges it.
-    In rules.NO_TRADE_XL's season (no Candy XL for the sender): only the Candy one"""
-    if not trade_xl(today):
-        return ["&!traded" + UNDER_348_CANDY]
-    out = [q + "&!traded" + UNDER_360_XL for q in (queries(m, sorted(team_line)) if team_line else [])]
-    out += ["&!traded" + UNDER_348_CANDY]
+    -> [(tag, search)] in order. In rules.NO_TRADE_XL's season (no Candy XL for the sender) the Candy one goes first,
+    and the XL ones tag 2XL (the user, 2026-12-01)"""
+    xl = [q + "&!traded" + UNDER_360_XL for q in (queries(m, sorted(team_line)) if team_line else [])]
     bars = {}
     for s, v in (team_xl or {}).items():
         if v:
             bars.setdefault(v[0], []).append(s)
-    for bar, sids in sorted(bars.items()):
-        out += [q + f"&!traded&countcandyxl0-{bar - 1}" for q in queries(m, sids)]
-    return out
+    bar_qs = [q + f"&!traded&countcandyxl0-{bar - 1}" for bar, sids in sorted(bars.items()) for q in queries(m, sids)]
+    candy = [("GIV", "&!traded" + UNDER_348_CANDY)]
+    tag = xl_tag(today)
+    if not trade_xl(today):
+        return candy + [(tag, q) for q in xl + bar_qs]
+    return [(tag, q) for q in xl] + candy + [(tag, q) for q in bar_qs]
 
 
 def size_search(size):
@@ -1076,8 +1077,8 @@ def cmd_tag(limit):
         done.add(rest + q)
         save_done()
     tag_pile("GIV", rest + "&!traded&distance100-")  # fits nothing else, but a far trade: GIV
-    for q in cyrill_short_searches(sp.get("team_xl"), m, sp.get("team_line")):  # then CyrillJan short of the family's candy: the trade's candy (verdict.cyrill_short)
-        tag_pile("GIV", rest + q)
+    for t, q in cyrill_short_searches(sp.get("team_xl"), m, sp.get("team_line")):  # then CyrillJan short of the family's candy: the trade's candy (verdict.cyrill_short)
+        tag_pile(t, rest + q)
     got = door_walk(EVOLVED_REST, limit, who)  # (it leaves out #GIV. TAG_SKIP's ones are judged here)
     log(f"the rest, through the door: {dict(got)}")
 

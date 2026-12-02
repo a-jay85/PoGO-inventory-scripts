@@ -368,15 +368,15 @@ CASES = {
     "regional to HashTagAJay: as before": plain(sids=["TAUROS_NORMAL"]),
 }
 
-# rules.NO_TRADE_XL's season: a regular trade pays the sender no Candy XL, so its GIVs are off (the user, 2026-12-01)
+# rules.NO_TRADE_XL's season: a regular trade pays the sender no Candy XL, so its XL-only GIVs are 2XL (the user, 2026-12-01)
 SEASON = datetime.date(2026, 12, 2)
 SEASON_CASES = {
-    "season: C team line, under 360 XL, 2000 Candy: Transfer": plain(sids=["BAGON_NORMAL"], candy_xl=100, xl=100),
+    "season: C team line, under 360 XL, 2000 Candy: 2XL": plain(sids=["BAGON_NORMAL"], candy_xl=100, xl=100),
     "season: C team line, under 360 XL, under 348 Candy: GIV": plain(sids=["BAGON_NORMAL"], candy_xl=100, xl=100, candy=100),
-    "season: C team line, XL count not read: Transfer": plain(sids=["BAGON_NORMAL"], candy_xl=None, xl=None),
-    "season: H team line, 5 100s, 1000 XL: Transfer": plain(account=TAKER, sids=["BAGON_NORMAL"], candy_xl=1000, xl=1000),
-    "season: H can Dynamax, few XL: Transfer": plain(account=TAKER, sids=["WOOLOO_NORMAL"], candy=3000, xl=480),
-    "season: H can Dynamax, XL not read: Transfer": plain(account=TAKER, sids=["WOOLOO_NORMAL"], candy=3000, xl=None),
+    "season: C team line, XL count not read: unsure": plain(sids=["BAGON_NORMAL"], candy_xl=None, xl=None),
+    "season: H team line, 5 100s, 1000 XL: 2XL": plain(account=TAKER, sids=["BAGON_NORMAL"], candy_xl=1000, xl=1000),
+    "season: H can Dynamax, few XL: 2XL": plain(account=TAKER, sids=["WOOLOO_NORMAL"], candy=3000, xl=480),
+    "season: H can Dynamax, XL not read: unsure": plain(account=TAKER, sids=["WOOLOO_NORMAL"], candy=3000, xl=None),
     "season: H can Dynamax, few candy: GIV": plain(account=TAKER, sids=["WOOLOO_NORMAL"], candy=1000, xl=900),
     "season: H 2XL stays": plain(account=TAKER, sids=["BULBASAUR_NORMAL"], candy_xl=120),
     "season: last day out, H team line, 5 100s, 1000 XL: GIV": (plain(account=TAKER, sids=["BAGON_NORMAL"], candy_xl=1000, xl=1000), None, datetime.date(2027, 3, 1)),

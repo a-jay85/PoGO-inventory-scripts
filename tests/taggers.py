@@ -115,8 +115,9 @@ def tradeable_bulk(f):
         return rules.XLX
     if any(pile(tr.BULK_REST + q) for q in PLAN["giv_evolved"]) or pile(tr.BULK_REST + "&!traded&distance100-"):
         return "GIV"
-    if any(pile(tr.BULK_REST + q) for q in cyrill_short()):
-        return "GIV"
+    for t, q in cyrill_short():
+        if pile(tr.BULK_REST + q):
+            return t
     return None
 
 

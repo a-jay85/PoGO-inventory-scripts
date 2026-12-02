@@ -375,7 +375,8 @@
    "team_xl_need",
    "trade_xl",
    "wait_for",
-   "walk"
+   "walk",
+   "xl_tag"
   ],
   "runs": [
    "skills/cleanup/runs",
@@ -2728,6 +2729,7 @@
    "XXL_OFF",
    "held",
    "trade_xl",
+   "xl_tag",
    "xxl_off"
   ],
   "runs": []
@@ -3287,6 +3289,7 @@
    "XL_CAP",
    "_TABLES",
    "age_of",
+   "candy_short",
    "canon",
    "caught_when",
    "costume_93",

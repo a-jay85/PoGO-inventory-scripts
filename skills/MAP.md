@@ -613,6 +613,7 @@ The raid team rule (the user, 2026-11-17): a Pokémon on its holder's own team o
 Tag names, rule numbers and species lists that skills and verdict.py (the rule book) use: one copy, here
 
 - `trade_xl(today=None)`: does a regular trade pay the sender a Candy XL that day? Not in NO_TRADE_XL's season
+- `xl_tag(today=None)`: the tag for a trade made only for the sender's Candy XL: GIV, or 2XL in NO_TRADE_XL's season
 - `held(tags, among)`: which of among these tags, as read, hold (letters only: the page's reader drops digits, so 2XL reads as XL)
 - `xxl_off(tags)`
 
@@ -948,6 +949,7 @@ The final tag for a Pokémon that just fell short of a keeper, judged right wher
 - `usual(f, t, today=None)`: final_tag's rules, for all but what a shiny one gets in the end
 - `cyrill_xl_full(t, sid)`: HashTagAJay's pile, the level 26+ GIV (the user, 2026-11-25): that trade is for the Candy XL CyrillJan gets when he transfers it, so it's only worth it while CyrillJan …
 - `cyrill_short(f, t, today=None)`: CyrillJan's pile (untraded: a traded one never gets here): GIV while CyrillJan has under LUCKY_CANDY Candy of the family, or under XL_CAP Candy XL of a team line …
+- `candy_short(f)`: cyrill_short's Candy half: GIV under LUCKY_CANDY Candy of the family (the trade's 2-4 Candy)
 - `team_short(f, t, today=None)`: either account (the user, 2026-11-23): GIV while the account holding it has under its line's Team Future/Ideal bar of Candy XL (t['team_xl']: XL_CAP for each 100 it has …
 - `special(f, sid, kinds, strip)`: a legendary, mythical or Ultra Beast one not kept (the user, 2026-11-19): star off, name back to the default
 - `dmax_short(f, t, sid, today=None)`: one that can Dynamax (or evolves into one that can), but isn't a Dynamax one: GIV while the account holding it is short of that family's Candy (DMAX_CANDY or less) or …

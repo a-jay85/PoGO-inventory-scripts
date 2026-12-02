@@ -2223,13 +2223,13 @@
   null,
   "no rule wants it"
  ],
- "season: C team line, under 360 XL, 2000 Candy: Transfer": [
+ "season: C team line, under 360 XL, 2000 Candy: 2XL": [
   "tag",
   [
-   "Transfer"
+   "2XL"
   ],
   null,
-  "no rule wants it"
+  "CyrillJan has under 360 Candy XL of a team line: the trade's XL"
  ],
  "season: C team line, under 360 XL, under 348 Candy: GIV": [
   "tag",
@@ -2239,37 +2239,33 @@
   null,
   "CyrillJan has 100 Candy of the family, under 348: the trade's candy"
  ],
- "season: C team line, XL count not read: Transfer": [
-  "tag",
-  [
-   "Transfer"
-  ],
+ "season: C team line, XL count not read: unsure": [
+  "unsure",
+  [],
   null,
-  "no rule wants it"
+  "Candy XL not read"
  ],
- "season: H team line, 5 100s, 1000 XL: Transfer": [
+ "season: H team line, 5 100s, 1000 XL: 2XL": [
   "tag",
   [
-   "Transfer"
+   "2XL"
   ],
   null,
-  "no rule wants it"
+  "HashTagAJay has 5 100s of SALAMENCE_NORMAL's line (Team Future/Ideal): wants 1800 Candy XL, has 1000"
  ],
- "season: H can Dynamax, few XL: Transfer": [
+ "season: H can Dynamax, few XL: 2XL": [
   "tag",
   [
-   "Transfer"
+   "2XL"
   ],
   null,
-  "no rule wants it"
+  "can Dynamax: 3000 Candy, 480 Candy XL (wants over 1000 and 480)"
  ],
- "season: H can Dynamax, XL not read: Transfer": [
-  "tag",
-  [
-   "Transfer"
-  ],
+ "season: H can Dynamax, XL not read: unsure": [
+  "unsure",
+  [],
   null,
-  "no rule wants it"
+  "can Dynamax: Candy or Candy XL not read"
  ],
  "season: H can Dynamax, few candy: GIV": [
   "tag",

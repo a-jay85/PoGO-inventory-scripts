@@ -35,7 +35,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "shared"))
 import ui
 import base
 from base import Stop, log, keep_capture
-import home, session, timer
+import home, session, timer, search
 
 FOR = timer.GOPLUS_FOR  # the one account the GO Plus+ is paired with
 AREA = (0.84, 0.05, 1.0, 0.40)  # where the ball can be: the map's right-hand icon column (middle x 0.914), under the
@@ -134,9 +134,10 @@ def clumps(pts, cell):
 
 
 def read():
-    """-> (ball(), path, bounds)"""
+    """-> (ball(), path, bounds). A map the game dims all over (a countdown at the top left, Pixel 2026-12-01) is
+    brought back to full brightness first: the ball's colours are measured at full brightness"""
     path, bounds = ui.capture()
-    return ball(path), path, bounds
+    return ball(search.undim(path)), path, bounds
 
 
 def map_trainer(texts):

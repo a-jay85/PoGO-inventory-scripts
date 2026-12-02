@@ -645,7 +645,9 @@ In-game searches and list walking, shared by /ivc and /pvpc's fallen-out step
 - `read_tiles(texts, path, odd=None)`: the list's tiles with clean names
 - `list_ended(ts)`: these tiles leave room for another row: nothing more to scroll to
 - `walk_list(visit, limit=10 ** 9, stop=None, odd=None, passed=None, want=None, expect=None)`: call visit(i, name, cp) on each tile of the open list once, top to bottom
-- `pokeball(path)`: the red-over-white Poké Ball at the bottom middle of the map
+- `ball_white(path)`: the map's Poké Ball white (0-255), or None if the Poké Ball isn't there
+- `pokeball(path)`: the red-over-white Poké Ball at the bottom middle of the map, full brightness or dimmed (ball_white)
+- `undim(path)`: a dimmed map's screenshot brought back to full brightness (a copy next to it), for readers that go by colour (goplus's ball)
 - `off_map()`: a pull-down past the top of the list closes the Pokémon screen
 - `leave_multiselect(texts, bounds)`: a tap read as a long press puts the list in multi-select ('SELECT ALL', X top left), which hides the count
 - `empty_bar(texts)`: after the (x) clears it, the bar shows only the magnifier, or nothing past the < (no 'Search' word)

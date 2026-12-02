@@ -1244,7 +1244,16 @@ def icon_score(path, icon, at, slack=0):
 def evo_box(texts):
     """the SHOW EVOLUTIONARY LINE tick circle under the search bar: (x, y) centre, or None"""
     t = [t for t in texts if t[1] < 0.4 and norm(t[4]) == "SHOW EVOLUTIONARY LINE"]
-    return (t[0][0] - 0.052, t[0][1] + t[0][3] / 2) if len(t) == 1 else None
+    if len(t) != 1:
+        return None
+    x, y, w, h, s = t[0]
+    if not s.lstrip().upper().startswith("S"):  # the ring itself read as a glyph in front (') SHOW…'): the box
+        x = x + w - EVO_LABEL_W  # starts on the ring, so the centre came out on its left edge, whose ink read
+        # as a tick 3 times running (iPhone, '#IVC&!XXL&722&shadow&', 2026-12-02). The words end where they always do
+    return x - 0.052, y + h / 2
+
+
+EVO_LABEL_W = 0.478  # the words' width: 0.468-0.488 over 39 reads (iPhone and Pixel, both 406 px wide)
 
 
 def evo_ticked(path, texts):

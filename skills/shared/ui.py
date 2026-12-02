@@ -1249,9 +1249,11 @@ def evo_box(texts):
     if len(t) != 1:
         return None
     x, y, w, h, s = t[0]
-    if not s.lstrip().upper().startswith("S"):  # the ring itself read as a glyph in front (') SHOW…'): the box
-        x = x + w - EVO_LABEL_W  # starts on the ring, so the centre came out on its left edge, whose ink read
-        # as a tick 3 times running (iPhone, '#IVC&!XXL&722&shadow&', 2026-12-02). The words end where they always do
+    if not s.lstrip().upper().startswith("S") or w > EVO_LABEL_W + 0.017:  # the box starts on the ring: the ring
+        # read as a glyph in front (') SHOW…'), or glued on with no glyph (w 0.5025, x 0.271 where the words start at
+        # 0.296-0.305). The centre came out on the ring's left edge, whose ink read as a tick 3 times running (iPhone,
+        # '#IVC&!XXL&722&shadow&' and '#IVC&mythical&raid&', 2026-12-02). The words end where they always do
+        x = x + w - EVO_LABEL_W
     return x - 0.052, y + h / 2
 
 

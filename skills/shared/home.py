@@ -81,6 +81,13 @@ def map_or_blank(path, texts):
     return "unknown"
 
 
+def still_words(texts):
+    """a screen's words with every digit taken out, sorted: what the 'same screen, look after look' checks compare.
+    A clock or countdown changes each look (the map's event countdown 15:03 -> 12:08 under a box still loading: the
+    words never matched, so no Back came, and gift and hatch waited 150 s each and stopped, Pixel 2026-12-01)"""
+    return sorted(re.sub(r"\d", "", t[4]) for t in texts)
+
+
 def where(path, texts):
     """the screens start() cares about: a storage screen, tags/rename, map, mainmenu, exit, signin, anr, ios-home,
     mirroring, blank, unknown"""
@@ -515,7 +522,7 @@ def reach(storage):
         elif screen == "unknown":
             if not storage and not opened:
                 return screen  # the game was up already: trade.py knows screens this doesn't
-            words = sorted(t[4] for t in texts)
+            words = still_words(texts)
             same = same + 1 if words == prev else 0
             prev, unknowns = words, unknowns + 1
             # just opened: wait out the loading screens (they sit still a while), then Back on a screen that stays

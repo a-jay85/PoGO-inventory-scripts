@@ -82,7 +82,7 @@ def through_hatches():
         else:
             on_map = None
             if screen == "unknown":  # loading, rewards going by, or a box: one that sits still gets unstick
-                words = sorted(t[4] for t in texts)
+                words = home.still_words(texts)  # (a countdown on the map changes every look)
                 same = same + 1 if words == prev else 0
                 prev = words
                 if same >= 6:

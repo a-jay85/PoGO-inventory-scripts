@@ -665,7 +665,8 @@ In-game searches and list walking, shared by /ivc and /pvpc's fallen-out step
 - `same_query(got, want)`: OCR of the search bar vs what was typed
 - `x_button(bounds)`: the (x) at the right end of a typed search bar empties it (much quicker than closing the list)
 - `clear_search()`: typing only lands in an empty search bar, and the game empties it when the Pokémon screen reopens: close it with the X at the bottom, then Poké Ball -> POKÉMON
-- `result_count(texts)`: the 'Q (7)' under the POKÉMON tab after a search
+- `result_count(texts, sharp=True)`: the 'Q (7)' under the POKÉMON tab after a search
+- `count_read(texts)`: result_count from the texts alone -> (count or None, whether a box in the count's spot has a bracket but didn't read as a count)
 - `bar_read(texts)`: the search bar's text, no spaces
 - `panel_text(quick=False)`: quick: no waiting for the looks' pace (for a loop that goes by the clock, not by how many looks it took)
 - `bar_shows(got, q)`: same_query, and a second look: the normal-size picture loses small symbols ('!', '&'), so read the bar off a 3x look (ui.sharp)

@@ -549,20 +549,39 @@ def clear_search():
     raise Stop("couldn't get an empty search bar")
 
 
-def result_count(texts):
+def result_count(texts, sharp=True):
     """the 'Q (7)' under the POKÉMON tab after a search. Nothing above the tabs counts: the iPhone's status bar shows
     the battery as '(100)' on the clock's line (2026-11-19: read as 100 results when the game said 0). A screen with
-    no tabs (the trade picker): nothing on the clock's line"""
+    no tabs (the trade picker): nothing on the clock's line. sharp: a count box that shows but won't read is read
+    again off one new 3x look (iPhone 2026-12-02: 'Q (78)' read as '(8L)%' 16 looks running, and leftovers stopped
+    on 'didn't come back with a count'; at 3x it read 'Q (78)'). sharp=False: from the texts alone"""
+    n, garbled = count_read(texts)
+    if n is None and garbled and sharp:
+        n, _ = count_read(ui.ocr(ui.sharp()))
+    return n
+
+
+def count_read(texts):
+    """result_count from the texts alone -> (count or None, whether a box in the count's spot has a bracket
+    but didn't read as a count)"""
     tabs = [t[1] for t in (ui.tab(texts, w) for w in ("POKMON", "EGGS", "TAGS")) if t]
     clock = [t[1] for t in texts if t[1] < 0.1 and re.match(r"\d{1,2}:\d{2}\b", t[4].strip())]
+    garbled = False
     for t in texts:
+        if t[1] >= 0.15 or (tabs and t[1] < min(tabs)) or any(abs(t[1] - c) < 0.012 for c in clock):
+            continue
         m = re.match(r"[Q9a]?[,.]?\s*\((\d[\d,]*|O)\)", t[4])  # the Q icon can read as 9 or a (Pixel 2026-11-21:
         # 'a (O)', and /trade stopped on 'the search bar doesn't show'), with a comma after it (iPhone 2026-11-27:
         # '9, (74)', and cleantrades stopped on 'didn't come back with a count'), and (0) as (O)
-        if t[1] < 0.15 and m and not (tabs and t[1] < min(tabs)) and not any(abs(t[1] - c) < 0.012 for c in clock):
+        if m:
             if m.group(1) == "O":  # trust it only with no tiles: a misread (8) must never skip a search
-                return None if ui.tiles(texts) else 0
-            return int(m.group(1).replace(",", ""))
+                if ui.tiles(texts):
+                    return None, True
+                return 0, False
+            return int(m.group(1).replace(",", "")), False
+        if "(" in t[4] or ")" in t[4]:
+            garbled = True
+    return None, garbled
 
 
 def bar_read(texts):

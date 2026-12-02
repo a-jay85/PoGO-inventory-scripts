@@ -137,6 +137,12 @@ func capture(_ path: String) -> String {
     return "no"
 }
 
+func onCPU(_ req: VNRequest) {
+    if let cpu = (try? req.supportedComputeStageDevices)?[.main]?.first(where: { if case .cpu = $0 { return true }; return false }) {
+        req.setComputeDevice(cpu, for: .main)
+    }
+}
+
 func ocr(_ path: String) -> [String] {
     guard let img = NSImage(contentsOf: URL(fileURLWithPath: path)) else { return [] }
     var r = NSRect(origin: .zero, size: img.size)
@@ -146,7 +152,22 @@ func ocr(_ path: String) -> [String] {
         req.recognitionLevel = .accurate
         req.usesLanguageCorrection = false
         if let r = rev { req.revision = r }
-        try! VNImageRequestHandler(cgImage: cg, orientation: .up).perform([req])
+        if ProcessInfo.processInfo.environment["POGO_OCR_CPU"] != nil { onCPU(req) }  // to test the CPU path
+        do {
+            try VNImageRequestHandler(cgImage: cg, orientation: .up).perform([req])
+        } catch {
+            // the Neural Engine path sometimes fails for minutes ("e5rtError ... precompiled_compute_operation",
+            // 2026-12-01 and twice 2026-12-02: every read crashed, killing the run). The same read on the CPU
+            // skips it. If that fails too, stop loudly: an empty read would look like a blank screen.
+            FileHandle.standardError.write("ocr: \(error); reading again on the CPU\n".data(using: .utf8)!)
+            onCPU(req)
+            do {
+                try VNImageRequestHandler(cgImage: cg, orientation: .up).perform([req])
+            } catch {
+                FileHandle.standardError.write("ocr on the CPU failed too: \(error)\n".data(using: .utf8)!)
+                exit(1)
+            }
+        }
         return req.results ?? []
     }
     // the phone clock sits top-left on every screen. A page of same-looking names ("96 HA" x 12) can make the

@@ -373,6 +373,7 @@
    "team_lines",
    "team_picks",
    "team_xl_need",
+   "trade_xl",
    "wait_for",
    "walk"
   ],
@@ -2693,6 +2694,7 @@
    "NEVER_TRADED",
    "NO_SHINY",
    "NO_SPECIAL",
+   "NO_TRADE_XL",
    "ODD",
    "OLD",
    "OLD_AGE",
@@ -2725,6 +2727,7 @@
    "XL_CAP",
    "XXL_OFF",
    "held",
+   "trade_xl",
    "xxl_off"
   ],
   "runs": []

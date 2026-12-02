@@ -2223,6 +2223,78 @@
   null,
   "no rule wants it"
  ],
+ "season: C team line, under 360 XL, 2000 Candy: Transfer": [
+  "tag",
+  [
+   "Transfer"
+  ],
+  null,
+  "no rule wants it"
+ ],
+ "season: C team line, under 360 XL, under 348 Candy: GIV": [
+  "tag",
+  [
+   "GIV"
+  ],
+  null,
+  "CyrillJan has 100 Candy of the family, under 348: the trade's candy"
+ ],
+ "season: C team line, XL count not read: Transfer": [
+  "tag",
+  [
+   "Transfer"
+  ],
+  null,
+  "no rule wants it"
+ ],
+ "season: H team line, 5 100s, 1000 XL: Transfer": [
+  "tag",
+  [
+   "Transfer"
+  ],
+  null,
+  "no rule wants it"
+ ],
+ "season: H can Dynamax, few XL: Transfer": [
+  "tag",
+  [
+   "Transfer"
+  ],
+  null,
+  "no rule wants it"
+ ],
+ "season: H can Dynamax, XL not read: Transfer": [
+  "tag",
+  [
+   "Transfer"
+  ],
+  null,
+  "no rule wants it"
+ ],
+ "season: H can Dynamax, few candy: GIV": [
+  "tag",
+  [
+   "GIV"
+  ],
+  null,
+  "can Dynamax: 1000 Candy, 900 Candy XL (wants over 1000 and 480)"
+ ],
+ "season: H 2XL stays": [
+  "tag",
+  [
+   "2XL"
+  ],
+  null,
+  "under 360 Candy XL: a Friendship Friday trade"
+ ],
+ "season: last day out, H team line, 5 100s, 1000 XL: GIV": [
+  "tag",
+  [
+   "GIV"
+  ],
+  null,
+  "HashTagAJay has 5 100s of SALAMENCE_NORMAL's line (Team Future/Ideal): wants 1800 Candy XL, has 1000"
+ ],
  "on_team: on, by kg and m": "['Boss A (party 1)']",
  "on_team: on, powered up since (kg and m)": "['Boss A (party 1)']",
  "on_team: off, by kg and m": "[]",

@@ -173,6 +173,8 @@ def read_dialog(cp, after=None, can_be=None):
         line = next((t for t in texts if re.fullmatch(r"CP\s*(\d+)\D+(\d+)", t[4].strip())), None)
         ok = [t for t in texts if ui.norm(t[4]) == "POWER UP" and t[1] > 0.75]
         no = exact(texts, "CANCEL")
+        if head and not line and len(ok) == 1 and len(no) == 1:
+            line = sharp_cp_line()
         if not (head and line and len(ok) == 1 and len(no) == 1):
             continue
         a, b = map(int, re.fullmatch(r"CP\s*(\d+)\D+(\d+)", line[4].strip()).groups())
@@ -187,6 +189,13 @@ def read_dialog(cp, after=None, can_be=None):
         return b, dust, ok[0], no[0], plus[0] if plus else None, bounds, head[4]
     keep_capture("powerdialog")
     raise Stop("no power-up dialog, or its CP didn't move after +")
+
+
+def sharp_cp_line():
+    """right after look() found the power-up dialog with no 'CP a → b' line: that line off a 3x look -> its text box or
+    None. A low 'CP 160 →166' reads at 3x, never at 1x (Bounsweet, Pixel 2026-12-02: 25 looks, then a stop)"""
+    big = base.sharp_again() if ui.ANDROID else ui.ocr(ui.sharp())
+    return next((t for t in big if re.fullmatch(r"CP\s*(\d+)\D+(\d+)", t[4].strip())), None)
 
 
 LAST_FROM = [None]  # the first CP of read_dialog's last read ('CP 3085 → 3120': 3085)
@@ -345,9 +354,11 @@ def power_up(info, texts, levels=None, known=None):
             continue
         head = any(re.match(r"POWER UP\s*:", t[4].strip(), re.I) for t in t2)
         if head:  # still the power-up box: retap POWER UP only while it shows this same power-up
-            same = any((m := re.fullmatch(r"CP\s*(\d+)\D+(\d+)", t[4].strip())) and m.groups() == (str(cp), str(after))
-                       for t in t2)
             ok = [t for t in t2 if ui.norm(t[4]) == "POWER UP" and t[1] > 0.75]
+            line = next((t for t in t2 if re.fullmatch(r"CP\s*(\d+)\D+(\d+)", t[4].strip())), None)
+            if again and not line and len(ok) == 1:
+                line = sharp_cp_line()
+            same = bool(line) and re.fullmatch(r"CP\s*(\d+)\D+(\d+)", line[4].strip()).groups() == (str(cp), str(after))
             if again and same and len(ok) == 1:
                 log(f"  the POWER UP tap didn't take: again")
                 press(ok[0], b2)

@@ -529,6 +529,7 @@ Powering one Pokémon up: its level from the page and the dialog, and the cheap 
 - `candy_at(lv)`: Candy for one power-up from this level, under 40 (a purified one's rounds up to the same)
 - `cost_levels(texts, cp)`: -> (cost, every level the detail page's power-up cost fits)
 - `read_dialog(cp, after=None, can_be=None)`: the open power-up dialog
+- `sharp_cp_line()`: right after look() found the power-up dialog with no 'CP a → b' line: that line off a 3x look -> its text box or None
 - `dialog(info, can_be=None, species=None)`: tap POWER UP on the detail page
 - `dialog_cp(info, can_be, species=None)`: the CP of a page whose own CP won't read (event art or the Pokémon over it): the power-up dialog shows it on plain white ('CP 3085 → 3120')
 - `more(cp, d)`: tap + in the dialog: one more power-up

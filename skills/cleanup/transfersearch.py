@@ -21,11 +21,11 @@ Everything else verdict.py looks at that a search can't see keeps a species out:
 gym defenders, the medal species, rules.BY_HAND on both accounts (Spinda's patterns are new dex entries for
 HashTagAJay), and on HashTagAJay a family that can Dynamax (its GIV turns on the Candy count). The rest is in the
 search's own terms, so only plain ones come in: traded or not, 0-2*, no tag or star, not shiny, lucky, shadow,
-costume, background, XXL, XXS, Gigantamax, not caught 300+ days ago (Old and GuaranteedLucky) or 100 km+ away.
+costume, background, XXL, XXS, Gigantamax, and if untraded, not caught 300+ days ago or 100 km+ away.
 A Dynamax one comes in too: a species is in only if a Dynamax one of it gets Transfer as well (a PokéChespin first
-place gets Reroll, the user 2026-11-28). HashTagAJay's starts from Leftovers' own terms, so it holds only the last 8
-days of catches (age0-7: older ones were kept on purpose, the user 2026-11-26), and ends with countcandyxl360- (2XL
-under 360 Candy XL).
+place gets Reroll, the user 2026-11-28). A traded one comes in at any age or distance (OLD_FAR: Old,
+GuaranteedLucky and far GIV are for untraded ones). HashTagAJay's starts from Leftovers' own terms but age0-7 (older
+catches too, the user 2026-12-01), and ends with countcandyxl360- (2XL under 360 Candy XL).
 CyrillJan's ends with countcandy348-&countcandyxl360- (under either, it's GIV: verdict.cyrill_short) and takes only
 species that get Transfer at every count above those (specieswise.cyrill_tag), and it skips tradeable.py's Candy XL
 power-ups.
@@ -48,13 +48,16 @@ import specieswise as sw
 
 NAME = rules.TRANSFER
 MAX_LEN = 1397  # the longest search that always typed right (SEARCH.md)
-# Leftovers' own terms (cleanup.md), legendary, mythical and Ultra Beasts left to the list (it holds none)
-TAKER_SAFE = ("&!4*&!3*&!#&!favorite&!shiny&!lucky&!shadow&!pvp&age0-7&!xxl&!gigantamax"
-              "&!costume&!background&!xxs&!age300-&!distance100-"
+# untraded ones caught 300+ days ago (Old, GuaranteedLucky) or 100 km+ away (GIV) are out; a traded one has neither rule
+OLD_FAR = "&!age300-,traded&!distance100-,traded"
+# Leftovers' own terms (cleanup.md) but age0-7 (older catches too, the user 2026-12-01), legendary, mythical and
+# Ultra Beasts left to the list (it holds none)
+TAKER_SAFE = ("&!4*&!3*&!#&!favorite&!shiny&!lucky&!shadow&!pvp&!xxl&!gigantamax"
+              "&!costume&!background&!xxs" + OLD_FAR
               + rules.UNDER_360_XL.replace(f"0-{rules.XL_CAP - 1}", f"{rules.XL_CAP}-"))  # a count term goes last
 # Tradeable's terms (rules.SAVED), cyrill_groups' left-out ones, its last step's, and 348+ Candy and 360+ Candy XL
 GIVER_SAFE = ("&!3*&!4*&!favorite&!shadow&!#&!shiny&!lucky&!costume&!background&!xxl&!xxs&!gigantamax"
-              "&!age300-&!distance100-"
+              + OLD_FAR +
               f"&countcandy{rules.LUCKY_CANDY}-&countcandyxl{rules.XL_CAP}-")
 
 
@@ -63,7 +66,9 @@ GIVER_SAFE = ("&!3*&!4*&!favorite&!shadow&!#&!shiny&!lucky&!costume&!background&
 LEVELS = (1.0, 15.0, 20.0, 25.0, 25.5)  # under level 26: the CP caps keep 26+ out
 IVS = ((0, 0, 0), (15, 0, 0), (0, 15, 7), (10, 10, 10), (15, 15, 6))  # inside 0-2* (an IV sum of 0-36)
 MAX_SUM = 36  # the highest IV sum !3*&!4* lets in
-DAYS = (0, 7, 30, 299)  # caught that many days ago: !age300- keeps older ones out
+DAYS = (0, 7, 30, 299)  # caught that many days ago: !age300- keeps older untraded ones out
+# untraded: under 300 days and near. Traded: any age, near or far (OLD_FAR lets them in)
+CAUGHT = [(False, d, False) for d in DAYS] + [(True, d, far) for d in (*DAYS, 400, 3000) for far in (False, True)]
 GENDERS = ("male", "female", "")
 
 
@@ -82,10 +87,11 @@ def pvp_meta(sid):
 def always_transfer(bases, t, vd, today):
     """every Facts in bases, tried at every value above, plain and Dynamax, traded and not -> a plain Transfer every
     time. PvP IVs aren't looked at (pvp_judged): pvp_meta keeps the lines that matter out"""
-    for f0, lv, ivs, days, g, dyn, traded in itertools.product(bases, LEVELS, IVS, DAYS, GENDERS, (False, True),
-                                                               (False, True)):
+    for f0, lv, ivs, (traded, days, far), g, dyn in itertools.product(bases, LEVELS, IVS, CAUGHT, GENDERS,
+                                                                       (False, True)):
         f = dataclasses.replace(f0, levels=[lv], ivs=ivs, iv_sum=sum(ivs), gender=g, dynamax=dyn, raid_team=[],
-                                traded=traded, pvp_judged=True, caught=today - datetime.timedelta(days=days))
+                                traded=traded, far=far, pvp_judged=True,
+                                caught=today - datetime.timedelta(days=days))
         v = vd.final_tag(f, t, today)
         if not (v.kind == "tag" and list(v.tags) == [NAME]
                 and not (v.name or v.purify or v.clear or v.star or v.unstar)):

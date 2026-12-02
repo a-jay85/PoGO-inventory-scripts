@@ -390,6 +390,7 @@
   "copies": {},
   "names": [
    "CAP_STEPS",
+   "CAUGHT",
    "DAYS",
    "GENDERS",
    "GIVER_SAFE",
@@ -400,6 +401,7 @@
    "MAX_LEN",
    "MAX_SUM",
    "NAME",
+   "OLD_FAR",
    "Stop",
    "TAKER_SAFE",
    "always_transfer",

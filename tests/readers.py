@@ -369,6 +369,10 @@ AT_TOP = {  # tagsheet.same_at_top: the first read, then a later one, with a CP 
     "weight and height covered": (_ME, ("Castform", 639, 94, None, None)),
     "other HP": (_ME, ("Castform", 639, 95, "0.84kg", "0.31m")),
     "other weight": (_ME, ("Castform", 639, 94, "0.85kg", "0.31m")),
+    "other HP, other CP": (_ME, ("Castform", 640, 95, "0.84kg", "0.31m")),
+    "other HP, height covered": (_ME, ("Castform", 639, 95, "0.84kg", None)),
+    "other HP, CP not read": (_ME, ("Castform", None, 95, "0.84kg", "0.31m")),
+    "HP misread (2026-12-02)": (("Tinkatink", 346, 37, "11.71kg", "0.46m"), ("Tinkatink", 346, 77, "11.71kg", "0.46m")),
 }
 TOP_HITS = {  # home.top_hit: the row under Spotlight's Top Hit heading (iPhone)
     "game": "Pokémon GO", "one letter misread (2026-12-02)": "PAKMON GO", "HOME": "Pokémon HOME",

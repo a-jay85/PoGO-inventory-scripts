@@ -302,9 +302,12 @@ def scrolled_bottom(bounds, drags=2):
 def same_at_top(me, now):
     """two who() reads with a CP label at the top of the screen: the same one? The CP itself can't vote: sparkles or a
     moving part can cover it, in either read (Castform's bubble: 63 and 6399 for CP639, 2026-11-06). So the same HP, and
-    a weight or height read in both, with neither one different"""
+    a weight or height read in both, with neither one different. The HP can be misread too (37 for Tinkatink's 77, the
+    read as the appraisal closed, 2026-12-02): then the CP, the weight and the height must all be read and the same"""
     sizes = [(a, b) for a, b in zip(me[3:], now[3:]) if a and b]
-    return me[2] == now[2] and bool(sizes) and all(a == b for a, b in sizes)
+    if not sizes or any(a != b for a, b in sizes):
+        return False
+    return me[2] == now[2] or (me[1] is not None and me[1] == now[1] and len(sizes) == 2)
 
 
 WEIGHT_AT_TOP = 0.55  # the weight row sits at ~0.6 at the top of the page, higher once the page has moved

@@ -5265,8 +5265,12 @@
  },
  "tagsheet.same_at_top": {
   "CP not read": true,
+  "HP misread (2026-12-02)": true,
   "bubble: extra digits": true,
-  "other HP": false,
+  "other HP": true,
+  "other HP, CP not read": false,
+  "other HP, height covered": false,
+  "other HP, other CP": false,
   "other weight": false,
   "same": true,
   "weight and height covered": false,

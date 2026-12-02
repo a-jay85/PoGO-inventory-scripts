@@ -1042,6 +1042,13 @@
   ],
   "two letters wrong": []
  },
+ "home.top_hit": {
+  "HOME": "POKMON HOME",
+  "HOME misread": "PAKMON HOME",
+  "another app": "PHOTOS",
+  "game": "POKEMON GO",
+  "one letter misread (2026-12-02)": "POKEMON GO"
+ },
  "ivc.same_name": {
   "\t": false,
   "\t96": false,

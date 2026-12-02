@@ -16,7 +16,7 @@ worktree lacks, for the run only: it takes them off after, so tests/layout.py an
 
 The summary is the exit code, the STOPPED / CRASHED / interrupted / error lines, and the last few lines.
 """
-import json, os, re, subprocess, sys, tempfile, time
+import json, os, re, signal, subprocess, sys, tempfile, time
 
 DIR = "/tmp/pogo-watch"
 TRACER = os.path.join(os.path.dirname(os.path.realpath(__file__)), "linetrace")  # (its sitecustomize.py)
@@ -81,6 +81,11 @@ def run(stamp, cmd):
     with open(meta, "w") as f:
         json.dump(info, f, indent=1)
     links = link_runs(info.get("toplevel"))  # (after origin: the tree it wrote down has no links in it)
+    for sig in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
+        # a stop meant for the script (kill by its path hits this runner too) must not end the runner: its
+        # subprocess.call kills the script on the spot, cut off mid-cleanup, the Pixel left unlocked (2026-12-01).
+        # A Python handler, never SIG_IGN: an ignored SIGINT carries over to the script, and then nothing stops it
+        signal.signal(sig, lambda *_: None)
     with open(os.path.join(DIR, stamp + ".log"), "ab") as f:
         try:
             rc = subprocess.call(cmd, stdout=f, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, env=env)

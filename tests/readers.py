@@ -273,6 +273,14 @@ LISTS = {  # the list's tiles: normal ones count once, and a list of only shinie
 }
 
 
+MENUS = {  # the main menu: the iPhone read POKEMON with a plain E, and /mega stuck on it (2026-12-02)
+    "plain E": [box(.06, .08, "14:30 1"), box(.6, .14, "SETTINGS"), box(.4, .19, "IN-PERSON EVENT TICKETS"),
+                box(.2, .57, "POKÉDEX"), box(.7, .57, "BATTLE"), box(.7, .67, "SHOP"), box(.2, .78, "POKEMON"),
+                box(.7, .78, "SWELI")],
+    "accented": [box(.2, .57, "POKÉDEX"), box(.7, .67, "SHOP"), box(.2, .78, "POKÉMON")],
+    "map, no menu": [box(.06, .04, "11:17"), box(.02, .962, "CyrilJan"), box(.4, .9, "POKEMON GO")],
+}
+
 SCREENS = {  # the map's friend row must not read as the list's search bar: the Pixel 2026-11-03
     "map, friend row": [box(.06, .038, "11:17"), box(.23, .133, "Me"), box(.23, .155, "10"), box(.46, .133, "CPD"),
                         box(.69, .133, "HashT..."), box(.44, .2, "NEW!"), box(.02, .962, "CyrilJan")],
@@ -627,6 +635,7 @@ def answers():
     out["home.clipped_names"] = {k: home.clipped_names([(0, 0.1, 0, 0, t) for t in v], 0.3) for k, v in NAME_READS.items()}
     out["base.same_pokemon"] = {k: answer(base.same_pokemon, *v) for k, v in SAME.items()}
     out["ui.classify"] = {k: answer(ui.classify, ts) for k, ts in SCREENS.items()}
+    out["ui.main_menu"] = {k: answer(ui.main_menu, ts) for k, ts in MENUS.items()}
     out["base.screen_changed"] = {k: answer(base.screen_changed, *v) for k, v in CHANGES.items()}
     out["mega.ask_cost"] ={k: answer(mega.ask_cost, ts) for k, ts in ASKS.items()}
     out["ui.gift_banner"] = {k: answer(ui.gift_banner, ts) for k, ts in BANNERS.items()}

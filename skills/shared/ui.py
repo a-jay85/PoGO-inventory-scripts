@@ -531,7 +531,9 @@ LOOKALIKE = str.maketrans("АВСЕНІЈКМОРЅТХУаbesнікмопрѕт
 
 
 def norm(s):
-    return re.sub(r"[^A-Z ]", "", s.translate(LOOKALIKE).upper()).strip()
+    """upper case, letters and spaces only. The É is dropped, so POKÉMON reads POKMON. A read with a plain E
+    (the iPhone's 'POKEMON' on the main menu, 2026-12-02: /mega stuck on an unknown screen) folds to the same"""
+    return re.sub(r"POKE(MON|DEX)", r"POK\1", re.sub(r"[^A-Z ]", "", s.translate(LOOKALIKE).upper())).strip()
 
 
 def count_text(s):

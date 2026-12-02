@@ -140,7 +140,8 @@ def say(msg):
 
 def run_one(cmd, env):
     """run cmd to its end -> exit code. Ctrl-C reaches the child too (same terminal): wait for it to log its own
-    end and come back, instead of killing it mid-tap"""
+    end and come back, instead of killing it mid-tap. A Ctrl-C is always 130 (the chain stops), whatever code the
+    step ends with"""
     p = subprocess.Popen(cmd, env=env)
     interrupted = False
     while True:
@@ -149,7 +150,7 @@ def run_one(cmd, env):
             break
         except KeyboardInterrupt:
             interrupted = True
-    return 130 if interrupted and code == 0 else code
+    return 130 if interrupted else code
 
 
 def close(used):

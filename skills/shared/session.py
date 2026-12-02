@@ -178,6 +178,11 @@ def restart_if_worn():
     if flag("POGO_NO_RESTART"):
         log("  the phone is worn (long on, little memory free): a restart would speed it up (POGO_NO_RESTART set)")
         return
+    if ":" in os.environ.get("ANDROID_SERIAL", ""):  # reached over Wi-Fi (android.pick): a restart turns adb over
+        # Wi-Fi off, so the phone never came back until plugged in (2026-12-01, 24h on, 335 MB free, unplugged)
+        log("  the phone is worn (long on, little memory free), but it's on Wi-Fi: a restart would cut it off "
+            "(plug it in for a restart)")
+        return
     log("  the phone is worn (long on, little memory free): restarting it first (about a minute)")
     t0 = time.time()
     ui.android.adb("reboot", timeout=60)

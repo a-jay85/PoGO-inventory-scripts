@@ -10651,6 +10651,11 @@
   "the list": false,
   "two lines": true
  },
+ "ui.main_menu": {
+  "accented": true,
+  "map, no menu": false,
+  "plain E": true
+ },
  "ui.nickname_field": {
   "OK not read": "Pvp U87",
   "OK read": "Pvp U87",

@@ -206,7 +206,9 @@ def iphone_open():
 
 # ---------- start ----------
 
-backs, reopened = 0, False  # this run's steps out of screens nobody knows
+backs, reopened, restarted = 0, False, False  # this run's steps out of screens nobody knows
+BACKS_BEFORE_RESTART = 6  # Pixel: Backs on unknown screens before the game gets one restart. A dimmed map (a box over
+# it that never drew: a sponsored one, 2026-12-01) ate Back after Back; only a restart gets past it
 load_waits, LOAD_WAITS, LOAD_WAIT = 0, 6, 5.0  # iPhone: waits on a screen with nothing to tap, before the Stop
 banner_seen = 0  # when unstick started waiting on the gift banner that's up now
 BANNER_WAIT = 15  # seconds a gift banner gets to go away before its screen counts as unknown
@@ -271,7 +273,7 @@ def unstick(texts):
     Back. iPhone: a button that only leaves (CANCEL, NO, TRY AGAIN...), the round X it sees, then the game opened
     again from the home screen once, then a short wait (it may be loading). Raises Stop when out of steps. -> True if
     the game was (re)opened"""
-    global backs, reopened, banner_seen, load_waits
+    global backs, reopened, restarted, banner_seen, load_waits
     seen = ui.summary(texts, 200)
     if ui.ANDROID and (ago := ui.android.touched_mid_run()) is not None:  # a person on the Pixel mid-run: every
         raise Stop(f"someone touched the Pixel {ago:.0f}s ago, mid-run: stopped so it doesn't tap over what "  # Back
@@ -299,6 +301,10 @@ def unstick(texts):
     if ui.ANDROID:
         if not reopened and android_launch():  # the phone's home screen (the game went to the back): Back won't help
             reopened = True
+            return True
+        if backs >= BACKS_BEFORE_RESTART and not restarted:
+            restarted = True
+            android_restart(f"pressed Back {backs} times and still don't know this screen")
             return True
         if backs >= MAX_BACKS:
             keep_capture("start")

@@ -248,7 +248,7 @@ NAMED = {
     "base.opened_right name": lambda g, w: base.opened_right({"cp": 1, "name": g}, w, 1),  # (same CP, iPhone: no look)
 }
 COUNTERS = {
-    "search.result_count": search.result_count,
+    "search.result_count": lambda ts: search.result_count(ts, sharp=False),
     "trade.results": lambda ts: trade.results(SimpleNamespace(texts=ts)),
 }
 DIALOGS = {

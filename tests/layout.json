@@ -2818,6 +2818,7 @@
    "click",
    "close_panel",
    "count_live",
+   "count_read",
    "dex_list",
    "dex_numbers",
    "dex_ranges",

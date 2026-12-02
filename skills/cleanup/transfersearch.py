@@ -135,7 +135,7 @@ def cap_terms(caps):
     return "".join(f"&{g}" for g in groups + [f"cp-{levels[-1]}"])
 
 
-def hashtag_caps():
+def hashtag_caps(dexes=None):
     """HashTagAJay's species that get Transfer as a plain one, every form agreeing, at every value the search can't
     see -> {dex: CP cap}"""
     import verdict as vd
@@ -149,6 +149,8 @@ def hashtag_caps():
     dmax = set(t.get("dmax", {}))
     by_dex = defaultdict(dict)
     for sid, p in pvp.PLAIN.items():
+        if dexes is not None and p["dex"] not in dexes:  # (tests/taggers.py: only its species)
+            continue
         if not p.get("released", True) or set(p.get("tags") or []) & set(rules.SPECIAL):
             continue
         ok = sid not in dmax and p["dex"] not in skip and sid not in rules.BY_HAND and not pvp_meta(sid)
@@ -156,7 +158,7 @@ def hashtag_caps():
     return species_caps(rules.TAKER, by_dex)
 
 
-def cyrill_caps():
+def cyrill_caps(dexes=None):
     """CyrillJan's species that get Transfer at every count of 348+ Candy and 360+ Candy XL, every form agreeing, at
     every value the search can't see -> {dex: CP cap}. Under 348 Candy or 360 Candy XL is GIV (verdict.cyrill_short),
     so the search holds those two count terms, and a species is in only if all of 348+ and 360+ is Transfer (a Team
@@ -170,6 +172,8 @@ def cyrill_caps():
     skip = {*rules.GYM_DEX, *vd.MEDALS}
     by_dex = defaultdict(dict)
     for sid, p in pvp.PLAIN.items():
+        if dexes is not None and p["dex"] not in dexes:  # (tests/taggers.py: only its species)
+            continue
         if not p.get("released", True) or set(p.get("tags") or []) & set(rules.SPECIAL):
             continue
         cs, xs = sw.candy_grid(sid, t)
@@ -183,13 +187,13 @@ def cyrill_caps():
     return species_caps(rules.GIVER, by_dex)
 
 
-def query(who):
+def query(who, dexes=None):
     """-> (the dex ranges, the CP caps and the terms after them). No species: Stop (an empty part would find the
     whole pile)"""
     if who == rules.TAKER:
-        caps, safe = hashtag_caps(), TAKER_SAFE
+        caps, safe = hashtag_caps(dexes), TAKER_SAFE
     elif who == rules.GIVER:
-        caps, safe = cyrill_caps(), GIVER_SAFE
+        caps, safe = cyrill_caps(dexes), GIVER_SAFE
     else:
         raise Stop(f"no Transfer search for {who!r}")
     for steps in CAP_STEPS:

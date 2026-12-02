@@ -150,7 +150,7 @@ def transfer_search(who):
     v.tables = lambda to: TABLES[to]
     raidteams.newest = lambda who: (TEAMS, 0)
     try:
-        part, safe = ts.query(who)
+        part, safe = ts.query(who, {pvp.SPECIES[s]["dex"] for s in SIDS})  # (every species: past the gate's 480 s)
     finally:
         v.tables, raidteams.newest = real, real_teams
     return part + safe

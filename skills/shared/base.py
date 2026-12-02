@@ -121,8 +121,8 @@ def load(name, default=None):
 # quick taps, as /ivc had them: 0.1-0.25s since the last one (screen reading counts toward it).
 # (think(), a 0.7-1.3 s pause on the appraisal, is gone: the user's own pace there is ~0.3 s, 2026-11-18)
 last_tap = 0.0
-USER_IDLE = 5  # a pause ends this long after the user's last key, click or mouse move
-STARTED = time.time()  # input from before the script started (the keys that started it) never makes front() wait
+USER_IDLE = 5  # a pause ends this long after the user's last key, click or mouse move. Opening or switching to iPhone
+# Mirroring waits for it too, input from before the script started included (bring_forward)
 
 
 def tap_gap():
@@ -535,6 +535,11 @@ if not ui.ANDROID:
 
 
 def bring_forward():
+    """iPhone Mirroring to the front (opened if it isn't). Opening it or switching to it takes the Mac's keyboard, so
+    first the Mac must be idle USER_IDLE s, counting the keys from before the script started too (a timer or Claude
+    may start a run while the user types)"""
+    if ui.sh(ui.HELPER, "front").strip() != "iPhone Mirroring" and idle_seconds() < USER_IDLE:
+        yield_to_user(force=True)  # (it calls this again once the Mac is idle)
     for _ in range(3):  # the first open sometimes loses to whatever app had focus
         if ui.sh(ui.HELPER, "front").strip() == "iPhone Mirroring":
             return
@@ -565,9 +570,8 @@ def front(planned=False):
         except ui.android.NotReady as e:
             raise Stop(str(e))
     # another app in front and a recent touch: they switched, even if that touch came during one of the script's own
-    # taps and so looks older than it (the keys that started this script don't count)
-    switched = ui.sh(ui.HELPER, "front").strip() != "iPhone Mirroring" and \
-        idle_seconds() < min(USER_IDLE, time.time() - STARTED)
+    # taps and so looks older than it (the keys that started this script count too)
+    switched = ui.sh(ui.HELPER, "front").strip() != "iPhone Mirroring" and idle_seconds() < USER_IDLE
     yield_to_user(tapping=planned, force=switched)
     bring_forward()
 

@@ -119,7 +119,7 @@ The shared tapper: screen reading, taps, timing, run folders and logging, and th
 - `screen_changed(before, after)`: is this another screen, or a popup over it, by the OCR of two looks? Counts words, since ui.classify calls every popup and every /trade screen "unknown"
 - `yield_to_user(tapping=False, force=False)`: the user is at the Mac: stop here until it's been idle USER_IDLE seconds, then bring iPhone Mirroring back and go on
 - `wait_for_phone(texts)`: iPhone Mirroring says iPhone in Use (a call came in, or the iPhone was picked up, 2026-11-23): wait here till it shows the iPhone again, then go on
-- `bring_forward()`
+- `bring_forward()`: iPhone Mirroring to the front (opened if it isn't)
 - `front(planned=False)`: bring iPhone Mirroring forward
 - `to_points(fx, fy, bounds)`
 - `tap_x(bounds, **how)`: tap the round X at the bottom middle

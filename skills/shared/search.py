@@ -183,13 +183,42 @@ def walk_list(visit, limit=10 ** 9, stop=None, odd=None, passed=None, want=None,
         done += 1
 
 
-def pokeball(path):
-    """the red-over-white Poké Ball at the bottom middle of the map"""
+def ball_white(path):
+    """the map's Poké Ball white (0-255), or None if the Poké Ball isn't there. Judged against its own white half, so a
+    map the game dims all over still reads (Pixel 2026-12-01 and 2026-10-29, a countdown at the top left: white 178
+    and red (164, 53, 54) in place of 255 and (234, 81, 83); /gift, /hatch and /goplus stopped, 'couldn't get to the
+    map'). A box over the map dims it too ('Enable Adventure Sync': white 153), but the box itself is bright: a dimmed
+    map has nothing in its middle much brighter than the ball's white"""
     im = Image.open(path).convert("RGB")
     W, H = im.size
     red = [im.getpixel((int(fx * W), int(0.916 * H))) for fx in (0.47, 0.5, 0.53)]
     white = [im.getpixel((int(fx * W), int(0.94 * H))) for fx in (0.47, 0.53)]  # the middle can be the gray button (Pixel)
-    return all(r > 200 and g < 110 and b < 120 for r, g, b in red) and all(min(p) > 225 for p in white)
+    w = min(min(p) for p in white)
+    if w <= 150 or any(max(p) - min(p) > 20 for p in white):  # a grey-white half, bright or dimmed
+        return None
+    if not all(r > 0.78 * w and g < 0.43 * w and b < 0.47 * w for r, g, b in red):
+        return None
+    if w > 225:  # full brightness: the map as it always was
+        return w
+    hist = im.convert("L").crop((0, int(0.1 * H), W, int(0.85 * H))).histogram()
+    return w if sum(hist[w + 20:]) < 200 else None  # (dimmed maps: 0 pixels over it; a box: 150,000)
+
+
+def pokeball(path):
+    """the red-over-white Poké Ball at the bottom middle of the map, full brightness or dimmed (ball_white)"""
+    return ball_white(path) is not None
+
+
+def undim(path):
+    """a dimmed map's screenshot brought back to full brightness (a copy next to it), for readers that go by colour
+    (goplus's ball). Any other screen: path as it is"""
+    w = ball_white(path)
+    if w is None or w > 225:
+        return path
+    k = 255 / w
+    out = os.path.splitext(path)[0] + "-undim.png"
+    Image.open(path).convert("RGB").point(lambda v: min(255, round(v * k))).save(out)
+    return out
 
 
 def off_map():

@@ -1767,6 +1767,17 @@ def walk(base_q, zq, n, act, done, retried, todo_ok, ends, end_note, chain=False
             row, pending = pending, None
             seen.add(row["name"])
             reached += 1
+            if reached > n:
+                # more friends than the search found: the next tap stayed put on the list's last friend, and OCR read
+                # their name another way each look ('VicsInteri', 'VicsInferr', 'VicsInfer'), so each read looked new.
+                # The chain went round and round on them till the user stopped it (Pixel, 2026-12-01)
+                log(f"  the next tap reached more than the search's {n}: {row['name']} is the list's last one read another way")
+                if from_top:
+                    finished = True
+                    to_list()
+                    break
+                fresh = False  # (the list part below goes back to the list)
+                continue
             if name_key(row["name"]) in done:  # (dealt with earlier this run, in another search: on past them)
                 log(f"  {row['name']}: dealt with already: on to the next")
                 pending = chain_on()

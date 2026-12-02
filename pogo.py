@@ -50,6 +50,7 @@ STEPS = {
     "specieswise": ("cleanup/specieswise.py", {"plan", "GIV", "Transfer", "Reroll"}, {"plan"}),
     "dex":         ("dex/dex.py", {"lucky", "100", "xxs", "look", "evolve"}, set()),
     "luckydex":    ("dex/luckydex.py", {"check"}, set()),
+    "transfersearch": ("cleanup/transfersearch.py", {"plan", "check"}, {"plan"}),  # Android only for now
     "sizerecords": ("dex/sizerecords.py", {"read", "compare"}, {"compare"}),
     "gift":        ("gift/gift.py", {"run", "look"}, set()),
     "trade":       ("trade/trade.py", {"run", "look", "restart"}, set()),
@@ -67,7 +68,7 @@ STEPS = {
 }
 NEEDS_WORD = {"dex", "maxteam", "raidteam", "roster", "sizerecords", "specieswise"}  # these have no default: the first word is a must
 BOTH = {"trade"}  # drives the iPhone and the Pixel, unless POGO_PHONE names one (android, ios): then that one alone
-PIXEL = {"goplus", "hatch", "evo", "account", "advsync"}  # Pixel only: under POGO_PHONE=both they run on the Pixel
+PIXEL = {"goplus", "hatch", "evo", "account", "advsync", "transfersearch"}  # Pixel only: under POGO_PHONE=both they run on the Pixel
 
 
 def usage(msg=None):

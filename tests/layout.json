@@ -47,7 +47,8 @@
    "sizes": "cleanup/sizes.py",
    "specieswise": "cleanup/specieswise.py",
    "trade": "trade/trade.py",
-   "tradeable": "cleanup/tradeable.py"
+   "tradeable": "cleanup/tradeable.py",
+   "transfersearch": "cleanup/transfersearch.py"
   }
  },
  "skills/cleanup/cleantrades.py": {

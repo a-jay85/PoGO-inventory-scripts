@@ -669,7 +669,7 @@ def split_name(n, ws):
 def to_map():
     """from anywhere to the map -> its texts"""
     start(storage=False)
-    for _ in range(10):
+    for _ in range(MAX_BACKS + 2):  # (10 looks ran out before unstick's restart: goplus, a dimmed map, 2026-12-01)
         screen, texts, path, bounds = look()
         if screen == "map":
             return texts
@@ -680,8 +680,8 @@ def to_map():
             base.back_or_x(bounds)
         elif screen == "exit":  # Back on the map asks this
             press_text(texts, bounds, "CANCEL")
-        else:
-            unstick(texts)
+        elif unstick(texts):  # the game reopened: its loading screens waited out, never Backed (Back closes it)
+            base.settle(look, lambda got: got[0] not in ("unknown", "blank"), timeout=45, gap=1.0)
         time.sleep(1.5)
     keep_capture("nomap")
     raise Stop("couldn't get to the map")

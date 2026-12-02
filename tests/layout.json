@@ -2179,6 +2179,7 @@
   },
   "names": [
    "APP_NAME",
+   "BACKS_BEFORE_RESTART",
    "BANNER_WAIT",
    "BIG_STORAGE",
    "CLIP",
@@ -2225,6 +2226,7 @@
    "profile",
    "reach",
    "reopened",
+   "restarted",
    "safe_step",
    "scopely_taps",
    "splash",
@@ -2232,6 +2234,7 @@
    "spotlight",
    "squash",
    "start",
+   "still_words",
    "storage_limit",
    "through_hatch",
    "to_map",

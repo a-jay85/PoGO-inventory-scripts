@@ -81,6 +81,13 @@ def map_or_blank(path, texts):
     return "unknown"
 
 
+def still_words(texts):
+    """a screen's words with every digit taken out, sorted: what the 'same screen, look after look' checks compare.
+    A clock or countdown changes each look (the map's event countdown 15:03 -> 12:08 under a box still loading: the
+    words never matched, so no Back came, and gift and hatch waited 150 s each and stopped, Pixel 2026-12-01)"""
+    return sorted(re.sub(r"\d", "", t[4]) for t in texts)
+
+
 def where(path, texts):
     """the screens start() cares about: a storage screen, tags/rename, map, mainmenu, exit, signin, anr, ios-home,
     mirroring, blank, unknown"""
@@ -199,7 +206,9 @@ def iphone_open():
 
 # ---------- start ----------
 
-backs, reopened = 0, False  # this run's steps out of screens nobody knows
+backs, reopened, restarted = 0, False, False  # this run's steps out of screens nobody knows
+BACKS_BEFORE_RESTART = 6  # Pixel: Backs on unknown screens before the game gets one restart. A dimmed map (a box over
+# it that never drew: a sponsored one, 2026-12-01) ate Back after Back; only a restart gets past it
 load_waits, LOAD_WAITS, LOAD_WAIT = 0, 6, 5.0  # iPhone: waits on a screen with nothing to tap, before the Stop
 banner_seen = 0  # when unstick started waiting on the gift banner that's up now
 BANNER_WAIT = 15  # seconds a gift banner gets to go away before its screen counts as unknown
@@ -264,7 +273,7 @@ def unstick(texts):
     Back. iPhone: a button that only leaves (CANCEL, NO, TRY AGAIN...), the round X it sees, then the game opened
     again from the home screen once, then a short wait (it may be loading). Raises Stop when out of steps. -> True if
     the game was (re)opened"""
-    global backs, reopened, banner_seen, load_waits
+    global backs, reopened, restarted, banner_seen, load_waits
     seen = ui.summary(texts, 200)
     if ui.ANDROID and (ago := ui.android.touched_mid_run()) is not None:  # a person on the Pixel mid-run: every
         raise Stop(f"someone touched the Pixel {ago:.0f}s ago, mid-run: stopped so it doesn't tap over what "  # Back
@@ -292,6 +301,10 @@ def unstick(texts):
     if ui.ANDROID:
         if not reopened and android_launch():  # the phone's home screen (the game went to the back): Back won't help
             reopened = True
+            return True
+        if backs >= BACKS_BEFORE_RESTART and not restarted:
+            restarted = True
+            android_restart(f"pressed Back {backs} times and still don't know this screen")
             return True
         if backs >= MAX_BACKS:
             keep_capture("start")
@@ -515,7 +528,7 @@ def reach(storage):
         elif screen == "unknown":
             if not storage and not opened:
                 return screen  # the game was up already: trade.py knows screens this doesn't
-            words = sorted(t[4] for t in texts)
+            words = still_words(texts)
             same = same + 1 if words == prev else 0
             prev, unknowns = words, unknowns + 1
             # just opened: wait out the loading screens (they sit still a while), then Back on a screen that stays
@@ -656,7 +669,7 @@ def split_name(n, ws):
 def to_map():
     """from anywhere to the map -> its texts"""
     start(storage=False)
-    for _ in range(10):
+    for _ in range(MAX_BACKS + 2):  # (10 looks ran out before unstick's restart: goplus, a dimmed map, 2026-12-01)
         screen, texts, path, bounds = look()
         if screen == "map":
             return texts
@@ -667,8 +680,8 @@ def to_map():
             base.back_or_x(bounds)
         elif screen == "exit":  # Back on the map asks this
             press_text(texts, bounds, "CANCEL")
-        else:
-            unstick(texts)
+        elif unstick(texts):  # the game reopened: its loading screens waited out, never Backed (Back closes it)
+            base.settle(look, lambda got: got[0] not in ("unknown", "blank"), timeout=45, gap=1.0)
         time.sleep(1.5)
     keep_capture("nomap")
     raise Stop("couldn't get to the map")

@@ -2550,6 +2550,7 @@
    "power_up",
    "press",
    "read_dialog",
+   "sharp_cp_line",
    "steps",
    "wait_for",
    "xl_odds"

@@ -362,6 +362,10 @@ AT_TOP = {  # tagsheet.same_at_top: the first read, then a later one, with a CP 
     "other HP": (_ME, ("Castform", 639, 95, "0.84kg", "0.31m")),
     "other weight": (_ME, ("Castform", 639, 94, "0.85kg", "0.31m")),
 }
+TOP_HITS = {  # home.top_hit: the row under Spotlight's Top Hit heading (iPhone)
+    "game": "Pokémon GO", "one letter misread (2026-12-02)": "PAKMON GO", "HOME": "Pokémon HOME",
+    "HOME misread": "PAKMON HOME", "another app": "Photos",
+}
 NAME_READS = {  # home.clipped_names: the profile's texts over the name line, from Pixel run captures
     "art over the end": ["10:43", "ME", "+ F64%", "SOCIAL", "FRIENDS", "613", "HashTag", "& 91 AD DA"],
     "start too short": ["ME", "FRIENDS", "HashTa", "& 91 AD DA"],
@@ -618,6 +622,8 @@ def answers():
     out["search.grid_tiles"] = {k: answer(places, v) for k, v in GRIDS.items()}
     out["pagefacts.caught_read"] = {k: answer(pagefacts.caught_read, v) for k, v in CAUGHT_READ.items()}
     out["tagsheet.same_at_top"] = {k: answer(tagsheet.same_at_top, *v) for k, v in AT_TOP.items()}
+    out["home.top_hit"] = {k: home.top_hit([(0.1, 0.2, 0.2, 0.02, "Top Hit"), (0.1, 0.25, 0.3, 0.02, v)])
+                           for k, v in TOP_HITS.items()}
     out["home.clipped_names"] = {k: home.clipped_names([(0, 0.1, 0, 0, t) for t in v], 0.3) for k, v in NAME_READS.items()}
     out["base.same_pokemon"] = {k: answer(base.same_pokemon, *v) for k, v in SAME.items()}
     out["ui.classify"] = {k: answer(ui.classify, ts) for k, ts in SCREENS.items()}

@@ -52,12 +52,20 @@ def spotlight(texts):
 
 def top_hit(texts):
     """iPhone: Spotlight's Top Hit, upper case (the row just under the 'Top Hit' heading), None if none.
-    Pokémon HOME can be in the same list, so only an exact POKÉMON GO opens anything"""
+    Pokémon HOME can be in the same list, so only POKÉMON GO opens anything. One letter of the name may be misread:
+    'PAKMON GO' three tries in a row stopped leftovers (iPhone, 2026-12-02 02:35), so a name within one letter of
+    POKMON with GO after it counts as POKEMON GO. HOME never ends in GO"""
     head = ui.label(texts, "TOP HIT")
     if not head:
         return None
     below = [t for t in texts if head[1] + head[3] < t[1] < head[1] + 0.2]
-    return ui.norm(min(below, key=lambda t: t[1])[4]).replace("POKMON", "POKEMON") if below else None
+    if not below:
+        return None
+    hit = ui.norm(min(below, key=lambda t: t[1])[4])
+    words = hit.replace("E", "").split()
+    if len(words) == 2 and words[1] == "GO" and search.looks_same(words[0], "POKMON"):
+        return "POKEMON GO"
+    return hit
 
 
 def splash(texts):

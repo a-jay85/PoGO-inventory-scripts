@@ -15,7 +15,7 @@ paths:
 - Number-only searches sometimes lose their last key (150 shows as 15). Cause unknown. `search.lost_tail` mends it for about 1.5 s more. If number searches get slow, look for "typing the lost end" in the logs.
 - Pause when active: the script's own clicks and keys reset HIDIdleTime, so "user active" means input newer than the script's last input.
 - Taps sent straight to the Mirroring window (postToPid, NSEvent, SkyLight) are ignored, even with Mirroring in front. Keys and captures do work behind another app. Don't retry this route.
-- Opening the game: never go back to a fixed icon spot (icons move, event icons change). Pokémon HOME is also on the phone, so the Spotlight Top Hit must be exactly POKÉMON GO.
+- Opening the game: never go back to a fixed icon spot (icons move, event icons change). Pokémon HOME is also on the phone, so the Spotlight Top Hit must read POKÉMON GO (one misread letter in POKÉMON is fine: `home.top_hit`, PAKMON GO on 2026-12-02).
 - The keyboard sometimes doesn't come up on rename, so the retry taps the field again.
 - The "Cannot Trade Recently Caught Pokémon Remotely" box after tag DONE cost about 25 s each time before the fix. Not yet seen live after it: check a /pvpc log with Meltans for "keeps the Remote Trade tag" with no "tap DONE didn't land" before it.
 - iPhone OCR reads "!" as ":" in the search bar.

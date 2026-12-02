@@ -41,6 +41,8 @@ Signed in as HashTagAJay (the pile goes to CyrillJan or the user's wife's accoun
   GIV at level 26+ both ways (was XLX, the user 2026-11-19): hashtag_species()). On HashTagAJay's pile, only while
   CyrillJan is short of Candy XL of the line: 360, or a Team Future/Ideal line's bar of 360 for each 100 he has of
   its #1 pick, up to 5 (cyrill_xl_full, the user 2026-11-25). Full: the rules after it judge it
+In rules.NO_TRADE_XL's season (2026-12-01 to 2027-03-01: a regular trade pays the sender no Candy XL, the user
+2026-12-01) the GIVs for the trade's XL are off: team_short, cyrill_short's team line XL, dmax_short's XL half. 2XL stays
 A Dynamax one (both accounts, the user 2026-11-28): Reroll, right before 2XL, when its species is a PokéChespin first
 place as itself (../shared/maxrank.py: per type, attackers vs it, attackers of it, defenders vs it; a Gigantamax first
 place doesn't count for its plain Dynamax species) and the account it goes to could still use a copy (its Dynamax
@@ -448,11 +450,11 @@ def usual(f, t, today=None):
         return unsure("distance not checked")
     if f.far:
         return tag("GIV", why="caught 100 km+ away")
-    if v := dmax_short(f, t, sid):  # (after the GIVs that need no count read)
+    if v := dmax_short(f, t, sid, today):  # (after the GIVs that need no count read)
         return v
-    if to == TAKER and (v := cyrill_short(f, t)):
+    if to == TAKER and (v := cyrill_short(f, t, today)):
         return v
-    if to != TAKER and (v := team_short(f, t)):  # (CyrillJan's: in cyrill_short, after its under-XL_CAP one)
+    if to != TAKER and (v := team_short(f, t, today)):  # (CyrillJan's: in cyrill_short, after its under-XL_CAP one)
         return v
     return transfer(f, sid, "no rule wants it")
 
@@ -473,22 +475,23 @@ def cyrill_xl_full(t, sid):
     return xl >= bar, f"{GIVER} has {xl} Candy XL ({(at or '?')[:10]}), wants {bar}"
 
 
-def cyrill_short(f, t):
+def cyrill_short(f, t, today=None):
     """CyrillJan's pile (untraded: a traded one never gets here): GIV while CyrillJan has under LUCKY_CANDY Candy of
     the family, or under XL_CAP Candy XL of a team line (t['team_line']: a species of the family on Team Future, Team
     Ideal or one of CyrillJan's Team Availables or Potentials, tradeable.team_lines; the user, 2026-11-23: no trade for
     any other line's XL). The trade pays the sender 2-4 Candy and a Candy XL, a transfer 1 Candy
     (rules.TRADE_SENDER_CANDY; the user, 2026-11-23). A Team Future/Ideal #1 pick's line wants XL_CAP for each 100
-    CyrillJan has of it, up to TEAM_SLOTS (t['team_xl']: tradeable.team_xl_need; the user, 2026-11-23). None: not short"""
+    CyrillJan has of it, up to TEAM_SLOTS (t['team_xl']: tradeable.team_xl_need; the user, 2026-11-23). In
+    rules.NO_TRADE_XL's season a trade pays no Candy XL: only the Candy half. None: not short"""
     line = t.get("team_line")
-    if line is None or any(s in line for s in f.sids):
+    if rules.trade_xl(today) and (line is None or any(s in line for s in f.sids)):
         if f.candy_xl is None:
             return unsure("Candy XL not read")
         if f.candy_xl < XL_CAP:
             if line is None:
                 return unsure(f"under {XL_CAP} Candy XL, and no raid team count for {GIVER}: a team line or not")
             return tag("GIV", why=f"{f.account} has under {XL_CAP} Candy XL of a team line: the trade's XL")
-    if v := team_short(f, t):
+    if v := team_short(f, t, today):
         return v
     if f.candy is None:
         return unsure("Candy not read")
@@ -497,10 +500,13 @@ def cyrill_short(f, t):
     return None
 
 
-def team_short(f, t):
+def team_short(f, t, today=None):
     """either account (the user, 2026-11-23): GIV while the account holding it has under its line's Team Future/Ideal
     bar of Candy XL (t['team_xl']: XL_CAP for each 100 it has of the #1 pick, up to TEAM_SLOTS:
-    tradeable.team_xl_need). The trade gives the sender a Candy XL, a transfer none. None: no bar, or over it"""
+    tradeable.team_xl_need). The trade gives the sender a Candy XL, a transfer none. None: no bar, or over it, or
+    rules.NO_TRADE_XL's season (no Candy XL for the sender)"""
+    if not rules.trade_xl(today):
+        return None
     team = t.get("team_xl", {})
     if any(s in team and team[s] is None for s in f.sids):
         return unsure("a Team Future/Ideal pick's line: its 100s not counted (tradeable.py team100)")
@@ -537,16 +543,18 @@ def special(f, sid, kinds, strip):
     return tag("Remote Trade", "RT", why="untraded special trade: a remote trade", clear=True, unstar=True)
 
 
-def dmax_short(f, t, sid):
+def dmax_short(f, t, sid, today=None):
     """one that can Dynamax (or evolves into one that can), but isn't a Dynamax one: GIV while the account holding it
     is short of that family's Candy (DMAX_CANDY or less) or Candy XL (XL_CAP + one Max Move's XL, or less). With
-    both over, no rule wants it for this and it goes on to the rest (the user, 2026-11-16). None: not one of these"""
+    both over, no rule wants it for this and it goes on to the rest (the user, 2026-11-16). In rules.NO_TRADE_XL's
+    season a trade pays no Candy XL: only the Candy half. None: not one of these"""
     need = t.get("dmax", {}).get(sid)
     if need is None:
         return None
-    if f.candy is None or f.xl is None:
+    xl = rules.trade_xl(today)
+    if f.candy is None or (xl and f.xl is None):
         return unsure("can Dynamax: Candy or Candy XL not read")
-    if f.candy <= rules.DMAX_CANDY or f.xl <= need:
+    if f.candy <= rules.DMAX_CANDY or (xl and f.xl <= need):
         return tag("GIV", why=f"can Dynamax: {f.candy} Candy, {f.xl} Candy XL "
                               f"(wants over {rules.DMAX_CANDY} and {need})")
     return None

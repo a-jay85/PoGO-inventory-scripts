@@ -138,7 +138,7 @@ _GIVER_SHORT = []
 def cyrill_short():
     """tradeable.cyrill_short_searches for TABLES, built once (its queries() per Pokémon tripled the test's time)"""
     if not _GIVER_SHORT:
-        _GIVER_SHORT.extend(tr.cyrill_short_searches(TABLES[TAKER]["team_xl"], MODEL, TABLES[TAKER]["team_line"]))
+        _GIVER_SHORT.extend(tr.cyrill_short_searches(TABLES[TAKER]["team_xl"], MODEL, TABLES[TAKER]["team_line"], TODAY))
     return _GIVER_SHORT
 
 

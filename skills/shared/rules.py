@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Tag names, rule numbers and species lists that skills and verdict.py (the rule book) use: one copy, here.
 Imports nothing from the skills."""
+import datetime
 import re
 
 CLEAN, TRANSFER, EVO = "Clean Trades", "Transfer", "Evo"
@@ -45,7 +46,20 @@ UNDER_348_CANDY = f"&countcandy0-{LUCKY_CANDY - 1}"
 # What the account that trades a Pokémon away gets, of that Pokémon's family (the user, 2026-11-23). A transfer gives
 # only TRANSFER_CANDY, so a trade always pays the sender more. CyrillJan's GIV bar (verdict.cyrill_short) is built on it
 TRADE_SENDER_CANDY = {(0, 10): 2, (10, 100): 3, (100, None): 4}  # km between the two traded Pokémon's catch places
-TRADE_SENDER_XL = 1  # 2 on a Friendship Friday (the 2XL tag)
+TRADE_SENDER_XL = 1  # 2 on a Friendship Friday (the 2XL tag). None in NO_TRADE_XL's season
+# A season with no Candy XL for the sender of a regular trade (the user, 2026-12-01): 2026-12-01 10:00 to 2027-03-01
+# 10:00 local time, events aside. By day: the first day is in, the last day out. Inside it, the GIVs that were for the
+# trade's Candy XL are off (verdict.team_short, cyrill_short's team line XL, dmax_short's XL half: trade_xl).
+# A Friendship Friday's XL wasn't announced: 2XL stays as it is
+NO_TRADE_XL = (datetime.date(2026, 12, 1), datetime.date(2027, 3, 1))
+
+
+def trade_xl(today=None):
+    """does a regular trade pay the sender a Candy XL that day? Not in NO_TRADE_XL's season"""
+    lo, hi = NO_TRADE_XL
+    return not lo <= (today or datetime.date.today()) < hi
+
+
 TRANSFER_CANDY = 1
 XLX_LEVEL = 26  # from here a power-up costs 4 Candy or more (4,000 Stardust at 26-26.5, 4,500+ after)
 # CyrillJan's pile only: Reroll, with the other reasons HashTagAJay needs one (GIV till 2026-11-23, when GIV became

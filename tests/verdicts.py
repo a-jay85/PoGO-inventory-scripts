@@ -368,10 +368,27 @@ CASES = {
     "regional to HashTagAJay: as before": plain(sids=["TAUROS_NORMAL"]),
 }
 
+# rules.NO_TRADE_XL's season: a regular trade pays the sender no Candy XL, so its GIVs are off (the user, 2026-12-01)
+SEASON = datetime.date(2026, 12, 2)
+SEASON_CASES = {
+    "season: C team line, under 360 XL, 2000 Candy: Transfer": plain(sids=["BAGON_NORMAL"], candy_xl=100, xl=100),
+    "season: C team line, under 360 XL, under 348 Candy: GIV": plain(sids=["BAGON_NORMAL"], candy_xl=100, xl=100, candy=100),
+    "season: C team line, XL count not read: Transfer": plain(sids=["BAGON_NORMAL"], candy_xl=None, xl=None),
+    "season: H team line, 5 100s, 1000 XL: Transfer": plain(account=TAKER, sids=["BAGON_NORMAL"], candy_xl=1000, xl=1000),
+    "season: H can Dynamax, few XL: Transfer": plain(account=TAKER, sids=["WOOLOO_NORMAL"], candy=3000, xl=480),
+    "season: H can Dynamax, XL not read: Transfer": plain(account=TAKER, sids=["WOOLOO_NORMAL"], candy=3000, xl=None),
+    "season: H can Dynamax, few candy: GIV": plain(account=TAKER, sids=["WOOLOO_NORMAL"], candy=1000, xl=900),
+    "season: H 2XL stays": plain(account=TAKER, sids=["BULBASAUR_NORMAL"], candy_xl=120),
+    "season: last day out, H team line, 5 100s, 1000 XL: GIV": (plain(account=TAKER, sids=["BAGON_NORMAL"], candy_xl=1000, xl=1000), None, datetime.date(2027, 3, 1)),
+}
 
-def answer(f):
+
+def answer(f, today=TODAY):
+    if isinstance(f, tuple) and len(f) == 3:  # (facts, tables or None, the day)
+        f, t, today = f
+        f = (f, t) if t else f
     f, t = f if isinstance(f, tuple) else (f, TABLES[v.TO.get(f.account, TAKER)])
-    r = v.final_tag(f, t, TODAY)
+    r = v.final_tag(f, t, today)
     return [r.kind, list(r.tags), r.name, r.why] + ([{"off": list(r.off)}] if r.off else []) \
         + (["purify"] if r.purify else []) + (["star"] if r.star else []) \
         + (["clear"] if r.clear else []) + (["unstar"] if r.unstar else [])
@@ -457,6 +474,7 @@ def main():
         print(f"{len(wrong)} answers made without the page's bottom differ from the answer with it")
         return 1
     got = {k: answer(f) for k, f in CASES.items()}
+    got |= {k: answer(f, SEASON) for k, f in SEASON_CASES.items()}
     got |= {f"on_team: {k}": repr(raidteams.on_team("x", *a[:6], t=TEAMS, iv_sum=(a[6:] or [None])[0])) for k, a in TEAM_CASES.items()}
     got |= {"on_team: no count": repr(raidteams.on_team(None, ["RHYHORN_NORMAL"], False, 2000, 150))}
     got = json.loads(json.dumps(got))  # (tuples -> lists, as the file has them)

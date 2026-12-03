@@ -2209,6 +2209,7 @@
    "clipped_names",
    "close_profile",
    "forget_storage",
+   "hatch_timer_on",
    "hatched_at",
    "home_search",
    "iphone_open",

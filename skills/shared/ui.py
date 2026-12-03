@@ -1267,15 +1267,16 @@ def evo_box(texts):
     if len(t) != 1:
         return None
     x, y, w, h, s = t[0]
-    if not s.lstrip().upper().startswith("S") or w > EVO_LABEL_W + 0.017:  # the box starts on the ring: the ring
-        # read as a glyph in front (') SHOW…'), or glued on with no glyph (w 0.5025, x 0.271 where the words start at
-        # 0.296-0.305). The centre came out on the ring's left edge, whose ink read as a tick 3 times running (iPhone,
-        # '#IVC&!XXL&722&shadow&' and '#IVC&mythical&raid&', 2026-12-02). The words end where they always do
-        x = x + w - EVO_LABEL_W
-    return x - 0.052, y + h / 2
+    # Measured from the words' right end, the one edge OCR never moves. Its left edge wanders: the ring read as a
+    # glyph in front (') SHOW…', iPhone), glued on with no glyph (x 0.271, iPhone), or the box just starting 0.018
+    # early (x 0.2857 w 0.4975, Pixel '#PvpC&costume&', 2026-12-02). Each time the centre came out on the ring's edge,
+    # whose ink read as a tick 3 times running. The ring also sits further left of the words on the Pixel
+    return x + w - (EVO_RING_FROM_END_ANDROID if ANDROID else EVO_RING_FROM_END_IPHONE), y + h / 2
 
 
-EVO_LABEL_W = 0.478  # the words' width: 0.468-0.488 over 39 reads (iPhone and Pixel, both 406 px wide)
+# the ring's centre, left of the words' right end. Over 30 saved reads (406 px wide) the right end is 0.7771-0.7833 on
+# the Pixel with the ring at 0.2315 (81-107 px), and 0.7707-0.7734 on the iPhone with the ring at 0.2414 (86-110 px)
+EVO_RING_FROM_END_ANDROID, EVO_RING_FROM_END_IPHONE = 0.552, 0.532
 
 
 def evo_ticked(path, texts):

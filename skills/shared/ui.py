@@ -245,6 +245,10 @@ GPS_BANNER = re.compile(r"SIGNAL\s*NOT\s*FOUND|FAILED\s*TO\s*DETECT\s*LOCATION",
 _banner = threading.local()  # .up: the last ocr_once on this thread dropped the GPS banner
 
 
+SHEET_TITLE = re.compile(r"TAG.*POK|A?G\s*\d*\s*POK")  # the tag sheet's 'TAG 1 POKÉMON', whole or with the GPS
+# banner over its start ('AG 1 POKEMON', 'G 1 POKEMON')
+
+
 def gps_banner():
     """the last read (this thread's) had the red 'GPS signal not found' banner, which ocr_once drops. It covers the
     profile's tabs: FRIENDS doesn't read under it, ME mostly does, and a tap where a tab is goes through to the tab
@@ -356,7 +360,13 @@ def ocr(path):
                 if m and t[1] > 0.095 and not re.search(r"sign|found", t[4], re.I):
                     count.append(t[:4] + (m.group(0),))
         out = out + tabs + count
-    thin = kind == "list" and (len(tiles(out)) < len(tile_cps(out)) or not tiles(out) or orphan_names(out))
+    elif kind == "unknown" and gps_banner() and "DONE" in {norm(t[4]) for t in out}:
+        # the tag sheet with the banner over its whole title and only 2 '•' rows read: unknown for 15 s, and pvpc
+        # stopped 'while ticking tags' (Pixel 2026-12-02). Its 'TAG 1 POKEMON' reads from the contrast crop
+        # (the middle only: across the whole width it read 'G 1 POKEM')
+        out = out + [t for t in under_gps_banner(path, 0.1, 0.06, 0.9, 0.16) if SHEET_TITLE.match(norm(t[4]))]
+        kind = classify(out)
+    thin =kind == "list" and (len(tiles(out)) < len(tile_cps(out)) or not tiles(out) or orphan_names(out))
     # (orphan names: rows read upside down lose their CPs too, so CPs and names still match. Costume Zubats, Pixel
     # 2026-11-24: 'pegnzo' for Zubat, 'esınippa' for Happiny, 3 tiles of 9; the door's costume search read 9 of 15
     # and called every GIV one not sure. 2x read all 9.) (no tiles at all on a
@@ -673,7 +683,7 @@ def classify(texts):
         return "rename"
     # (the red GPS banner over a multi-select's sheet leaves only the end of its title: 'G 1 POKEMON', Pixel 2026-11-24)
     # (or all of it: then the tag rows, '• IVC', '• GIV'..., and the Remote Trade row's 'Visible to Forever Friends')
-    if "DONE" in words and (any(w.startswith("TAG") and "POK" in w or re.match(r"A?G\s*\d*\s*POK", w) for w in words)
+    if "DONE" in words and (any(SHEET_TITLE.match(w) for w in words)
                             or "VISIBLE TO FOREVER FRIENDS" in words
                             or sum(t[4].lstrip().startswith("•") for t in texts) >= 4):
         return "tags"

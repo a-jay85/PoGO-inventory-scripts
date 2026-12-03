@@ -18,7 +18,7 @@ This file has no `paths:`, so it loads in every session. It holds what many scri
 ## Game facts the scripts are built on
 
 - A lucky Pokémon can't be traded. When a rule says "lucky", check if it means the Pokémon or a lucky one of its family the other account owns.
-- The account that trades a Pokémon away gets 2 Candy (catch places 0-10 km apart), 3 (10-100 km) or 4 (100+ km), plus 1 Candy XL (2 on a Friendship Friday). A transfer gives 1 Candy. (`rules.TRADE_SENDER_CANDY`, `TRADE_SENDER_XL`, `TRANSFER_CANDY`)
+- The account that trades a Pokémon away gets 2 Candy (catch places 0-10 km apart), 3 (10-100 km) or 4 (100+ km), plus 1 Candy XL (2 on a Friendship Friday). From 2026-12-01 to 2027-03-01 a regular trade pays no Candy XL, except a Friendship Friday (still 2, confirmed 2026-12-03) or two caught 100 km+ apart (`rules.NO_TRADE_XL`). A transfer gives 1 Candy. (`rules.TRADE_SENDER_CANDY`, `TRADE_SENDER_XL`, `TRANSFER_CANDY`)
 - From level 26, a power-up costs 4 Candy or more (`rules.XLX_LEVEL`). Past level 40 it costs Candy XL. Lucky power-ups cost half the Stardust, purified ones 0.9×.
 - The scripts' "enough" bars: 360 Candy XL (`rules.XL_CAP`), 348 Candy (`rules.LUCKY_CANDY`).
 - An IV sum of 44+ (98% or 100%) is never traded or transferred (`rules.ALWAYS_KEEP`).

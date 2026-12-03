@@ -114,7 +114,8 @@ ZONES = [  # farthest ahead of Pacific time first; "" (no zone) last picks up ev
 NICK_MAX = 12  # the game keeps the first 12 characters of a friend nickname
 TYPEABLE = re.compile(r"[A-Za-z0-9 .,&!#+/*^=?$:;-]*")  # what the helper's keyboard (and adb) can type
 SORT_BUTTON = (0.85, 0.935)
-CLEAR_SEARCH = (0.86, 0.22)
+CLEAR_SEARCH = (0.86, 0.22) if ui.ANDROID else (0.85, 0.235)  # the X at the search box's right end. iPhone: the X
+# spans y 0.221-0.247 (2026-12-02) and 0.225-0.247 (2026-12-03), so 0.22 missed it on every try and the run stopped
 HEART_Y = 0.384 if ui.ANDROID else 0.397  # the five big hearts on the friendship screen
 HEART_X = (0.222, 0.362, 0.50, 0.64, 0.778) if ui.ANDROID else (0.234, 0.369, 0.505, 0.635, 0.768)
 LEVELS = {"GOOD": 1, "GREAT": 2, "ULTRA": 3, "BEST": 4, "FOREVER": 5}  # ribbon -> hearts filled
@@ -712,10 +713,14 @@ def search(*parts):
         box = search_line()
         if box and (ui.norm(box[4]) != "TRAINER NICKNAME" or not rows()):
             # (an empty box and no friends: a stopped search can leave this. They never load until the X: 2026-11-05)
-            tap(*CLEAR_SEARCH, fuzz=0.004)
             # (the search gone: the ADD FRIEND row back (search_line None) or an empty 'Trainer Nickname' box. It was a
             # fixed 1.0 s rest. list_loaded then waits for the friends)
-            base.settle(lambda: (look(), not (b := search_line()) or ui.norm(b[4]) == "TRAINER NICKNAME")[1], bool, 1.5)
+            cleared = lambda: (look(), not (b := search_line()) or ui.norm(b[4]) == "TRAINER NICKNAME")[1]
+            for _ in range(2):  # (a fresh look still shows the search: the X tap missed or was dropped, so once more,
+                tap(*CLEAR_SEARCH, fuzz=0.004)  # not 25 s of list_loaded first)
+                if base.settle(cleared, bool, 1.5):
+                    break
+                log("  the search is still in the box after its X: tapping the X again")
         if not list_loaded():
             keep_capture("noload")
             log(f"no friends on the list after {LIST_LOAD}s: trying again")

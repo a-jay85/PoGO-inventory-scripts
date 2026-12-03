@@ -56,10 +56,11 @@ def open_fresh():
 
 def through_hatches():
     """from the opening game to the Eggs tab (through the hatches) or the map. -> ('eggs' or 'map', hatched)"""
-    end = time.time() + LOAD_TIMEOUT
-    hatched, on_map, prev, same = 0, None, None, 0
-    while time.time() < end:
+    end = None  # the clock starts once the first look is back: a first read took 135 s (the Mac's text reader
+    hatched, on_map, prev, same = 0, None, None, 0  # loading, 2026-12-03 09:44) and the run stopped on the map
+    while end is None or time.time() < end:
         screen, texts, path, bounds = look()
+        end = end or time.time() + LOAD_TIMEOUT
         if eggs_tab(texts):
             return "eggs", hatched
         if oh(texts):

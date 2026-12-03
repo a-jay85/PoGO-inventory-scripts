@@ -362,12 +362,29 @@ def iphone_way_out(texts, path, bounds, seen):
     return True
 
 
+def hatch_timer_on():
+    """a hatch frees an incubator: an off hatch timer comes back on (due now), so the next tick puts an egg in. On
+    2026-12-03 a hatch run stopped (timer off), then goplus tapped through two hatches at 11:32 and the ∞ incubator
+    sat empty. The Pixel only (hatch is Pixel only); an on timer is left as it is"""
+    if not ui.ANDROID:
+        return
+    import timer
+    try:
+        if "hatch" not in timer.due():
+            timer.at("hatch", time.time())
+            timer.note("hatch on: an egg hatched in another run, so its incubator is free")
+            log("  the hatch timer was off: on again, so an egg goes in")
+    except OSError as e:
+        log(f"  couldn't turn the hatch timer on: {e}")
+
+
 def through_hatch(texts, bounds, hatched):
     """one step through an egg hatching (on the way to the map): its 'Oh?' gets a tap, the screens after it (its
     Pokémon's page, the eggs) an X. hatched: when the last 'Oh?' was seen (0: never). -> the new hatched time when a
     step was taken, None when this unknown screen is neither"""
     if any(t[4].strip() == "Oh?" for t in texts):
         log("  an egg is hatching: tapping through it")
+        hatch_timer_on()
         hatched = time.time()
         search.click(0.5 + random.uniform(-0.02, 0.02), 0.6 + random.uniform(-0.02, 0.02), bounds)
         time.sleep(2.0)

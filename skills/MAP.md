@@ -808,6 +808,7 @@ Shared taps: the swipe to the next Pokémon, SELECT ALL, an exact search, the St
 ## skills/shared/timer.py
 One local timer for the scripts that run by themselves (gymfeed, hatch, goplus)
 
+- `by_timer()`: True in a run tick started, False in one started by hand (or by pogo.py, or a heal's rerun of one)
 - `stamp()`
 - `note(line)`
 - `due()`

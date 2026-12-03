@@ -41,6 +41,8 @@ whose time has come.
   move on a charger (the user, 2026-11-22). It stays due and runs the first minute the Pixel is off
   power. The other jobs still run in the meantime. Plugged in between the check and the run:
   hatch.py stops on it, and the timer stays on.
+- Every run it starts has POGO_BY_TIMER=1 in its env (by_timer()), so a script can tell a timed run from one the
+  user started by hand: hatch checks Adventure Sync on a hand run only (the user, 2026-12-03).
 - An account switch (account.py) turns hatch and goplus off first: their times were the old
   account's. Its egg check then sets hatch for the new one, and a switch to CyrillJan (GOPLUS_FOR)
   sets goplus for the next minute.
@@ -75,6 +77,7 @@ TOUCHED_UNLOCKED = 10  # the same, while it's unlocked (a page you read without 
 CHARGING = "the Pixel is charging"  # hatch.py's stop on power (it starts no run on a charger either)
 BUSY = re.compile(rf"is using the (Pixel|iPhone): run this after it ends|{CHARGING}")  # a stop that only means: try again later
 LOG = os.path.join(CONF, "timer.log")
+BY_TIMER = "POGO_BY_TIMER"  # set in the env of every run tick starts
 LABEL = "pogo.timer"
 PLIST = os.path.expanduser(f"~/Library/LaunchAgents/{LABEL}.plist")
 PATH = "/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin"
@@ -93,6 +96,11 @@ JOBS = {
 }
 LOG_LINES = re.compile(r"STOPPED|CRASHED|Traceback|NotReady|Refused|done:|fed |taps in|gyms to feed|raid:|hatch|"
                        r"incubat|next run|connect|GO Plus")
+
+
+def by_timer():
+    """True in a run tick started, False in one started by hand (or by pogo.py, or a heal's rerun of one)"""
+    return os.environ.get(BY_TIMER) == "1"
 
 
 def stamp():
@@ -274,6 +282,7 @@ def tick():
         return
     env = dict(os.environ, PATH=PATH)
     env.pop("POGO_PHONE", None)
+    env[BY_TIMER] = "1"
     if phone == "android":
         env["POGO_PHONE"] = "android"
     note(f"{name}: start ({phone})")

@@ -171,6 +171,17 @@ fresh(crowded=now - 60)
 timer.tick()
 check("crowded due again", "crowded" in timer.due())
 
+print("a run tick starts has the timer's mark in its env (hatch skips Adventure Sync on it), a hand run doesn't")
+pixel(True)
+path = os.path.join(T, "marked.py")
+with open(path, "w") as f:
+    f.write("import os\nprint('done: mark=' + os.environ.get('POGO_BY_TIMER', 'none'))\n")
+timer.JOBS["marked"] = (path, lambda: "android", (15, 15))
+fresh(marked=now - 60)
+timer.tick()
+check("the timed run saw POGO_BY_TIMER=1", "done: mark=1" in log())
+check("this test (a hand run) has no mark", not timer.by_timer())
+
 print("a run that found the Pixel plugged in after the check: stays on")
 fresh(plugged=now - 60)
 timer.tick()

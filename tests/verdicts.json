@@ -2223,6 +2223,48 @@
   null,
   "no rule wants it"
  ],
+ "H team regional, no rule wants it: Remote Trade + RT": [
+  "tag",
+  [
+   "Remote Trade",
+   "RT"
+  ],
+  null,
+  "a Team Future/Ideal regional neither account needs (no rule wants it)",
+  "clear",
+  "unstar"
+ ],
+ "H team regional, under 360 XL: Remote Trade + RT": [
+  "tag",
+  [
+   "Remote Trade",
+   "RT"
+  ],
+  null,
+  "a Team Future/Ideal regional neither account needs (no rule wants it)",
+  "clear",
+  "unstar"
+ ],
+ "H team regional, Reroll: by hand": [
+  "unsure",
+  [],
+  null,
+  "a Team Future/Ideal regional the rules give Reroll (strong line): by hand"
+ ],
+ "H team regional, old: by hand": [
+  "unsure",
+  [],
+  null,
+  "a Team Future/Ideal regional the rules give Old (untraded, caught 515 days ago): by hand"
+ ],
+ "H team regional, traded: Transfer": [
+  "tag",
+  [
+   "Transfer"
+  ],
+  null,
+  "traded: can't trade again"
+ ],
  "season: C team line, under 360 XL, 2000 Candy: 2XL": [
   "tag",
   [

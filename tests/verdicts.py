@@ -38,6 +38,10 @@ TABLES = {  # made up
 }
 
 
+TEAM_REG = {**TABLES[GIVER], "by_hand": TABLES[GIVER]["by_hand"] | {"HERACROSS_NORMAL"},
+            "team_regional": {"HERACROSS_NORMAL"}}
+
+
 def cyrill(team=None, **xl):
     """HashTagAJay's tables with CyrillJan's Candy XL {sid: n} and Team Future/Ideal bars (team_xl_need's shape)"""
     return {**TABLES[GIVER], "cyrill_xl": {s: (n, "2026-11-25 12:00:00") for s, n in xl.items()},
@@ -366,6 +370,13 @@ CASES = {
     "H 2016 regional: by hand": plain(account=TAKER, sids=["TAUROS_NORMAL"], caught=LUCKY),
     "H traded regional: Transfer": plain(account=TAKER, sids=["TAUROS_NORMAL"], traded=True),
     "regional to HashTagAJay: as before": plain(sids=["TAUROS_NORMAL"]),
+    # a Team Future/Ideal regional (the user, 2026-12-03)
+    "H team regional, no rule wants it: Remote Trade + RT": (plain(account=TAKER, sids=["HERACROSS_NORMAL"]), TEAM_REG),
+    "H team regional, under 360 XL: Remote Trade + RT": (plain(account=TAKER, sids=["HERACROSS_NORMAL"], candy_xl=0), TEAM_REG),
+    "H team regional, Reroll: by hand": (plain(account=TAKER, sids=["HERACROSS_NORMAL"]),
+                                         {**TEAM_REG, "why": {"HERACROSS_NORMAL": ("Reroll", "strong line")}}),
+    "H team regional, old: by hand": (plain(account=TAKER, sids=["HERACROSS_NORMAL"], caught=OLD), TEAM_REG),
+    "H team regional, traded: Transfer": (plain(account=TAKER, sids=["HERACROSS_NORMAL"], traded=True), TEAM_REG),
 }
 
 # rules.NO_TRADE_XL's season: a regular trade pays the sender no Candy XL, so its XL-only GIVs are 2XL (the user, 2026-12-01)

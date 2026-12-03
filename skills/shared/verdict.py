@@ -28,7 +28,8 @@ to. Signed in as CyrillJan (the pile goes to HashTagAJay):
   Future/Ideal #1 pick's line wants 360 Candy XL for each 100 CyrillJan has of it, up to 5: tradeable.team_xl_need)
   > Transfer
 Signed in as HashTagAJay (the pile goes to CyrillJan or the user's wife's account, judged for any account):
-  regional (not from San Francisco) or Spinda: unsure (by hand) > GuaranteedLucky > Old > GIV (medal) > Reroll (a top Dynamax one) > 2XL > Reroll > GIV > xxs > GIV (level 26+) >
+  regional (not from San Francisco) or Spinda: unsure (by hand; a Team Future/Ideal line's regional: Remote Trade + RT
+  when only Transfer or 2XL would want it, team_regional) > GuaranteedLucky > Old > GIV (medal) > Reroll (a top Dynamax one) > 2XL > Reroll > GIV > xxs > GIV (level 26+) >
   GIV (evolved, 10/12 km egg family, Smeargle, gym defender line) > GIV (trade evolution) > GIV (far) >
   GIV (can Dynamax, account short of candy) > GIV (a Team Future/Ideal line under its bar: team_short) > Transfer
   (Reroll: a strong line (tradeable.strong_lines: on the ideal raid team, or a gym defender's line), DialgaDex top 6
@@ -195,6 +196,7 @@ def tables(to):
             return _TABLES[to]
         _TABLES[to] = {"to": to, "why": sp["why"], "lucky": sp.get("lucky", {}), "evolved": sp["evolved"],
                        "hard": sp.get("hard", {}), "by_hand": set(sp.get("by_hand", ())),
+                       "team_regional": set(sp.get("team_regional", ())),
                        "no_dmax": set(sp.get("no_dmax", ())), "xl_full": sp["xl_full"], "dmax": sp.get("dmax", {}),
                        "dmax_top": sp.get("dmax_top", {}),
                        "team_xl": sp.get("team_xl", {}), "team_line": sp.get("team_line"),
@@ -394,6 +396,8 @@ def usual(f, t, today=None):
             return tag(EVO, why="traded: evolves for free", off=strip)
         return tag("Transfer", why="traded: can't trade again", off=strip)
     if to == GIVER and sid in t.get("by_hand", ()):  # (before Old: an old regional is still the user's to tag)
+        if sid in t.get("team_regional", ()):
+            return team_regional(f, t, sid, today)
         return unsure("regional or Spinda: likely a special trade, by hand")
     lucky_year, old, when = caught_when(f, today)
     if lucky_year:
@@ -569,6 +573,20 @@ def dmax_short(f, t, sid, today=None):
     return None
 
 
+def team_regional(f, t, sid, today=None):
+    """a regional of a Team Future/Ideal line (t['team_regional'], HashTagAJay's pile; the user, 2026-12-03): judged
+    by the usual rules with no 2XL. If neither account needs it (it would be Transfer, or 2XL: Candy XL alone isn't a
+    need), Remote Trade + RT, star off, its name back to the default, like the other special trades. Any other tag
+    (Reroll, GIV, Old, GuaranteedLucky, ...: an account wants it) and it stays the user's, by hand"""
+    v = usual(f, dict(t, by_hand=t["by_hand"] - {sid}, no_2xl={sid}), today)
+    if v.kind != "tag":
+        return v
+    if v.tags and set(v.tags) <= {"Transfer", "2XL"}:
+        return tag("Remote Trade", "RT", why=f"a Team Future/Ideal regional neither account needs ({v.why})",
+                   off=v.off, clear=True, unstar=True)
+    return unsure(f"a Team Future/Ideal regional the rules give {'+'.join(v.tags)} ({v.why}): by hand")
+
+
 def two_xl(f, t, sid):
     """2XL (a Friendship Friday trade: a sure 2 Candy XL) when this account has under XL_CAP Candy XL of the family.
     The same rule costume or not (the user, 2026-11-02). On CyrillJan only a raid attacker's line gets it: those need
@@ -576,7 +594,7 @@ def two_xl(f, t, sid):
     got Reroll before this, and the rest are judged like any other.
     Never an xxs one (an XXL one never gets here). -> Verdict, or None for the next rule"""
     raid = t["raid_self"] if dead_end(f, sid) else t["raid"]
-    if f.size in ("xxl", "xxs") or (f.account == GIVER and sid not in raid):
+    if f.size in ("xxl", "xxs") or (f.account == GIVER and sid not in raid) or sid in t.get("no_2xl", ()):
         return None
     if f.candy_xl is None:
         return unsure("Candy XL not read")

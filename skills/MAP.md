@@ -838,7 +838,8 @@ Screen reader + tap planner for every script, and the readers under the red GPS 
 - `remember(path, texts, bounds)`: keep a look so plan() can count it as its first one (no tap since, so it's still the screen)
 - `tap_ms()`: how long a tap holds
 - `sh(*a)`
-- `ensure_helper()`
+- `signed_name(path)`: the name the linker signed a binary with ('helper'), or None
+- `ensure_helper()`: build the helper if it's missing or older than helper.swift
 - `window()`
 - `to_size(path)`: the iPhone capture at path scaled to SIZE, in place
 - `near_len(got, q)`: the iPhone's 3x look costs a capture and a big OCR: only worth it when the read is q less a symbol or two (a much shorter read is keys still landing, or a long search …

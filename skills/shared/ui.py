@@ -14,7 +14,7 @@ Claude doesn't need screenshots, and hands back fuzzed tap spots in screenshot c
 
 With POGO_PHONE=android the screen comes from the phone's own screenshots and taps go through adb (see android.py).
 """
-import json, os, random, re, shutil, subprocess, sys, threading, time, unicodedata
+import json, os, random, re, shutil, subprocess, sys, tempfile, threading, time, unicodedata
 from PIL import Image
 import jsonfile
 
@@ -88,14 +88,36 @@ def sh(*a):
     return out
 
 
+_signed_ok = False  # this process checked the helper's signed name once
+
+
+def signed_name(path):
+    """the name the linker signed a binary with ('helper'), or None"""
+    r = subprocess.run(["codesign", "-dv", path], capture_output=True, text=True)
+    m = re.search(r"^Identifier=(\S+)", r.stderr, re.M)
+    return m.group(1) if m else None
+
+
 def ensure_helper():
+    """build the helper if it's missing or older than helper.swift. Each process builds its own copy in its own
+    folder, then moves it in: /trade's two phone processes built it at once in a new worktree, into one file, and one
+    swiftc failed (2026-12-01). The file is always named 'helper' when built: the linker signs it with that name, so
+    every build of the same code is the same binary. Built as 'helper.<pid>' (2026-12-01 to 12-03), each copy was
+    signed differently, and macOS keeps the text reader's Neural Engine model for one binary at a time: two checkouts
+    reading in turn made it rebuild the model (~100 s) over and over, and every other read failed with 'e5rtError
+    ... (13)' meanwhile (the 'OCR outages' of 2026-12-01 to 12-03)"""
+    global _signed_ok
     src = os.path.join(HERE, "helper.swift")
-    if not os.path.exists(HELPER) or os.path.getmtime(HELPER) < os.path.getmtime(src):
-        # each process builds its own copy, then moves it in: /trade's two phone processes built it at once in a new
-        # worktree, into one file, and one swiftc failed (2026-12-01)
-        tmp = f"{HELPER}.{os.getpid()}"
-        sh("swiftc", "-O", src, "-o", tmp)
-        os.replace(tmp, HELPER)
+    stale = not os.path.exists(HELPER) or os.path.getmtime(HELPER) < os.path.getmtime(src)
+    if not stale and not _signed_ok:
+        stale = signed_name(HELPER) != "helper"  # one of the helper.<pid> builds: build it again
+        _signed_ok = not stale
+    if stale:
+        with tempfile.TemporaryDirectory(dir=HERE, prefix=".helper-build-") as tmp:
+            out = os.path.join(tmp, "helper")
+            sh("swiftc", "-O", src, "-o", out)
+            os.replace(out, HELPER)
+        _signed_ok = True
 
 
 def window():

@@ -28,6 +28,8 @@ paths:
 
 `python3 tests/codemap.py` checks both code maps match the code. Run it after any change to a `.py` under `skills/` or the repo root. It must say "all code maps the same". Out of date: `python3 codemap.py`, then commit both maps.
 
+`python3 tests/lockgate.py` checks `lock_gate.py` (the Stop hook that keeps Claude from leaving a phone open) with a stand-in `adb`, `pgrep` and `ps`. Run it after any change to `lock_gate.py`. It must say "all lock gate cases right".
+
 `python3 tests/hundred.py` checks `dex.hundred_useful` (which forms a new 100% copy would help) on a made-up evolution tree. Run it after any change to it. It must say "all hundred cases right".
 
 `skills/cleanup/savedsearches.py` reads the saved searches off the Pixel and checks they hold the terms in `rules.SAVED`. Run it after changing one on the phone.

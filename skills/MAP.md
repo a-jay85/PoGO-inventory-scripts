@@ -2045,3 +2045,18 @@ git and gh for the repo-root tools (merge_gate.py, wt_cleanup.py, backlog.py): o
 - `git(*args, cwd, env=None)`: -> the finished `git -C cwd args` (text, output captured)
 - `gh(*args, bin='gh', repo=None, cwd=None, capture=True)`: -> the finished `bin args [-R repo]` (text)
 - `worktrees(porcelain)`: `git worktree list --porcelain` output -> [(path, HEAD, branch)], the main checkout first (git lists it first)
+
+## lock_gate.py
+The lock gate: a Claude session that used a phone doesn't end its turn with the phone left open
+
+- `phones(cmd)`: -> the phones a Bash command can touch: {'android', 'iphone'}, or none
+- `stamp(phone, sid)`
+- `mtime(path)`
+- `mark(event)`
+- `adb(*a, timeout=8)`: -> adb's stdout, or '' when adb is missing, hangs or fails
+- `pixel_open(since)`: -> why the Pixel counts as left open by Claude, or None
+- `mirroring_since()`: -> when iPhone Mirroring started (epoch seconds), or None when it isn't running
+- `iphone_open(since)`
+- `check(sid)`: -> [(phone, why)] for each phone this session used and left open
+- `stop(event)`
+- `main()`

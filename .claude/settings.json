@@ -12,6 +12,29 @@
           }
         ]
       }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"$CLAUDE_PROJECT_DIR/lock_gate.py\"; [ ! -f \"$f\" ] || python3 \"$f\" --mark",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"$CLAUDE_PROJECT_DIR/lock_gate.py\"; [ ! -f \"$f\" ] || python3 \"$f\" --stop",
+            "timeout": 30
+          }
+        ]
+      }
     ]
   }
 }

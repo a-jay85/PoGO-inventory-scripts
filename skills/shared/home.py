@@ -421,9 +421,13 @@ def reach(storage):
     t_open = time.time()
     end = t_open + LOAD_TIMEOUT
     prev, same, unknowns, reconnected, home_taps, restarted = None, 0, 0, False, 0, False
+    first = True
     while True:
         try:
             screen, texts, path, bounds = look()
+            if first:  # the clock starts once the first look is back: a run's first read has taken 46-270 s while
+                first, t_open, end = False, time.time(), time.time() + LOAD_TIMEOUT  # the Mac's text reader was
+                # down (e5rt, ui.ocr_lines waits it out; 2026-12-03 13:20, 46 s here)
         except ui.Refused as e:  # window gone for a moment
             screen, texts = "blank", []
             log(f"  can't see the phone yet: {e}")

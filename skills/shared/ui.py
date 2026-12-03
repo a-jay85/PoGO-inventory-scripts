@@ -216,10 +216,28 @@ def ask_helper(line):
     return None
 
 
+OCR_OUTAGE = 12 * 60  # seconds to wait out Vision's e5rt outage before the run crashes
+OCR_RETRY_GAP = 20
+
+
 def ocr_lines(path):
-    """the helper's OCR lines for a png"""
-    lines = ask_helper(os.path.abspath(path))
-    return sh(HELPER, "ocr", path).splitlines() if lines is None else lines
+    """the helper's OCR lines for a png. Vision sometimes fails every read for minutes ("e5rtError ...
+    precompiled_compute_operation", on the Neural Engine and the CPU alike: 5 crashed runs 2026-12-01/02, one after
+    5.5 min of failing). It clears by itself (the first good read after takes ~1 min), so that error is waited out,
+    up to OCR_OUTAGE. Any other helper failure crashes at once"""
+    end = time.time() + OCR_OUTAGE
+    while True:
+        lines = ask_helper(os.path.abspath(path))
+        if lines is not None:
+            return lines
+        try:
+            return sh(HELPER, "ocr", path).splitlines()
+        except subprocess.CalledProcessError as e:
+            if "e5rt" not in (e.stderr or "") or time.time() > end:
+                raise
+            print(f"{time.strftime('%H:%M:%S')}   ocr: the Mac's text reader is down (e5rt): reading again in "
+                  f"{OCR_RETRY_GAP} s, till {time.strftime('%H:%M', time.localtime(end))}", flush=True)
+            time.sleep(OCR_RETRY_GAP)
 
 
 GPS_BANNER = re.compile(r"SIGNAL\s*NOT\s*FOUND|FAILED\s*TO\s*DETECT\s*LOCATION", re.I)  # (the 2nd: same red banner, other

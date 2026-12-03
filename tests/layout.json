@@ -3124,6 +3124,8 @@
    "LOOK_PERIOD",
    "MENU_WORDS",
    "Moving",
+   "OCR_OUTAGE",
+   "OCR_RETRY_GAP",
    "OK_ABOVE_CANCEL",
    "PAUSE_FILE",
    "PROFILE_PIC",

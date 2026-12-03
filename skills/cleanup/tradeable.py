@@ -674,11 +674,13 @@ def hashtag_species(m):
         if "regional" in (m.by[s].get("tags") or []) or s in BY_HAND:
             by_hand |= {s, *(x for x in dex.ancestors(s, m.parent) if m.dex(x) not in BABIES)}
     by_hand -= SF_NATIVE  # (caught in San Francisco: judged like any other)
+    team_regional = by_hand & team_families(m)
     team_xl, team_f = team_xl_need(m, ok, TAKER)
     cyrill_bar, cyrill_team_f = team_xl_need(m, ok, GIVER)
     counts = pokedb.candies(GIVER)
     cyrill_xl = {s: (c["xl"], c["xl_at"]) for s in ok if (c := counts.get(pvp.candy_family(s))) and c["xl"] is not None}
     return {"why": why, "evolved": evolved_giv(m, ok, why, json.load(open(hard_f))), "hard": hard, "by_hand": by_hand,
+            "team_regional": team_regional,
             "dmax": dmax_need(m, ok, GIVER), "dmax_top": dmax_tops(GIVER), "team_xl": team_xl, "cyrill_xl": cyrill_xl, "cyrill_team_xl": cyrill_bar,
             "xl_full": {m.dex(x) for s in m.by if m.dex(s) in xl_full for x in m.family(s)},
             "from": {"read": read_f, "pvp": pvp_f, "evolved": hard_f, "eggs": eggs_f, "raidteam": count_f,
@@ -765,6 +767,16 @@ def team_picks(m):
     return out
 
 
+def team_families(m):
+    """-> every species of a family with a species on Team Future or Team Ideal (roster.ideal_firsts, its megas too)"""
+    sys.path.append(os.path.join(HERE, "..", "roster"))
+    import roster
+    on = set()
+    for pulls in (roster.IDEAL, roster.COUNTERS):
+        on |= set(roster.ideal_firsts(pulls))
+    return {s for x in on if x in m.by for s in m.family(x)}
+
+
 def team_lines(m):
     """-> the tradeable species of every family with a species on Team Future or Team Ideal (roster.ideal_firsts, its
     megas too) or on one of CyrillJan's Team Availables or Team Potentials (its newest whole /raidteam count). Only these
@@ -774,11 +786,7 @@ def team_lines(m):
     t = raidteams.newest(GIVER)[0]
     if t is None:
         return None
-    sys.path.append(os.path.join(HERE, "..", "roster"))
-    import roster
-    on = set()
-    for pulls in (roster.IDEAL, roster.COUNTERS):
-        on |= set(roster.ideal_firsts(pulls))
+    on = team_families(m)
     copies = t.get("copies", [])
     for team in t.get("bosses", {}).values():
         for e in team:

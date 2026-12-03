@@ -83,8 +83,8 @@ LABEL_TO_HEART = 0.04  # a CP label's centre to its heart's bottom, about (Oracl
 BODY_TAPS = 12  # taps at BODY_SPOTS per gym at most. Each is about 3 s
 # a quick flick from the shield at the top middle of a gym Pokémon's page goes to the next one, and round: 20 of 20
 # moved. A slow drag (450 ms) moved 0 of 14, one that stops before it lets go 2 of 18 (iPhone, Mission Creek
-# Park, 2026-11-28, backlog #14)
-SHIELD = (0.5, 0.13)
+# Park, 2026-11-28, backlog #14). The Pixel's shield sits a little higher (0.118 on full_Snorlax.png, 2026-11-30)
+SHIELD = (0.5, 0.12) if ui.ANDROID else (0.5, 0.13)
 FLICK_TO = 0.12  # x the flick goes to (left: the next one)
 FLICK_MS, FLICK_HOLD = 120, 30
 FLICK_TRIES = 3  # flicks that stay on the same page before the taps take over
@@ -974,8 +974,7 @@ def gym(total, limit):
     if by_heart:
         labels = sorted(pinks, key=lambda c: -c[0])
     seen, fed, todo = set(), 0, labels
-    # the Pixel's shield spot isn't measured yet (backlog #14)
-    fed, whole = (0, False) if ui.ANDROID else flick_round(labels, drops, bounds, seen, total, limit)
+    fed, whole = flick_round(labels, drops, bounds, seen, total, limit)
     if whole or len(seen) >= size or total + fed >= limit or out_of_berries:
         return fed
     log(f"  {len(seen)} reached by flicks: tapping in the gym view for the rest")

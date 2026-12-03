@@ -1256,17 +1256,27 @@ def set_tags(on=(), off=(), only=False):
         pokedb.tagged(OPENED.get("who"), tags)
 
 
+def star_look(why):
+    """on the open detail page: -> (a favorite or not, None when the star can't be told; the star's spot; the screen's
+    bounds). The red 'GPS signal not found' banner can sit on the CP and tint the star, so neither reads (5 skips in a
+    row, /pvpc, Pixel 2026-12-02): it goes with location on for a moment (session.unbanner), and the star is read again"""
+    for attempt in range(2):
+        _, texts, path, bounds = wait_for("detail")
+        still_opened(why, ui.detail_info(texts))
+        filled, spot = ui.star_filled(path, texts), ui.star_spot(texts)
+        if filled is None and ui.ANDROID:  # the CP next to the star misread: look again at the phone's own screenshot
+            path = ui.android.sharp()
+            texts = ui.ocr(path)
+            filled, spot = ui.star_filled(path, texts), ui.star_spot(texts)
+        if filled is not None or attempt or not (ui.gps_banner() and session.unbanner(solid=False)):
+            break
+    return filled, spot, bounds
+
+
 def star_now():
     """on the open detail page: -> (a favorite or not, None when the star can't be told; the star's spot; the screen's
     bounds)"""
-    _, texts, path, bounds = wait_for("detail")
-    still_opened("before the star", ui.detail_info(texts))
-    filled, spot = ui.star_filled(path, texts), ui.star_spot(texts)
-    if filled is None and ui.ANDROID:  # the CP next to the star misread: look again at the phone's own screenshot
-        path = ui.android.sharp()
-        texts = ui.ocr(path)
-        filled, spot = ui.star_filled(path, texts), ui.star_spot(texts)
-    return filled, spot, bounds
+    return star_look("before the star")
 
 
 def set_star(on):
@@ -1274,13 +1284,7 @@ def set_star(on):
     (the Pixel, 2026-11-28: 2 of ~200 in raidteam keep, each ~0.5 s after the page opened) gets one more, after the
     star is read again"""
     def read():
-        _, texts, path, _ = wait_for("detail")
-        still_opened("after the star", ui.detail_info(texts))
-        f = ui.star_filled(path, texts)
-        if f is None and ui.ANDROID:
-            path = ui.android.sharp()
-            f = ui.star_filled(path, ui.ocr(path))
-        return f
+        return star_look("after the star")[0]
     for attempt in range(2):
         if attempt:  # after a tap: a lost screen now stops the run
             with changing("reading the star again"):

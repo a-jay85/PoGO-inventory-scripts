@@ -298,6 +298,11 @@ SCREENS = {  # the map's friend row must not read as the list's search bar: the 
                                            box(.66, .19, "H:57° L:46°"), box(.15, .23, "Coastal Flood Warning & 1 More"),
                                            box(.12, .3, "21"), box(.12, .34, "51°"), box(.1, .4, "Tue"), box(.3, .58, "Mon"),
                                            box(.31, .6, "23"), box(.34, .94, "T3")],
+    "a trade's confirm screen, left up": [box(.08, .11, "CyrillJan Lv. 76"), box(.07, .194, "Frigibax"),
+                                          box(.08, .23, "CP 644 - 748"), box(.08, .26, "HP 102 - 108"),
+                                          box(.08, .5, "WAITING..."), box(.08, .55, "CONFIRM  100^  +2"),
+                                          box(.4, .6, "0.5 km"), box(.08, .8, "Lampent O"), box(.08, .84, "CP 1247 - 1415"),
+                                          box(.08, .95, "Me Lv. 80")],
     "a party's summary":[box(.2, .14, "Total KM Explored"), box(.4, .21, "1.3 km"), box(.1, .18, "Me & HashTagAJay"), box(.4, .64, "SHARE")],
 }
 

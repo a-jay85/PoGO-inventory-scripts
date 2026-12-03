@@ -763,10 +763,14 @@ def rerun_search(n):
     """a search typed too fast can land with the box right and the list blank: (n) or nothing at all. An A and a delete
     make the game run it again -> the count, or None when it needs typing again"""
     log(f"the search shows ({n}) and no rows: an A and a delete to run it again")
-    box = search_line()
-    tap_text(box) if box else tap(0.45, 0.22)
-    box_tapped()
-    nudged = nudge_bar(typed)
+    # (iPhone: Return leaves the box focused, so the A goes straight in, with no tap and no 1.2 s rest first. Pixel:
+    # OK puts the keyboard away, so it taps the box. If the A didn't show, the box lost focus: tap it, as before)
+    nudged = not ui.ANDROID and nudge_bar(typed)
+    if not nudged:
+        box = search_line()
+        tap_text(box) if box else tap(0.45, 0.22)
+        box_tapped()
+        nudged = nudge_bar(typed)
     n = commit_search()
     return n if nudged and whole(search_line(), typed) else None
 

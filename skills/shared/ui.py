@@ -89,13 +89,28 @@ def sh(*a):
 
 
 def ensure_helper():
+    """build the helper when it's missing (a new worktree) or older than helper.swift. Two processes can start at
+    once (/trade's two phone.py): both ran swiftc into the same file and one crashed, the first /trade run in 7 new
+    worktrees (2026-11-27 to 12-01). So one builds at a time (a lock), into a file of its own, then moves it in whole;
+    the other waits and finds it built"""
     src = os.path.join(HERE, "helper.swift")
-    if not os.path.exists(HELPER) or os.path.getmtime(HELPER) < os.path.getmtime(src):
-        # each process builds its own copy, then moves it in: /trade's two phone processes built it at once in a new
-        # worktree, into one file, and one swiftc failed (2026-12-01)
-        tmp = f"{HELPER}.{os.getpid()}"
-        sh("swiftc", "-O", src, "-o", tmp)
-        os.replace(tmp, HELPER)
+    stale = lambda: not os.path.exists(HELPER) or os.path.getmtime(HELPER) < os.path.getmtime(src)
+    if not stale():
+        return
+    import fcntl
+    with open(HELPER + ".lock", "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        if stale():
+            tmp = f"{HELPER}.tmp{os.getpid()}"
+            try:
+                sh("swiftc", "-O", src, "-o", tmp)
+                os.replace(tmp, HELPER)
+            except subprocess.CalledProcessError as e:
+                # swiftc's own words were lost before (capture_output), so the 7 failures never said why
+                raise RuntimeError(f"swiftc failed ({e.returncode}): {(e.stderr or '').strip()[-2000:]}") from e
+            finally:
+                if os.path.exists(tmp):
+                    os.remove(tmp)
 
 
 def window():

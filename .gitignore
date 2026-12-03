@@ -20,3 +20,5 @@ skills/shared/pokedb.sqlite
 skills/shared/gamemaster.json
 skills/shared/Pokemon.js
 skills/shared/rankings.json
+skills/shared/helper.lock
+skills/shared/helper.tmp*

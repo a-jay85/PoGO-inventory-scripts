@@ -8,6 +8,8 @@ run. The Pixel only, on whichever trainer is signed in.
 shortest (the default): the free egg with the fewest km goes in. longest: the one with the most km. The word is
 saved (~/.config/pogo/hatch_mode), so the timer's runs and account.py's egg check keep it. No word: the saved mode.
 
+0. A run started by hand (not by the timer: timer.by_timer()) first checks Adventure Sync, and turns it on if it's off
+   (advsync.turn_on, the user 2026-12-03). The timer's runs skip it: it costs a trip to Settings every 15 min.
 1. The game goes to the back (the Home key), then opens again. An egg hatches when the game comes back from the
    home screen, once it has synced with the server and Adventure Sync's distance (the user, 2026-11-14). A game
    left in front held a ready egg on the map for 1.5 min and never hatched it (2026-11-13). The game isn't closed.
@@ -28,7 +30,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "shared"))
 import ui
 import base
 from base import Stop, log, keep_capture
-import home, session, popups, eggs, timer
+import home, session, popups, eggs, timer, advsync
 from eggs import oh, eggs_tab, look
 
 WAIT_HATCH = 25  # seconds on the map with no "Oh?" before it opens the eggs itself (the "Oh?" came 8 s after the map)
@@ -102,6 +104,8 @@ def script():
         raise Stop(f"{timer.CHARGING}: eggs don't move on a charger. Unplug it, then run hatch again")
     session.ready()
     log(f"mode: the {eggs.mode()} free egg goes in")
+    if not timer.by_timer():  # a hand run: Adventure Sync on first (0.)
+        advsync.turn_on()
     open_fresh()
     where, hatched = through_hatches()
     log(f"hatched {hatched} egg{'s' * (hatched != 1)}" if hatched else "no egg hatched")

@@ -3055,6 +3055,7 @@
   "names": [
    "AWAY",
    "BUSY",
+   "BY_TIMER",
    "CHARGING",
    "CHARGING_WAITS",
    "CONF",
@@ -3081,6 +3082,7 @@
    "away_off",
    "blocked",
    "busy",
+   "by_timer",
    "due",
    "gymfeed",
    "install",

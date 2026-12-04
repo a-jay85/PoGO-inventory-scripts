@@ -718,7 +718,7 @@ def search(*parts):
             cleared = lambda: (look(), not (b := search_line()) or ui.norm(b[4]) == "TRAINER NICKNAME")[1]
             for _ in range(2):  # (a fresh look still shows the search: the X tap missed or was dropped, so once more,
                 tap(*CLEAR_SEARCH, fuzz=0.004)  # not 25 s of list_loaded first)
-                if base.settle(cleared, bool, 1.5):
+                if base.proof("clear-x", base.settle(cleared, bool, 1.5)):
                     break
                 log("  the search is still in the box after its X: tapping the X again")
         if not list_loaded():

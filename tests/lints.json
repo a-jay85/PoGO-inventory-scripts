@@ -87,6 +87,7 @@
   "skills/trade/trade.py tap_local": 1,
   "skills/trade/trade.py to_friend": 1,
   "skills/trade/trade.py to_picker": 1,
-  "skills/trade/trade.py type_search": 2
+  "skills/trade/trade.py type_search": 2,
+  "watch.py follow": 1
  }
 }

@@ -93,6 +93,7 @@ The shared tapper: screen reading, taps, timing, run folders and logging, and th
 - `class Lost`: the screen isn't the one expected (a tap didn't land, or landed late)
 - `changing(what)`: something on this Pokémon may have changed already: a lost screen from here on stops the run
 - `log(msg)`
+- `proof(name, ok, detail='')`: a fix's phone test, from inside the fix: right after the action, the code reads the screen and says whether the action did its job (the X tap cleared the box, the tag …
 - `keep_capture(tag)`: copy the latest window capture into the run folder
 - `new_run_dir(runs, d=None, suffix='')`: a new run folder in runs, named by the time (and suffix), or d if given
 - `trainer_of(run)`: the account a run folder was: its trainer.txt (dex writes one), else the first "signed in: X" in its log.txt (home.trainer logs it), else None
@@ -1959,7 +1960,10 @@ Run a phone script quietly: no output while it runs, a short summary when it end
 - `origin(cmd)`: where cmd's script comes from: its checkout, HEAD, whether it's clean, and the tree of its files as they are now (committed or not), so a later commit of the same files …
 - `trace_env(stamp, top, env=None)`: the run's environment, with line tracing on for the checkout at top (or as it was, with no checkout)
 - `link_runs(top)`: a worktree at top: link the main checkout's LINKED runs folders it lacks -> the links made
-- `run(stamp, cmd)`: the detached half: run cmd, its output to the log, then its exit code to <stamp>.rc (and <stamp>.json)
+- `parse_prove(arg)`: 'clear-x:2' -> ('clear-x', 2)
+- `proved_ok(r)`: a run record that proved its fix: its oks, no FAIL
+- `follow(p, log, prove, info)`: wait for p; with prove (name, n), read the log as it grows and stop p once it has n oks or a FAIL for name
+- `run(stamp, cmd, prove=None)`: the detached half: run cmd, its output to the log, then its exit code to <stamp>.rc (and <stamp>.json)
 - `summary(stamp)`: the alarm lines (a traceback shows as its exception line only), then the last few lines
 - `wait(stamp)`
 - `newest()`
@@ -1985,6 +1989,7 @@ The merge gate: a PR of this repo merges only when its tests pass, its phone tes
 - `phone_files(files)`
 - `blob(rev, path)`
 - `phone_script(script, top)`
+- `passed(r)`: a run that counts as a phone test: exit 0, or a watch.py --prove run whose fix proved itself (only that: a --prove run that ended with too few oks never showed its fix …
 - `phone_runs()`: watch.py's run records, newest first
 - `phone_test(files, head, wt)`: -> (the run that tested these files, why the near ones (from wt, or partly the same) don't count)
 - `run_lines(stamp, want=None)`: -> {file: set of lines that ran} from a run's line files (watch.py's tracer), or None: it has none

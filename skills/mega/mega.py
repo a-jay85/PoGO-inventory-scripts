@@ -437,8 +437,8 @@ def walk(q, limit, dry, free_only=False):
             break
         seen.append(me)
         mins = left_minutes(badge(texts))  # into the database, unless it may be Mega now (its CP is the Mega's then)
-        if None not in base.who(info) and (mins is None or mins > MEGA_MINUTES):  # or a field didn't read
-            base.remember(info, texts)
+        if mins is None or mins > MEGA_MINUTES:
+            base.save_page(info, texts)
         label = f"{info['name']} CP{info['cp']}"
         try:
             if counts["done"] >= limit:

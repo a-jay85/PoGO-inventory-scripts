@@ -105,7 +105,7 @@ def act(limit, recheck, tag, species, odd=None, gym_top20=None, iv_top=lambda n,
                 log(f"  {n} CP{c}: appraised {iv}, 98%+ never goes, leaving it")
                 go("close", "list")
                 return False
-            info, texts, _ = base.steady_detail()
+            info, texts, _ = base.steady_detail(deep=True)
             got = gate.judge(info, texts, species(n, c), ivs, (n, c), size=base.extras(texts)[2], raws=raws,
                              gym_top20=gym_top20, clear=True, unstar=True, iv_top=iv_top(n, c), pure_top=pure_top, hold=hold)
             done[got] += 1

@@ -260,7 +260,7 @@ def read_one(i, tile_name, tile_cp):
     """open an IVC one, read its detail screen, appraise it and make its name. Leaves the detail screen open.
     -> {info, texts, cp, sp, ivs, bars, raws, shadow, lucky, size, moves, name (None: nothing to show, '->PvpC'), what}"""
     # a tile name OCR cut short ('L+', 'He') needn't start the full one: there only the CP has to match
-    info, texts, _ = base.open_checked(i, tile_name, tile_cp, name_ok=not untouched(tile_name))
+    info, texts, _ = base.open_checked(i, tile_name, tile_cp, name_ok=not untouched(tile_name), deep=True)
     cp = info["cp"] or tile_cp  # (after that check: it can read a covered digit again)
     if not untouched(tile_name) and not_mine(info["name"]):
         raise Skip(NOT_MINE)

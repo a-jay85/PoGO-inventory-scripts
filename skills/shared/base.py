@@ -1438,9 +1438,10 @@ TYPES = {"NORMAL", "FIRE", "WATER", "GRASS", "ELECTRIC", "ICE", "FIGHTING", "POI
          "BUG", "ROCK", "GHOST", "DRAGON", "DARK", "STEEL", "FAIRY"}
 
 
-def steady_detail():
+def steady_detail(deep=False):
     """the screen slides in: wait for two reads that agree. The first one after open_tile() is the Pokémon that
-    tags, star and name may change (OPENED)"""
+    tags, star and name may change (OPENED). deep: the caller goes past the page's top anyway (appraises it, scrolls
+    down, powers it up), so a CP that didn't read is worth the power-up dialog (save_page)"""
     import powerup  # here: powerup imports base
     prev = None
     seen = just_seen("detail")  # (the look that found the page, after open_tile or a close, counts as the first)
@@ -1455,8 +1456,10 @@ def steady_detail():
             break
         prev = now
         time.sleep(poll_gap(0.15))
+    info["cp"] = save_page(info, texts, steady=True, deep=deep)  # (deep: a CP that didn't read, the dialog's)
     OPENED.setdefault("who", who(info))
-    remember(info, texts)
+    if OPENED["who"][0] is None and OPENED["who"][1:] == who(info)[1:]:
+        OPENED["who"] = who(info)
     return info, texts, path
 
 
@@ -1469,6 +1472,62 @@ def remember(info, texts):
         flags = {}
     pokedb.seen(who(info), info["name"], info["tags"], **flags)
     remember_counts(texts)
+
+
+CP_LOOKS = 1.5  # page_cp: seconds of looks for a CP that sparkles in after a swipe, before the power-up dialog
+DIALOG_CPS = {}  # page_cp's: (max HP, kg, m) -> the CP the power-up dialog showed, so a page read again opens it once
+
+
+def save_page(info, texts, species=None, steady=False, deep=False):
+    """the one way a script saves the Pokémon page it looks at into the database (pokedb). deep (a caller that goes
+    past the page's top anyway; the user 2026-12-04: a light walk doesn't pay for it): a CP that didn't read, with
+    HP, weight and height read, is page_cp's (the power-up dialog's). steady: steady_detail's two reads agreed, so
+    it goes in even with a part unread (pokedb.seen leaves out what it can't match); a single read goes in only
+    with all four. -> the CP (the page's, or page_cp's, or None)"""
+    w = who(info)
+    cp = w[0] if w[0] is not None or None in w[1:] or not deep else page_cp(info, texts, species)
+    full = dict(info, cp=cp)
+    if steady or None not in who(full):
+        remember(full, texts)
+    return cp
+
+
+def page_cp(info, texts, species=None):
+    """the CP of a page whose CP didn't read: CP_LOOKS s more looks (it sparkles in after a swipe), then the power-up
+    dialog's, on plain white (powerup.dialog_cp: opened and cancelled, nothing spent). The dialog's CP must fit
+    the species (the name's, the candy's, or species) and the HP. -> the CP, or None: no species to check by, no
+    POWER UP (level 50, a gym defender), or the dialog didn't read"""
+    import powerup, taps  # here: they import base
+    w = who(info)
+    if w[1:] in DIALOG_CPS:
+        return DIALOG_CPS[w[1:]]
+    again = settle(lambda: ui.detail_info(look()[1]), lambda i: i["cp"] is not None, CP_LOOKS)
+    if again["cp"] is not None and who(again)[1:] == w[1:]:
+        return again["cp"]
+    sp = species or ui.species_for(info["name"], info["texts"])
+    if not sp:
+        try:
+            sp = species_from_candy(texts, None, info["hp"])
+        except Skip:
+            sp = []
+    sp = [s for s in sp if s in pvp.SPECIES]
+    if not sp:
+        log(f"  no CP, and no species to check the power-up dialog's by: {info['name']!r} not saved")
+        return None
+    try:
+        cp = powerup.dialog_cp(info, lambda c: any(can_have(s, c, info["hp"]) for s in sp), species=sp)
+    except taps.Pass as e:  # no POWER UP: nothing opened
+        log(f"  no CP from the power-up dialog: {e}")
+        return None
+    except Stop as e:  # the dialog didn't read, or named someone else: it goes, the run goes on
+        log(f"  no CP from the power-up dialog: {e}")
+        _, now, _, bounds = look()
+        no = next((t for t in now if ui.norm(t[4]) == "CANCEL"), None)
+        if pages.power_dialog(now) and no:
+            taps.press(no, bounds)  # CANCEL, never POWER UP
+        return None
+    DIALOG_CPS[w[1:]] = cp
+    return cp
 
 
 def remember_counts(texts, xl=None):
@@ -1556,11 +1615,12 @@ def opened_right(info, tile_name, tile_cp):
     return False
 
 
-def open_checked(i, tile_name, tile_cp, name_ok=False):
+def open_checked(i, tile_name, tile_cp, name_ok=False, deep=False):
     """open tile i and check the detail is the one that was tapped (opened_right) -> (info, texts, path).
-    A wrong CP is a Skip. A wrong name is a Skip too, unless name_ok (a cut-short tile name: only the CP counts)"""
+    A wrong CP is a Skip. A wrong name is a Skip too, unless name_ok (a cut-short tile name: only the CP counts).
+    deep: steady_detail's"""
     open_tile(i)
-    info, texts, path = steady_detail()
+    info, texts, path = steady_detail(deep)
     if not opened_right(info, tile_name, tile_cp) and not name_ok:
         raise Skip(f"opened {info['name']!r} but tile said {tile_name!r}")
     return info, texts, path

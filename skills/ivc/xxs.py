@@ -276,7 +276,7 @@ def act(account, sid, shadow, tile, ivs=None):
     if not STATE:
         STATE["records"], STATE["missing"] = load()
     records, missing = STATE["records"], STATE["missing"]
-    info, texts, _ = base.steady_detail()
+    info, texts, _ = base.steady_detail(deep=True)
     _, hp, kg, m = base.who(info)
     door.powerup, door.tagsheet = door.powerup or powerup, door.tagsheet or tagsheet  # (Door() sets these; its
     # page_bottom needs no Door)

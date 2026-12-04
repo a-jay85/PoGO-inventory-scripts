@@ -620,9 +620,12 @@ def ends_query(t, q):
 
 def box_tapped():
     """after a tap on the search box: on the Pixel, type once the keyboard is up (0.2-0.5 s, 2026-11-29; the old
-    fixed rest was 1.2 s). The iPhone keeps the fixed rest: nothing reads its keyboard yet"""
+    fixed rest was 1.2 s). The iPhone gets a fixed 0.25 s: Mirroring shows no keyboard to read, and the whole iii
+    search typed 0.25 s after the tap read back right 6 of 6 (2026-12-03, the same count and rows as after 1.2 s)"""
     import home
-    if not (ui.ANDROID and base.settle(home.keyboard_up, bool, 2.0)):
+    if not ui.ANDROID:
+        time.sleep(0.25)
+    elif not base.settle(home.keyboard_up, bool, 2.0):
         time.sleep(1.2)
 
 
@@ -794,11 +797,14 @@ def rerun_search(n):
 def swap_zone(base_q, old, new):
     """the box holds base_q + a short zone ('ea') and nobody left in it can take a gift: delete just that zone
     and type the next ('ce', or nothing for the rest), rather than clearing the box and typing it all again
-    -> the result count, or None when it didn't take (then search() does it the long way)"""
+    -> the result count, or None when it didn't take (then search() does it the long way).
+    iPhone: any zone, long or short, to any other: Cmd+A selects the whole box and the new search is typed over it.
+    That skips the X and the list's reload. A delete key there takes ~0.14 s, too slow for a long zone (probe,
+    2026-12-03: Cmd+A then 'giftable&' replaced a search 3 of 3, with or without a Return before)"""
     global typed
     base_q = amp(base_q)  # (as search() typed it: the zone's own '&' goes with it, then the new one's)
     tail = typed[len(base_q):]
-    if not typed.startswith(base_q) or tail.strip().rstrip("&") != old:
+    if not typed.startswith(base_q) or tail.strip().rstrip("&") != old.rstrip("&"):
         return None  # the box holds something else
     to_top()
     box = search_line()
@@ -806,17 +812,26 @@ def swap_zone(base_q, old, new):
         return None
     tap_text(box)  # the cursor lands at the end (as for the ghost-rows space in search())
     box_tapped()
-    for _ in tail:
-        base.key("delete")
-    if new:
-        base.type_text(amp(new))
     typed = amp(base_q + new)
+    if ui.ANDROID:
+        for _ in tail:
+            base.key("delete")
+        if new:
+            base.type_text(amp(new))
+    else:
+        base.key("a", cmd=True)
+        base.type_text(typed)
     n = commit_search()
     box = search_line()
     t = box_end(box)
     log(f"  search box reads {box[4] if box else None!r}")
-    took = full_box(box, typed) or ((ends_query(t, typed) and not t.endswith(old.upper())) if new else
-                                    (not ends_zone(t, old) and ends_query(t, base_q)))
+    if len(new) > 2:  # (a long zone: OCR garbles its end, so only whole() can check it, as in search())
+        took = True
+    else:
+        took = full_box(box, typed) or ((ends_query(t, typed) and not (old and t.endswith(old.upper()))) if new else
+                                        (not ends_zone(t, old) and ends_query(t, base_q)))
+    if not ui.ANDROID:  # (the phone test: the box holds the new search, whole)
+        base.proof("cmd-a-swap", n is not None and took and whole(box, typed), f"{old[:8]!r} -> {new[:8]!r}")
     if n is None or not took or not whole(box, typed):
         log(f"swapping {old!r} for {new!r} didn't take: typing the search again")
         return None
@@ -2013,8 +2028,8 @@ def run_searches(limit):
                 n = None
                 if not zq and prev == "" and not straight:
                     n = n_all  # (every zone skipped: the box still holds the whole search, its list untouched)
-                elif prev is not None and len(prev) == 2 and len(zq) <= 2:
-                    n = swap_zone(base_q, prev, zq)  # ea -> ce -> mo -> (none): change just the end
+                elif prev is not None and (not ui.ANDROID or (len(prev) == 2 and len(zq) <= 2)):
+                    n = swap_zone(base_q, prev, zq)  # ea -> ce -> mo -> (none): change just the end (iPhone: any zone)
                 if n is None:
                     n = search(base_q, zq)
                 prev = zq

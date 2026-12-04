@@ -629,6 +629,20 @@ def box_tapped():
 def commit_search():
     """the search is typed: commit it -> its result count, or None when none shows"""
     import home
+    if not ui.ANDROID:
+        # iPhone: the game searches as the keys go in, so no Return (the user, 2026-12-03). Probe that day, no Return:
+        # the whole iii search showed (30) and 4 rows on the first look, 0.3 s after the last key; asia and 'ea' showed
+        # a blank list on the first look, still blank 6 s on and after a Return. A blank that stays EMPTY_SURE is the 0,
+        # with the keyboard left up for the next search. Friends found: Return then, so walk() sees the whole list
+        n = base.settle(result, lambda n: n is not None, 3)
+        if n == EMPTY:
+            n = base.settle(result, lambda n: n != EMPTY, EMPTY_SURE)
+            if n == EMPTY:
+                return 0
+        if n is not None:
+            base.key("return")
+            time.sleep(0.8)
+            return n
     ok = None
     if ui.ANDROID:  # (the input strip's OK shows 0.6-0.8 s after the last key, 2026-11-29)
         ok = base.settle(lambda: (look(), find(lambda t: ui.norm(t[4]) == "OK" and t[0] > 0.75
@@ -752,6 +766,8 @@ def search(*parts):
             continue
         if rows():
             return n
+        if n == 0 and not ui.ANDROID:  # (iPhone: typed at TYPE_SPEED, no Return, a blank that stayed is a real 0:
+            return 0  # no A-and-delete. That nudge failed on every short zone and cost 20-45 s, 2026-12-03)
         zeros += n == 0
         if zeros == 2:  # (typed whole twice, (0) twice, 2026-11-07: a real 0, and a long box can hide the nudge's A)
             log("  (0) again after typing it whole: nobody in this search")
@@ -804,7 +820,7 @@ def swap_zone(base_q, old, new):
     if n is None or not took or not whole(box, typed):
         log(f"swapping {old!r} for {new!r} didn't take: typing the search again")
         return None
-    if not rows():
+    if not rows() and (n or ui.ANDROID):  # (iPhone: a 0 is real, as in search())
         n = rerun_search(n)
         if n is None or (n and not rows()):
             return None

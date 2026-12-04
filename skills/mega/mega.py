@@ -436,6 +436,9 @@ def walk(q, limit, dry, free_only=False):
             log("back on one already seen: end of the list")
             break
         seen.append(me)
+        mins = left_minutes(badge(texts))  # into the database, unless it may be Mega now: its CP is the Mega's then
+        if mins is None or mins > MEGA_MINUTES:
+            base.remember(info, texts)
         label = f"{info['name']} CP{info['cp']}"
         try:
             if counts["done"] >= limit:

@@ -137,7 +137,7 @@ def details(key=by_name_cp_hp, read=None, poll=0.12, reswipe=False):
     """open the list's tile 1, then yield (info, texts, bounds, seen) for each Pokémon, going on by the next button
     (next_pokemon), until it goes nowhere or comes back to one already seen. key(info): what makes one "seen" (a
     renaming walk leaves out the name). read() -> (info, texts, bounds): how a page is read (default: one wait_for;
-    bounds None: next_one reads them). The caller adds a changed one's new key to seen (a power-up changes its CP).
+    bounds None: next_one reads them; the default read goes into the database, base.remember). The caller adds a changed one's new key to seen (a power-up changes its CP).
     reswipe: a read mid-move can look like one already seen while the page hasn't moved, so one more go first.
     Closing the page stays the caller's"""
     go("tile 1", "detail")
@@ -149,6 +149,8 @@ def details(key=by_name_cp_hp, read=None, poll=0.12, reswipe=False):
         else:
             _, texts, _, bounds = wait_for("detail")
             info = ui.detail_info(texts)
+            if key(info) not in seen:
+                base.remember(info, texts)  # into the database (a read() of the caller's saves itself, or not)
         if key(info) in seen:
             if reswipe and not again and next_pokemon(base.who(info), poll, bounds, unseen):
                 again = True

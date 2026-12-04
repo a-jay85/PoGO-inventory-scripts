@@ -808,9 +808,10 @@ def swap_zone(base_q, old, new):
     """the box holds base_q + a short zone ('ea') and nobody left in it can take a gift: delete just that zone
     and type the next ('ce', or nothing for the rest), rather than clearing the box and typing it all again
     -> the result count, or None when it didn't take (then search() does it the long way).
-    iPhone: any zone, long or short, to any other: Cmd+A selects the whole box and the new search is typed over it.
+    iPhone: from a long zone (asia, europe, latam) Cmd+A selects the whole box and the new search is typed over it.
     That skips the X and the list's reload. A delete key there takes ~0.14 s, too slow for a long zone (probe,
-    2026-12-03: Cmd+A then 'giftable&' replaced a search 3 of 3, with or without a Return before)"""
+    2026-12-03: Cmd+A then 'giftable&' replaced a search 3 of 3, with or without a Return before). From a short zone
+    (ea, ce, mo) the deletes win: 2-3 keys, not ~2.5 s retyping the whole search (the user, 2026-12-03)"""
     global typed
     base_q = amp(base_q)  # (as search() typed it: the zone's own '&' goes with it, then the new one's)
     tail = typed[len(base_q):]
@@ -823,7 +824,9 @@ def swap_zone(base_q, old, new):
     tap_text(box)  # the cursor lands at the end (as for the ghost-rows space in search())
     box_tapped()
     typed = amp(base_q + new)
-    if ui.ANDROID:
+    if ui.ANDROID or len(tail) <= 3:
+        if not ui.ANDROID:
+            base.key("right", cmd=True)  # (the cursor to the end, as savedsearch.py does: the tap may land mid-box)
         for _ in tail:
             base.key("delete")
         if new:
@@ -841,7 +844,8 @@ def swap_zone(base_q, old, new):
         took = full_box(box, typed) or ((ends_query(t, typed) and not (old and t.endswith(old.upper()))) if new else
                                         (not ends_zone(t, old) and ends_query(t, base_q)))
     if not ui.ANDROID:  # (the phone test: the box holds the new search, whole)
-        base.proof("cmd-a-swap", n is not None and took and whole(box, typed), f"{old[:8]!r} -> {new[:8]!r}")
+        base.proof("short-swap" if len(tail) <= 3 else "cmd-a-swap", n is not None and took and whole(box, typed),
+                   f"{old[:8]!r} -> {new[:8]!r}")
     if n is None or not took or not whole(box, typed):
         log(f"swapping {old!r} for {new!r} didn't take: typing the search again")
         return None

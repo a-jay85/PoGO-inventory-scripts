@@ -127,7 +127,9 @@ DRY = False  # --dry-run: everything but SEND and the nickname box's OK
 WALK = False  # --walk: a speed test on friends already gifted (see main)
 typed = ""  # the last search typed: the box shows its end ('ea', 'mo')
 LAG = 1 if ui.ANDROID else 2.5  # iPhone Mirroring now and then freezes for several seconds: wait longer there
-CARD_DY = 0.11  # a gift card's tap: this far above its title's first line, the middle of its postcard
+CARD_DY = 0.08  # a gift card's tap: this far above its title's first line, the middle of its postcard. The card spans
+# 0.144-0.015 above the title, the bow above it (Pixel capture 2026-12-03, the same 0.429 title row as the iPhone's).
+# It was 0.11, near the card's top edge
 CARD_TOP_ROW = 0.4  # a card whose tap is above this is in the list's top row, where the list comes to rest: tapped
 # on the first look. Lower ones wait for two looks to agree (iPhone 2026-12-03: 0.319 took 40 of 40 taps, while
 # 0.69-0.84 missed 8 times, the list still sliding in, or opened the card next to it 3 times)

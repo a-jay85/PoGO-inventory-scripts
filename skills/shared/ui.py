@@ -1223,8 +1223,10 @@ def fuzz_circle(cx, cy, r, texts, aspect):
 def search_box(texts):
     """the search bar at the top of the list: 'Search' (Q = the magnifier) or a typed search like '#IVC' / '4&shadow'"""
     # Q = the magnifier. '#Luckydex +' chips don't have it; 'Q (5)' under the POKÉMON tab is the result count
-    hits = [t for t in texts if t[1] < 0.3 and re.match(r"(?:[<‹]\s*[Q9]|Q)[\s,.]+\S", t[4]) and not re.match(r"Q[\s,.]*\([\dO]+\)", t[4])]  # (0) can read as (O)
+    hits = [t for t in texts if 0.09 < t[1] < 0.3 and re.match(r"(?:[<‹]\s*[Q9]|Q)[\s,.]+\S", t[4]) and not re.match(r"Q[\s,.]*\([\dO]+\)", t[4])]  # (0) can read as (O)
     # (the count can read with a comma, 'Q,(74)': iPhone 2026-11-30, a 388 px window, /mega took it for the bar)
+    # (never above 0.09: the bar sits at 0.137 or lower on every shape. The Pixel's status line up top, 'Q • • 25%',
+    # read as a typed search, and account.py's way to Sign Out took the main menu for the list, Pixel 2026-12-04)
     if not hits:  # the magnifier glued to an empty bar's word, mid-screen ('QSearch', Pixel 2026-11-17)
         hits = [t for t in texts if t[1] < 0.3 and re.fullmatch(r"[<‹]?\s*[Q9]Search", t[4].strip())]
     # where the bar sits: 0.155 to 0.2 of the height, or the same distance under the TAGS / EGGS tabs. On a Pixel set

@@ -564,8 +564,10 @@ def bring_forward():
     may start a run while the user types)"""
     if ui.sh(ui.HELPER, "front").strip() != "iPhone Mirroring" and idle_seconds() < USER_IDLE:
         yield_to_user(force=True)  # (it calls this again once the Mac is idle)
-    for _ in range(3):  # the first open sometimes loses to whatever app had focus
+    for tries in range(3):  # the first open sometimes loses to whatever app had focus
         if ui.sh(ui.HELPER, "front").strip() == "iPhone Mirroring":
+            if tries:  # this call opened it (or brought it back): every open can come up at another size
+                session.fit()
             return
         subprocess.run(["open", "-a", "iPhone Mirroring"])
         time.sleep(1.5)

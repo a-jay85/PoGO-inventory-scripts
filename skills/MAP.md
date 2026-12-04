@@ -734,6 +734,7 @@ A run's phone from start to end
 - `mirroring_running()`
 - `quit_mirroring()`
 - `mirroring_screen()`: 'none' (no window), 'connecting', 'trouble' (can't reach the iPhone) or 'up', and the screen's text
+- `fit()`: the iPhone Mirroring window at its set size (ui.WINDOW): macOS 27 opens it a little smaller or bigger each time
 - `connect()`: iPhone Mirroring open and showing the iPhone
 - `claim()`: this phone for this process
 - `busy()`: what's using each phone now, one short line each, and any other skill script running
@@ -843,6 +844,7 @@ Screen reader + tap planner for every script, and the readers under the red GPS 
 - `signed_name(path)`: the name the linker signed a binary with ('helper'), or None
 - `ensure_helper()`: build the helper if it's missing or older than helper.swift
 - `window()`
+- `fit_window()`: the iPhone Mirroring window set to WINDOW. -> the size it had before, or None if it was right already
 - `to_size(path)`: the iPhone capture at path scaled to SIZE, in place
 - `near_len(got, q)`: the iPhone's 3x look costs a capture and a big OCR: only worth it when the read is q less a symbol or two (a much shorter read is keys still landing, or a long search …
 - `sharp()`: a new look 3x bigger, for small symbols ('!', '&') -> its path

@@ -380,7 +380,8 @@ AT_TOP = {  # tagsheet.same_at_top: the first read, then a later one, with a CP 
     "HP misread (2026-12-02)": (("Tinkatink", 346, 37, "11.71kg", "0.46m"), ("Tinkatink", 346, 77, "11.71kg", "0.46m")),
 }
 TOP_HITS = {  # home.top_hit: the row under Spotlight's Top Hit heading (iPhone)
-    "game": "Pokémon GO", "one letter misread (2026-12-02)": "PAKMON GO", "HOME": "Pokémon HOME",
+    "game": "Pokémon GO", "one letter misread (2026-12-02)": "PAKMON GO", "two letters misread (2026-12-03)": "PAKMAN GO",
+    "two letters, no GO": "PAKMAN", "another app ending GO": "Tango", "HOME": "Pokémon HOME",
     "HOME misread": "PAKMON HOME", "another app": "Photos",
 }
 NAME_READS = {  # home.clipped_names: the profile's texts over the name line, from Pixel run captures

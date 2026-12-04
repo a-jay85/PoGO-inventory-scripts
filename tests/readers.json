@@ -1057,8 +1057,11 @@
   "HOME": "POKMON HOME",
   "HOME misread": "PAKMON HOME",
   "another app": "PHOTOS",
+  "another app ending GO": "TANGO",
   "game": "POKEMON GO",
-  "one letter misread (2026-12-02)": "POKEMON GO"
+  "one letter misread (2026-12-02)": "POKEMON GO",
+  "two letters misread (2026-12-03)": "POKEMON GO",
+  "two letters, no GO": "PAKMAN"
  },
  "ivc.same_name": {
   "\t": false,

@@ -9,6 +9,8 @@ A worktree goes only when all of these hold:
     a detached HEAD whose tip is already on origin/main needs no PR,
   - `git status` shows nothing changed or untracked,
   - nothing is using it: no process inside it or naming it, no live Claude session in it or on its branch.
+    The Claude session running this cleanup doesn't count: the session registry only learns its cwd on the
+    next prompt, so right after ExitWorktree it still says that session is in the worktree it just left.
 Anything else is skipped with the reason. Its run folders (skills/*/runs/, ignored by git) are copied to
 ~/claude-plans/_backups/worktree-runs/<slug>/ first, then the worktree and its local branch are removed.
 Other ignored files in it (.state.json, .calib.json, .claude/) go with it; the main checkout has its own.
@@ -67,6 +69,16 @@ def _alive(pid):
     return True
 
 
+def _my_pids():
+    """This process and every parent up the chain: the Claude session that ran this cleanup is one of them."""
+    pids, pid = set(), os.getpid()
+    while pid > 1 and pid not in pids:
+        pids.add(pid)
+        out = subprocess.run(["ps", "-o", "ppid=", "-p", str(pid)], capture_output=True, text=True).stdout.strip()
+        pid = int(out) if out.isdigit() else 0
+    return pids
+
+
 def in_use(path, branch):
     """Why path looks in use, or None. Unsure (a check that can't run) counts as in use.
 
@@ -89,9 +101,10 @@ def in_use(path, branch):
     except (OSError, ValueError):
         return "can't read the session registry"
     gitdir = os.path.realpath(os.path.join(git("rev-parse", "--path-format=absolute", "--git-common-dir").stdout.strip()))
+    mine = _my_pids()
     for s in sessions:
-        if not _alive(s.get("pid")):
-            continue
+        if not _alive(s.get("pid")) or str(s.get("pid")) in {str(p) for p in mine}:
+            continue  # dead, or the session running this cleanup (its registry cwd lags behind ExitWorktree)
         if any(s.get(k) and _inside(s[k], real) for k in ("cwd", "repo")):
             return f"Claude session {s.get('name', s.get('id'))} is in it"
         if branch and s.get("branch") == branch and os.path.realpath(s.get("gitdir") or "") == gitdir:

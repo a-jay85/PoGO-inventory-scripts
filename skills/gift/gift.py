@@ -2008,6 +2008,8 @@ def run_searches(limit):
                     # its nudge or a 2nd typing. A false 0 loses nobody: iii + rest, searched every run, holds every zone.
                     # The second search cost ~20 s per empty zone, 5 of them on the iPhone 2026-12-03)
                     iii_remember(zone, day)
+                    look()  # (the phone test: one search, and the screen shows it took: the search in the box, no rows)
+                    base.proof("empty-zone", bool(b := search_line()) and whole(b, typed) and not rows(), zone)
                 if not n:
                     continue
                 finished, missed = walk(base_q, zq, n, send, done, retried, todo_ok, ends, "has the arrow", chain=CHAIN)

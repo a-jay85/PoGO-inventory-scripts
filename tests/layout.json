@@ -1930,6 +1930,7 @@
    "tap_gap",
    "tap_tag_row",
    "tap_x",
+   "tapped",
    "texts_now",
    "tick_tags",
    "to_points",

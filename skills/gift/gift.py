@@ -1999,12 +1999,11 @@ def run_searches(limit):
                     n = search(base_q, zq)
                 prev = zq
                 log(f"{first} + {zone}: ({n}) ({time.time() - t0:.0f}s)")
-                if n == 0 and remembered:  # (a list slow to load can read 0: one false 0 would lose them all day)
-                    n = search(base_q, zq)
-                    if n == 0:
-                        iii_remember(zone, day)
-                    else:
-                        log(f"  searched again: ({n})")
+                if n == 0 and remembered:
+                    # (no second search: search() waits for the list's rows before typing, and a 0 only counts after
+                    # its nudge or a 2nd typing. A false 0 loses nobody: iii + rest, searched every run, holds every zone.
+                    # The second search cost ~20 s per empty zone, 5 of them on the iPhone 2026-12-03)
+                    iii_remember(zone, day)
                 if not n:
                     continue
                 finished, missed = walk(base_q, zq, n, send, done, retried, todo_ok, ends, "has the arrow", chain=CHAIN)

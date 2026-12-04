@@ -54,7 +54,8 @@ def top_hit(texts):
     """iPhone: Spotlight's Top Hit, upper case (the row just under the 'Top Hit' heading), None if none.
     Pokémon HOME can be in the same list, so only POKÉMON GO opens anything. One letter of the name may be misread:
     'PAKMON GO' three tries in a row stopped leftovers (iPhone, 2026-12-02 02:35), so a name within one letter of
-    POKMON with GO after it counts as POKEMON GO. HOME never ends in GO"""
+    POKMON with GO after it counts as POKEMON GO. HOME never ends in GO. Two letters may be misread when GO follows:
+    'PAKMAN GO' left the iPhone on its home screen and stopped a run (2026-12-03 16:50)"""
     head = ui.label(texts, "TOP HIT")
     if not head:
         return None
@@ -63,7 +64,8 @@ def top_hit(texts):
         return None
     hit = ui.norm(min(below, key=lambda t: t[1])[4])
     words = hit.replace("E", "").split()
-    if len(words) == 2 and words[1] == "GO" and search.looks_same(words[0], "POKMON"):
+    if len(words) == 2 and words[1] == "GO" and (search.looks_same(words[0], "POKMON") or (
+            len(words[0]) == 6 and words[0][0] == "P" and sum(a != b for a, b in zip(words[0], "POKMON")) <= 2)):
         return "POKEMON GO"
     return hit
 

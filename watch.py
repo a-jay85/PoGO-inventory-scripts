@@ -102,8 +102,10 @@ def follow(p, log, prove, info):
     name, n = prove
     got = info["proved"] = dict(name=name, times=n, ok=0, fail=0)
     pos, rest = 0, ""
-    while p.poll() is None:
-        time.sleep(1)
+    while True:
+        done = p.poll() is not None  # (read once more after it ends: its last proofs may be in the log by then)
+        if not done:
+            time.sleep(1)
         with open(log, errors="replace") as f:
             f.seek(pos)
             new = f.read()
@@ -127,7 +129,8 @@ def follow(p, log, prove, info):
             except subprocess.TimeoutExpired:
                 p.terminate()
                 return p.wait()
-    return p.wait()
+        if done:
+            return p.wait()
 
 
 def run(stamp, cmd, prove=None):

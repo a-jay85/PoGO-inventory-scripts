@@ -490,7 +490,7 @@ if os.path.exists("/usr/bin/python3"):
 write(os.path.join(TR, "p.py"), "import signal, sys, time\n"
       "signal.signal(signal.SIGINT, lambda *_: (print('cleaned up', flush=True), sys.exit(130)))\n"
       "for w in sys.argv[1:]:\n    print('12:00:00 PROOF ' + w.replace(':', ' '), flush=True)\n"
-      "    time.sleep(0.2)\ntime.sleep(60)\n")
+      "    time.sleep(0.2)\ntime.sleep(0 if sys.argv[-1] == 'quit' else 60)\n")
 
 
 def proved_run(stamp, *words, prove=("x", 2)):
@@ -507,6 +507,8 @@ case("--prove x:2: stops after 2 of x's oks (y's don't count), the script cleans
 r, log, s = proved_run("20260101-000111", "x:ok", "x:FAIL", "x:ok")
 case("--prove x:2: stops at the first FAIL, the record says not proved", (r, log, s),
      lambda x: not watch.proved_ok(x[0]) and x[0]["proved"]["fail"] == 1 and "proof x FAILED" in x[1] and x[2] < 20)
+r, log, s = proved_run("20260101-000112", "x:ok", "x:ok", "quit")
+case("--prove x:2: oks logged just before the script ends by itself still count", r, watch.proved_ok)
 case("--prove: a bad name:n stops before the run", subprocess.run(
      [sys.executable, watch.__file__, "--prove", "x:0", "true"], capture_output=True, text=True),
      lambda p: p.returncode != 0 and "--prove wants" in p.stderr)

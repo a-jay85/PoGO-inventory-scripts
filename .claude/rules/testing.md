@@ -14,6 +14,27 @@ paths:
 
 A phone test runs only until the fix has shown it works (the user, 2026-12-03: the /gift X fix worked on the first two time zones, and the test still went on through every zone). Before the run, decide what the screen shows when the fix's action did its job, and how many times in a row is enough (2 for a tap, more for a flaky one). Right after the action, the code reads the screen fresh and calls `base.proof("<name>", ok)`. A log line that only says the code ran is no proof. Then run it with `watch.py --prove <name>:<n> python3 <script> ...`. It stops the run cleanly after n oks, or at the first FAIL. The merge gate takes a `--prove` run with its oks and no FAIL as the phone test, and nothing else from a `--prove` run. A `proof` call can stay in the code after the PR: it costs one log line.
 
+## Fake the rare case with a probe
+
+Some code only runs on a rare screen or read: a friend 1-2 points from a level-up (a rename), a friend search that comes up empty, the last time zone. Don't wait days for it, and don't leave it as "not reached" in a backlog issue. Write a probe: a few lines, in the worktree's script folder, that import the script, swap one function or constant for a fake, and call `main()`. The script's own args still work after it, so a probe runs through `watch.py` like the script:
+
+    python3 <worktree>/watch.py --prove flick-top:3 python3 <worktree>/skills/gift/probe_nick.py --dry-run --limit 4
+
+What to fake:
+
+- The read that picks the branch, never the tap or the screen read the fix depends on. `gift.meter = lambda: 2` makes every friend 2 points from a level-up, so the rename and the flick after it run. A fake tap proves nothing.
+- A threshold or limit: `gift.ZONES_MIN = 0` walks every time zone with few friends (#772).
+- A row the screen shows: wrap the lookup and drop that row for the first N looks, so the empty-search retry runs. Wrap the method on the class (`trade.Phone.find`), since the script calls it there.
+- Something the script checks before a step, so it runs where the real thing isn't (any gym in place of one we defend).
+
+Rules:
+
+- A module name swapped this way (`gift.meter = ...`) reaches every caller inside the script, since they look it up when they run. A name another module imported with `from x import y` keeps the real one: fake it there too.
+- `--dry-run` with a fake when the step would send, rename or spend something. Say what the fake does to real items before the run.
+- Check what else calls the faked function (`grep -n "meter()" <file>`), and say in the PR body what the fake skipped (`meter()`'s own hearts read, here).
+- A probe is never committed. Name it `probe_<what>.py`, delete it before `python3 codemap.py` (or it lands in the maps), and put it in the PR body: its lines, and that the run used it. The merge gate takes its `watch.py` run, since the probe runs the head's copy of the script.
+- A backlog issue for a rare case gives the probe's lines and the `watch.py --prove` command, so the night run can test it at once.
+
 ## Which test after which change
 
 `python3 tests/readers.py` pins what every text reader says today (search-bar checks, result counts, name matchers), from OCR text alone. Run it after any change to one. It must say "all ... the same". If an answer changed on purpose, run `--record` and say which answers changed in the PR body.

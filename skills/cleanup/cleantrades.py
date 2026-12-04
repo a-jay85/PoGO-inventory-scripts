@@ -50,7 +50,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "shared"))
 import ui
 import base
 from base import Stop, Skip, log, keep_capture, go, look, wait_for
-import search, session, home
+import search, session, home, pokedb
 import pvp
 import powerup
 from taps import Pass, details
@@ -80,6 +80,7 @@ def power_walk(limit, query=None):
             _, texts, _, _ = wait_for("detail")
             info = ui.detail_info(texts)
             if info["cp"] is not None:
+                base.remember(info, texts)  # into the database
                 break
             time.sleep(0.2)
         return info, texts, None  # (None: next_one reads the bounds before each swipe)
@@ -106,6 +107,7 @@ def power_walk(limit, query=None):
             info2 = ui.detail_info(wait_for("detail")[1])
             info2["cp"] = info2["cp"] or powerup.last_cp  # (the GPS banner can hide the CP)
             seen.add((info2["name"], info2["cp"], info2["hp"]))
+            pokedb.changed(base.who(info), base.who(info2))  # the database's record follows the new CP
             log(f"powered up {info['name']} CP{info['cp']} -> CP{info2['cp']}, {taps} power-up(s)  ({time.time() - t0:.1f}s)")
     log(f"powered up {done}, passed {passed}, {time.time() - t_start:.0f}s")
     go("close", "list")

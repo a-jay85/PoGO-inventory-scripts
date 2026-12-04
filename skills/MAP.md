@@ -1440,7 +1440,7 @@ Feed berries to the Pokémon in the gyms you're defending, from the gym badge li
 /hatch: hatch the eggs that are ready, put the mode's egg in the free ∞ incubator, and set the timer for the next run
 
 - `open_fresh()`: the game sent to the home screen and opened again, so it checks the eggs (see 1.)
-- `remember(texts)`: the open page's Pokémon into the database (pokedb)
+- `save_hatched(texts)`: the open page's Pokémon into the database (pokedb)
 - `through_hatches()`: from the opening game to the Eggs tab (through the hatches) or the map
 - `script()`
 - `main()`

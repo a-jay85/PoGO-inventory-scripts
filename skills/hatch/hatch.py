@@ -55,7 +55,7 @@ def open_fresh():
         raise Stop(str(e))
 
 
-def remember(texts):
+def save_hatched(texts):
     """the open page's Pokémon into the database (pokedb). /hatch never learns who is signed in, so the page's
     Stardust tells (pokedb.by_dust, the user 2026-12-04). Can't tell: nothing saved"""
     if not pokedb.account():
@@ -98,7 +98,7 @@ def through_hatches():
         if screen == "detail":  # the hatched Pokémon: its X opens the Eggs tab
             log(f"  {'hatched' if hatched else 'a Pokémon page is open, closing it'}: "
                 f"{ui.summary([t for t in texts if 0.07 < t[1] < 0.3], 60)}")
-            remember(texts)
+            save_hatched(texts)
             base.tap_x(bounds, rest=2.0)
             continue
         if screen in ("map", "list", "tag-tab"):  # the game can reopen on the Pokémon list or a tag's list as it

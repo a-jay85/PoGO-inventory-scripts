@@ -44,8 +44,8 @@ whose time has come.
 - Every run it starts has POGO_BY_TIMER=1 in its env (by_timer()), so a script can tell a timed run from one the
   user started by hand: hatch checks Adventure Sync on a hand run only (the user, 2026-12-03).
 - An account switch (account.py) turns hatch and goplus off first: their times were the old
-  account's. Its egg check then sets hatch for the new one, and a switch to CyrillJan (GOPLUS_FOR)
-  sets goplus for the next minute.
+  account's. Its egg check then sets hatch for the new one (on battery only: on a charger it
+  stays off), and a switch to CyrillJan (GOPLUS_FOR) sets goplus for the next minute.
 
 Replaces the gymfeed-only timer (gymfeed_cron.sh and gymfeed_timer.sh with their own launchd job,
 2026-10-28 to

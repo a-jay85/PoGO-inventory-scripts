@@ -11,8 +11,9 @@ Then it reads the trainer name off the profile to be sure. Last, every run (a sw
 for whoever is signed in (advsync.py), so a signed-in account always has it on. Then the Eggs tab: the mode's egg (eggs.py: shortest unless set) goes
 in the free ∞ incubator and the hatch timer is set by its km (eggs.py; the user, 2026-11-14).
 A real switch (or a sign-in after a half-done one) turns the hatch and goplus timers off before it signs out: their
-times were the old account's (the user, 2026-11-22). The egg check sets hatch again for the new account, and a switch
-to CyrillJan (the GO Plus+ account, timer.GOPLUS_FOR) sets goplus for the next minute. Already signed in: no change.
+times were the old account's (the user, 2026-11-22). The egg check sets hatch again for the new account (on battery
+only: a charging Pixel leaves it off, eggs.py), and a switch to CyrillJan (the GO Plus+ account, timer.GOPLUS_FOR)
+sets goplus for the next minute. Already signed in: no change.
 
 Which Google account is which trainer lives in ~/.config/pogo/accounts.json (out of the repo, which is public):
   {"HashTagAJay": "...@gmail.com", "CyrillJan": "...@gmail.com"}

@@ -14,6 +14,8 @@ fill_and_time() does the work on the Eggs tab, check() goes there from the map a
    The km shown is what's left to walk, bonus and all (a 10 km egg showed "0 / 5 km" during a half-distance bonus:
    35 min, the user, 2026-11-13). 8 min at least: 1 km is the smallest egg (the daily 1 km one, or a 2 km one with
    a half-distance bonus; the user, 2026-11-14). Nothing incubating: the timer goes off.
+   The Pixel on power: no timer is set (the user, 2026-12-03: hatch sets its timer on battery only). An account.py
+   switch on a charger leaves hatch off, till a hand run or a hatch in another run on battery turns it on.
 """
 import os, re
 from PIL import Image
@@ -205,7 +207,9 @@ def fill_and_time():
                                timeout=4)
             log("eggs now: " + said(have))
     left = [k - w for w, k, i, _ in have if i]
-    if left:
+    if (left or free) and timer.pixel_charging():  # (account.py's egg check runs on a charger too; hatch.py stops)
+        log("next hatch run: not set, the Pixel is charging (eggs don't move on a charger)")
+    elif left:
         km = max(0.0, min(left))
         minutes = max(MIN_MINUTES, MIN_PER_KM * km)
         log(f"next hatch run in {minutes:.0f} min ({km:g} km left), at {timer.later('hatch', minutes)}")

@@ -368,12 +368,15 @@ def iphone_way_out(texts, path, bounds, seen):
 def hatch_timer_on():
     """a hatch frees an incubator: an off hatch timer comes back on (due now), so the next tick puts an egg in. On
     2026-12-03 a hatch run stopped (timer off), then goplus tapped through two hatches at 11:32 and the ∞ incubator
-    sat empty. The Pixel only (hatch is Pixel only); an on timer is left as it is"""
+    sat empty. The Pixel only (hatch is Pixel only); an on timer is left as it is, and a charging Pixel sets none"""
     if not ui.ANDROID:
         return
     import timer
     try:
         if "hatch" not in timer.due():
+            if timer.pixel_charging():  # hatch's timer is set on battery only (eggs.py)
+                log("  an egg hatched; the hatch timer stays off: the Pixel is charging")
+                return
             timer.at("hatch", time.time())
             timer.note("hatch on: an egg hatched in another run, so its incubator is free")
             log("  the hatch timer was off: on again, so an egg goes in")

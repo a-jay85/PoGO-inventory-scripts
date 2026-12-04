@@ -127,6 +127,16 @@ DRY = False  # --dry-run: everything but SEND and the nickname box's OK
 WALK = False  # --walk: a speed test on friends already gifted (see main)
 typed = ""  # the last search typed: the box shows its end ('ea', 'mo')
 LAG = 1 if ui.ANDROID else 2.5  # iPhone Mirroring now and then freezes for several seconds: wait longer there
+CARD_DY = 0.08  # a gift card's tap: this far above its title's first line, the middle of its postcard. The card spans
+# 0.144-0.015 above the title, the bow above it (Pixel capture 2026-12-03, the same 0.429 title row as the iPhone's).
+# It was 0.11, near the card's top edge
+CARD_TOP_ROW = 0.4  # a card whose tap is above this is in the list's top row, where the list comes to rest: tapped
+# on the first look. Lower ones wait for two looks to agree (iPhone 2026-12-03: 0.319 took 40 of 40 taps, while
+# 0.69-0.84 missed 8 times, the list still sliding in, or opened the card next to it 3 times)
+CARD_MAX_Y = 0.75  # never tap a card lower than this: the list scrolls it up first. Clear of the preview's SEND
+# (0.853), where a late tap could land if the preview opened under it
+CARD_OPEN = 3.0  # seconds a card tap gets to open the preview while the list stays as it was: then a miss (a preview
+# showed 1-2 s after a good tap; the miss used to wait 15 s, 6 * LAG)
 PICKER_DRAG = (0.85, 0.25)  # a scroll down the gift list: long, to pass other cities fast, but no longer than the
 # cards on screen (0.2-0.85) and no faster, so no card scrolls past between two looks
 NEVER_NAME = "playharder"  # a friend who never gets a gift from this script, on any account (the user's rule): trainer
@@ -1012,6 +1022,11 @@ def hearts_spot():
     return (lab[0] + 0.028, lab[1] + 0.0304) if lab else None
 
 
+HEARTS_AT = (0.437, 0.572) if ui.ANDROID else (0.442, 0.567)  # hearts_spot() as the label puts it, page at its top
+# (iPhone 2026-12-03: label at 0.414,0.537 on 3 of 3 pages; Pixel 2026-12-02: 0.409,0.542). For the tap when the label
+# didn't read: the hearts are a big target, the spots under the name a small one
+
+
 def forever_fill(im, W, H, cy):
     """a Forever Friend's bar right of the one heart -> (5, how full, 0-1), or None when there's no bar.
     It fills orange from the left over grey; each step is about 90 points"""
@@ -1080,6 +1095,11 @@ def meter():
     else None (a level-up there doesn't matter). Leaves the friend page showing again"""
     global hearts_kept
     hf = heart_fill()
+    if not hf:  # (the page's lower half still drawing: 7 friendship screens opened for nothing, iPhone 2026-12-03,
+        # and the hearts read fine on a capture taken a moment later, 3 of 3)
+        poll_until(lambda: classify() == "friend" and heart_fill() is not None, 1.5)
+        hf = heart_fill() if classify() == "friend" else None
+        base.proof("hearts-relook", hf is not None, f"{hf}")
     if hf and (hf[0] < WATCH_FROM or hf[1] < HEART_NEAR[hf[0]]) and not WALK:  # (5 full hearts read 100%: always opened)
         log(f"  {hf[0]} hearts + {hf[1]:.0%} of the next: no level-up close, friendship screen not opened")
         return None
@@ -1090,7 +1110,8 @@ def meter():
     nick, line = page_nickname()
     # always the hearts row under the pictures first (the third heart, or a Forever Friend's bar there): the big
     # target. The spots under the name are a fallback only, never kept as the first try (the user, 2026-11-29)
-    spots = [("heart", (spot[0] + 2 * 0.0644, spot[1]))] if spot else []
+    spot = spot or HEARTS_AT
+    spots = [("heart", (spot[0] + 2 * 0.0644, spot[1]))]
     spots += [("nick", (0.12, line[1] + line[3] / 2))] if line else []
     spots += [("top", (0.15, 0.177)), ("top2", (0.15, 0.204))]
     for kind, (fx, fy) in spots:
@@ -1213,13 +1234,14 @@ def same_list(a, b):
         and difflib.SequenceMatcher(None, a[1], b[1]).ratio() > 0.8
 
 
+picker_kept = False  # a capture of the gift list kept this run
 restarted_game = False  # this run restarted a Pixel game that took no SEND taps (once a run)
 
 
 def send_gift():
     """from the friend page: picker -> one of our two gifts -> SEND. Raises OutOfGifts when neither is there"""
     global restarted_game
-    global picker_drags
+    global picker_drags, picker_kept
     t = send_gift_label()
     if not t:  # (not read on this look: the page may still be drawing it)
         t = base.settle(lambda: (look(), send_gift_label())[1], bool, timeout=3)
@@ -1229,29 +1251,58 @@ def send_gift():
     blind = max(0, picker_drags - 1)  # where the last gift was found, less one scroll (a sent gift can shift the list up)
     drags = 0
     retaps = 0  # taps on a postcard that didn't open it (at most 2 a send)
+    lifts = 0  # short scrolls that brought a low card up to tap it
     seen, dragged = None, None  # seen: the last look's layout; dragged: the layout and titles when it last scrolled
     for i in range(200):  # (about 3 looks a scroll: the first look after one still catches the list moving)
         if drags >= 60:  # (a full bag is a long list: 12 scrolls weren't enough on 2026-10-26)
             break
         if i:  # (the first pass reads the capture wait() just took)
-            time.sleep(0.6)
+            time.sleep(0.6 if ui.ANDROID else 0.3)  # (iPhone: a look takes 0.3-0.9 s itself; two looks must agree anyway)
             look()
+        here = layout(), " ".join(u[4] for u in sorted(texts, key=lambda u: u[1]) if u[1] > 0.2)
+        if i == 1 and not picker_kept:  # (one gift list a run, to check CARD_DY against)
+            picker_kept = True
+            keep_capture("picker")
         cards = []
-        for title, city, t in picker_cards():
-            if ours(title, city) and t[1] > 0.2 and t[1] - 0.11 > 0.18:
+        for title, city, t in (picker_cards() if classify() == "picker" else []):
+            if ours(title, city) and t[1] > 0.2 and t[1] - CARD_DY > 0.18:
                 cards.append((title, t))
         if cards:
             picker_drags = drags
             title, t = cards[0]
-            tap(t[0] + t[2] / 2, t[1] - 0.11)  # the postcard above its title
-            try:
-                wait("preview", timeout=6 * LAG)
-            except base.Lost:
-                if retaps >= 2 or classify() != "picker":
-                    raise
-                retaps += 1  # (the list was likely still moving: the tap missed)
-                log(f"  the tap on {title!r} didn't open it: looking again")
+            y = t[1] - CARD_DY
+            still = same_list(seen, here)
+            if y > CARD_MAX_Y and still and lifts < 2:  # (the list's end can't scroll: then tapped where it is)
+                drag(0.7, 0.45, x=0.5 + random.uniform(-0.005, 0.005))  # (a short scroll: the card up into the band)
+                lifts += 1
+                seen = None
                 continue
+            if y > CARD_TOP_ROW and not still:
+                seen = here  # (the list may still be sliding in: look again before the tap)
+                continue
+            tap(t[0] + t[2] / 2, y)  # the postcard above its title
+            opened = poll_until(lambda: classify() == "preview", CARD_OPEN)
+            base.proof("card-tap", opened, f"y {y:.3f}")
+            if not opened:
+                if classify() == "picker" and same_list(here, (layout(), " ".join(
+                        u[4] for u in sorted(texts, key=lambda u: u[1]) if u[1] > 0.2))):
+                    keep_capture("missed_card")
+                    if retaps >= 2:
+                        raise base.Lost(f"3 taps on {title!r} didn't open it")
+                    retaps += 1  # (the list held still and nothing opened: the tap missed)
+                    log(f"  the tap on {title!r} (y {y:.3f}) didn't open it: looking again")
+                    seen = None
+                    continue
+                try:
+                    wait("preview", timeout=6 * LAG)  # (blank or moving: Mirroring may be slow, the long wait)
+                except base.Lost:
+                    if retaps >= 2 or classify() != "picker":
+                        raise
+                    retaps += 1  # (the list was likely still moving: the tap missed)
+                    keep_capture("missed_card")
+                    log(f"  the tap on {title!r} (y {y:.3f}) didn't open it: looking again")
+                    seen = None
+                    continue
             ok, got = preview_ok(title)
             if not ok:  # (caught mid-animation: looks for 1.5 s more)
                 poll_until(lambda: classify() == "preview" and preview_ok(title)[0], 1.5)
@@ -1351,7 +1402,6 @@ def send_gift():
             # list and tries this friend once more. One the user gifted by hand reads grey by then)
             keep_capture("not_picker")
             raise base.Lost(f"left the gift list while looking for our gifts: {summary()}")
-        here = layout(), " ".join(u[4] for u in sorted(texts, key=lambda u: u[1]) if u[1] > 0.2)
         if not same_list(seen, here):
             seen = here  # still loading or still moving: look again before scrolling
             continue
@@ -1420,6 +1470,8 @@ def rename(tag, old, listed, new=None):
             raise Stop(f"no SET NICKNAME on the friend page: {summary()}")
         drag(0.75, 0.3)
         look()
+    global scrolled
+    scrolled = True  # (next_friend flicks the page back to its top)
     tap_text(t)  # (REMOVE FRIEND is right under it: the label itself, never below)
     wait("nickname", timeout=6)
     tap(0.5, 0.455, fuzz=0.004)
@@ -1553,14 +1605,44 @@ def listed_nick(row):
     return page_nickname()[0] if classify() == "friend" else ""
 
 
+scrolled = False  # a rename scrolled the friend page down to its SET NICKNAME
+
+
+def flick_top():
+    """a friend page scrolled down (a rename's SET NICKNAME): a hard flick down puts it back at its top, where the
+    next button is. -> the page's name once it reads there, or None. It was back to the list and a search again,
+    ~30 s a rename (iPhone 2026-12-03). The drag starts at the right edge, clear of the page's buttons, and low, in
+    TOTAL ACTIVITY: up on the avatar a drag spins the avatar and the page stays put (Pixel 2026-12-03)"""
+    for i in range(3):  # (the edge flick did nothing on 1 friend's page of 4: a plain drag from the middle moved it.
+        # Pixel 2026-12-03)
+        if i == 0:
+            base.drag(0.93, 0.52, 0.93, 0.98, bounds, ms=150, settle=0.3, fling=True)
+        else:
+            base.drag(0.5, 0.36, 0.5, 0.95, bounds, ms=300, settle=0.3)
+        if poll_until(lambda: classify() == "friend" and page_name(), 1.5):
+            base.proof("flick-top", True)
+            return page_name()
+        if classify() != "friend":
+            break
+    keep_capture("flick_miss")
+    base.proof("flick-top", False, classify())
+    return None
+
+
 def next_friend():
     """on a friend page, not scrolled: the hidden next button (taps.tap_next, the one a Pokémon page has) opens the
     search list's next friend (Pixel, 2026-11-29: 17 of 17 in the list's order; on the last one the page stays put).
     Their gift to me or a Lucky Trade request may pop up first: X. -> a row for the new page ({name, nick None, here}),
     or None: the list's end, two taps that moved nothing, or any screen but a friend page"""
     import taps
+    global scrolled
     old = page_name() if look() == "friend" else None
-    if not old:  # (a rename scrolls the page: its name and the button go up with it)
+    if (scrolled or not old) and classify() == "friend":
+        # (a rename scrolls the page: the button goes up with it, and the name too, or not quite: the Pixel read the
+        # name after a rename and its next tap did nothing, 2026-12-03)
+        old = flick_top()
+    scrolled = False
+    if not old:
         return None
     pops = ("giftpopup", "luckytrade")
     new = lambda n: bool(n) and not like(n, old) and name_key(n) not in name_key(old)  # (a piece of the old name
@@ -2274,7 +2356,7 @@ def script(limit, cmd="run"):
         s = look()
     except ui.Refused:  # Android: another app in front
         s = "unknown"
-    if s in ("unknown", "blank", "map"):  # (home.start reads a scrolled friend page, SET NICKNAME, as a rename box)
+    if s in ("unknown", "blank", "map"):
         s = home.start(storage=False)
     session.gps_off()  # (home.start does it too, but a run that starts on the friend list skips home.start)
     log(f"Pokémon GO up, on {s}")

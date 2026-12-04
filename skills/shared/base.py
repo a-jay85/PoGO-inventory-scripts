@@ -1472,16 +1472,17 @@ def remember(info, texts):
 
 
 def remember_counts(texts, xl=None):
-    """the page's Candy, Candy XL and Mega Energy into the database, kept per family (pokedb.counts_seen). Whatever
+    """the page's Candy, Candy XL and Mega Energy into the database, kept per family, and the Stardust owned, kept per
+    account (pokedb.counts_seen). Whatever
     doesn't read is left as it was. xl: a count already read sharper (the door's close look)"""
     import taps, pagefacts  # here: taps imports base
     family = candy(texts)
     try:
-        have = taps.owned(texts)[1]
+        dust, have = taps.owned(texts)
     except Exception:  # (taps.Pass: the row didn't read)
-        have = None
+        dust = have = None
     xl = pagefacts.candy_xl(texts) if xl is None else xl
-    pokedb.counts_seen(family, candy=have, xl=xl, energy=pagefacts.mega_energy(texts))
+    pokedb.counts_seen(family, candy=have, xl=xl, energy=pagefacts.mega_energy(texts), dust=dust)
 
 
 def short(s):

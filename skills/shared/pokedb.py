@@ -7,7 +7,8 @@ home.py tells it the account, and a Pokémon tagged Transfer is deleted.
   python3 skills/shared/pokedb.py show [account]   every record, newest first
   python3 skills/shared/pokedb.py stale [days]     records no script has seen in that many days (default 30)
 
-candy holds each family's Candy and Candy XL count, and mega_energy each species' Mega Energy, per account. Any
+candy holds each family's Candy and Candy XL count, mega_energy each species' Mega Energy, and stardust the last
+Stardust count read (by_dust tells the account from a new one), per account. Any
 steady detail-page read fills them (base.remember), from the same capture: no extra look. They are kept apart from
 the Pokémon: a family's count stays after its last Pokémon is transferred. Each count keeps when it was read.
 
@@ -103,6 +104,7 @@ def connect():
         CREATE TABLE IF NOT EXISTS mega_energy (
             account TEXT NOT NULL, species TEXT NOT NULL, energy INTEGER, read_at TEXT NOT NULL,
             PRIMARY KEY (account, species));
+        CREATE TABLE IF NOT EXISTS stardust (account TEXT PRIMARY KEY, dust INTEGER, read_at TEXT NOT NULL);
     """)
     c.execute("INSERT OR IGNORE INTO meta VALUES ('schema_version', ?)", (str(SCHEMA),))
     _conn[0] = c
@@ -394,14 +396,16 @@ def find(acct=None, **where):
 # ---------- Candy, Candy XL and Mega Energy (kept after the Pokémon go) ----------
 
 @_guard
-def counts_seen(family, candy=None, xl=None, energy=None, acct=None):
-    """a page's counts: family as its candy label says it ('DRATINI'), energy {species: n}. A None count leaves
-    the one saved alone (unread is no news); a read count replaces it, the newest read wins"""
+def counts_seen(family, candy=None, xl=None, energy=None, acct=None, dust=None):
+    """a page's counts: family as its candy label says it ('DRATINI'), energy {species: n}, dust the Stardust owned.
+    A None count leaves the one saved alone (unread is no news); a read count replaces it, the newest read wins"""
     acct = acct or account()
     c = connect()
     if c is None or not acct:
         return None
     now = _now()
+    if dust:
+        c.execute("INSERT OR REPLACE INTO stardust VALUES (?, ?, ?)", (acct, dust, now))
     if family and (candy is not None or xl is not None):
         c.execute("INSERT OR IGNORE INTO candy (account, family) VALUES (?, ?)", (acct, family))
         if candy is not None:
@@ -431,6 +435,23 @@ def energies(acct=None):
     if c is None or not acct:
         return {}
     return {r["species"]: dict(r) for r in c.execute("SELECT * FROM mega_energy WHERE account=?", (acct,))}
+
+
+DUST_CLEAR = 3  # by_dust: the other account's last Stardust must be this many times as far off as the nearest one's
+
+
+@_guard
+def by_dust(dust):
+    """the account a Stardust count (off any detail page) belongs to, by each account's last one read: for a script
+    that never learns who is signed in (/hatch, the user 2026-12-04). None: off, not both read yet, or not clear"""
+    c = connect()
+    if c is None or not dust:
+        return None
+    last = {r["account"]: r["dust"] for r in c.execute("SELECT account, dust FROM stardust WHERE dust IS NOT NULL")}
+    if len(last) < 2:
+        return None
+    (near, d1), (_, d2) = sorted(((a, abs(dust - v)) for a, v in last.items()), key=lambda x: x[1])[:2]
+    return near if d2 >= DUST_CLEAR * max(d1, 1) else None
 
 
 # ---------- the Pokédex's MY RECORDS (../dex/sizerecords.py) ----------
@@ -465,6 +486,8 @@ def stats(c):
         out.append(f"{r['account']}: Candy counts for {r['n']} families")
     for r in c.execute("SELECT account, COUNT(*) n FROM mega_energy GROUP BY account ORDER BY account"):
         out.append(f"{r['account']}: Mega Energy for {r['n']} species")
+    for r in c.execute("SELECT * FROM stardust ORDER BY account"):
+        out.append(f"{r['account']}: {r['dust']:,} Stardust ({r['read_at']})")
     return out or ["no Pokémon yet"]
 
 

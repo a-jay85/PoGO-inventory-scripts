@@ -107,6 +107,7 @@ The shared tapper: screen reading, taps, timing, run folders and logging, and th
 - `just_seen(screen)`: the look that just found this screen (a wait_for's), as a steady read's first one -> (texts, path) or None
 - `sharp_again()`: Android, right after look(): that look's own screenshot read again 3x bigger (small text, like a date: two reads that should agree), with no new screenshot
 - `step(t0, t1, screen)`: one line in steps.txt: when, who looked, the screen, capture and OCR (+ classify) seconds, to see where a run's time goes
+- `tapped(fx, fy)`: one line in steps.txt per tap: where, and the 3 callers that asked for it
 - `poll_gap(ios)`: the pause between two looks while waiting for the screen
 - `short_wait(ios)`: a fixed wait in a Pokémon's check or the list walk: ANDROID_WAIT on Android, as it was on the iPhone
 - `tries(n, ios)`: the turns of a wait loop that reads the screen each turn

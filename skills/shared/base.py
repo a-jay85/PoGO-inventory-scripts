@@ -236,6 +236,20 @@ def step(t0, t1, screen):
                   f"cap {t1 - t0:.1f} ocr {time.time() - t1:.1f}\n")
 
 
+def tapped(fx, fy):
+    """one line in steps.txt per tap: where, and the 3 callers that asked for it. iPhone 2026-12-03: a tap opened
+    Safari from the home screen, and the steps only had looks, so no one could say which tap it was"""
+    if not os.path.isdir(RUN_DIR):
+        return
+    f, who = sys._getframe(2), []
+    while f and len(who) < 3:
+        if f.f_code.co_name not in ("tap", "tap_box", "tap_text", "<lambda>"):
+            who.append(f.f_code.co_name)
+        f = f.f_back
+    with open(os.path.join(RUN_DIR, "steps.txt"), "a") as out:
+        out.write(f"{time.strftime('%H:%M:%S')}.{int(time.time() % 1 * 10)} TAP {fx:.3f},{fy:.3f} by {' < '.join(who)}\n")
+
+
 def poll_gap(ios):
     """the pause between two looks while waiting for the screen. Android: none, a look itself takes ~0.35 s and
     waiting more saved nothing (search.POLL, measured 2026-10-23). ios: the iPhone's pause, as it always was"""
@@ -631,6 +645,7 @@ def click(fx, fy, bounds, gap=0.0, ms=None, fuzz=0.0, rest=0.0, bring_front=True
         tap_gap()
         time.sleep(max(0.0, last_tap + gap - time.time()))
     ui.sh(ui.HELPER, "click", f"{x:.1f}", f"{y:.1f}", str(ui.tap_ms() if ms is None else ms))
+    tapped(fx, fy)
     if counted:
         last_tap = time.time()
     if rest:

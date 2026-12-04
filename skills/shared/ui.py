@@ -129,10 +129,37 @@ def window():
     return int(wid), float(x), float(y), float(w), float(h)
 
 
-SIZE = (406, 890)  # every look's picture, both phones: the iPhone Mirroring window's capture is scaled to it (macOS 27
-#                    opens the window at any size, 320 x 704 to 418 x 916, and setting the size blurred the text), the
+SIZE = (406, 890)  # every look's picture, both phones: the iPhone Mirroring window's capture is scaled to it, the
 #                    Pixel's is shrunk and padded to it (android.shape). Pixel counts and boxes (icon_score, sort_arrow,
 #                    gift's SORT_ICON_AT) are measured in it. Taps are fractions of the window, so they need nothing
+VIEW = (390, 844)  # the iPhone 13 Pro's screen in points (1170 x 2532 at 3x)
+EDGES = (16, 46)  # what the Mirroring window adds around the phone's view: 8 left, 8 right, 8 below, a 38 title bar
+#                  (measured in 2026-11 captures at 7 window sizes, 400 x 878 to 441 x 966: always the same)
+WINDOW = (VIEW[0] + EDGES[0], VIEW[1] + EDGES[1])  # 406 x 890: the phone's view at 1:1, one Mac point per iPhone
+#                  point. Set after every open (fit_window): macOS 27 opens it a little smaller or bigger each time
+#                  (320 x 704 to 441 x 966)
+
+
+def fit_window():
+    """the iPhone Mirroring window set to WINDOW. -> the size it had before, or None if it was right already"""
+    if ANDROID:
+        return None
+    x, y, w, h = window()[1:]
+    if (round(w), round(h)) == WINDOW:
+        return None
+    global _seen, _older
+    _seen = _older = None  # a look from before the resize has the old boxes
+    # move it up by the height it lacks first: a window low on the screen has no room to grow and stays small
+    # (2026-11-25: 320 x 704 at y 735 stopped 3 runs). Its bottom stays where it was, so the new size fits
+    up = max(0, WINDOW[1] - round(h))
+    move = f"set position of window 1 to {{{round(x)}, {max(0, round(y) - up)}}}\n" if up else ""
+    try:
+        sh("osascript", "-e", f'tell application "System Events" to tell process "iPhone Mirroring"\n{move}'
+                              f'set size of window 1 to {{{WINDOW[0]}, {WINDOW[1]}}}\nend tell')
+    except subprocess.CalledProcessError as e:
+        raise Refused(f"can't set the iPhone Mirroring window to {WINDOW[0]} x {WINDOW[1]} (it's {w:.0f} x {h:.0f}): "
+                      f"{(e.stderr or '').strip()[:120]}")
+    return round(w), round(h)
 
 
 def to_size(path):

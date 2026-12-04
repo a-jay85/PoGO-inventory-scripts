@@ -107,10 +107,12 @@ def pr(body="", files=FILES, **kw):
                                    headRefOid=HEAD, baseRefName="main"), body=body, files=files, **kw)))
 
 
-def watch_run(stamp, rc=0, cwd=WT, script="skills/aa/run.py"):
-    """a real watch.py record of a run of the skill as the checkout at cwd has it now"""
+def watch_run(stamp, rc=0, cwd=WT, script="skills/aa/run.py", proved=None):
+    """a real watch.py record of a run of the skill as the checkout at cwd has it now. proved: (ok, fail), a run
+    watch.py --prove x:2 stopped"""
     cmd = ["python3", os.path.join(cwd, script), "--limit", "1"]
-    write(os.path.join(g.WATCH_DIR, stamp + ".json"), json.dumps(dict(watch.origin(cmd), rc=rc)))
+    extra = dict(proved=dict(name="x", times=2, ok=proved[0], fail=proved[1])) if proved else {}
+    write(os.path.join(g.WATCH_DIR, stamp + ".json"), json.dumps(dict(watch.origin(cmd), rc=rc, **extra)))
 
 
 def ran_lines(stamp, *hits, name="1-1", blob=None):
@@ -264,6 +266,18 @@ clear_runs()
 watch_run("20260101-000004", rc=1)
 case("a run of the head code that stopped: blocked, says its exit", gate(),
      lambda o: denied(o, "20260101-000004", "ended with exit 1"))
+
+clear_runs()
+watch_run("20260101-000007", rc=1, proved=(2, 0))
+case("a run --prove stopped once its fix proved itself (exit 1 from the stop): passes", gate(), passed)
+
+clear_runs()
+watch_run("20260101-000008", rc=1, proved=(1, 1))
+case("a run --prove stopped at a PROOF FAIL: blocked", gate(), lambda o: denied(o, "No phone test"))
+
+clear_runs()
+watch_run("20260101-000009", rc=0, proved=(1, 0))
+case("a run that ended by itself before its proof's oks: blocked", gate(), lambda o: denied(o, "No phone test"))
 
 clear_runs()
 pr(body="No phone test: short\n" + SIB)
@@ -470,6 +484,34 @@ if os.path.exists("/usr/bin/python3"):
                          env=watch.trace_env("20260101-000102", TR), capture_output=True, text=True)
     case("tracer: an old python3 (no sys.monitoring) runs fine, untraced", [old.returncode, old.stderr],
          lambda x: x == [0, ""])
+
+# ---------- watch.py --prove, on a real run ----------
+
+write(os.path.join(TR, "p.py"), "import signal, sys, time\n"
+      "signal.signal(signal.SIGINT, lambda *_: (print('cleaned up', flush=True), sys.exit(130)))\n"
+      "for w in sys.argv[1:]:\n    print('12:00:00 PROOF ' + w.replace(':', ' '), flush=True)\n"
+      "    time.sleep(0.2)\ntime.sleep(0 if sys.argv[-1] == 'quit' else 60)\n")
+
+
+def proved_run(stamp, *words, prove=("x", 2)):
+    t0 = time.time()
+    watch.run(stamp, ["python3", os.path.join(TR, "p.py"), *words], prove)
+    r = json.load(open(os.path.join(watch.DIR, stamp + ".json")))
+    return r, open(os.path.join(watch.DIR, stamp + ".log")).read(), time.time() - t0
+
+
+r, log, s = proved_run("20260101-000110", "y:ok", "y:ok", "x:ok", "x:ok", "x:ok")
+case("--prove x:2: stops after 2 of x's oks (y's don't count), the script cleans up, the record says proved",
+     (r, log, s), lambda x: watch.proved_ok(x[0]) and x[0]["proved"]["ok"] >= 2 and "cleaned up" in x[1]
+     and "proof x passed" in x[1] and x[2] < 20)
+r, log, s = proved_run("20260101-000111", "x:ok", "x:FAIL", "x:ok")
+case("--prove x:2: stops at the first FAIL, the record says not proved", (r, log, s),
+     lambda x: not watch.proved_ok(x[0]) and x[0]["proved"]["fail"] == 1 and "proof x FAILED" in x[1] and x[2] < 20)
+r, log, s = proved_run("20260101-000112", "x:ok", "x:ok", "quit")
+case("--prove x:2: oks logged just before the script ends by itself still count", r, watch.proved_ok)
+case("--prove: a bad name:n stops before the run", subprocess.run(
+     [sys.executable, watch.__file__, "--prove", "x:0", "true"], capture_output=True, text=True),
+     lambda p: p.returncode != 0 and "--prove wants" in p.stderr)
 
 print(f"\n{'all gate cases right' if not fails else f'{fails} WRONG'}")
 sys.exit(1 if fails else 0)

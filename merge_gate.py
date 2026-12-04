@@ -11,7 +11,8 @@ What it checks, on the PR head as GitHub has it:
   worktree when that is clean at the head sha, else in a temporary one. Each must exit 0 and print its "all ... the
   same" / "all ... right" line. A PR of .md files only skips them.
 - Phone test: a PR that changes a .py under skills/ or one of PHONE_ROOT needs a watch.py run (its
-  /tmp/pogo-watch/<stamp>.json) that ended with exit 0 and ran exactly the PR head's copy of each of those files
+  /tmp/pogo-watch/<stamp>.json) that ended with exit 0 (or that `watch.py --prove` stopped once base.proof said
+  ok enough times and FAIL never) and ran exactly the PR head's copy of each of those files
   (committed then or not). Or a body line `No phone test: <why, 10+ characters>`: it passes, with a warning.
 - Changed lines: the lines each such run ran (watch.py's <stamp>.lines.* files). The PR's changed code lines that
   none of them ran are listed by function, as notes. More than half never ran and no body line `Unreached: <why>`:
@@ -247,6 +248,12 @@ def phone_script(script, top):
     return rel.startswith("skills/") or rel == "pogo.py"
 
 
+def passed(r):
+    """a run that counts as a phone test: exit 0, or a watch.py --prove run whose fix proved itself (only that: a
+    --prove run that ended with too few oks never showed its fix works)"""
+    return watch.proved_ok(r) if r.get("proved") else r.get("rc") == 0
+
+
 def phone_runs():
     """watch.py's run records, newest first"""
     names = sorted((f for f in os.listdir(WATCH_DIR) if f.endswith(".json")), reverse=True) \
@@ -270,7 +277,7 @@ def phone_test(files, head, wt):
     for stamp, r in phone_runs():
         diff = [f for f in files if blob(r["tree"], f) != want[f]]
         cmd = " ".join(r.get("command") or [])[:120]
-        if not diff and r.get("rc") == 0:
+        if not diff and passed(r):
             return (stamp, r), near
         if len(near) < 3 and (len(diff) < len(files) or r.get("toplevel") == wt):
             if not diff:
@@ -417,7 +424,7 @@ def lines_check(base, head, files, body, edit):
     want = {f: blob(head, f) for f in files}
     ran, traced, untraced = {f: set() for f in files}, [], []
     for stamp, r in phone_runs():
-        same_ = [f for f in files if r.get("rc") == 0 and blob(r["tree"], f) == want[f]]
+        same_ = [f for f in files if passed(r) and blob(r["tree"], f) == want[f]]
         if not same_:
             continue
         got = run_lines(stamp, want)
@@ -726,8 +733,9 @@ def check(target, cwd):
         why = line(body, "No phone test")
         ran, near = phone_test(phone, head, wt)
         if ran:
-            notes.append(f"phone test: run {ran[0]} ({' '.join(ran[1].get('command') or [])[:150]}), exit 0, "
-                         f"ran the head's copy of {', '.join(phone)}")
+            notes.append(f"phone test: run {ran[0]} ({' '.join(ran[1].get('command') or [])[:150]}), "
+                         + (f"proved {ran[1]['proved']['name']}, " if watch.proved_ok(ran[1]) else "exit 0, ")
+                         + f"ran the head's copy of {', '.join(phone)}")
             stop, note = lines_check(base, head, phone, body, edit)
             if stop:
                 blocks.append(stop)

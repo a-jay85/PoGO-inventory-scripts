@@ -56,6 +56,16 @@ def log(msg):
         f.write(line + "\n")
 
 
+def proof(name, ok, detail=""):
+    """a fix's phone test, from inside the fix: right after the action, the code reads the screen and says whether the
+    action did its job (the X tap cleared the box, the tag shows on the page). Logs `PROOF <name> ok` or
+    `PROOF <name> FAIL`. `watch.py --prove <name>:<n>` stops the run cleanly after n oks, or at the first FAIL, so a
+    test ends once the fix has shown it works (the user, 2026-12-03). ok must come from a fresh read of the screen
+    after the action. -> ok"""
+    log(f"PROOF {name} {'ok' if ok else 'FAIL'}" + (f" {detail}" if detail else ""))
+    return ok
+
+
 def keep_capture(tag):
     """copy the latest window capture into the run folder"""
     if os.path.exists(ui.CAP):

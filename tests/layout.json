@@ -1889,6 +1889,7 @@
    "opened_right",
    "paused",
    "poll_gap",
+   "proof",
    "read_json",
    "recover",
    "remember",

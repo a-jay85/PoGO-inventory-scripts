@@ -3,6 +3,14 @@
 
   POGO_PHONE=android python3 watch.py python3 pogo.py pvpc --limit 5
   python3 watch.py --wait        wait again for the newest run (after the waiter itself timed out)
+  python3 watch.py --prove clear-x:2 python3 skills/gift/gift.py --dry-run
+                                 stop the run once the fix has proved itself: after 2 `PROOF clear-x ok` lines
+                                 (base.proof), or at the first `PROOF clear-x FAIL`
+
+A test runs only as long as it takes to show the fix works (the user, 2026-12-03). base.proof logs the line from a
+fresh look at the screen after the fix's action. Once the run has its oks, or a FAIL, the runner sends SIGINT to the
+script's process group (its own, so pogo.py's steps get it too): the script cleans up (brightness, location, lock) as on any stop. <stamp>.json keeps "proved"
+({name, times, ok, fail}), and merge_gate.py takes a run with its oks and no FAIL as a pass, whatever its exit code.
 
 Claude starts it with Bash run_in_background, so a run makes one notice: the end. The script runs detached
 (its own session), so it keeps going if the waiter is killed. Everything it prints goes to
@@ -20,7 +28,9 @@ import json, os, re, signal, subprocess, sys, tempfile, time
 
 DIR = "/tmp/pogo-watch"
 TRACER = os.path.join(os.path.dirname(os.path.realpath(__file__)), "linetrace")  # (its sitecustomize.py)
-ALARM = re.compile(r"STOPPED|CRASHED|interrupted|Error")
+ALARM = re.compile(r"STOPPED|CRASHED|interrupted|Error|PROOF \S+ FAIL")
+PROOF = re.compile(r"^(?:\d\d:\d\d:\d\d )?PROOF (\S+) (ok|FAIL)\b")  # (base.proof's line, after base.log's time)
+STOP_GRACE = 120  # seconds the script gets to clean up after the SIGINT, before a SIGTERM
 TAIL = 4
 LINKED = ("dex", "roster", "cleanup")  # skills whose runs folders a worktree's phone run needs from the main checkout
 
@@ -72,8 +82,60 @@ def link_runs(top):
     return made
 
 
-def run(stamp, cmd):
-    """the detached half: run cmd, its output to the log, then its exit code to <stamp>.rc (and <stamp>.json)"""
+def parse_prove(arg):
+    """'clear-x:2' -> ('clear-x', 2). No ':n' -> 1"""
+    name, _, n = arg.partition(":")
+    if not name or (n and (not n.isdigit() or int(n) < 1)):
+        sys.exit(f"watch.py: --prove wants name:n (n 1 or more), got {arg!r}")
+    return name, int(n or 1)
+
+
+def proved_ok(r):
+    """a run record that proved its fix: its oks, no FAIL"""
+    p = r.get("proved") or {}
+    return bool(p) and p.get("fail") == 0 and p.get("ok", 0) >= p.get("times", 1)
+
+
+def follow(p, log, prove, info):
+    """wait for p; with prove (name, n), read the log as it grows and stop p once it has n oks or a FAIL for name.
+    The count stops there: proofs logged during the cleanup don't change it. -> p's exit code"""
+    name, n = prove
+    got = info["proved"] = dict(name=name, times=n, ok=0, fail=0)
+    pos, rest = 0, ""
+    while True:
+        done = p.poll() is not None  # (read once more after it ends: its last proofs may be in the log by then)
+        if not done:
+            time.sleep(1)
+        with open(log, errors="replace") as f:
+            f.seek(pos)
+            new = f.read()
+            pos = f.tell()
+        lines = (rest + new).split("\n")
+        rest = lines.pop()  # (a line still being written)
+        for l in lines:
+            m = PROOF.match(l)
+            if m and m.group(1) == name:
+                got["ok" if m.group(2) == "ok" else "fail"] += 1
+        if got["fail"] or got["ok"] >= n:
+            verdict = "FAILED" if got["fail"] else f"passed, {got['ok']}/{n} ok"
+            with open(log, "a") as f:
+                f.write(f"watch.py: proof {name} {verdict}: stopping the run\n")
+            try:
+                os.killpg(p.pid, signal.SIGINT)
+            except OSError:
+                pass
+            try:
+                return p.wait(timeout=STOP_GRACE)
+            except subprocess.TimeoutExpired:
+                p.terminate()
+                return p.wait()
+        if done:
+            return p.wait()
+
+
+def run(stamp, cmd, prove=None):
+    """the detached half: run cmd, its output to the log, then its exit code to <stamp>.rc (and <stamp>.json).
+    prove: (name, n): stop it once base.proof has said ok n times for name, or FAIL once"""
     info = dict(origin(cmd), start=time.strftime("%Y-%m-%dT%H:%M:%S"), end=None, rc=None)
     env = trace_env(stamp, info.get("toplevel"))
     info["lines"] = env.get("POGO_TRACE")
@@ -86,9 +148,13 @@ def run(stamp, cmd):
         # subprocess.call kills the script on the spot, cut off mid-cleanup, the Pixel left unlocked (2026-12-01).
         # A Python handler, never SIG_IGN: an ignored SIGINT carries over to the script, and then nothing stops it
         signal.signal(sig, lambda *_: None)
-    with open(os.path.join(DIR, stamp + ".log"), "ab") as f:
+    log = os.path.join(DIR, stamp + ".log")
+    with open(log, "ab") as f:
         try:
-            rc = subprocess.call(cmd, stdout=f, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, env=env)
+            # (its own process group: --prove's SIGINT reaches the script and its steps, and nothing above it)
+            p = subprocess.Popen(cmd, stdout=f, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, env=env,
+                                 process_group=0)
+            rc = follow(p, log, prove, info) if prove else p.wait()
         except OSError as e:
             f.write(f"watch.py: can't start {cmd[0]}: {e}\n".encode())
             rc = 127
@@ -122,8 +188,19 @@ def wait(stamp):
         time.sleep(5)
     rc = open(rc_file).read().strip()
     print(f"run ended, exit {rc} (0 = fine). Log: {os.path.join(DIR, stamp + '.log')}")
+    try:
+        with open(os.path.join(DIR, stamp + ".json")) as f:
+            r = json.load(f)
+    except (OSError, ValueError):
+        r = {}
+    p = r.get("proved")
+    if p:
+        print(f"proof {p['name']}: {p['ok']} ok, {p['fail']} FAIL, wanted {p['times']} ok -> "
+              + ("PASSED" if proved_ok(r) else "NOT PROVED"))
     for l in summary(stamp):
         print("  " + l[:200])
+    if p:
+        sys.exit(0 if proved_ok(r) else 1)
     sys.exit(int(rc) if rc.lstrip("-").isdigit() else 1)
 
 
@@ -138,12 +215,20 @@ def main(argv):
     if not argv or argv[0] in ("-h", "--help"):
         sys.exit(__doc__)
     if argv[0] == "--run":
+        if argv[2:3] == ["--prove"]:
+            return run(argv[1], argv[4:], parse_prove(argv[3]))
         return run(argv[1], argv[2:])
     if argv[0] == "--wait":
         return wait(argv[1] if len(argv) > 1 else newest())
+    prove = []
+    if argv[0] == "--prove":
+        if len(argv) < 3:
+            sys.exit("watch.py: --prove name:n, then the command")
+        parse_prove(argv[1])  # (a bad one stops here, before the run starts)
+        prove, argv = argv[:2], argv[2:]
     os.makedirs(DIR, exist_ok=True)
     stamp = time.strftime("%Y%m%d-%H%M%S")
-    subprocess.Popen([sys.executable, os.path.realpath(__file__), "--run", stamp] + argv,
+    subprocess.Popen([sys.executable, os.path.realpath(__file__), "--run", stamp] + prove + argv,
                      start_new_session=True, stdin=subprocess.DEVNULL,
                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     print(f"started, log: {os.path.join(DIR, stamp + '.log')}")

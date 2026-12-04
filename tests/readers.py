@@ -664,6 +664,8 @@ def answers():
     out["gift.page_name, page_nickname"] = {k: answer(friend_top, ts) for k, ts in FRIEND_TOPS.items()}
     out["gift.ends_query"] = {f"{g}\t{q}": answer(lambda g, q: gift.ends_query(gift.box_end(box(.1, .2, g)), q), g, q)
                               for g, q in BOX_ENDS}
+    out["gift.whole"] = {f"{g}\t{q}": answer(lambda g, q: gift.whole(box(.1, .2, g), q), g, q)
+                         for g, q in BOX_ENDS + [("&", "giftable&UK:Spain:Germany&"), ("& X", "giftable&UK:Spain:Germany&")]}
     gift.whole_state = False
     return json.loads(json.dumps(out))  # (tuples -> lists, as the file has them)
 

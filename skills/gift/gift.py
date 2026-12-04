@@ -555,8 +555,12 @@ def whole(box, q):
     search, so a short read (no '&' in it) is all there is. 2026-11-02: the 'iii' was lost and 'mo' alone ran.
     The read has no marks, so it's held to the search without them too (2026-11-25: '!OPEN&interactable&!EGG&', the
     search with no '!WAIT&', read back whole as 19 letters, under 20, four times, and the run stopped)"""
-    t = ui.norm(box[4]).replace(" ", "").rstrip("X") if box else ""
-    return not t or "&" in t or len(t) >= min(len(ui.norm(q).replace(" ", "")), 20)
+    if not box:
+        return True
+    # (a box with no letters, only marks: iPhone 2026-12-03, the box held a lone '&' after europe's keys were lost.
+    # That's a search of nobody's name: it ran as the whole list (623), so it would have walked everyone as europe)
+    t = ui.norm(box[4]).replace(" ", "").rstrip("X")
+    return bool(t) and ("&" in t or len(t) >= min(len(ui.norm(q).replace(" ", "")), 20))
 
 
 HIDDEN = "?"  # box_end's mark for a last letter the clear X sits on
@@ -1999,12 +2003,13 @@ def run_searches(limit):
                     n = search(base_q, zq)
                 prev = zq
                 log(f"{first} + {zone}: ({n}) ({time.time() - t0:.0f}s)")
-                if n == 0 and remembered:  # (a list slow to load can read 0: one false 0 would lose them all day)
-                    n = search(base_q, zq)
-                    if n == 0:
-                        iii_remember(zone, day)
-                    else:
-                        log(f"  searched again: ({n})")
+                if n == 0 and remembered:
+                    # (no second search: search() waits for the list's rows before typing, and a 0 only counts after
+                    # its nudge or a 2nd typing. A false 0 loses nobody: iii + rest, searched every run, holds every zone.
+                    # The second search cost ~20 s per empty zone, 5 of them on the iPhone 2026-12-03)
+                    iii_remember(zone, day)
+                    look()  # (the phone test: one search, and the screen shows it took: the search in the box, no rows)
+                    base.proof("empty-zone", bool(b := search_line()) and whole(b, typed) and not rows(), zone)
                 if not n:
                     continue
                 finished, missed = walk(base_q, zq, n, send, done, retried, todo_ok, ends, "has the arrow", chain=CHAIN)

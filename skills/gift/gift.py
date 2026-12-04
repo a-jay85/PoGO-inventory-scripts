@@ -1470,6 +1470,8 @@ def rename(tag, old, listed, new=None):
             raise Stop(f"no SET NICKNAME on the friend page: {summary()}")
         drag(0.75, 0.3)
         look()
+    global scrolled
+    scrolled = True  # (next_friend flicks the page back to its top)
     tap_text(t)  # (REMOVE FRIEND is right under it: the label itself, never below)
     wait("nickname", timeout=6)
     tap(0.5, 0.455, fuzz=0.004)
@@ -1603,17 +1605,27 @@ def listed_nick(row):
     return page_nickname()[0] if classify() == "friend" else ""
 
 
+scrolled = False  # a rename scrolled the friend page down to its SET NICKNAME
+
+
 def flick_top():
     """a friend page scrolled down (a rename's SET NICKNAME): a hard flick down puts it back at its top, where the
     next button is. -> the page's name once it reads there, or None. It was back to the list and a search again,
-    ~30 s a rename (iPhone 2026-12-03). The drag starts at the right edge, clear of the page's buttons"""
-    for _ in range(2):
-        base.drag(0.93, 0.3, 0.93, 0.95, bounds, ms=150, settle=0.3, fling=True)
+    ~30 s a rename (iPhone 2026-12-03). The drag starts at the right edge, clear of the page's buttons, and low, in
+    TOTAL ACTIVITY: up on the avatar a drag spins the avatar and the page stays put (Pixel 2026-12-03)"""
+    for i in range(3):  # (the edge flick did nothing on 1 friend's page of 4: a plain drag from the middle moved it.
+        # Pixel 2026-12-03)
+        if i == 0:
+            base.drag(0.93, 0.52, 0.93, 0.98, bounds, ms=150, settle=0.3, fling=True)
+        else:
+            base.drag(0.5, 0.36, 0.5, 0.95, bounds, ms=300, settle=0.3)
         if poll_until(lambda: classify() == "friend" and page_name(), 1.5):
             base.proof("flick-top", True)
             return page_name()
         if classify() != "friend":
-            return None
+            break
+    keep_capture("flick_miss")
+    base.proof("flick-top", False, classify())
     return None
 
 
@@ -1623,9 +1635,13 @@ def next_friend():
     Their gift to me or a Lucky Trade request may pop up first: X. -> a row for the new page ({name, nick None, here}),
     or None: the list's end, two taps that moved nothing, or any screen but a friend page"""
     import taps
+    global scrolled
     old = page_name() if look() == "friend" else None
-    if not old and classify() == "friend":
-        old = flick_top()  # (a rename scrolls the page: its name and the button go up with it)
+    if (scrolled or not old) and classify() == "friend":
+        # (a rename scrolls the page: the button goes up with it, and the name too, or not quite: the Pixel read the
+        # name after a rename and its next tap did nothing, 2026-12-03)
+        old = flick_top()
+    scrolled = False
     if not old:
         return None
     pops = ("giftpopup", "luckytrade")
@@ -2340,7 +2356,7 @@ def script(limit, cmd="run"):
         s = look()
     except ui.Refused:  # Android: another app in front
         s = "unknown"
-    if s in ("unknown", "blank", "map"):  # (home.start reads a scrolled friend page, SET NICKNAME, as a rename box)
+    if s in ("unknown", "blank", "map"):
         s = home.start(storage=False)
     session.gps_off()  # (home.start does it too, but a run that starts on the friend list skips home.start)
     log(f"Pokémon GO up, on {s}")

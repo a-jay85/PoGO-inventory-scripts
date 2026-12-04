@@ -728,7 +728,10 @@ def classify(texts):
         return "unknown"
     if "SEARCH" in {w.lstrip("Q ").strip() for w in words} and sum(bool(re.match(r"CP\s*\d", w.upper())) for w in [t[4] for t in texts]) >= 3:
         return "list"
-    if any(w.startswith("SET NICKNAME") for w in words):  # a stray cursor can glue on: "Set Nicknamel"
+    # a stray cursor can glue on: "Set Nicknamel". A friend's page scrolled down has a '• SET NICKNAME' row too, over
+    # REMOVE FRIEND (Pixel 2026-12-03: home.start took it for an open box and stopped on its CANCEL)
+    if any(w.startswith("SET NICKNAME") for w in words) \
+            and not any("REMOVE FRIEND" in w or "TOTAL ACTIVITY" in w for w in words):
         return "rename"
     # (the red GPS banner over a multi-select's sheet leaves only the end of its title: 'G 1 POKEMON', Pixel 2026-11-24)
     # (or all of it: then the tag rows, '• IVC', '• GIV'..., and the Remote Trade row's 'Visible to Forever Friends')

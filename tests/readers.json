@@ -1028,6 +1028,17 @@
   "lycбo\tlycbo": true,
   "xXS 96\tXXS 96": true
  },
+ "gift.whole": {
+  "!?&!$&!WAIT&!OPEN&interactable&!EG\t!?&!$&!WAIT&!OPEN&interactable&!EGG&ea": true,
+  "!?&!$&!WAIT&!OPEN&interactable&!EGG&c›\t!?&!$&!WAIT&!OPEN&interactable&!EGG&mo": true,
+  "!?&!$&!WAIT&!OPEN&interactable&!EGG&ea\\\t!?&!$&!WAIT&!OPEN&interactable&!EGG&ea": true,
+  "!?&!$&!WAIT&!OPEN&interactable&!EGG&m\\\t!?&!$&!WAIT&!OPEN&interactable&!EGG&mo": true,
+  "!?&!$&!WAIT&!OPEN&interactable&!EGG&mol\t!?&!$&!WAIT&!OPEN&interactable&!EGG&mo": true,
+  "!?&!$&!WAIT&!OPEN&interactable&!EGG&m›\t!?&!$&!WAIT&!OPEN&interactable&!EGG&mo": true,
+  "!?&!$&!WAIT&!OPEN&interactable&!EGG›\t!?&!$&!WAIT&!OPEN&interactable&!EGG&mo": true,
+  "&\tgiftable&UK:Spain:Germany&": false,
+  "& X\tgiftable&UK:Spain:Germany&": false
+ },
  "home.clipped_names": {
   "art over the end": [
    "HashTagAJay"

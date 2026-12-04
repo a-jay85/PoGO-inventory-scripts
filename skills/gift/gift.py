@@ -555,8 +555,12 @@ def whole(box, q):
     search, so a short read (no '&' in it) is all there is. 2026-11-02: the 'iii' was lost and 'mo' alone ran.
     The read has no marks, so it's held to the search without them too (2026-11-25: '!OPEN&interactable&!EGG&', the
     search with no '!WAIT&', read back whole as 19 letters, under 20, four times, and the run stopped)"""
-    t = ui.norm(box[4]).replace(" ", "").rstrip("X") if box else ""
-    return not t or "&" in t or len(t) >= min(len(ui.norm(q).replace(" ", "")), 20)
+    if not box:
+        return True
+    # (a box with no letters, only marks: iPhone 2026-12-03, the box held a lone '&' after europe's keys were lost.
+    # That's a search of nobody's name: it ran as the whole list (623), so it would have walked everyone as europe)
+    t = ui.norm(box[4]).replace(" ", "").rstrip("X")
+    return bool(t) and ("&" in t or len(t) >= min(len(ui.norm(q).replace(" ", "")), 20))
 
 
 HIDDEN = "?"  # box_end's mark for a last letter the clear X sits on

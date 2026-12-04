@@ -520,8 +520,8 @@ def to_friend(p, ours=False):
             if not ours and p.find(lambda t: "UNAVAILABLE" in ui.up(t)):
                 raise ServiceDown(f"{p.name}: the trading service is down")
         elif s == "leave":
-            if yes := label(p, "YES"):  # (not read yet: the next look tries again)
-                p.tap_text(yes)
+            if yes := pages.leave_trade_yes(p.texts):  # (the Pixel never reads YES: its spot then)
+                p.tap(*yes)
         elif s == "manage":
             p.tap(*popups.MANAGE_X)
         elif s in ("gift", "result", "mainmenu", "detail", "storage"):

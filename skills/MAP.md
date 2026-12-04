@@ -445,7 +445,7 @@ Whole screens that belong to one script, and the way out of each, for every othe
 - `gym_view_alone(texts)`: a gym, for the other scripts: a Pokémon list's CP labels look the same, and a gym never has a search bar, or a multi-select's TAG (n) / TRANSFER (n) (a list read half …
 - `power_dialog(texts)`: the power-up dialog ('POWER UP: 93 AD', 'CP 1044 →1053', POWER UP, CANCEL) a crashed script left open over a Pokémon (iPhone 2026-11-25: /ivc crashed on it, the next …
 - `x_button(texts)`
-- `leave_trade_yes(texts)`
+- `leave_trade_yes(texts)`: the YES on 'Do you want to cancel this trade?'
 - `warning_no(texts)`
 - `confirm_out(texts)`: takes back a CONFIRM that landed (CANCEL), else the exit door
 - `cancel(texts)`: the CANCEL button (never POWER UP)

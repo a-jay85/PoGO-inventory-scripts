@@ -181,16 +181,22 @@ def menu_label(name):
     return hits[0] if hits else None
 
 
+SEND_W = 0.22  # SEND GIFT's widest box (Pixel 0.197 from x 0.089): its middle stays left of TRADE's (x 0.43-0.57)
+
+
 def send_gift_label():
     """the SEND GIFT label's box, or None. OCR can tack a letter on ('SEND GIFTI') or glue the buttons beside it
-    onto the same line ('SEND GIFTI  LOCAL  REMOTE  BATTLE', 2026-11-03 iPhone): then the box is cut to its SEND GIFT part"""
+    onto the same line ('SEND GIFTI  LOCAL  REMOTE  BATTLE', 2026-11-03 iPhone): then the box is cut to its SEND GIFT part.
+    The box is never wider than SEND_W: the gap before TRADE makes the cut by letters too wide (2026-12-04 Pixel: one
+    tap at x 0.357 opened a trade with the friend; 185 other taps were all at 0.146-0.201)"""
+    narrow = lambda t, w: (t[0], t[1], min(w, SEND_W), t[3], "SEND GIFT") + tuple(t[5:])
     for t in texts:
         if ui.is_label(t[4], "SEND GIFT"):
-            return t
+            return narrow(t, t[2])
     for t in texts:
         m = re.match(r"\s*SEND GIFT\S*", t[4].upper())
         if m and len(t[4].rstrip()) > m.end():
-            return (t[0], t[1], t[2] * m.end() / len(t[4].rstrip()), t[3], "SEND GIFT") + tuple(t[5:])
+            return narrow(t, t[2] * m.end() / len(t[4].rstrip()))
     return None
 
 

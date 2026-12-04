@@ -303,9 +303,22 @@ def x_button(texts):
     return base.X_BUTTON
 
 
+LEAVE_YES_BELOW = 0.065  # the YES pill's middle under the bottom of the box's last line (Pixel 2026-12-04: 0.49 -> 0.556)
+
+
 def leave_trade_yes(texts):
+    """the YES on 'Do you want to cancel this trade?'. The Pixel's OCR never reads it (white on the green pill: 7 looks
+    in a row, /gift 2026-12-04, and Back is NO, so the box came back till the run stopped). Then the spot under the
+    box's last line ('with <trainer>.'), so a name that wraps moves it too"""
     t = ui.label(texts, "YES")
-    return ui.center(t) if t else None
+    if t:
+        return ui.center(t)
+    title = next((t for t in texts if "CANCEL THIS TRADE" in ui.up(t)), None)
+    if not title:
+        return None
+    body = [t for t in texts if title[1] <= t[1] < title[1] + 0.15]
+    last = max(body, key=lambda t: t[1] + t[3])
+    return 0.5, last[1] + last[3] + LEAVE_YES_BELOW
 
 
 def warning_no(texts):

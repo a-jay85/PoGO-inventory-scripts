@@ -80,7 +80,8 @@ def power_walk(limit, query=None):
             _, texts, _, _ = wait_for("detail")
             info = ui.detail_info(texts)
             if info["cp"] is not None:
-                base.remember(info, texts)  # into the database
+                if None not in base.who(info):  # into the database (a read mid-slide misses some: not saved)
+                    base.remember(info, texts)
                 break
             time.sleep(0.2)
         return info, texts, None  # (None: next_one reads the bounds before each swipe)

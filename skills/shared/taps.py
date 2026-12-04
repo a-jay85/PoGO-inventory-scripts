@@ -149,7 +149,7 @@ def details(key=by_name_cp_hp, read=None, poll=0.12, reswipe=False):
         else:
             _, texts, _, bounds = wait_for("detail")
             info = ui.detail_info(texts)
-            if key(info) not in seen:
+            if key(info) not in seen and None not in base.who(info):  # (a read mid-slide misses some: not saved)
                 base.remember(info, texts)  # into the database (a read() of the caller's saves itself, or not)
         if key(info) in seen:
             if reswipe and not again and next_pokemon(base.who(info), poll, bounds, unseen):

@@ -1,7 +1,7 @@
 ---
 name: backlog
 description: "The phone backlog: things to check, verify or fix on a phone that can't be done now live as GitHub Issues in the private repo a-jay85/PoGO-inventory-scripts-backlog. Use when a run leaves something that needs a look on a phone, when filing, searching or closing one, and when both phones are free to work it (/backlog)."
-last_verified: 2026-11-22
+last_verified: 2026-12-03
 ---
 
 # Phone backlog
@@ -27,7 +27,11 @@ Pokémon unsure (a read that failed, a by-hand call, a list that ended early).
    filed in backlog #<n>` in its body, and file a `fix` issue with the PR URL, the exact `watch.py` command and what
    to look for. The night run tests it from the worktree, then merges and closes the issue. Keep the worktree until then
    (`wt_cleanup.py` skips it while the PR is open).
-4. Many of one kind from one run (50 species specieswise wasn't sure of): one issue with a checklist.
+4. A case that's rare on the phone (a rename, an empty search, a last time zone): before filing "wait until it shows",
+   see if a probe can fake it (`.claude/rules/testing.md`, "Fake the rare case with a probe"), and put the probe's
+   lines and its `watch.py --prove` command in the issue. Screens the game alone makes (a Party Play encounter, another
+   trainer's Lucky Trade) can't be faked: those still wait.
+5. Many of one kind from one run (50 species specieswise wasn't sure of): one issue with a checklist.
 
 ## Work it
 

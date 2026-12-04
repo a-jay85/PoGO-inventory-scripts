@@ -116,7 +116,11 @@ def next_pokemon(now=None, poll=0.12, bounds=None, unread=None):
     with no weight or height read: read here). unread(texts): what decides when moved_off can't (None: not moved).
     bounds: as next_one's"""
     if now is None or now[2:] == (None, None):  # steady on weight and height only: CP flickers (Chandelure)
-        size = base.steady(lambda t: (w := base.who(ui.detail_info(t))[2:]) if w != (None, None) else None, tries=10)[0]
+        def size_of(t):  # weight and height, or None until one is read
+            w = base.who(ui.detail_info(t))[2:]
+            return w if w != (None, None) else None
+        size = base.steady(size_of, tries=10)[0]
+        base.proof("next-size", size is not None, str(size))
         now = (None, None, *size) if size else now or base.who(base.detail_now())
 
     def moved(t):

@@ -609,7 +609,7 @@ def open_tiles(c, q, todo, past):
             if not taps.next_pokemon(now, poll=base.short_wait(0.12)):
                 return  # the list's end
             base.OPENED.clear()  # (a new Pokémon on the page: steady_detail's first read is it)
-            info, texts, _ = base.steady_detail()
+            info, texts, _ = base.steady_detail(deep=True)
             if past(info["name"], info["cp"]):
                 return
             k = find(info["name"], info["cp"])
@@ -628,7 +628,7 @@ def open_tiles(c, q, todo, past):
     def visit(i, name, cp):
         left[find(name, cp)] -= 1
         try:
-            info, texts, _ = base.open_checked(i, name, cp, name_ok=True)
+            info, texts, _ = base.open_checked(i, name, cp, name_ok=True, deep=True)
             record(name, cp, info, texts)
             page_on()
         except Skip as e:

@@ -25,7 +25,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "shared"))
 import base
 from base import Skip, log
 import home, pokedb, powerup, pvp, search, session, ui
-from taps import Pass, details
+from taps import details
 
 DEFAULT = "4*"
 
@@ -99,14 +99,11 @@ def fill_one(info, texts):
 
 
 def dialog_cp(info, sp):
-    """the CP off the power-up dialog (opened and cancelled), into the database. None: no POWER UP (level 50)"""
-    try:
-        cp = powerup.dialog_cp(info, lambda c: any_form(sp, c, info["hp"]), species=sp)
-    except Pass as e:
-        log(f"  no CP from the power-up dialog: {e}")
-        return None
+    """the CP off the power-up dialog (base.page_cp: opened and cancelled), into the database. None: no POWER UP
+    (level 50)"""
+    cp = base.page_cp(info, info["texts"], sp)
     who = base.OPENED.get("who")
-    if who:
+    if cp is not None and who:
         base.OPENED["who"] = (cp, *who[1:])
         pokedb.seen(base.OPENED["who"])
     return cp
@@ -126,7 +123,7 @@ def script(query, limit):
     def read():
         def steady():
             base.OPENED.clear()  # (a new Pokémon on the page: steady_detail's first read is it, and learns its who)
-            return base.steady_detail()
+            return base.steady_detail(deep=True)
         # right after a swipe the CP sparkles in and can read blank (Pixel, Chansey, 2026-11-19): read it again
         info, texts, _ = base.settle(steady, lambda r: r[0]["cp"] is not None, 3)
         if info["cp"] is None:

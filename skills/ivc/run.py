@@ -62,7 +62,7 @@ def new_run_dir(d=None):
 # ---------- reading the detail screen ----------
 
 def read_member(tile_name, tile_cp, ivc=True):
-    info, texts, path = steady_detail()
+    info, texts, path = steady_detail(deep=True)
     if not base.opened_right(info, tile_name, tile_cp):  # (a wrong CP is its Skip)
         if not (info["cp"] == tile_cp and odd_name(sort.clean_name(tile_name))):
             raise Skip(f"opened {info['name']!r} but tile said {tile_name!r}")
@@ -748,7 +748,7 @@ def dead_keep(m, n, c):
     n, c: its tile, as the door's costume search read it. Skip when that can't be told"""
     if not could_be_dead(m):
         return False
-    texts = steady_detail()[1]
+    texts = steady_detail(deep=True)[1]
     if door.can_evolve(texts):
         return False
     if not door_for(m):
@@ -839,7 +839,7 @@ def look(i, n, c, p, members):
             verdict, gone = "LEAVE", "LEAVE"
             why = ["named; DOOR, but outside what the door's searches covered: next run"] + why
         elif verdict == "DOOR":
-            info, texts, _ = steady_detail()
+            info, texts, _ = steady_detail(deep=True)
             gone = door_for(m).judge(info, texts, [m["species"]], r["ivs"], (name, c), size=r["size"], raws=r["raws"],
                                      gym_top20=False, clear=True, unstar=True, iv_top=lucky_rank(m), pure_top=False)
     log(f"DONE LOOK -> {verdict}{'' if gone == verdict else ' -> ' + gone} {m['name']!r} CP{c} {m['species']}: "
@@ -984,7 +984,7 @@ def act(limit, members):
                 if gone == door.UNSURE:
                     progress.setdefault("stayed", []).append([n, c])
             else:  # sort.decide ran the gym rule (a gym defender's DOOR is out of both top 20s) and the purified one
-                info, texts, _ = steady_detail()
+                info, texts, _ = steady_detail(deep=True)
                 gone = door_for(m).judge(info, texts, [m["species"]], ivs, (n, c), size=now["size"], raws=raws,
                                   gym_top20=False, clear=True, unstar=True, iv_top=lucky_rank(m), pure_top=False)
                 if gone in ("keep", door.UNSURE) or gone.startswith("left for"):  # still here: a rival in the pools

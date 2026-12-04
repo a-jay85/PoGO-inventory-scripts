@@ -284,10 +284,10 @@ class Door:
     def judge_open(self, i, n, c, **kw):
         """open tile i of the list (the walk read it as name n, CP c), appraise it, find its species and judge it.
         kw: judge's. The page stays open. -> (judge's answer, the IV read as text)"""
-        info, texts, _ = base.open_checked(i, n, c)
+        info, texts, _ = base.open_checked(i, n, c, deep=True)
         _, ivs, raws, iv = base.high_iv()
         sp = ui.species_for(info["name"], info["texts"]) or base.species_from_candy(texts, info["cp"] or c, info["hp"])
-        info, texts, _ = base.steady_detail()
+        info, texts, _ = base.steady_detail(deep=True)
         return self.judge(info, texts, sp, ivs, (n, c), size=base.extras(texts)[2], raws=raws, **kw), iv
 
     def judge(self, info, texts, sp, ivs, tile, size=None, raws=None, gym_top20=None, clear=False, unstar=False,
@@ -510,7 +510,7 @@ class Door:
         """a few power-ups first if that reaches a higher Candy XL tier on transfer (cleantrades' rule).
         levels: what the facts found, for when the cost doesn't read now"""
         for _ in range(3):  # back from the caught date at the bottom: wait until the cost reads (read once already: no wait)
-            now, texts, _ = base.steady_detail()  # (power_up still reads its Stardust and Candy off this page)
+            now, texts, _ = base.steady_detail(deep=True)  # (power_up still reads its Stardust and Candy off this page)
             if (known := cost_levels(texts, now["cp"] or tile_cp))[1]:
                 break
             time.sleep(base.poll_gap(0.5))

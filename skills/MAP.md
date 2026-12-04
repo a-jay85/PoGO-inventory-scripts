@@ -174,13 +174,15 @@ The shared tapper: screen reading, taps, timing, run folders and logging, and th
 - `field_text()`: the nickname box's text
 - `leave_rename(button, name=None, same=same_name)`: after typing, the first tap only ends editing: tap again until the dialog closes
 - `do_rename(name, same=same_name)`: same(read, wanted): how loosely the OCR of the name may match (each skill's names misread their own way)
-- `steady_detail()`: the screen slides in: wait for two reads that agree
+- `steady_detail(deep=False)`: the screen slides in: wait for two reads that agree
 - `remember(info, texts)`: this steady read of the page's top goes into the database (pokedb): no tap, no look
+- `save_page(info, texts, species=None, steady=False, deep=False)`: the one way a script saves the Pokémon page it looks at into the database (pokedb)
+- `page_cp(info, texts, species=None)`: the CP of a page whose CP didn't read: CP_LOOKS s more looks (it sparkles in after a swipe), then the power-up dialog's, on plain white (powerup.dialog_cp: opened and …
 - `remember_counts(texts, xl=None)`: the page's Candy, Candy XL and Mega Energy into the database, kept per family, and the Stardust owned, kept per account (pokedb.counts_seen)
 - `short(s)`: for comparing two reads of a name: OCR adds or drops spaces and dots, reads O as 0 ('84 A 0*' is '84 AO*') and * as " ('84 A 0"')
 - `turned_over(a, b)`: one name is the other read upside down, give or take a letter: the iPhone's tile read of Yungoos CP579 as 'soo8un1•', 'sooun•', 'soosun•' five times in a row (/pvpc, …
 - `opened_right(info, tile_name, tile_cp)`: the detail is the tile that was tapped: same CP, and one name starts the other (tiles cut long names)
-- `open_checked(i, tile_name, tile_cp, name_ok=False)`: open tile i and check the detail is the one that was tapped (opened_right) -> (info, texts, path)
+- `open_checked(i, tile_name, tile_cp, name_ok=False, deep=False)`: open tile i and check the detail is the one that was tapped (opened_right) -> (info, texts, path)
 - `is_shadow(texts)`
 - `extras(texts)`: shadow, lucky and XXL/XXS badge from the detail screen
 - `candy(texts)`: the family's candy name: 'ABSOL CANDY' on one line, or the word right above CANDY (not CANDY XL)
@@ -1000,7 +1002,7 @@ Fills the Pokémon database (../shared/pokedb.py) with the IVs of one search's P
 - `any_form(sp, cp, hp)`: some form of sp (one pvp knows) can have this CP and HP
 - `fits(sp, cp, hp)`: cp if some form of sp can have it with this HP, else None (a misread)
 - `fill_one(info, texts)`: appraise the open page; the database learns its IVs
-- `dialog_cp(info, sp)`: the CP off the power-up dialog (opened and cancelled), into the database
+- `dialog_cp(info, sp)`: the CP off the power-up dialog (base.page_cp: opened and cancelled), into the database
 - `script(query, limit)`
 
 ## skills/cleanup/dbsweep.py

@@ -142,7 +142,7 @@ def finish_keepers(limit):
 
 
 def process(i, tile_name, tile_cp):
-    info, texts, _ = open_checked(i, tile_name, tile_cp)
+    info, texts, _ = open_checked(i, tile_name, tile_cp, deep=True)
     cp = info["cp"] or tile_cp  # (after that check: it can read a covered digit again)
     if not any(is_tag(t, "PvpC") for t in info["tags"]):
         raise Skip(f"no PvpC tag on detail: {info['tags']}")
@@ -413,7 +413,7 @@ def species_here(pool, texts=None):
     """the open detail screen's species ids, from its candy and types, within the pool's line"""
     first = load("fallen-pools.json")[pool][0]
     if texts is None:
-        texts = steady_detail()[1]
+        texts = steady_detail(deep=True)[1]
     got = candy(texts)  # a line with a baby takes the next one's candy (Azurill: MARILL CANDY)
     if ui.norm(got or "") not in {ui.norm(pvp.base_name(s)) for s in pvp.tree(first)}:
         raise Skip(f"candy reads {got!r}, not the {pvp.display(first)} line's")
@@ -429,7 +429,7 @@ def appraise_slots(pool, n, c, known=None, gate=None):
     known). A costume one that can't evolve: its own species' slots only. gate: the door, for costume or not.
     -> (slots or None if it's the other kind, what to log). Leaves the detail screen open."""
     first, shadow, _ = load("fallen-pools.json")[pool]
-    info, texts, _ = steady_detail()
+    info, texts, _ = steady_detail(deep=True)
     if not opened_right(info, n, c):
         raise Skip(f"opened {info['name']!r} but tile said {n!r}")
     if is_shadow(texts) != shadow:
@@ -496,7 +496,7 @@ def mark(pool, n, c):
 def fall_here(pool, n, c, gate):
     """on its detail screen, appraised, beaten everywhere: its final tag from the door, in this same open
     -> (tagged?, what to log)"""
-    info, texts = LAST_BARS[2:] if LAST_BARS else steady_detail()[:2]
+    info, texts = LAST_BARS[2:] if LAST_BARS else steady_detail(deep=True)[:2]
     if gate.listed()[door.key(n, c)]:
         mark(pool, n, c)
         return False, "beaten everywhere, on the door's not-sure list: left as it is"

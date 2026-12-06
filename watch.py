@@ -138,6 +138,8 @@ def run(stamp, cmd, prove=None):
     prove: (name, n): stop it once base.proof has said ok n times for name, or FAIL once"""
     info = dict(origin(cmd), start=time.strftime("%Y-%m-%dT%H:%M:%S"), end=None, rc=None)
     env = trace_env(stamp, info.get("toplevel"))
+    if prove:
+        env["POGO_PROVE"] = prove[0]  # (base.proof logs only this name's lines, only in a --prove run)
     info["lines"] = env.get("POGO_TRACE")
     meta = os.path.join(DIR, stamp + ".json")
     with open(meta, "w") as f:

@@ -1173,8 +1173,10 @@ def title_block(t, lines, left=False):
             y = u[1]
     # A title can hold a comma too ('Cable Car/ Bleachers | Section, 144', 'Toyota Fan Zone Mini | Park, Bleachers
     # Sect...': four lines, 2026-11-29 iPhone). The city line has two commas ('San Francisco, CA, United',
-    # 'San Francisco, California,'): the first such line. Else the last line with a comma ('Paris, France')
-    commas = [i for i, u in enumerate(block[1:4], 1) if "," in u[4]]
+    # 'San Francisco, California,'): the first such line. Else the last line with a comma ('Paris, France').
+    # The preview can wrap a title over 4 lines before its city ('Welcome to / Centerville / Community Park /
+    # North Entrance', Pixel 2026-12-05: looking 3 lines down found no city and stopped 4 runs), so look 5 down
+    commas = [i for i, u in enumerate(block[1:6], 1) if "," in u[4]]
     i = next((i for i in commas if block[i][4].count(",") >= 2), commas[-1] if commas else None)
     if i:
         return " ".join(v[4].strip() for v in block[:i]), block[i][4].strip()
@@ -1317,6 +1319,7 @@ def send_gift():
             if not ok:  # (caught mid-animation: looks for 1.5 s more)
                 poll_until(lambda: classify() == "preview" and preview_ok(title)[0], 1.5)
                 ok, got = preview_ok(title)
+            base.proof("preview-read", ok, repr(got))
             if not ok and got and retaps < 2:
                 # (the list was still moving: the tap opened the card next to it, 2026-11-07 'Mission Creek Park'
                 # for 'Mission Walk'). Back to the list, nothing sent, and look again

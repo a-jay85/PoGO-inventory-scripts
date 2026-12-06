@@ -202,6 +202,16 @@ GIFTS = [("Mission Walk", "San Francisco, California,"), ("Mission Walk", "San F
          ("Park", "Reno, NV, United"), ("Park", "Toronto, Canada"), ("Park", "Charlotte, North Carolina,"), ("Sea Lion", "San Francisco, CA, United"),
          ("Sea Lion", "Oakland, CA, United"), ("Tree", "Oakland, California,"), ("Mission Rock", "San Francisco, CA, United"), ("Rocky", "Fremont, CA, United"),
          ("Olive My Love, Olive My Heart", "San Francisco, CA, United"), ("Mural", "California"), ("Mural", "")]
+PREVIEWS = {  # the gift preview's lines, and (after the tab) the title the gift list read
+    "2 lines\tMission Walk": texts((0.37, "Greetings from"), (0.39, "Mission Walk"), (0.41, "San Francisco, CA, United"),
+                                  (0.43, "States"), (0.51, "TrainerOne")),
+    "4 lines, cut on the list\tWelcome to Centerville Commun...": texts(
+        (0.37, "Greetings from"), (0.39, "Welcome to"), (0.41, "Centerville"), (0.43, "Community Park"),
+        (0.45, "North Entrance"), (0.47, "Fremont, California,"), (0.49, "United States"), (0.51, "TrainerOne")),
+    "4 lines, another gift\tWelcome to Fremont Hub": texts(
+        (0.37, "Greetings from"), (0.39, "Welcome to"), (0.41, "Centerville"), (0.43, "Community Park"),
+        (0.45, "North Entrance"), (0.47, "Fremont, California,"), (0.49, "United States")),
+}
 NICKS = ["98 AD C* X", "93 D PsyS* Y", "GGB X", "Mewtwo", "100", "OpenGiftOnCD", "Max", "X", ""]
 BADGES = {k: texts((0.69, v)) for k, v in {"days": "5 DAYS", "1 day": "1 DAY", "left": "07:59 left",
                                            "none": "WEIGHT", "hours": "6 HOURS"}.items()}
@@ -536,6 +546,11 @@ def popup(ts):
     return got and [got[0], round(got[1][0], 3), round(got[1][1], 3)]
 
 
+def preview(ts, title):
+    gift.texts = ts
+    return gift.preview_ok(title)
+
+
 def answer(fn, *a):
     try:
         return fn(*a)
@@ -664,6 +679,7 @@ def answers():
     for whole_state in (False, True):
         gift.whole_state = whole_state
         out[f"gift.ours, whole_state {whole_state}"] = {f"{t} | {c}": answer(gift.ours, t, c) for t, c in GIFTS}
+    out["gift.preview_ok, whole_state True"] = {k: answer(preview, ts, k.split("\t")[1]) for k, ts in PREVIEWS.items()}
     out["gift.page_name, page_nickname"] = {k: answer(friend_top, ts) for k, ts in FRIEND_TOPS.items()}
     out["gift.ends_query"] = {f"{g}\t{q}": answer(lambda g, q: gift.ends_query(gift.box_end(box(.1, .2, g)), q), g, q)
                               for g, q in BOX_ENDS}

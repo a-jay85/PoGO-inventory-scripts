@@ -53,7 +53,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "shared"))
 import ui
 import base
 from base import Stop, log, keep_capture
-import home, session, pages, timer
+import home, session, pages, popups, timer
 
 PHONE = "android" if ui.ANDROID else "iphone"
 SORT_BUTTON = (0.85, 0.93)  # the badge list's sort button, bottom right; its menu's X sits in the same spot
@@ -625,6 +625,10 @@ def to_badge_list():
             base.click(*(SORT_BUTTON if screen == "sortmenu" else base.X_BUTTON), bounds, fuzz=0.006)
             off_screen(screen)
         elif screen == "profile":
+            # a box over the profile (a new Lucky Friends card) still reads as the profile: scrolling under it never
+            # finds the badges (Pixel 2026-12-06, stopped after 23 scrolls). Close it first
+            if popups.clear(texts, bounds):
+                continue
             gb = [t for t in texts if ui.norm(t[4]) == "GYM BADGES"]
             lst = [t for t in texts if gb and ui.norm(t[4]).startswith("LIST") and t[1] > gb[0][1]]
             if not lst and (row := badges_row(texts)):  # GYM BADGES scrolled off the top, its LIST still on screen

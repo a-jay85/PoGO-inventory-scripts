@@ -2084,7 +2084,8 @@ Replay a reader over every saved screenshot: what it says on each png the runs k
 - `pngs(a)`: every kept png that passes --name, --since and --phone -> {phone: [path]}
 - `class Modules`: the expression's names: texts and path, else a module under skills/ imported on first use
 - `setup(phone)`: a worker's phone and its path to skills/: no screenshot, no tap
-- `texts_of(png, fresh)`: ui.ocr of the png, kept in CACHE by path, size, time and phone
+- `ocr_code()`: a hash of ui.py, where ui.ocr and its look-alike letters live: a fix there reads every png again
+- `texts_of(png, fresh)`: ui.ocr of the png, kept in CACHE by path, size, time, phone and ui.py's code
 - `answer(expr, png, grep, fresh)`: the expression's answer on one png, as text, or None when --grep leaves it out
 - `worker(job)`
 - `run(a)`

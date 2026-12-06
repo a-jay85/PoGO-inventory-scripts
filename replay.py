@@ -16,8 +16,9 @@ log.txt), in a process per phone, so a reader's per-phone numbers are the right 
 wants a new look (ui.sharp, ui.capture) gets an error, shown as its answer.
 
 The pngs come from the main checkout's skills/*/runs/ (never in the repo: trainer names, inventory). Each png's
-OCR is kept in ~/.cache/pogo-replay/ (by path, size and time), so the first pass takes a few minutes and the next
-ones seconds. --fresh reads them again (after a change to ui.ocr itself). Answers saved with --save go there too.
+OCR is kept in ~/.cache/pogo-replay/ (by path, size, time and ui.py's code, so a fix to ui.ocr reads them all
+again), so the first pass takes a few minutes and the next ones seconds. --fresh reads them again anyway (after a
+change to android.py's picture or the OCR helper). Answers saved with --save go there too.
 
   --name REGEX   only pngs whose file name matches (stop, stuck, lost, crash: the ones a run stopped on)
   --grep REGEX   only pngs whose OCR text (one line, ' | ' between boxes) matches
@@ -108,19 +109,28 @@ def setup(phone):
         ui.android.sharp_last = ui.android.capture = ui.android.sharp = no_look
 
 
+def ocr_code():
+    """a hash of ui.py, where ui.ocr and its look-alike letters live: a fix there reads every png again"""
+    with open(os.path.join(ROOT, "skills", "shared", "ui.py"), "rb") as f:
+        return hashlib.sha1(f.read()).hexdigest()[:12]
+
+
 def texts_of(png, fresh):
-    """ui.ocr of the png, kept in CACHE by path, size, time and phone"""
+    """ui.ocr of the png, kept in CACHE by path, size, time, phone and ui.py's code. The GPS banner flags ocr_once
+    sets (ui.gps_banner, gps_banner_solid: readers branch on them) are kept with it and set again"""
     import ui
     st = os.stat(png)
-    key = hashlib.sha1(f"{png}|{st.st_size}|{st.st_mtime}|{ui.ANDROID}".encode()).hexdigest()
+    key = hashlib.sha1(f"{png}|{st.st_size}|{st.st_mtime}|{ui.ANDROID}|{ocr_code()}".encode()).hexdigest()
     f = os.path.join(CACHE, "ocr", key[:2], key + ".json")
     if not fresh and os.path.exists(f):
         with open(f) as fh:
-            return [tuple(t) for t in json.load(fh)]
+            got = json.load(fh)
+        ui._banner.up, ui._banner.solid = got["banner"]
+        return [tuple(t) for t in got["texts"]]
     texts = ui.ocr(png)
     os.makedirs(os.path.dirname(f), exist_ok=True)
     with open(f, "w") as fh:
-        json.dump(texts, fh)
+        json.dump({"texts": texts, "banner": [ui.gps_banner(), ui.gps_banner_solid()]}, fh)
     return texts
 
 

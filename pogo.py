@@ -23,8 +23,8 @@ the step runs again with only what's left. Off with --no-heal or POGO_HEAL=0, an
 session starts pogo.py (CLAUDECODE set: that Claude is the one watching). --heal turns it on there
 too.
 
-The whole chain is checked before step 1 runs: an unknown step or a bad first word stops it with
-nothing done. A step that doesn't end well (stopped, crashed, usage error, even after healing)
+The whole chain is checked before step 1 runs: an unknown step, a bad first word, or a PIXEL step
+with POGO_PHONE not android or both stops it with nothing done. A step that doesn't end well (stopped, crashed, usage error, even after healing)
 doesn't stop the chain: the steps after it still run, and the chain ends with the first bad step's
 exit code and a line naming every bad step. Ctrl-C (exit 130) or a step killed by a signal stops the
 chain there.
@@ -112,6 +112,12 @@ def check(steps):
         if "last" in args and folder not in made:
             usage(f"step {i} ({name}): `last` needs an earlier step in {folder}/ that makes a run folder")
         made.add(folder)
+    phone = os.environ.get("POGO_PHONE", "").lower()
+    pixel = [s[0] for s in steps if s[0] in PIXEL]
+    if pixel and phone not in ("android", "both"):  # each stopped at once on the iPhone and woke a heal (5 in Nov-Dec)
+        one = len(set(pixel)) == 1
+        usage(f"{', '.join(dict.fromkeys(pixel))} {'runs' if one else 'run'} on the Pixel only: start the chain with "
+              f"POGO_PHONE=android (or both), or take {'it' if one else 'them'} out")
 
 
 def runs_in(folder):

@@ -979,6 +979,20 @@
    ""
   ]
  },
+ "gift.preview_ok, whole_state True": {
+  "2 lines\tMission Walk": [
+   true,
+   "Mission Walk"
+  ],
+  "4 lines, another gift\tWelcome to Fremont Hub": [
+   false,
+   "Welcome to Centerville Community Park North Entrance"
+  ],
+  "4 lines, cut on the list\tWelcome to Centerville Commun...": [
+   true,
+   "Welcome to Centerville Community Park North Entrance"
+  ]
+ },
  "gift.same_name": {
   "\t": true,
   "\t96": false,

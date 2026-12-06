@@ -1474,11 +1474,21 @@ def solo_once(p, specials, rehearse=False):
     return name, got, d, candy
 
 
+def stop_line(e, down):
+    """the STOPPED text: a stop within DOWN_S of the trading service failing (at down) says so, with the game's own
+    'Try again later', so heal.py ends the step with a note instead of a heal (2026-11-30: the server went down, the
+    back-out failed, a heal woke for it)"""
+    if time.time() - down < DOWN_S:
+        return f"{e} (the trading service was down at {time.strftime('%H:%M', time.localtime(down))}: Try again later)"
+    return str(e)
+
+
 def solo_main(a, name, android):
     """one phone (POGO_PHONE=android, or ios): it trades with whoever sends it a local trade request, until no
     request comes for TRIES looks, --limit, or the day's count"""
     global COST, COST_READS
     p = Phone(name, android, "this phone's account", None)
+    down = 0  # when the trading service last failed
     try:
         base.new_run_dir(os.path.join(HERE, "runs"))
         log(f"{p.name}: Pokémon GO up, on {p.start()}")
@@ -1515,6 +1525,8 @@ def solo_main(a, name, android):
                 expired += 1
                 if expired > 3:
                     raise Stop(f"{e}, {expired} times in a row")
+                if isinstance(e, ServiceDown) and not isinstance(e, Lost):
+                    down = time.time()
                 log(f"{e}: nothing traded. Looking for the next request")
                 to_friend(p, ours=True)
                 continue
@@ -1536,7 +1548,7 @@ def solo_main(a, name, android):
             log(f"trade {made_today()} today: {ours} to {friend}, {d if d is not None else '?'} km, {candy} candy")
         log(f"{n} trades this run, {made_today()} today")
     except Stop as e:
-        log(f"STOPPED: {e}")
+        log(f"STOPPED: {stop_line(e, down)}")
         p.keep("stop")
         sys.exit(1)
     except KeyboardInterrupt:
@@ -1651,9 +1663,7 @@ def main():
             both(lambda p: to_friend(p, ours=True), *[(p,) for p in phones])
         log(f"{n} trades this run, {made_today()} today")
     except Stop as e:
-        if time.time() - down < DOWN_S:  # (2026-11-30: the server went down, the back-out failed, a heal woke for it)
-            e = f"{e} (the trading service was down at {time.strftime('%H:%M', time.localtime(down))}: Try again later)"
-        log(f"STOPPED: {e}")
+        log(f"STOPPED: {stop_line(e, down)}")
         for p in phones:
             p.keep("stop")
         sys.exit(1)

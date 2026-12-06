@@ -3490,6 +3490,7 @@
    "sorted_recent",
    "specials_left",
    "state",
+   "stop_line",
    "tap_local",
    "tile",
    "to_friend",

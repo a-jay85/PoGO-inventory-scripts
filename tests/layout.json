@@ -945,6 +945,8 @@
    "gym",
    "gym_name",
    "gym_view",
+   "gym_word",
+   "gym_words",
    "has_meter",
    "hearts",
    "hits",

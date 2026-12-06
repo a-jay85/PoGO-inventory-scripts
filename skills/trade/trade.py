@@ -69,6 +69,7 @@ import home, popups, pages, rules
 
 STATE = os.path.join(HERE, ".state.json")
 PER_DAY = 99  # the game allows 100: one is kept for a special trade made by hand
+DOWN_S = 600  # a stop this soon after the trading service failed is put down to the server
 PER_RUN = 48  # a run makes at most this many (--limit): two runs (96) stay under PER_DAY, one leaves trades for other friends
 NEED = "&countcandy0-2499"  # typed after a pile: only species this account has under 2,500 candy of
 BAR_A = 30  # the Pixel's bar shows about this many characters of a long search, from its start
@@ -1562,6 +1563,7 @@ def main():
     ios = Phone("ios", False, "HashTagAJay", "CyrillJan")
     android = Phone("android", True, "CyrillJan", "HashTagAJay")
     phones = (ios, android)
+    down = 0  # when the trading service last failed (a stop soon after says so: no heal for it)
     try:
         if a.cmd == "look":
             return cmd_look(phones)
@@ -1614,6 +1616,8 @@ def main():
                 if expired > 3:
                     raise Stop(f"{e}, {expired} times in a row")
                 log(f"{e}: backing out to the friend page, then trying again")
+                if isinstance(e, ServiceDown) and not isinstance(e, Lost):
+                    down = time.time()
                 if isinstance(e, Lost):
                     reconnect(phones)
                 fresh = True
@@ -1647,6 +1651,8 @@ def main():
             both(lambda p: to_friend(p, ours=True), *[(p,) for p in phones])
         log(f"{n} trades this run, {made_today()} today")
     except Stop as e:
+        if time.time() - down < DOWN_S:  # (2026-11-30: the server went down, the back-out failed, a heal woke for it)
+            e = f"{e} (the trading service was down at {time.strftime('%H:%M', time.localtime(down))}: Try again later)"
         log(f"STOPPED: {e}")
         for p in phones:
             p.keep("stop")

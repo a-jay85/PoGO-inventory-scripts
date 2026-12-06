@@ -40,7 +40,9 @@ TAIL = 80  # lines of output Claude gets in its prompt (the whole file is there 
 
 END = re.compile(r"\b(STOPPED|CRASHED): (.*)")
 HUMAN = ("is using the Pixel", "is using the iPhone", "you're using the iPhone", "phone not connected", "PIN",
-         "the phone is locked", "unlock it by hand", "the Pixel is charging", "won't let this terminal take pictures", "the Mac is locked", "Pixel only")
+         "the phone is locked", "unlock it by hand", "the Pixel is charging", "won't let this terminal take pictures", "the Mac is locked", "Pixel only",
+         "Try again later",  # the game's server is down (gift's friend list, a trade's note)
+         "signed in as '")  # a script for the other account's pile (leftovers, specieswise)
 CANT_REACH = "iPhone Mirroring can't reach the iPhone"
 
 

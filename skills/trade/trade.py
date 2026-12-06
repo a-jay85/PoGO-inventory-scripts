@@ -69,6 +69,7 @@ import home, popups, pages, rules
 
 STATE = os.path.join(HERE, ".state.json")
 PER_DAY = 99  # the game allows 100: one is kept for a special trade made by hand
+DOWN_S = 600  # a stop this soon after the trading service failed is put down to the server
 PER_RUN = 48  # a run makes at most this many (--limit): two runs (96) stay under PER_DAY, one leaves trades for other friends
 NEED = "&countcandy0-2499"  # typed after a pile: only species this account has under 2,500 candy of
 BAR_A = 30  # the Pixel's bar shows about this many characters of a long search, from its start
@@ -1473,11 +1474,21 @@ def solo_once(p, specials, rehearse=False):
     return name, got, d, candy
 
 
+def stop_line(e, down):
+    """the STOPPED text: a stop within DOWN_S of the trading service failing (at down) says so, with the game's own
+    'Try again later', so heal.py ends the step with a note instead of a heal (2026-11-30: the server went down, the
+    back-out failed, a heal woke for it)"""
+    if time.time() - down < DOWN_S:
+        return f"{e} (the trading service was down at {time.strftime('%H:%M', time.localtime(down))}: Try again later)"
+    return str(e)
+
+
 def solo_main(a, name, android):
     """one phone (POGO_PHONE=android, or ios): it trades with whoever sends it a local trade request, until no
     request comes for TRIES looks, --limit, or the day's count"""
     global COST, COST_READS
     p = Phone(name, android, "this phone's account", None)
+    down = 0  # when the trading service last failed
     try:
         base.new_run_dir(os.path.join(HERE, "runs"))
         log(f"{p.name}: Pokémon GO up, on {p.start()}")
@@ -1514,6 +1525,8 @@ def solo_main(a, name, android):
                 expired += 1
                 if expired > 3:
                     raise Stop(f"{e}, {expired} times in a row")
+                if isinstance(e, ServiceDown) and not isinstance(e, Lost):
+                    down = time.time()
                 log(f"{e}: nothing traded. Looking for the next request")
                 to_friend(p, ours=True)
                 continue
@@ -1535,7 +1548,7 @@ def solo_main(a, name, android):
             log(f"trade {made_today()} today: {ours} to {friend}, {d if d is not None else '?'} km, {candy} candy")
         log(f"{n} trades this run, {made_today()} today")
     except Stop as e:
-        log(f"STOPPED: {e}")
+        log(f"STOPPED: {stop_line(e, down)}")
         p.keep("stop")
         sys.exit(1)
     except KeyboardInterrupt:
@@ -1562,6 +1575,7 @@ def main():
     ios = Phone("ios", False, "HashTagAJay", "CyrillJan")
     android = Phone("android", True, "CyrillJan", "HashTagAJay")
     phones = (ios, android)
+    down = 0  # when the trading service last failed (a stop soon after says so: no heal for it)
     try:
         if a.cmd == "look":
             return cmd_look(phones)
@@ -1614,6 +1628,8 @@ def main():
                 if expired > 3:
                     raise Stop(f"{e}, {expired} times in a row")
                 log(f"{e}: backing out to the friend page, then trying again")
+                if isinstance(e, ServiceDown) and not isinstance(e, Lost):
+                    down = time.time()
                 if isinstance(e, Lost):
                     reconnect(phones)
                 fresh = True
@@ -1647,7 +1663,7 @@ def main():
             both(lambda p: to_friend(p, ours=True), *[(p,) for p in phones])
         log(f"{n} trades this run, {made_today()} today")
     except Stop as e:
-        log(f"STOPPED: {e}")
+        log(f"STOPPED: {stop_line(e, down)}")
         for p in phones:
             p.keep("stop")
         sys.exit(1)

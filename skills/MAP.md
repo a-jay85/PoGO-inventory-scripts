@@ -1915,6 +1915,7 @@ One phone for /trade, run as its own process: trade.py starts one for the iPhone
 - `solo_join(p, name)`: the request's row -> the friend's page (a gift of theirs can open first: its X shows the page) -> LOCAL TRADE, which joins the trade they're waiting in
 - `solo_confirm(p)`: our pick made: wait (a person's time) for theirs, then read the cost
 - `solo_once(p, specials, rehearse=False)`: one trade with whoever asks
+- `stop_line(e, down)`: the STOPPED text: a stop within DOWN_S of the trading service failing (at down) says so, with the game's own 'Try again later', so heal.py ends the step with a note …
 - `solo_main(a, name, android)`: one phone (POGO_PHONE=android, or ios): it trades with whoever sends it a local trade request, until no request comes for TRIES looks, --limit, or the day's count
 - `main()`
 

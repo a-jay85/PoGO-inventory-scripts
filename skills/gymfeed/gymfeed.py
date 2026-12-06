@@ -322,6 +322,7 @@ def menu_counts(menu, texts, path):
 
 hits = []  # the gym view spots that opened a Pokémon, this gym: a body scan skips them
 known = []  # the (name, trainer)s met in this gym. A gym holds one of each species and one per trainer
+gym_words = []  # the open gym's name in capitals, by word: its photo shows behind every page (same_trainer)
 
 
 def like(a, b, enough):
@@ -384,8 +385,16 @@ def same_trainer(a, b):
     """two trainer reads with a long word alike. A gym holds one Pokémon per trainer, so it's the same page. Blissey's
     '84 H' read as 'H ₺8' made a 2nd entry with the same trainer: 6 seen, and Snorlax was never opened (Oracle Park,
     2026-11-23)"""
-    words = lambda s: [w for w in (re.sub(r"[^A-Za-z0-9]", "", w) for w in s.split()) if len(w) >= 6 and not w.isdigit()]
-    return any(like(x.upper(), y.upper(), 0.8) for x in words(a) for y in words(b))
+    words = lambda s: [w for w in (re.sub(r"[^A-Za-z0-9]", "", w).upper() for w in s.split()) if len(w) >= 6
+                       and not w.isdigit() and not gym_word(w)]
+    return any(like(x, y, 0.8) for x in words(a) for y in words(b))
+
+
+def gym_word(w):
+    """w (capitals) is a word of the gym's name: the gym's photo behind every page can show it. Sigman Field Memorial
+    Plaque's plaque read as 'SIGMAS' beside Snorlax's trainer and 'SIGMAN' on Muk's page, so Muk passed for Snorlax
+    and the flicks never fed it (Pixel, 2026-12-06)"""
+    return any((len(g) >= 6 and g in w) or like(w, g, 0.8) for g in gym_words)
 
 
 def gym_name(texts):
@@ -1043,14 +1052,21 @@ def flick_round(labels, drops, bounds, seen, total, limit):
             break
     else:
         return 0, False
-    fed, first, whole = 0, None, False
+    fed, first, whole, merged = 0, None, False, False
     for _ in range(GYM_SIZE * 2):
-        me = who(look()[1])
+        texts = look()[1]
+        me = who(texts)
         if first is None:
             first = me
         elif me == first:
-            whole = True
+            whole = not merged
             break
+        elif me in seen and not merged:
+            # the pages go round, so a flick lands on a new one or the first. A seen one: who() took this page for
+            # another one (a word behind both read as the trainer), and this Pokémon would go unfed
+            merged = True
+            keep_capture("merged")
+            log(f"    {page_name(texts)} reads as {me[0]} ({me[1]}), met already: the taps check the gym after")
         if total + fed >= limit or out_of_berries:
             break
         fed += feed_here(seen, total + fed, limit)
@@ -1122,6 +1138,7 @@ def script(limit):
             log(f"{name}: " + ("a raid is on there" if inside == "raid" else "the gym didn't open") + ", skipped")
             continue
         log(f"--- {name}")
+        gym_words[:] = [w for w in re.sub(r"[^A-Z0-9 ]", " ", name.upper()).split() if len(w) >= 4]
         total += gym(total, limit)
         log(f"  {total} berries so far")
         if out_of_berries:

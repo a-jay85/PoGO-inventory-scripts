@@ -181,6 +181,7 @@ X_BUTTON = (0.5, 0.935)  # the round X at the bottom middle (gift, result, frien
 SORT_BUTTON = (0.838, 0.937)
 TAPS = 9  # how many times to tap LOCAL TRADE before stopping: 5 s, then 10 s apart (~85 s in all)
 IN_TRADE = ("picker", "lobby", "sortmenu")
+AFTER_PAUSE = ("friend", "friends", "lobby")  # where a trade's result screen leaves the iPhone when it showed under a pause
 
 
 class Expired(Stop):
@@ -1287,8 +1288,23 @@ def finish(phones, again):
     """each phone on its own: wait out the animation, note its result screen showed, close it, and (again: another
     trade comes next) tap LOCAL TRADE right away"""
     def close(p):
+        held = paused_so_far()
         try:
-            if p.wait("result", "expired", timeout=45) == "expired":
+            try:
+                shown = p.wait("result", "expired", timeout=45)
+            except Expired:
+                raise
+            except Stop:
+                if not (paused_so_far() > held and p.screen in AFTER_PAUSE):
+                    raise
+                # the iPhone paused for the Mac mid-trade, and its result screen came and went under the pause: the
+                # game left it on the friend page, the friends list or the next trade's lobby (2026-11-08 21:58,
+                # 11-24 23:41: both confirmed, the trade counted, the run stopped). The next round starts from there
+                log(f"{p.name}: paused for the Mac while its result screen showed, now on {p.screen}: "
+                    "the trade went through, the next round starts from here")
+                base.proof("paused-done", p.look() in AFTER_PAUSE, p.screen)
+                return
+            if shown == "expired":
                 # seen on the Android once, while the iPhone got its Pokémon: the trade went through all the same
                 log(f"{p.name}: says the trade expired after both confirmed: the next round clears it")
                 return

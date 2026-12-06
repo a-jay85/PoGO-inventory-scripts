@@ -3381,6 +3381,7 @@
  "skills/trade/trade.py": {
   "copies": {},
   "names": [
+   "AFTER_PAUSE",
    "BAR_A",
    "COST",
    "COST_READS",

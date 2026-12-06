@@ -179,6 +179,10 @@ Do this:
    Earlier heals list the stops already fixed this run. The same one again means the fix didn't work: stop.
    Before fixing, grep {reports}/*heal-* and git log for this stop's words: a stop fixed before in another spot
    means the fix missed a path. Fix every path that can hit it.
+   A misread (OCR read a word or number a little wrong: 30 heals in Nov-Dec, the same reader fixed 2-4 times): run
+   the reader over every kept png before the fix and after it, with replay.py (repo root, its top comment says how:
+   `--save before`, then `--diff before`). Fix every png it reads wrong, not only this one, and check no other
+   answer changed. Put both counts in the PR body: a `Replay:` line.
 3. To fix: a worktree from origin/main, the fix, the tests CLAUDE.md lists for what you changed, then a phone test of
    the fix on the phone that failed, with a small --limit. Run the phone test in the foreground (watch.py, no
    run_in_background: nothing would wake you), and use watch.py --wait if it outlasts the Bash timeout. Before the

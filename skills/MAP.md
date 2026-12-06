@@ -2075,3 +2075,20 @@ The lock gate: a Claude session that used a phone doesn't end its turn with the 
 - `check(sid)`: -> [(phone, why)] for each phone this session used and left open
 - `stop(event)`
 - `main()`
+
+## replay.py
+Replay a reader over every saved screenshot: what it says on each png the runs kept, before and after a fix
+
+- `main_checkout()`: the main checkout (a worktree has no runs/ folders): the parent of git's common dir
+- `phone_of(png)`: android or iphone: from the run folder's or png's name (hatch's '-android', gift's '-ios', trade's 'ios-stop'), else its run's log.txt (only Pixel runs write 'phone: on …
+- `pngs(a)`: every kept png that passes --name, --since and --phone -> {phone: [path]}
+- `class Modules`: the expression's names: texts and path, else a module under skills/ imported on first use
+- `setup(phone)`: a worker's phone and its path to skills/: no screenshot, no tap
+- `texts_of(png, fresh)`: ui.ocr of the png, kept in CACHE by path, size, time and phone
+- `answer(expr, png, grep, fresh)`: the expression's answer on one png, as text, or None when --grep leaves it out
+- `worker(job)`
+- `run(a)`
+- `short(p)`
+- `report(got, a)`
+- `diff(got, a)`
+- `main()`

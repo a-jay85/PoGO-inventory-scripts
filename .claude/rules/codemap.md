@@ -111,3 +111,4 @@ Before writing a helper, grep `skills/MAP.md` (every function, its arguments and
 - `backlog.py`: The phone backlog: things to check, verify or fix on a phone that can't be done now (the phone is busy, or the user is using it)
 - `repotools.py`: git and gh for the repo-root tools (merge_gate.py, wt_cleanup.py, backlog.py): one way to run each, and one reader of `git worktree list --porcelain`. Standard library …
 - `lock_gate.py`: The lock gate: a Claude session that used a phone doesn't end its turn with the phone left open
+- `replay.py`: Replay a reader over every saved screenshot: what it says on each png the runs kept, before and after a fix

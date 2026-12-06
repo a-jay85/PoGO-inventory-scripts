@@ -39,6 +39,8 @@ Rules:
 
 `python3 tests/readers.py` pins what every text reader says today (search-bar checks, result counts, name matchers), from OCR text alone. Run it after any change to one. It must say "all ... the same". If an answer changed on purpose, run `--record` and say which answers changed in the PR body.
 
+`python3 replay.py '<reader call on texts>'` runs a reader over every png the runs kept (the main checkout's `runs/`, local only), with each png's own phone. After a fix to a reader's misread: `--save before` on the old code, `--diff before` on the new, and a `Replay:` line in the PR body with what changed. Its top comment has the flags.
+
 `python3 tests/layout.py` pins how the scripts find each other and their files: each script's names, the one shared copy of `run.py` (its run folder), where every run folder goes, and that every path and `module.name` the code uses exists. Run it after moving or renaming a file, or moving code between files. It must say "all ... the same". Same `--record` rule.
 
 `python3 tests/lints.py` pins four bad patterns that came back after fixes, from the code alone: a typed search that ends in a thin letter (`#IVC&xxl` reads back as `#IVC&xx`), a label lookup used with no None check (`tap_text(label(...))`), hand-rolled wait loops per function (use `base.settle` or `base.wait_for`), and hand-rolled "two reads in a row agree" loops (use `base.steady`). A new one fails with its file:line and what to do instead. Run it after any change under `skills/`. It must say "all ... the same". Same `--record` rule.

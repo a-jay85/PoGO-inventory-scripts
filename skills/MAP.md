@@ -177,7 +177,7 @@ The shared tapper: screen reading, taps, timing, run folders and logging, and th
 - `do_rename(name, same=same_name)`: same(read, wanted): how loosely the OCR of the name may match (each skill's names misread their own way)
 - `steady_detail()`: the screen slides in: wait for two reads that agree
 - `remember(info, texts)`: this steady read of the page's top goes into the database (pokedb): no tap, no look
-- `remember_counts(texts, xl=None)`: the page's Candy, Candy XL and Mega Energy into the database, kept per family (pokedb.counts_seen)
+- `remember_counts(texts, xl=None)`: the page's Candy, Candy XL and Mega Energy into the database, kept per family, and the Stardust owned, kept per account (pokedb.counts_seen)
 - `short(s)`: for comparing two reads of a name: OCR adds or drops spaces and dots, reads O as 0 ('84 A 0*' is '84 AO*') and * as " ('84 A 0"')
 - `turned_over(a, b)`: one name is the other read upside down, give or take a letter: the iPhone's tile read of Yungoos CP579 as 'soo8un1•', 'sooun•', 'soosun•' five times in a row (/pvpc, …
 - `opened_right(info, tile_name, tile_cp)`: the detail is the tile that was tapped: same CP, and one name starts the other (tiles cut long names)
@@ -477,9 +477,10 @@ A memory of each account's Pokémon, built from what the scripts already read
 - `gone(who, why)`: it left this account (traded away, transferred): delete its record
 - `sweep_due(acct=None, due=None)`: a bulk tag gave Transfer to ones never opened (savedsearch.tag_pile): ../cleanup/dbsweep.py is due for this account
 - `find(acct=None, **where)`: records of an account (default: this run's), filtered by exact column values
-- `counts_seen(family, candy=None, xl=None, energy=None, acct=None)`: a page's counts: family as its candy label says it ('DRATINI'), energy {species: n}. A None count leaves the one saved alone (unread is no news); a read count replaces …
+- `counts_seen(family, candy=None, xl=None, energy=None, acct=None, dust=None)`: a page's counts: family as its candy label says it ('DRATINI'), energy {species: n}, dust the Stardust owned
 - `candies(acct=None)`: {family: row} of an account's Candy and Candy XL counts
 - `energies(acct=None)`: {species: row} of an account's Mega Energy counts
+- `by_dust(dust)`: the account a Stardust count (off any detail page) belongs to, by each account's last one read: for a script that never learns who is signed in (/hatch, the user …
 - `save_record(acct, dex, name, kg_min=None, kg_max=None, m_min=None, m_max=None)`: one species' MY RECORDS box as its Pokédex page shows it
 - `records(acct)`: {dex: row} of an account's MY RECORDS reads
 - `stats(c)`
@@ -1444,6 +1445,7 @@ Feed berries to the Pokémon in the gyms you're defending, from the gym badge li
 /hatch: hatch the eggs that are ready, put the mode's egg in the free ∞ incubator, and set the timer for the next run
 
 - `open_fresh()`: the game sent to the home screen and opened again, so it checks the eggs (see 1.)
+- `save_hatched(texts)`: the open page's Pokémon into the database (pokedb)
 - `through_hatches()`: from the opening game to the Eggs tab (through the hatches) or the map
 - `script()`
 - `main()`

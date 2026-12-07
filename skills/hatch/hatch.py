@@ -13,7 +13,8 @@ saved (~/.config/pogo/hatch_mode), so the timer's runs and account.py's egg chec
 1. The game goes to the back (the Home key), then opens again. An egg hatches when the game comes back from the
    home screen, once it has synced with the server and Adventure Sync's distance (the user, 2026-11-14). A game
    left in front held a ready egg on the map for 1.5 min and never hatched it (2026-11-13). The game isn't closed.
-2. Each "Oh?" gets a tap. Its rewards (Stardust, Candy) go by themselves. The hatched Pokémon's page gets its X,
+2. Each "Oh?" gets a tap. Its rewards (Stardust, Candy) go by themselves. The hatched Pokémon goes into the database
+   (its page's Stardust tells the account: pokedb.by_dust), then its page gets its X,
    which opens the Eggs tab. No "Oh?" within WAIT_HATCH s on the map: the Eggs tab is opened by hand.
 3. The Eggs tab: the mode's egg into the free ∞ incubator, and the next run's time (skills/shared/eggs.py says how:
    7 min a km left, 8 min at least).
@@ -30,7 +31,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "shared"))
 import ui
 import base
 from base import Stop, log, keep_capture
-import home, session, popups, eggs, timer, advsync
+import home, session, popups, eggs, timer, advsync, pokedb, taps
 from eggs import oh, eggs_tab, look
 
 WAIT_HATCH = 25  # seconds on the map with no "Oh?" before it opens the eggs itself (the "Oh?" came 8 s after the map)
@@ -52,6 +53,27 @@ def open_fresh():
         a.ready(force=True)
     except a.NotReady as e:
         raise Stop(str(e))
+
+
+def save_hatched(texts):
+    """the open page's Pokémon into the database (pokedb). /hatch never learns who is signed in, so the page's
+    Stardust tells (pokedb.by_dust, the user 2026-12-04). Can't tell: nothing saved"""
+    if not pokedb.account():
+        try:
+            dust = taps.owned(texts)[0]
+        except taps.Pass:
+            dust = None
+        who = pokedb.by_dust(dust)
+        if not who:
+            log(f"  not saved: the Stardust ({dust}) doesn't tell whose account this is")
+            return
+        log(f"  signed in: {who} (its {dust:,} Stardust)")
+        pokedb.set_account(who, sure=False)
+    try:
+        info = base.steady_detail()[0]  # (it saves the steady read)
+        log(f"  saved: {info['name']} CP{info['cp']}")
+    except Stop as e:  # (base.Lost too) the page went: the hatch goes on, unsaved
+        log(f"  not saved: {e}")
 
 
 def through_hatches():
@@ -76,6 +98,7 @@ def through_hatches():
         if screen == "detail":  # the hatched Pokémon: its X opens the Eggs tab
             log(f"  {'hatched' if hatched else 'a Pokémon page is open, closing it'}: "
                 f"{ui.summary([t for t in texts if 0.07 < t[1] < 0.3], 60)}")
+            save_hatched(texts)
             base.tap_x(bounds, rest=2.0)
             continue
         if screen in ("map", "list", "tag-tab"):  # the game can reopen on the Pokémon list or a tag's list as it

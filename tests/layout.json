@@ -1013,6 +1013,7 @@
    "main",
    "oh",
    "open_fresh",
+   "save_hatched",
    "script",
    "through_hatches"
   ],
@@ -2430,6 +2431,7 @@
    "ACCOUNT",
    "BACKUPS",
    "DEFAULT",
+   "DUST_CLEAR",
    "KEEP_BACKUPS",
    "SCHEMA",
    "SEEN_BY",
@@ -2450,6 +2452,7 @@
    "_transfer",
    "account",
    "backup",
+   "by_dust",
    "candies",
    "changed",
    "connect",

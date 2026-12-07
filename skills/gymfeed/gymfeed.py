@@ -37,10 +37,17 @@ A berry counts when it's tapped while floating. Whether one floats is read from 
 beside it: that number is how many berries the Pokémon got since it went into the gym (the user, 2026-11-08). The
 bag counts come from the berry menu. Log in runs/<time>-<phone>/log.txt.
 
+First it reads the trainer off the profile. The game takes 10 berries per Pokémon per 30 min from each trainer, and
+either account can be on either phone, so the wait goes by the account: a run the timer started less than 29 min
+after the account's last berry (on any phone) feeds nothing and sets its timer to then (the user, 2026-12-07: the
+iPhone fed 6 min after the Pixel, same account, and found all 6 full).
+
 At the end of a run that wasn't stopped, it tells the shared timer (skills/shared/timer.py) whether any gym is left
 to feed, on the timer of the phone it ran on (gymfeed-pixel or gymfeed-iphone): "on" (a gym of yours that isn't
-gold: fed, full, or a raid on: next run in 30-32 min) or "off" (every
-badge gold, or none of yours in a gym). A gym that didn't open leaves the timer as it is.
+gold: fed, full, or a raid on: next run 29 min after the account's last berry, or 30-32 min from now if that's past;
+a raid, 45 min at the soonest) or "off" (every badge gold, or none of yours in a gym). A gym that didn't open leaves
+the timer as it is. A berry fed also pushes the other phone's timer to the same time, if that phone's last run read
+the same account, even after a stop.
 
 A run that hit --limit or ran out of spare berries also says "on". The timer only turns back on through a run that
 finds a gym: switching accounts doesn't. The berry menu was measured on the Pixel only.
@@ -849,7 +856,7 @@ def feed(kind, have, left, me):
     """on `me`'s page with `kind` picked (`have` in the bag): tap the berry while one floats, the bag keeps more than
     FEEDABLE[kind] and fewer than `left` are fed -> (berries fed, why it stopped: "full", "floor", "limit", "stuck",
     "moved": another Pokémon's page, or "unread": the page never read as the page again). Each tap on a floating berry counts as one fed"""
-    global razz_seen
+    global razz_seen, last_berry
     floor = FEEDABLE[kind]
     spare = min(have - floor, left)
     fed, start, why, backs, quick = 0, time.time(), "limit", [], 0
@@ -898,6 +905,7 @@ def feed(kind, have, left, me):
             break
         base.click(*BERRY, bounds, fuzz=0.02)
         fed += 1
+        last_berry = time.time()
         time.sleep(BERRY_WAIT)
     if fed >= spare and why == "limit" and spare < left:
         why = "floor"
@@ -1115,13 +1123,22 @@ def body_scan(points, drop, seen, size, bounds, total, limit):
 feedable = None  # after a run: True, a gym is left to feed; False, none; None, not sure (timer left alone)
 GOLD = False  # --gold: gold badges are fed too (tests only)
 raided = False  # after a run: a gym had a raid on (its Pokémon are out of it till the raid ends: the timer waits for that)
+trainer = None  # the trainer signed in, read off the profile at the start
+last_berry = None  # when this run's last berry was tapped (epoch), or None
 
 
 def script(limit):
-    global feedable, raided
+    global feedable, raided, trainer
     total, done, t0 = 0, set(), time.time()
     found, unsure = False, False  # a gym to feed seen; a gym that didn't open
     home.start(storage=False)
+    trainer = home.trainer(fast=False, close=False)  # the profile stays open: the badge list is under it
+    ready = timer.gymfeed_ready(trainer)
+    if timer.by_timer() and not GOLD and ready > time.time() + 60:  # fed on the other phone, same account
+        log(f"{trainer} fed its last berry {(time.time() - ready) / 60 + timer.FED_WAIT:.0f} min ago (maybe on the other"
+            f" phone): next run after {time.strftime('%H:%M', time.localtime(ready))}")
+        feedable = True
+        return
     while total < limit:
         fresh_list()
         if not list_sorted:  # it keeps its sort while it's open
@@ -1174,8 +1191,8 @@ def main():
     try:
         session.main(script, a.limit)
     finally:  # after the phone is closed
-        if feedable is not None and not GOLD:
-            timer.gymfeed(feedable, PHONE, raided)
+        if (feedable is not None or last_berry) and not GOLD:
+            timer.gymfeed(feedable, PHONE, raided, trainer, last_berry)
 
 
 if __name__ == "__main__":

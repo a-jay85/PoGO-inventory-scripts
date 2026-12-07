@@ -823,7 +823,8 @@ One local timer for the scripts that run by themselves (gymfeed, hatch, goplus)
 - `at(name, when)`: run name at when (epoch seconds)
 - `later(name, minutes)`
 - `off(name)`
-- `gymfeed(feedable, phone, raid=False)`: a gymfeed run's last word, on its phone's timer (phone: "android" or "iphone")
+- `gymfeed_ready(account)`: -> when (epoch) `account`'s Pokémon take berries again: FED_WAIT min after its last berry, on any phone
+- `gymfeed(feedable, phone, raid=False, account=None, last_berry=None)`: a gymfeed run's last word, on its phone's timer (phone: "android" or "iphone")
 - `busy(phone)`: -> what's using this phone ('android' or 'iphone'), or None
 - `pixel_in_use()`: -> True while you look to be using the Pixel
 - `pixel_charging()`: -> True while the Pixel is on power (AC, USB or wireless)

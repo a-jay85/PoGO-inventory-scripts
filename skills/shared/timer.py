@@ -30,9 +30,11 @@ whose time has come.
   Back on: run the script once by hand, or `timer.py in <name> 0`. Each off goes to the log and a
   macOS notice. One script per tick. Its STOPPED / CRASHED / done lines go to
   ~/.config/pogo/timer.log.
-- gymfeed has one timer per phone: gymfeed-pixel and gymfeed-iphone, each with its own 30-32 min and
-  its own off (the user, 2026-11-16: both phones feed). A gymfeed run sets the one of the phone it
-  ran on. hatch, goplus: the Pixel. An iPhone run goes through iPhone Mirroring, so the Mac must
+- gymfeed has one timer per phone: gymfeed-pixel and gymfeed-iphone, each with its own off (the
+  user, 2026-11-16: both phones feed). A gymfeed run sets the one of the phone it ran on. The wait
+  is the account's, since either phone can be signed in to either: 29 min after the account's last
+  berry on any phone (gymfeed_fed.json; the user, 2026-12-07). A run that feeds pushes the other
+  phone's timer too, if that phone's last run read the same account. hatch, goplus: the Pixel. An iPhone run goes through iPhone Mirroring, so the Mac must
   stay awake and unlocked for it.
 - goplus runs again 60 min after it connects (or finds it already on). HashTagAJay signed in: its
   timer goes off, till a CyrillJan run connects again. Any other stop (no ball, didn't connect)
@@ -49,7 +51,8 @@ whose time has come.
 
 Replaces the gymfeed-only timer (gymfeed_cron.sh and gymfeed_timer.sh with their own launchd job,
 2026-10-28 to
-2026-11-13). Its rule stays: a gymfeed run is due 30-32 min (random) after the last one ended.
+2026-11-13). Its rule was: a gymfeed run is due 30-32 min (random) after the last one ended. Now 29 min after the
+account's last berry; 30-32 min after the run only when no berry was fed in that time.
 
   python3 timer.py status               what's due when
   python3 timer.py in <name> <minutes>  run it that many minutes from now (0: next minute)
@@ -84,6 +87,8 @@ PATH = "/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 RAID_WAIT = 45  # minutes: a raid's length, till a gym with one on gives its Pokémon back
 CHARGING_WAITS = {"hatch"}  # jobs that wait while the Pixel charges
 GOPLUS_FOR = "CyrillJan"  # the one account the GO Plus+ is paired with (goplus.py, account.py)
+FED = os.path.join(CONF, "gymfeed_fed.json")  # each account's last berry, and the account each phone's gymfeed last read
+FED_WAIT = 29  # minutes from an account's last berry till its gymfeed runs again (the user, 2026-12-07)
 KEEP = os.path.join(CONF, "gymfeed_keep_on_until")  # (epoch seconds) till then gymfeed's "off" keeps it on (both phones)
 
 
@@ -144,23 +149,66 @@ def off(name):
     _edit(lambda s: s.pop(name, None))
 
 
-def gymfeed(feedable, phone, raid=False):
-    """a gymfeed run's last word, on its phone's timer (phone: "android" or "iphone"). feedable True: a gym is left
-    to feed (next one in 30-32 min); False, none (off, unless gymfeed_keep_on_until is still ahead: then it keeps
-    looking every 30-32 min). raid: a gym had a raid on, its Pokémon are out of it till the raid ends, so the next
-    run is RAID_WAIT min away (the user, 2026-11-23)"""
+def _fed(change=None):
+    """FED (gymfeed_fed.json): {"fed": {account: its last berry (epoch)}, "phones": {phone: the account its last
+    gymfeed run read}}. change(dict) edits it under the timers lock. -> the dict"""
+    os.makedirs(CONF, exist_ok=True)
+    with open(STATE + ".lock", "a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        d = jsonfile.read(FED, {})
+        d.setdefault("fed", {})
+        d.setdefault("phones", {})
+        if change:
+            change(d)
+            jsonfile.write(FED, d, indent=1, sort_keys=True)
+        return d
+
+
+def gymfeed_ready(account):
+    """-> when (epoch) `account`'s Pokémon take berries again: FED_WAIT min after its last berry, on any phone"""
+    return _fed()["fed"].get(account, 0) + FED_WAIT * 60 if account else 0
+
+
+def gymfeed(feedable, phone, raid=False, account=None, last_berry=None):
+    """a gymfeed run's last word, on its phone's timer (phone: "android" or "iphone"). account: the trainer the run
+    read; last_berry: when it fed its last berry (None: none fed). The game's 10 berries per Pokémon per 30 min are
+    per trainer, and an account can be signed in on either phone, so the wait is the account's: FED_WAIT min after
+    its last berry on any phone (the user, 2026-12-07: the iPhone fed 6 min after the Pixel, same account, all full).
+    feedable None: only the berry is kept (and the other phone pushed). True: a gym is left to feed (next run then, or 30-32 min if that's past); False, none (off, unless
+    gymfeed_keep_on_until is still ahead: then it keeps looking). raid: a gym had a raid on, its Pokémon are out of it
+    till the raid ends, so the next run is RAID_WAIT min away at the soonest (the user, 2026-11-23). A berry fed also
+    pushes the other phone's gymfeed timer, if its last run read the same account, to the account's time"""
     name = "gymfeed-pixel" if phone == "android" else "gymfeed-iphone"
     lo, hi = JOBS[name][2]
+
+    def mark(d):
+        if account:
+            d["phones"][phone] = account
+        if account and last_berry:
+            d["fed"][account] = max(d["fed"].get(account, 0), int(last_berry))
+    _fed(mark)
+    ready, now = gymfeed_ready(account), time.time()
+    if last_berry and account:
+        for other, theirs in _fed()["phones"].items():
+            oname = "gymfeed-pixel" if other == "android" else "gymfeed-iphone"
+            if other != phone and theirs == account and 0 < due().get(oname, 0) < ready:
+                at(oname, ready)
+                note(f"{oname}: {account} fed on the {phone}, pushed to after {time.strftime('%H:%M', time.localtime(ready))}")
+    if feedable is None:  # a run that stopped or didn't open a gym: its own timer is tick's to set
+        return
     try:
         keep = int(open(KEEP).read().strip())
     except (OSError, ValueError):
         keep = 0
     if raid and feedable:
-        when = later(name, RAID_WAIT)
-        note(f"{name}: a raid is on at a gym, next after {when}")
-    elif feedable or keep > time.time():
-        when = later(name, random.uniform(lo, hi))
-        note(f"{name}: {'gyms to feed' if feedable else 'no gym to feed, kept on'}, next after {when}")
+        at(name, max(now + RAID_WAIT * 60, ready))
+        note(f"{name}: a raid is on at a gym, next after {time.strftime('%H:%M', time.localtime(max(now + RAID_WAIT * 60, ready)))}")
+    elif feedable or keep > now:
+        when = ready if ready > now else now + random.uniform(lo, hi) * 60
+        at(name, when)
+        note(f"{name}: {'gyms to feed' if feedable else 'no gym to feed, kept on'}, next after "
+             f"{time.strftime('%H:%M', time.localtime(when))}" + (f" ({account}'s last berry + {FED_WAIT} min)"
+                                                                  if ready > now else ""))
     else:
         off(name)
         note(f"{name}: no gym to feed, timer off")

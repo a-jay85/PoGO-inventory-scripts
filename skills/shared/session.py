@@ -22,7 +22,7 @@
   POGO_PHONE=android python3 session.py close    lock the Pixel (iPhone: quit iPhone Mirroring)
   python3 session.py busy    what's using each phone now, one short line each (touches no phone)
 """
-import fcntl, os, re, subprocess, sys, time, traceback
+import fcntl, os, re, signal, subprocess, sys, threading, time, traceback
 
 HERE = os.path.dirname(os.path.realpath(__file__))
 import ui
@@ -462,7 +462,21 @@ def close_location_box():
 
 
 def close():
-    """the end of a run: the Pixel's brightness and location back (every run dims it), then lock it; or quit iPhone Mirroring"""
+    """the end of a run: the Pixel's brightness and location back (every run dims it), then lock it; or quit iPhone
+    Mirroring. A Ctrl-C (SIGINT) while it runs is ignored, and so are the adb and osascript it starts (an ignored
+    signal stays ignored in a child): the stop is already being carried out. watch.py --prove's SIGINT landed mid-lock
+    once and left the Pixel unlocked (2026-12-06, the proof was logged just before the run's end)"""
+    shield = threading.current_thread() is threading.main_thread()  # (signal.signal works on the main thread only)
+    old = signal.signal(signal.SIGINT, signal.SIG_IGN) if shield else None
+    try:
+        tidy_up()
+    finally:
+        if shield:
+            signal.signal(signal.SIGINT, old)
+
+
+def tidy_up():
+    """close()'s steps"""
     if ui.ANDROID and held and ui.android.restore():
         log("put the phone's brightness back")
     if ui.ANDROID and held and ui.android.gps_back():
@@ -516,10 +530,15 @@ def main(body, *args):
         code = 2
     finally:
         if opened:
-            try:
-                close()
-            except Exception as e:  # never hide the run's own end
-                log(f"couldn't close the phone: {type(e).__name__}: {e}")
+            for _ in range(2):  # a Ctrl-C between the body's end and close()'s shield: close again, shielded
+                try:
+                    close()
+                except KeyboardInterrupt:
+                    log("a stop came as the run was closing: closing again")
+                    continue
+                except Exception as e:  # never hide the run's own end
+                    log(f"couldn't close the phone: {type(e).__name__}: {e}")
+                break
         if base.RUN_DIR and os.path.isdir(base.RUN_DIR):
             print(f"run folder: {base.RUN_DIR}", flush=True)
     sys.exit(code)

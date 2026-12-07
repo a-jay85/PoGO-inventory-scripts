@@ -1043,7 +1043,7 @@ def flick_next(me):
         # both looks, for why: on the iPhone a flick from the first page stayed 3 of 3 in 12 of 13 runs at Sigman Field
         # (2026-12-07 00:00-08:07) and moved 4 of 4 at 08:17, with nothing in the logs to tell them apart
         if before and (shot := keep_capture(f"stayed-{me[0]}")):
-            with open(shot.replace("-stayed-", "-preflick-"), "wb") as f:
+            with open(os.path.join(os.path.dirname(shot), os.path.basename(shot).replace("stayed", "preflick", 1)), "wb") as f:
                 f.write(before)
         log(f"    a flick from the shield stayed on {me[0]}")
     return False

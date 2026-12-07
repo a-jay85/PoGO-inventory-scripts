@@ -56,6 +56,36 @@ def log(msg):
         f.write(line + "\n")
 
 
+STOP_MARK = "POGO_STOP_MARK"  # heal.tee sets it: the file a SIGINT writes, so a stop on purpose is never healed
+
+
+def mark_interrupts():
+    """a SIGINT to any process of a pogo.py step (kill -INT, watch.py --prove, a test) writes heal's marker file, then
+    acts as always (KeyboardInterrupt, so session.main's close still runs). A script can turn that into exit 1 or a
+    STOPPED: a both-phone trade's phone.py, the pid session.py busy names, ends and its parent says STOPPED.
+    Off outside pogo.py's healing: a script run on its own keeps Python's own handler"""
+    path = os.environ.get(STOP_MARK)
+    if not path:
+        return
+    import signal
+
+    def on_int(signum, frame):
+        try:
+            with open(path, "a") as f:
+                f.write(f"{os.getpid()} SIGINT {time.strftime('%H:%M:%S')}\n")
+        except OSError:
+            pass
+        raise KeyboardInterrupt
+
+    try:
+        signal.signal(signal.SIGINT, on_int)
+    except ValueError:  # (not the main thread)
+        pass
+
+
+mark_interrupts()
+
+
 def proof(name, ok, detail=""):
     """a fix's phone test, from inside the fix: right after the action, the code reads the screen and says whether the
     action did its job (the X tap cleared the box, the tag shows on the page). Logs `PROOF <name> ok` or

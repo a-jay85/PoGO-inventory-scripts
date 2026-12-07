@@ -1569,7 +1569,7 @@ def solo_main(a, name, android):
         sys.exit(1)
     except KeyboardInterrupt:
         log("interrupted")
-        sys.exit(1)
+        sys.exit(130)  # (as session.main: a stop on purpose, never healed, and pogo.py's chain stops)
     finally:
         p.close()
 
@@ -1685,7 +1685,7 @@ def main():
         sys.exit(1)
     except KeyboardInterrupt:
         log("interrupted")
-        sys.exit(1)
+        sys.exit(130)  # (as session.main: a stop on purpose, never healed, and pogo.py's chain stops)
     finally:
         for p in phones:
             p.close()

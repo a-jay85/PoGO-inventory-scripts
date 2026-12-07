@@ -1332,6 +1332,7 @@ Evolve every free trade evolution tagged Evo, as fast as the game lets it
 - `open_searches(limit, anytime=False)`: the open pass -> (gifts opened, why it ended)
 - `one_phone(a)`
 - `script(limit, cmd='run')`
+- `to_map()`: the end of a run: out to the map, so the next script starts from a screen every script knows (the user, 2026-12-06: /gift ended on the friend list or a friend's page, …
 - `main()`
 
 ## skills/goplus/goplus.py

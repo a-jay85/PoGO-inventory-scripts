@@ -285,7 +285,7 @@ def tries(n, ios):
         i += 1
 
 
-SIZE_CARD = (95, 206, 250)  # the card's sky blue
+SIZE_CARDS = ((95, 206, 250), (20, 203, 252))  # the card's sky blue: the Pixel's, the iPhone's (deeper)
 
 
 def size_record(path):
@@ -294,11 +294,12 @@ def size_record(path):
     edge to edge, where the detail page is white. Every row from 0.60 to 0.96 is tried: the card's height changes
     with what it holds, so its lines move. A Dragonite's New Height Record covered 0.78 (/ivc, Pixel, 2026-11-27).
     A Weezing's card with a '↓ 1.99 kg' badge started at 0.61 and its lines covered both 0.78 and 0.85 (/ivc,
-    Pixel, 2026-11-28: three pencil taps lost under it, then a stop)"""
+    Pixel, 2026-11-28: three pencil taps lost under it, then a stop). The iPhone's blue is deeper, (20, 203, 252):
+    with only the Pixel's, a Fearow's card after an evolve hid the pencil (/ivc, iPhone, 2026-12-07)"""
     im = ui.Image.open(path).convert("RGB")
     W, H = im.size
-    return any(all(sum(abs(a - b) for a, b in zip(im.getpixel((int(fx * W), int(r / 100 * H))), SIZE_CARD)) < 30
-                   for fx in (0.05, 0.3, 0.5, 0.7, 0.95)) for r in range(60, 97))
+    return any(any(all(sum(abs(a - b) for a, b in zip(im.getpixel((int(fx * W), int(r / 100 * H))), blue)) < 30
+                       for fx in (0.05, 0.3, 0.5, 0.7, 0.95)) for blue in SIZE_CARDS) for r in range(60, 97))
 
 
 def size_title(texts):

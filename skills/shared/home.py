@@ -672,7 +672,7 @@ def clipped_names(texts, below):
     """OCR can drop the last letters of a name that's all there ('HashTagAJa' for HashTagAJay, iPhone, 2026-11-10,
     on the profile under a gift banner and on /gift's ME tab; 'HashTagA' with the buddy's art over 'Jay', Pixel,
     2026-11-19; 'HashTagA®' the same day, the art read as a mark): the trainers one line above `below` is the start
-    of, all but up to CLIP letters, or split in two (split_name). Marks that aren't letters or digits are dropped first"""
+    of, all but up to CLIP letters, or split in two (split_name), or with one letter gone inside it. Marks that aren't letters or digits are dropped first"""
     raw = [t[4] for t in texts if t[1] < below]
     ws = [re.sub(r"[^A-Z0-9]", "", squash(r)) for r in raw]
     # art over a letter can read as a mark inside one text ('HashTag, Jay' for HashTagAJay, Pixel, 2026-11-21):
@@ -687,8 +687,12 @@ def clipped_names(texts, below):
     off_by_one = lambda n, w: len(w) == len(n) and sum(a != b for a, b in zip(squash(n), w)) == 1
     one_off = [n for n in TRAINERS if any(off_by_one(n, w) and sum(off_by_one(m, w) for m in TRAINERS) == 1
                                           for w in ws)]
+    # one letter dropped inside a name that's all there ('CyrilJan' for CyrillJan, Pixel, 2026-12-04, 12-06 and
+    # 12-07: the double l reads as one): the one trainer it is with a letter taken out
+    dropped = lambda n, w: len(w) == len(n) - 1 and any(squash(n)[:i] + squash(n)[i + 1:] == w for i in range(len(n)))
+    one_gone = [n for n in TRAINERS if any(dropped(n, w) and sum(dropped(m, w) for m in TRAINERS) == 1 for w in ws)]
     return [n for n in TRAINERS if any(len(n) - CLIP <= len(w) < len(n) and squash(n).startswith(w) for w in ws)
-            or split_name(n, ws + parts) or n in alone or n in one_off]
+            or split_name(n, ws + parts) or n in alone or n in one_off or n in one_gone]
 
 
 def split_name(n, ws):

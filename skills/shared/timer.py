@@ -318,6 +318,9 @@ def tick():
 # ---------- launchd ----------
 
 def install():
+    """ProcessType Interactive: without it launchd slows a job's short sleeps about 3x (20 sleeps of 6 ms: 450 ms, not
+    145). The iPhone's 120 ms flick between gym Pokémon then took about 450 ms, and a drag that slow never moves:
+    gymfeed's flicks stayed put in 12 of 13 timer runs, and moved in every run started by hand (2026-12-07)"""
     os.makedirs(os.path.dirname(PLIST), exist_ok=True)
     out = os.path.join(CONF, "timer.out")
     open(PLIST, "w").write(f"""<?xml version="1.0" encoding="UTF-8"?>
@@ -343,6 +346,8 @@ def install():
 	<string>{out}</string>
 	<key>StartInterval</key>
 	<integer>60</integer>
+	<key>ProcessType</key>
+	<string>Interactive</string>
 </dict>
 </plist>
 """)

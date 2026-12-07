@@ -747,6 +747,7 @@ A run's phone from start to end
 - `unbanner(solid=True)`: the last look had the GPS banner over what it needs (solid: only the solid 'Failed to detect location' one): take it off with location on for a moment (gps_blip), at …
 - `close_location_box()`: Android's own 'No location access' box (Close / Turn on location) comes up over the game right after location goes off, and taps meant for the game stop on it ('Pokémon …
 - `close()`: the end of a run: the Pixel's brightness and location back (every run dims it), then lock it; or quit iPhone Mirroring
+- `tidy_up()`: close()'s steps
 - `limit(a, default=10 ** 9)`: --limit N from a script's arguments
 - `main(body, *args)`: run a script's body(*args), then close the phone if the run opened it
 

@@ -1031,6 +1031,7 @@ def flick_next(me):
         screen, _, _, bounds = base.settle(look, lambda g: g[0] != "feed" or not badge_over(g[1]), timeout=8, gap=0.5)
         if screen != "feed":
             return False
+        before = open(ui.CAP, "rb").read() if os.path.exists(ui.CAP) else None  # kept only if it stays
         base.drag(*SHIELD, FLICK_TO, SHIELD[1], bounds, ms=FLICK_MS, hold=FLICK_HOLD, fling=True, settle=1.0)
         for _ in range(2):  # a page still sliding in can read as me: look once more before the next flick
             got = wait_feed(3)
@@ -1039,6 +1040,11 @@ def flick_next(me):
             if moved(got[0], got[1], me):
                 return True
             time.sleep(0.7)
+        # both looks, for why: on the iPhone a flick from the first page stayed 3 of 3 in 12 of 13 runs at Sigman Field
+        # (2026-12-07 00:00-08:07) and moved 4 of 4 at 08:17, with nothing in the logs to tell them apart
+        if before and (shot := keep_capture(f"stayed-{me[0]}")):
+            with open(shot.replace("-stayed-", "-preflick-"), "wb") as f:
+                f.write(before)
         log(f"    a flick from the shield stayed on {me[0]}")
     return False
 

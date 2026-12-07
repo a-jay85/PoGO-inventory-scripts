@@ -1123,19 +1123,19 @@ def body_scan(points, drop, seen, size, bounds, total, limit):
 feedable = None  # after a run: True, a gym is left to feed; False, none; None, not sure (timer left alone)
 GOLD = False  # --gold: gold badges are fed too (tests only)
 raided = False  # after a run: a gym had a raid on (its Pokémon are out of it till the raid ends: the timer waits for that)
-who = None  # the trainer signed in, read off the profile at the start
+trainer = None  # the trainer signed in, read off the profile at the start
 last_berry = None  # when this run's last berry was tapped (epoch), or None
 
 
 def script(limit):
-    global feedable, raided, who
+    global feedable, raided, trainer
     total, done, t0 = 0, set(), time.time()
     found, unsure = False, False  # a gym to feed seen; a gym that didn't open
     home.start(storage=False)
-    who = home.trainer(fast=False, close=False)  # the profile stays open: the badge list is under it
-    ready = timer.gymfeed_ready(who)
+    trainer = home.trainer(fast=False, close=False)  # the profile stays open: the badge list is under it
+    ready = timer.gymfeed_ready(trainer)
     if timer.by_timer() and not GOLD and ready > time.time() + 60:  # fed on the other phone, same account
-        log(f"{who} fed its last berry {(time.time() - ready) / 60 + timer.FED_WAIT:.0f} min ago (maybe on the other"
+        log(f"{trainer} fed its last berry {(time.time() - ready) / 60 + timer.FED_WAIT:.0f} min ago (maybe on the other"
             f" phone): next run after {time.strftime('%H:%M', time.localtime(ready))}")
         feedable = True
         return
@@ -1192,7 +1192,7 @@ def main():
         session.main(script, a.limit)
     finally:  # after the phone is closed
         if (feedable is not None or last_berry) and not GOLD:
-            timer.gymfeed(feedable, PHONE, raided, who, last_berry)
+            timer.gymfeed(feedable, PHONE, raided, trainer, last_berry)
 
 
 if __name__ == "__main__":

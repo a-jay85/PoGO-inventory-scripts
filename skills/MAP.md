@@ -495,6 +495,7 @@ Boxes the game pops up over any screen, by itself or left over from another scri
 - `exit_box(texts)`: Android: 'Do you want to exit Pokémon GO?' (Back on the map): CANCEL
 - `evolve_box(texts)`: 'Do you want to evolve ...?': a late tap landed on EVOLVE. Never evolve here: NO
 - `friend_card(texts)`: '... and you became Lucky Friends! New Bonus Unlocked', with SHARE and SAVE IMAGE under it: only news
+- `badge_card(texts)`: 'Gym Badge Earned!' with SHARE and SAVE IMAGE under it: only news (Pixel CyrillJan 2026-12-07, up when the game opened after a gymfeed run: cleantrades stopped on it, …
 - `passenger(texts)`: 'You're going too fast!' (the phone moving): I'M A PASSENGER. OCR runs the words together ('I'M APASSENGER', 2026-10-28)
 - `challenge(texts)`: a Weekly Challenge box
 - `party_done(texts)`: a finished Party Challenge over the map (2026-11-04): Back does nothing there, and it comes back each time the map does, so CLAIM REWARD

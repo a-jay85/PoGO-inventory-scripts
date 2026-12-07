@@ -833,7 +833,7 @@ One local timer for the scripts that run by themselves (gymfeed, hatch, goplus)
 - `away_off(phone, why)`: every timer on this phone off, with one log line and a notice that say how to turn them back on
 - `blocked(phone)`: -> why a job on this phone can't run this minute, or None
 - `tick()`
-- `install()`
+- `install()`: ProcessType Interactive: without it launchd slows a job's short sleeps about 3x (20 sleeps of 6 ms: 450 ms, not 145)
 - `uninstall()`
 - `main(a)`
 

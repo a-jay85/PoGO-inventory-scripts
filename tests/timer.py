@@ -271,5 +271,33 @@ check("gymfeed-pixel still on", "gymfeed-pixel" in timer.due())
 check("both jobs known, one per phone", {n: p() for n, (_, p, _) in REAL.items() if n.startswith("gymfeed")}
       == {"gymfeed-pixel": "android", "gymfeed-iphone": "iphone"})
 
+print("gymfeed by account: 29 min after the account's last berry, on either phone")
+mins = lambda n: (timer.due().get(n, 0) - time.time()) / 60
+fresh(**{"gymfeed-iphone": now + 300})
+timer.gymfeed(True, "iphone", account="A")  # the iPhone's last run read A, fed nothing
+fresh(**{"gymfeed-iphone": now + 300})
+timer.gymfeed(True, "android", account="A", last_berry=now - 120)
+check("fed 2 min ago: gymfeed-pixel due in 27 min", abs(mins("gymfeed-pixel") - 27) < 0.5)
+check("the iPhone, same account, due in 5 min: pushed to 27", abs(mins("gymfeed-iphone") - 27) < 0.5)
+timer.gymfeed(True, "iphone", account="A")
+check("an iPhone run that fed none on A: due at A's time", abs(mins("gymfeed-iphone") - 27) < 0.5)
+timer.gymfeed(True, "iphone", raid=True, account="A")
+check("a raid on: the later of 45 min and A's time", abs(mins("gymfeed-iphone") - 45) < 0.5)
+check("gymfeed_ready says A's time", abs(timer.gymfeed_ready("A") - (now - 120 + 29 * 60)) < 2)
+fresh(**{"gymfeed-iphone": now + 300})
+timer.gymfeed(True, "iphone", account="B")  # the iPhone now on B
+timer.gymfeed(True, "android", account="A", last_berry=now)
+check("the iPhone on another account: left alone", abs(mins("gymfeed-iphone") - 30.5) < 2)
+timer.gymfeed(True, "android", account="B")
+fresh(**{"gymfeed-pixel": now + 100})
+timer.gymfeed(None, "iphone", account="B", last_berry=now)
+check("a stopped run that fed: the other phone pushed", abs(mins("gymfeed-pixel") - 29) < 0.5)
+check("a stopped run: its own timer not set", "gymfeed-iphone" not in timer.due() or mins("gymfeed-iphone") > 29.5)
+timer.off("gymfeed-pixel")  # its last run read B, and its timer is off
+timer.gymfeed(True, "iphone", account="B", last_berry=now + 60)
+check("the other phone off: stays off", "gymfeed-pixel" not in timer.due())
+timer.gymfeed(True, "android", account="C", last_berry=now - 40 * 60)
+check("a berry long ago: 30-32 min from now", 29.5 < mins("gymfeed-pixel") < 32.5)
+
 print(f"\n{'all timer cases right' if not bad else f'{len(bad)} WRONG'} ({T})")
 sys.exit(1 if bad else 0)

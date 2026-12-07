@@ -476,12 +476,15 @@ def own_leftover(p):
 
 def stale_search(p):
     """the friend list's bar holding a search other than the friend's name (the row under the tabs, with its X):
-    its text line, or None"""
+    its text line, or None. The X is a must: the ME tab has a line there too ('& 96 AD', the trainer's badge row)"""
+    def has_x(t):
+        return t[4].strip().endswith(" X") or p.find(
+            lambda u: ui.norm(u[4]) == "X" and u[0] > 0.6 and abs(u[1] - t[1]) < 0.03)
+
     def bar_text(t):
         q = re.sub(r"\s+X$", "", t[4].strip())
         return (0.15 < t[1] <= 0.25 and t[0] < 0.6 and len(q) > 1 and ui.norm(q) != "TRAINER NICKNAME"
-                and re.sub(r"\s*&$", "", q.lower()) != (p.friend or "").lower()
-                and (q != t[4].strip() or "&" in q))
+                and re.sub(r"\s*&$", "", q.lower()) != (p.friend or "").lower() and has_x(t))
     hits = p.find(bar_text)
     return hits[0] if hits else None
 

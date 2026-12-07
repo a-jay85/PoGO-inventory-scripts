@@ -15,7 +15,7 @@ starts the round over on them). A box that comes back right after each close sto
 
   python3 popups.py <png>     which box this screenshot shows, and where its tap would go (nothing is tapped)
 """
-import re, sys, time
+import os, re, sys, time
 
 import ui
 import base
@@ -29,6 +29,7 @@ FRIEND_CARD_X = (0.5, 0.918)  # its round X, in the same spot on both phones: hi
 SAFETY_TO_OK = 0.08  # the safety warning: its OK this far under 'playing Pokémon GO.' (iPhone 0.645 -> 0.723)
 WALK_X = (0.5, 0.86)  # the weekly walk reward's round X after CLAIM REWARD (Pixel 2026-11-16: where the button was)
 RUN_ICON = (0.086, 0.09)  # the running man top left on a catch screen: leave the encounter (Pixel 2026-11-28 png)
+SAVE_TO_X = 0.082  # a share card (Gym Badge Earned!): its round X sits this far under SAVE IMAGE's middle (Pixel 0.848 -> 0.930)
 EGG_TO_X = 0.082  # a friend card with USE LUCKY EGG: its X sits this far under the button's middle (Pixel 0.849 -> 0.931)
 
 
@@ -103,6 +104,16 @@ def friend_card(texts):
         return None
     egg = ui.label(texts, "USE LUCKY EGG")
     return (0.5, ui.center(egg)[1] + EGG_TO_X) if egg else FRIEND_CARD_X
+
+
+def badge_card(texts):
+    """'Gym Badge Earned!' with SHARE and SAVE IMAGE under it: only news (Pixel CyrillJan 2026-12-07, up when the game
+    opened after a gymfeed run: cleantrades stopped on it, 150 s of 'unknown'). Its round X under SAVE IMAGE, because
+    the iPhone has no Back key. Never SHARE or SAVE IMAGE"""
+    if "BADGE EARNED" not in ui.joined(texts):
+        return None
+    save = ui.label(texts, "SAVE IMAGE")
+    return (0.5, ui.center(save)[1] + SAVE_TO_X) if save else None
 
 
 def passenger(texts):
@@ -298,6 +309,7 @@ BOXES = (
     ("exit", exit_box, "'exit Pokémon GO?' is up: CANCEL", 1.5),
     ("evolve", evolve_box, "an 'evolve?' box came up: NO", 1.0),
     ("friend card", friend_card, "a new friend level card is up: closing it", 1.0),
+    ("badge card", badge_card, "a 'Gym Badge Earned!' card is up: its X", 1.0),
     ("passenger", passenger, "'going too fast' popup: tapping I'M A PASSENGER", 1.5),
     ("challenge", challenge, "a Weekly Challenge box is up: {}", 1.5),
     ("party done", party_done, "a finished Party Challenge is up: tapping CLAIM REWARD", 2.5),
@@ -373,6 +385,9 @@ def clear(texts, bounds):
     base.log(f"  {say}")
     base.click(fx, fy, bounds, fuzz=0.004)
     time.sleep(wait)
+    if os.environ.get("POGO_PROVE") == "box-closed":  # (a fresh look only in a --prove run for it)
+        left = which(base.look()[1])
+        base.proof("box-closed", not left or left[0] != name, name)
     return name
 
 

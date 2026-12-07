@@ -474,6 +474,21 @@ def own_leftover(p):
     return p.screen == "warning" or cost_ok(p)[0]
 
 
+def stale_search(p):
+    """the friend list's bar holding a search other than the friend's name (the row under the tabs, with its X):
+    its text line, or None. The X is a must: the ME tab has a line there too ('& 96 AD', the trainer's badge row)"""
+    def has_x(t):
+        return t[4].strip().endswith(" X") or p.find(
+            lambda u: ui.norm(u[4]) == "X" and u[0] > 0.6 and abs(u[1] - t[1]) < 0.03)
+
+    def bar_text(t):
+        q = re.sub(r"\s+X$", "", t[4].strip())
+        return (0.15 < t[1] <= 0.25 and t[0] < 0.6 and len(q) > 1 and ui.norm(q) != "TRAINER NICKNAME"
+                and re.sub(r"\s*&$", "", q.lower()) != (p.friend or "").lower() and has_x(t))
+    hits = p.find(bar_text)
+    return hits[0] if hits else None
+
+
 def to_friend(p, ours=False):
     """ours: this run's own round failed, so a half-made trade is left too (nothing is ever confirmed on the way out).
     p.friend None (a one-phone run between requests): it ends on the Friends tab instead"""
@@ -561,6 +576,20 @@ def to_friend(p, ours=False):
                 time.sleep(1.2)
                 p.type(amp(p.friend))  # (no autocomplete chips: search.amp)
                 p.key("return")
+            elif s == "profile" and (stale := stale_search(p)):
+                # another search left in the friend list's bar (iPhone, /gift's giftable&... after a gift run,
+                # 2026-12-07: 45 FRIENDS taps in 90 s, then a stop). It hides ADD FRIEND, so a FRIENDS tap does
+                # nothing. Clear it with its X; the next look types the friend's name
+                log(f"{p.name}: the friend list holds another search ({stale[4].strip()}): cleared it")
+                x = p.find(lambda t: ui.norm(t[4]) == "X" and t[0] > 0.6 and abs(t[1] - stale[1]) < 0.03)
+                if x:
+                    p.tap_text(x[0])
+                else:
+                    p.tap(0.87, stale[1] + stale[3] / 2)
+                time.sleep(1)
+                if os.environ.get("POGO_PROVE") == "stale-search":
+                    p.look()
+                    base.proof("stale-search", not stale_search(p), stale[4].strip())
             elif s == "profile":
                 if friends := label(p, "FRIENDS"):  # (not read yet: the next look tries again)
                     p.tap_text(friends, dy=ui.TAB_DY)  # (under the word, as every tab tap)

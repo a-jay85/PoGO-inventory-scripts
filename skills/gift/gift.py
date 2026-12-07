@@ -2379,13 +2379,42 @@ def script(limit, cmd="run"):
             log(f"done: {sent} gifts {'would be sent (dry run)' if DRY else 'sent'}" + (f", {why}" if why else ""))
         except OutOfGifts:
             log("done: out of gifts (none we may send left)")
-            if not ui.ANDROID:
-                to_list()
-    if WALK or not (cmd == "open" or open_time()):
-        return
-    log("opening gifts" + (" (the open cmd: any time)" if cmd == "open" else f" (it's past {OPEN_FROM}:00)"))
-    got, why = open_searches(limit, anytime=cmd == "open")
-    log(f"done opening: {got} gifts {'would be opened (dry run)' if DRY else 'opened'}" + (f", {why}" if why else ""))
+    if not WALK and (cmd == "open" or open_time()):
+        log("opening gifts" + (" (the open cmd: any time)" if cmd == "open" else f" (it's past {OPEN_FROM}:00)"))
+        got, why = open_searches(limit, anytime=cmd == "open")
+        log(f"done opening: {got} gifts {'would be opened (dry run)' if DRY else 'opened'}" + (f", {why}" if why else ""))
+    to_map()
+
+
+END_TRIES = 4  # X taps from the friend list to the map at a run's end: one does it, the rest cover a dropped tap
+
+
+def to_map():
+    """the end of a run: out to the map, so the next script starts from a screen every script knows (the user,
+    2026-12-06: /gift ended on the friend list or a friend's page, and other scripts got confused there). The friend
+    list first (to_list knows every gift screen's way out), then the profile's X. Never raises: the run's work is
+    done, and the next script's home.start still copes with whatever is left"""
+    try:
+        to_list()
+        for _ in range(END_TRIES):
+            close()  # the profile's X (any tab) goes to the map
+            try:
+                wait("map", timeout=5)
+            except base.Lost:
+                s = look()
+                if s != "map":
+                    log(f"  still on {s} after the profile's X: again")
+                    if s not in ("friends", "profile", "social"):
+                        to_list()
+                    continue
+            ok = look() == "map"
+            base.proof("gift-map", ok, summary()[:80])
+            if ok:
+                log("ended on the map")
+                return
+        log(f"couldn't get to the map at the end: {summary()}")
+    except (Stop, ui.Refused) as e:
+        log(f"couldn't get to the map at the end: {e}")
 
 
 def main():

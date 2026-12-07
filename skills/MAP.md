@@ -93,6 +93,7 @@ The shared tapper: screen reading, taps, timing, run folders and logging, and th
 - `class Lost`: the screen isn't the one expected (a tap didn't land, or landed late)
 - `changing(what)`: something on this Pokémon may have changed already: a lost screen from here on stops the run
 - `log(msg)`
+- `mark_interrupts()`: a SIGINT to any process of a pogo.py step (kill -INT, watch.py --prove, a test) writes heal's marker file, then acts as always (KeyboardInterrupt, so session.main's …
 - `proof(name, ok, detail='')`: a fix's phone test, from inside the fix: right after the action, the code reads the screen and says whether the action did its job (the X tap cleared the box, the tag …
 - `keep_capture(tag)`: copy the latest window capture into the run folder
 - `new_run_dir(runs, d=None, suffix='')`: a new run folder in runs, named by the time (and suffix), or d if given
@@ -1945,6 +1946,8 @@ pogo.py heals: a step that stops or crashes gets fixed, then runs again with onl
 - `keep(st)`: a heal that ends in a stop doesn't start pogo.py over, and the chain goes on with its next step in this process: that step's heal must still count this one (2026-11-21: …
 - `out_file()`
 - `tee(cmd, env, path)`: run cmd, its output to the pane and to path -> (exit code, its last lines)
+- `mark_of(out)`: the file base.mark_interrupts writes when a process of the step gets a SIGINT
+- `on_purpose(out, end)`: -> why the step was ended on purpose (no heal), or None: a SIGINT to any of its processes (kill -INT from Claude or a test, watch.py --prove), or a person on the phone …
 - `signature(lines)`: the step's last STOPPED / CRASHED line, numbers and paths taken out: the same stop again reads the same
 - `end_line(lines)`
 - `needs_you(line)`

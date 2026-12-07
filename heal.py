@@ -17,6 +17,8 @@ When a step ends STOPPED (exit 1) or CRASHED (exit 2):
 - pogo.py then starts over as a fresh process (os.execv, so a pulled fix to any file counts): the step again with
   those args, then the steps after it, every `last` written out as its folder.
 At most FIXES fixes and ROUNDS heals per run. A stop that comes back after its fix ends the run. Ctrl-C never heals.
+A step ended on purpose never heals, and the chain stops: Ctrl-C, a SIGINT to any of its processes (kill -INT from
+Claude or a test, watch.py --prove: base.mark_interrupts writes <stamp>.sig), a person touching the Pixel mid-run.
 
 The step's output goes to the pane and to /tmp/pogo-heal/<stamp>.out, Claude's whole stream (and why it failed, if
 it did) to <stamp>.claude.jsonl. Ctrl-C while Claude works stops it and the run.
@@ -44,6 +46,7 @@ HUMAN = ("is using the Pixel", "is using the iPhone", "you're using the iPhone",
          "Try again later",  # the game's server is down (gift's friend list, a trade's note)
          "signed in as '")  # a script for the other account's pile (leftovers, specieswise)
 CANT_REACH = "iPhone Mirroring can't reach the iPhone"
+BY_HAND = ("someone touched the Pixel", "you're using the Pixel")  # (home.unstick, session.in_use_check)
 
 
 def wanted(first):
@@ -89,7 +92,11 @@ def tee(cmd, env, path):
     (same terminal): wait for it to log its own end, as pogo.run_one does. A Ctrl-C here is always 130, whatever
     code the step ends with (trade.py ends with 1 after one): a step the user stopped is never healed"""
     lines = collections.deque(maxlen=400)
-    env = dict(env, PYTHONUNBUFFERED="1")
+    env = dict(env, PYTHONUNBUFFERED="1", POGO_STOP_MARK=mark_of(path))  # (base.mark_interrupts)
+    try:
+        os.remove(mark_of(path))  # (two steps in one second share a stamp: one's SIGINT isn't the next one's)
+    except OSError:
+        pass
     interrupted = False
     with open(path, "a") as f:
         p = subprocess.Popen(cmd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
@@ -106,6 +113,23 @@ def tee(cmd, env, path):
             except KeyboardInterrupt:
                 interrupted = True
     return (130 if interrupted else code), list(lines)
+
+
+def mark_of(out):
+    """the file base.mark_interrupts writes when a process of the step gets a SIGINT"""
+    return out[:-4] + ".sig" if out.endswith(".out") else out + ".sig"
+
+
+def on_purpose(out, end):
+    """-> why the step was ended on purpose (no heal), or None: a SIGINT to any of its processes (kill -INT from
+    Claude or a test, watch.py --prove), or a person on the phone mid-run"""
+    try:
+        with open(mark_of(out)) as f:
+            got = f.readline().split()
+        return f"pid {got[0]} got a SIGINT" if got else "a SIGINT"
+    except OSError:
+        pass
+    return next((f"a person: {h}" for h in BY_HAND if h in end), None)
 
 
 def signature(lines):
@@ -355,8 +379,11 @@ def handle(steps, i, args, code, lines, out, started, folder_of, last, check, ph
     last: the run folders made before step i (a `last` in the new chain becomes one of them)"""
     if code not in (1, 2):
         return code
-    st = state()
     end = end_line(lines) or (lines[-1] if lines else "")
+    if why := on_purpose(out, end):  # (before any count: it uses up no heal)
+        say(f"stopped on purpose ({why}): no heal, the chain stops here")
+        return 130
+    st = state()
     sig = signature(lines)
     name = steps[i][0]
     if (h := needs_you(end)) and CANT_REACH not in end:

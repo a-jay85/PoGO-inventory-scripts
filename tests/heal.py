@@ -167,6 +167,27 @@ case("Ctrl-C: never healed", (r, n), lambda g: g == (("exit", 130), 0))
 case("Ctrl-C, then the step ends with 1 (trade.py does): never healed, the chain stops", (r, n),
      lambda g: g == (("exit", 130), 0))
 
+SHARED = os.path.join(ROOT, "skills", "shared")
+step("gg", "12:00:01 STOPPED: ios: its phone process ended")  # (below: its worker, with base, gets a kill -INT first)
+with open(pogo.STEPS["gg"][0], "r+") as f:
+    body = f.read()
+    f.seek(0)
+    worker = f"import sys; sys.path.insert(0, {SHARED!r}); import base, os, signal; os.kill(os.getpid(), signal.SIGINT)"
+    f.write(f"import subprocess, sys\nsubprocess.run([sys.executable, '-c', {worker!r}])\n" + body)
+(r, n) = run(["gg", "+", "bb"], rerun)
+case("a kill -INT to a step's worker (trade's phone.py), then STOPPED: never healed, the chain stops", (r, n),
+     lambda g: g == (("exit", 130), 0))
+
+step("hh", "12:00:01 STOPPED: someone touched the Pixel 4s ago, mid-run: stopped so it doesn't tap over what you're")
+(r, n) = run(["hh", "+", "bb"], rerun)
+case("a person touched the Pixel mid-run: never healed, the chain stops", (r, n), lambda g: g == (("exit", 130), 0))
+
+import subprocess
+plain = subprocess.run([sys.executable, "-c", f"import sys; sys.path.insert(0, {SHARED!r}); import base, signal; "
+                        "print(signal.getsignal(signal.SIGINT) is signal.default_int_handler)"],
+                       capture_output=True, text=True, env={k: v for k, v in os.environ.items() if k != "POGO_STOP_MARK"})
+case("a script run on its own keeps Python's SIGINT handler", plain.stdout.strip(), lambda g: g == "True")
+
 
 def bb_runs():
     return len(os.listdir(os.path.join(T, "bb", "runs")))

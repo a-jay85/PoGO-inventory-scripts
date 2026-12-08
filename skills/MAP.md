@@ -1420,6 +1420,9 @@ Feed berries to the Pokémon in the gyms you're defending, from the gym badge li
 - `arrow(path, cy)`: the sort menu's small white arrow right of a row's icon -> 'down', 'up', or None (not this row's sort)
 - `sort_defending()`: the badge list sorted by Defending, arrow down
 - `fresh_list()`: the gym badge list, at its top
+- `page_defended(seen)`: a look at the badge list -> True if a badge on it (whole, under 0.25) has the defender bubble
+- `first_page()`: the sorted badge list's first look
+- `nobody_defends()`: the --prove check of the no-scroll stop: a fresh look still shows the badge list's badges, none with a bubble
 - `pick(done)`: sorted badge list -> (name, the tile to tap) of the first badge not gold and not done yet, or None
 - `off_screen(screen, timeout=3.0)`: after a tap meant to leave `screen`: look until another screen the walk knows shows
 - `to_badge_list()`: from wherever (a gym, a badge, the profile, the map) to the gym badge list

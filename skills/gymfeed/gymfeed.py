@@ -11,7 +11,8 @@ gold. It leaves the timer as it is.
   in come first. The list forgets its sort each time it opens, so it sorts every time.
 - Opens the first badge that isn't gold and wasn't done this run. A gold badge has no meter under it and a gold
   frame. Only badges with the small defender bubble at their top left count: the first one without it ends the
-  run (the sort puts the gyms you're in first).
+  run (the sort puts the gyms you're in first). A first page with no bubble at all ends it with no scroll (looked at
+  again for up to 2 s first, so a bubble still drawing isn't missed).
 - Taps TIME DEFENDING on the badge to go into the gym. A badge with no TIME DEFENDING: none of yours left in a gym,
   so the run ends. A gym with a raid on is skipped: the tap shows a message ('Raid in progress! ...') for a few
   seconds, which it reads for while it waits for the gym view, and the next run is 45 min away (a raid's length).
@@ -578,19 +579,45 @@ def fresh_list():
         log(f"  waited {time.time() - t0:.1f}s on the badge list for the raid message to go")
 
 
+def page_defended(seen):
+    """a look at the badge list -> True if a badge on it (whole, under 0.25) has the defender bubble"""
+    _, texts, path, _ = seen
+    return any(defended(path, cx, top) for _, cx, top in tiles(texts) if top >= 0.25)
+
+
+def first_page():
+    """the sorted badge list's first look. Sorted by Defending, the gyms you're in come first, so a first page with no
+    defender bubble means none (the user, 2026-12-07: no scrolling for more). A bubble not drawn yet must not read as
+    none: look again for up to 2 s, until one shows -> the last look"""
+    return base.settle(look, page_defended, timeout=2, gap=0.3)
+
+
+def nobody_defends():
+    """the --prove check of the no-scroll stop: a fresh look still shows the badge list's badges, none with a bubble"""
+    seen = look()
+    return seen[0] == "badgelist" and bool(tiles(seen[1])) and not page_defended(seen)
+
+
 def pick(done):
     """sorted badge list -> (name, the tile to tap) of the first badge not gold and not done yet, or None.
     Gold takes both reads: no meter under it and a gold frame. A badge that fails one is opened (one open too many
     costs a few seconds; a silver badge read as gold goes unfed). None also once a badge without the defender
-    bubble shows: the sort put every gym of yours before it. Scrolls down a screen at most twice"""
+    bubble shows: the sort put every gym of yours before it, so a first page with no bubble at all ends it with no
+    scroll. Scrolls down a screen at most twice (only while every badge seen has the bubble)"""
     global list_top
     mine = False  # a defender bubble seen: only then does a badge without one end the list. The bubble was measured
     # on the iPhone only; a badge opened without one still ends the run by its missing TIME DEFENDING
     for page in range(3):
-        _, texts, path, bounds = look()
-        for name, cx, top in tiles(texts):
-            if top < 0.25:  # its badge runs off the top of the list: a scroll left only part of it ('Statue')
-                continue
+        seen = first_page() if page == 0 else look()
+        _, texts, path, bounds = seen
+        shown = [t for t in tiles(texts) if t[2] >= 0.25]  # a badge above 0.25 runs off the top of the list: a scroll
+        # left only part of it ('Statue')
+        if page == 0 and shown and not page_defended(seen):
+            keep_capture("nodefender")
+            base.proof("gymfeed-nodefender", nobody_defends())
+            log(f"  no defender bubble on the first {len(shown)} badges: no gym of yours, so no scroll")
+            return None
+        for name, cx, top in shown:
             if defended(path, cx, top):
                 mine = True
             elif mine:

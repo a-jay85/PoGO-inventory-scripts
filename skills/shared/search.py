@@ -722,7 +722,7 @@ def nudge_bar(q):
     and a delete make it run again, once the caller commits (Return, or the friend box's OK). The bar is focused and
     q is what it holds. iPhone: a lost A would let the delete eat q's end, so the A has to show first. A search too
     long for the bar hides its end under the clear X: there the A shows by the text sliding left. If neither shows,
-    the bar gets emptied (the caller types it whole) -> False"""
+    one more A; if that doesn't show either, the bar gets emptied (the caller types it whole) -> False"""
     if ui.ANDROID:  # adb's input text never loses keys
         ui.android.shell("input keyevent KEYCODE_MOVE_END")
         type_text("A")
@@ -736,20 +736,43 @@ def nudge_bar(q):
         lines = [plain(t[4]) for t in texts]
         return next((p for p in lines if len(p) >= 16 and p[:8] in whole_q and not whole_q.startswith(p[:8])), None)
 
+    def a_after(texts):
+        """how many A's follow q's end in the bar, or None when no box shows q's end. The game's grey autocomplete
+        sits after the typed text, a space between ('raid& RAZZ BERRY', and with the A 'raid&A AZZ BERRY', which
+        looks like AA on the phone: iPhone 2026-12-07): only the part before that space counts"""
+        w = whole_q[-6:]
+        for t in texts:
+            raw = t[4]
+            ends = [i for i in range(1, len(raw) + 1) if plain(raw[:i]).endswith(w)]
+            if ends:
+                rest = re.sub(r"^[&8]", "", raw[ends[-1]:])  # (q's own last '&', which OCR can read as 8)
+                return len(re.match(r"[Aa]*", rest if rest[:1].strip() else "").group())
+        return None
+
     key("right", cmd=True)
     time.sleep(0.2)
     before = shown(panel_text(quick=True)[1])
-    type_text("A")
-    want = whole_q[-6:] + "a"
-    end = time.time() + 2.0
-    while time.time() < end:
-        got, texts = panel_text(quick=True)
-        now = shown(texts)
-        slid = before and now and not now.startswith(before[:8]) and any(now.startswith(before[k:k + 8]) for k in range(1, 5))
-        if plain(got).endswith(want) or any(plain(t[4]).endswith(want) for t in texts) or slid:
-            key("delete")
-            time.sleep(0.1)
-            return True
+    for typed in (1, 2):  # the bar can sit up and not take keys after the tap that opened it (iPhone 2026-12-07:
+        type_text("A")  # nine looks in 2 s, no A). One more A rather than emptying it and typing q whole (~10 s)
+        end = time.time() + (1.2 if typed == 1 else 2.0)
+        while time.time() < end:
+            texts = panel_text(quick=True)[1]
+            n, now = a_after(texts), shown(texts)
+            slid = before and now and not now.startswith(before[:8]) and any(now.startswith(before[k:k + 8]) for k in range(1, 5))
+            if n or (n is None and slid):
+                for _ in range(min(n or 1, typed)):
+                    key("delete")
+                time.sleep(0.1)
+                if typed > 1 or os.environ.get("POGO_PROVE") == "nudge-a":  # a late 1st A could still land
+                    left = a_after(panel_text(quick=True)[1])
+                    if left:
+                        for _ in range(min(left, typed)):
+                            key("delete")
+                        left = a_after(panel_text(quick=True)[1])
+                    base.proof("nudge-a", left == 0 or (left is None and slid), f"{q[-12:]!r}, {typed} A typed")
+                return True
+        if typed == 1:
+            log(f"  the A didn't show after {q!r}: one more A")
     log(f"  the A didn't show after {q!r}: emptying the bar")
     key("a", cmd=True)
     key("delete")

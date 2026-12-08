@@ -53,14 +53,15 @@ that search's zones and go straight to its rest, which holds every zone: most gi
 matters less than the minutes its searches take. The rest itself is still searched every run.
 
 Opening (the user, 2026-11-25): a run that's done sending at 23:00 or later opens the gifts friends sent me, till
-midnight. Search "!OPEN&interactable&" (OPEN: CyrillJan's hand-made XP batch, opened by hand), the list sorted GIFT
+midnight. Search "!OPEN&!WAIT&interactable&" (OPEN: CyrillJan's hand-made XP batch, opened by hand. WAIT: wait to open,
+literally: the user opens those by hand, so the script never opens one, the user 2026-12-07), the list sorted GIFT
 (gifts to me first, so the first row with no "sent you a Gift!" ends a search). No time zones (the user, 2026-11-25:
 a gift's opening day doesn't follow the sender's zone). The searches go in the order with the best chance of a new
 Lucky Friend: not lucky with a remote trade, not lucky Forever, not lucky Best, lucky Forever, lucky Best (those four
 with no remote trade), then Ultra, Great, Good, none. Lucky with a remote trade: left out. ?, $ and SENT friends are opened too.
 Each one's friendship screen is read as for a gift. 1 point to go: left unopened (tagged WAIT if it isn't). Tagged
-WAIT, SENT or EGG with 2 points to go: left. Tagged and no longer close: they leveled up, so the tag comes off and the
-gift is opened. The gift box shows only from the list's tap: tap, X, their page, back, tap again, OPEN.
+WAIT (a garbled row the search let through): left, never opened. Tagged SENT or EGG with 2 points to go: left. Tagged
+SENT or EGG and no longer close: they leveled up, so the tag comes off and the gift is opened. The gift box shows only from the list's tap: tap, X, their page, back, tap again, OPEN.
 It stops at midnight, at a full item bag, or at the game's daily limit. --limit N: at most N opened too.
 """
 import argparse, difflib, json, os, random, re, subprocess, sys, time
@@ -87,8 +88,9 @@ THEN = "!WAIT&!OPEN&!interactable&!EGG&"  # lll: played with me today / opened m
 # (on a GIFT_WAIT account both go without their "!WAIT&": wait_ok())
 GIFTABLE = "giftable&"  # put in front of both: only friends who can take a gift today (Pixel, CyrillJan 2026-11-29: iii 461 -> 10,
 # lll -> 17). Not on --walk, the speed test on friends already gifted
-OPENS = "!OPEN&interactable&"  # the open pass: gifts to me from friends not played with today. OPEN is CyrillJan's
-# hand-made XP batch tag (opened by hand). ?, $, WAIT, SENT and EGG friends are in: their gifts get opened too
+OPENS = "!OPEN&!WAIT&interactable&"  # the open pass: gifts to me from friends not played with today. OPEN is CyrillJan's
+# hand-made XP batch tag (opened by hand). WAIT means wait to open: never opened by a script (the user, 2026-12-07).
+# ?, $, SENT and EGG friends are in: their gifts get opened when not close
 OPEN_FROM = 23  # the hour (local) from which a run opens gifts after sending them, till midnight
 HELD = re.compile(r"^(WAIT|SENT|EGG)\s*")  # nickname tags of a friend close to leveling up: their gift waits
 LUCKY = [  # the open pass's searches, in the order most likely to make a new Lucky Friend (the user, 2026-11-25).
@@ -2259,6 +2261,9 @@ def held(name, nick, listed):
     if nick.startswith("OPEN"):
         log(f"{name} ({nick}): tagged OPEN, opened by hand: left")
         return True
+    if re.match(r"WAIT", nick):  # (the search has !WAIT: this is a garbled row. WAIT = wait to open, the user's call)
+        log(f"{name} ({nick}): tagged WAIT, wait to open: left")
+        return True
     tag = HELD.match(nick)
     n = meter()
     if n == 1:  # (both accounts: opening it would level them up. GIFT_WAIT is about sending)
@@ -2423,6 +2428,9 @@ def open_searches(limit, anytime=False):
             t0 = time.time()
             n = search(OPENS, q)
             log(f"open + {kind}: ({n}) ({time.time() - t0:.0f}s)")
+            if n and os.environ.get("POGO_PROVE") == "open-nowait":  # (no WAIT friend on the list: !WAIT took them out)
+                waits = [r["name"] for r in rows() if re.match(r"WAIT", (r["nick"] or "").strip())]
+                base.proof("open-nowait", not waits, f"{n} rows, WAIT ones: {waits}")
             if n:
                 walk(OPENS, q, n, act, done, retried, todo_ok, ends, "has no gift for me")
     except Done as e:

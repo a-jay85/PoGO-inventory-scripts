@@ -1313,19 +1313,22 @@ def sort_by(label, bounds):
 
 def find_slider(path):
     """the slider on the right edge, shown for a moment after a scroll: a white pill with teal arrows.
-    -> its middle (fy), or None. Below 0.88 the sort button's arrows would look the same"""
+    -> the middle of its arrows (fx, fy), or None. Below 0.88 the sort button's arrows would look the same.
+    fx is measured, never fixed: the iPhone's pill sits 8 px further left than the Pixel's (the Mirroring window's
+    right edge), arrows at 0.926 where the Pixel's are at 0.945. A drag at 0.95 held the pill's right rim and slid
+    the list instead (2026-12-07: 14 of 18 back-to-tops missed in two /ivc runs)"""
     im = Image.open(path).convert("RGB")
     W, H = im.size
-    ys = []
+    xs, ys = [], []
     for y in range(int(H * 0.2), int(H * 0.88), 2):
-        for x in range(int(W * 0.90), int(W * 0.965), 2):
-            r, g, b = im.getpixel((x, y))
-            if g > 150 and b > 150 and r < 120:
-                ys.append(y)
-                break
+        row = [x for x in range(int(W * 0.90), int(W * 0.965), 2)
+               if (p := im.getpixel((x, y)))[1] > 150 and p[2] > 150 and p[0] < 120]
+        if row:
+            xs += row
+            ys.append(y)
     if not ys or (max(ys) - min(ys)) / H > 0.05:  # nothing, or something bigger than the pill's arrows
         return None
-    return (min(ys) + max(ys)) / 2 / H
+    return (min(xs) + max(xs)) / 2 / W, (min(ys) + max(ys)) / 2 / H
 
 
 def at_top(texts):
@@ -1341,22 +1344,24 @@ def slider_to_top(bounds):
     x, y = base.to_points(fx, random.uniform(0.65, 0.7), bounds)
     ui.sh(ui.HELPER, "drag", f"{x:.1f}", f"{y:.1f}", f"{x:.1f}", f"{y - bounds[3] * 0.08:.1f}", "400")  # finger up: never past the top
     path, bounds = ui.capture()
-    fy = find_slider(path)
-    if fy is None:
+    got = find_slider(path)
+    if got is None:
         log("  no slider on the right edge")
         return None
-    if ui.ANDROID:
-        ui.android.hold_drag(random.uniform(0.945, 0.955), fy, random.uniform(0.945, 0.955), random.uniform(0.14, 0.16))
+    fx, fy = got
+    x1, y1 = base.to_points(fx + random.uniform(-0.004, 0.004), fy, bounds)
+    x2, y2 = base.to_points(fx + random.uniform(-0.004, 0.004), random.uniform(0.14, 0.16), bounds)
+    if ui.ANDROID:  # (fractions of the phone's own screen: the capture's strips put fy up to 0.02 off it)
+        W, H = ui.android.size()
+        ui.android.hold_drag(x1 / W, y1 / H, x2 / W, y2 / H)
     else:  # the helper's 8th arg: hold still that long first (the slider only follows a finger that held still)
-        x1, y1 = base.to_points(random.uniform(0.945, 0.955), fy, bounds)
-        x2, y2 = base.to_points(random.uniform(0.945, 0.955), random.uniform(0.14, 0.16), bounds)
         ui.sh(ui.HELPER, "drag", f"{x1:.1f}", f"{y1:.1f}", f"{x2:.1f}", f"{y2:.1f}", f"{random.uniform(150, 250):.0f}",
               f"{random.uniform(350, 450):.0f}")
     time.sleep(0.3)
     path, bounds = ui.capture()
     texts = ui.ocr(path)
-    if not at_top(texts) or ui.classify(texts) != "list":
-        log("  the slider didn't reach the top")
+    if not base.proof("slider-top", at_top(texts) and ui.classify(texts) == "list", f"x {fx:.3f} y {fy:.3f}"):
+        log(f"  the slider didn't reach the top (held at x {fx:.3f}, y {fy:.3f})")
         return None
     return path, texts, bounds
 

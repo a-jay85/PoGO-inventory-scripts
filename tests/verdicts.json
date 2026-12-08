@@ -2215,6 +2215,26 @@
   null,
   "traded: can't trade again"
  ],
+ "H Shellos, sea not read: by hand": [
+  "unsure",
+  [],
+  null,
+  "regional or Spinda: likely a special trade, by hand"
+ ],
+ "H Shellos read East Sea: by hand": [
+  "unsure",
+  [],
+  null,
+  "regional or Spinda: likely a special trade, by hand"
+ ],
+ "H Shellos read West Sea (caught here): judged": [
+  "tag",
+  [
+   "Transfer"
+  ],
+  null,
+  "no rule wants it"
+ ],
  "regional to HashTagAJay: as before": [
   "tag",
   [

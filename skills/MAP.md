@@ -203,6 +203,14 @@ The shared tapper: screen reading, taps, timing, run folders and logging, and th
 - `slots_of(sp, cp, hp, ivs)`: {(league, form): rank} for exact IVs
 - `start()`: a run's first step: from wherever the phone is (Pokémon GO closed too) to the Pokémon screens
 
+## skills/shared/colorform.py
+Shellos' sea and Flabebe's flower, read off the detail page's colors
+
+- `counts(px, w, h, box)`
+- `dex_of(sids)`: the COLOR_FORMS dex of these species ids, or None (none of them, or Florges and another)
+- `read(path, dex)`: a detail page's capture -> the form ('WEST_SEA', 'YELLOW'), or None when it isn't clear
+- `form_of(sids, shiny=False, background=False, tries=4)`: the open detail page's color form ('YELLOW', 'WEST_SEA': rules.COLOR_FORMS), from two captures that agree
+
 ## skills/shared/door.py
 The door: a Pokémon /ivc, /pvpc or /ivc just found isn't a keeper gets its final tag right there (verdict.py), on the detail page that's still open
 

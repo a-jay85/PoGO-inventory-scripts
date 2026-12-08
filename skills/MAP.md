@@ -1228,6 +1228,7 @@ Evolve every free trade evolution tagged Evo, as fast as the game lets it
 
 - `log(msg)`
 - `class OutOfGifts`
+- `class Unsure`: SEND was tapped, the preview came back, and their SEND GIFT still reads coloured: whether it went is unknown
 - `words()`
 - `joined()`
 - `find(pred)`
@@ -1287,6 +1288,8 @@ Evolve every free trade evolution tagged Evo, as fast as the game lets it
 - `gift_icon(t)`: the SEND GIFT icon above its label: coloured (yellow box) = a gift can go; grey = sent already
 - `send_button(t, p=None)`: the preview's SEND button pixels (every 3rd), around its label t
 - `sent_away(t, before)`: after the SEND tap: captures (no OCR, for speed) until the SEND button changes, then SENT_X_WAIT more
+- `send_pill(ts=None)`: the error pill's text on this look (ts: other texts than the last look's), or None
+- `went_after_all(title)`: after SEND the preview came back with SEND on it: the tap landed (its button changed) and the server answered with an error pill
 - `ribbon()`
 - `points_text()`
 - `hearts_spot()`: -> (x of the first heart's centre, y of the row, 0-1), measured from the FRIENDSHIP LEVEL label above the hearts, or None

@@ -16,7 +16,7 @@
   "skills/dex/sizerecords.py leave_dex": 1,
   "skills/evo/evo.py script": 1,
   "skills/gift/gift.py close_popup": 1,
-  "skills/gift/gift.py send_gift": 2,
+  "skills/gift/gift.py send_gift": 1,
   "skills/gift/gift.py set_sort": 1,
   "skills/gift/gift.py tap_into": 1,
   "skills/gift/gift.py to_list": 1,

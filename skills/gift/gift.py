@@ -152,6 +152,11 @@ class OutOfGifts(Exception):
     pass
 
 
+class Unsure(Exception):
+    """SEND was tapped, the preview came back, and their SEND GIFT still reads coloured: whether it went is unknown.
+    The friend page is open: the friend is left for the next run"""
+
+
 # ---------- screen ----------
 
 texts, path, bounds = [], None, None
@@ -1002,7 +1007,7 @@ def send_button(t, p=None):
 
 def sent_away(t, before):
     """after the SEND tap: captures (no OCR, for speed) until the SEND button changes, then SENT_X_WAIT more.
-    False if it never does"""
+    False if it never does. The frame that showed the change is read for the error pill (send_pill) in that wait"""
     end = time.time() + 8 * LAG
     while time.time() < end:
         p, _ = ui.capture()
@@ -1012,8 +1017,47 @@ def sent_away(t, before):
             break
     else:
         return False
-    time.sleep(SENT_X_WAIT)  # (the X that skips the animation, right away, came before the server's answer)
+    t0 = time.time()
+    send_pill(ui.ocr(p))
+    time.sleep(max(0.0, SENT_X_WAIT - (time.time() - t0)))  # (the X that skips the animation, right away, came
+    # before the server's answer)
     return True
+
+
+PILL_WORDS = re.compile(r"\bERROR\b|ALREADY|GIFT FROM YOU|NEEDS? TO OPEN|TRY AGAIN|SOMETHING WENT WRONG")  # the pink
+# pill a SEND's server error shows over the preview for a moment (iPhone 2026-12-07: 'Error' after the first SEND, and
+# after a 2nd SEND one like 'your friend already has a gift from you it needs to open'. Neither was read then)
+GONE_WORDS = re.compile(r"ALREADY|GIFT FROM YOU|NEEDS? TO OPEN")  # the pill that says the gift went
+pill = None  # this send's pill text, once read
+
+
+def send_pill(ts=None):
+    """the error pill's text on this look (ts: other texts than the last look's), or None. The first one read in a
+    send is kept in `pill`, logged, and its capture kept"""
+    global pill
+    j = " | ".join(ui.up(u) for u in (texts if ts is None else ts) if PILL_WORDS.search(ui.up(u)))
+    if j and not pill:
+        pill = j
+        keep_capture("send_pill")
+        log(f"  after SEND a pill reads {j!r}")
+    return j or None
+
+
+def went_after_all(title):
+    """after SEND the preview came back with SEND on it: the tap landed (its button changed) and the server answered
+    with an error pill. Every time so far the gift had gone: the retry found the friend grey (iPhone 2026-11-24,
+    11-27, 12-05), and a 2nd SEND's pill said they already have one (2026-12-07). So SEND is never tapped again here:
+    X back to the friend page (the X can miss while the pill shows: X again) and read their SEND GIFT. -> True (grey:
+    it went), False (still coloured: unsure, the friend is left for the next run). Raises Lost when the preview won't
+    close"""
+    close_popup("picker", "friend", timeout=4 * LAG, also=("preview",))
+    if classify() == "picker":
+        close_popup("friend", timeout=4 * LAG, also=("picker",))
+    # (the icon may show coloured until the page has asked the server: look for grey up to ICON_WAIT)
+    grey = poll_until(lambda: classify() == "friend" and (u := send_gift_label()) and not gift_icon(u), ICON_WAIT)
+    base.proof("send-error", classify() == "friend" and bool(send_gift_label()), "grey" if grey else "coloured")
+    keep_capture("after_error")
+    return grey
 
 
 def ribbon():
@@ -1252,7 +1296,7 @@ restarted_game = False  # this run restarted a Pixel game that took no SEND taps
 
 def send_gift():
     """from the friend page: picker -> one of our two gifts -> SEND. Raises OutOfGifts when neither is there"""
-    global restarted_game
+    global restarted_game, pill
     global picker_drags, picker_kept
     t = send_gift_label()
     if not t:  # (not read on this look: the page may still be drawing it)
@@ -1356,19 +1400,46 @@ def send_gift():
                 return title
             button = send_button(send)
             retapped = False
+            pill = None
             for tries in range(2):
                 tap_text(send, rest=0)
-                if sent_away(send, button):  # SEND is gone and the gift flies off: an X skips the animation
+                went = sent_away(send, button)
+                if went:  # SEND is gone and the gift flies off: an X skips the animation
                     tap(*base.X_BUTTON, fuzz=0.004, rest=0)
-                with base.changing("sending a gift"):  # (the gift may be gone: a lost screen stops the run, no retry)
-                    s = wait("friend", "picker", "preview", "unknown", "blank", timeout=8 * LAG)
-                for _ in range(int(10 * LAG)):
-                    if s == "friend":
+                with base.changing("sending a gift"):  # (the gift may be gone: an unknown screen stops the run)
+                    s = wait("friend", "picker", "preview", "unknown", "blank", "friends", "map", "profile",
+                             timeout=8 * LAG)
+                if s == "friend":
+                    return title
+                if s in ("friends", "map", "profile"):
+                    # (a person tapped mid-send, 2026-12-07 iPhone: the friend list). Whether it went is unknown, and
+                    # safe to find out: walk goes back to the list and tries this friend once more. A gift that went
+                    # takes them off the giftable search or greys their SEND GIFT, and the game takes one gift a day
+                    keep_capture("send_left")
+                    raise base.Lost(f"after SEND on {title!r} the screen is {s}")
+                # (the error pill shows for a moment only: looks close together, each read for it)
+                left = ("friend", "friends", "map", "profile")
+                if not (send_pill() and s == "preview"):  # (the wait's own look first)
+                    poll_until(lambda: (send_pill(), s := classify())[1] in left or pill and s == "preview", 9 * LAG)
+                s = classify()
+                if s == "friend":
+                    return title
+                if s in ("friends", "map", "profile"):
+                    keep_capture("send_left")
+                    raise base.Lost(f"after SEND on {title!r} the screen is {s}")
+                if s == "preview" and (went or pill):
+                    # the tap landed (its button changed, or a pill came) and the preview came back: a server error.
+                    # Never SEND again on it: back to the friend page, and their SEND GIFT says whether it went
+                    keep_capture("send_error")
+                    gone = pill and GONE_WORDS.search(pill)
+                    log(f"  SEND on {title!r} came back to the preview ({'pill ' + repr(pill) if pill else 'pill not read'}):"
+                        " no 2nd SEND, back to the friend page to check")
+                    if went_after_all(title) or gone:
+                        log(f"  their SEND GIFT is grey{' and the pill says so' if gone else ''}: the gift went")
                         return title
-                    time.sleep(0.6)
-                    s = look()
+                    raise Unsure(title)
                 # iPhone Mirroring now and then drops the SEND tap (2026-11-02). The same preview after the full
-                # wait, its SEND untouched: tap it once more (the user's call). Never a third time
+                # wait, its SEND untouched and it never changed: tap it once more (the user's call). Never a third time
                 again = label("SEND", 0.78, 0.9)
                 untouched = s == "preview" and again and preview_ok(title)[0] and abs(again[1] - send[1]) <= 0.01 \
                     and sum(abs(a - b) for u, v in zip(button, send_button(again))
@@ -1409,6 +1480,14 @@ def send_gift():
                 time.sleep(1.0)
                 home.start(storage=False)  # (opens it and waits out its loading screens)
                 raise base.Lost(f"two SEND taps on {title!r} didn't land: restarted the game")
+            if s == "preview" and preview_ok(title)[0]:
+                # two SEND taps, neither changed the button: nothing went. Not a third: back to the friend page,
+                # and the friend is left for the next run (or counted, should their SEND GIFT read grey after all)
+                log(f"  two SEND taps on {title!r} didn't land: back to the friend page to check")
+                if went_after_all(title):
+                    log("  their SEND GIFT is grey: the gift went")
+                    return title
+                raise Unsure(title)
             raise Stop(f"after SEND the screen is {s}: {summary()}")
         if classify() != "picker":
             # (the user took over and closed it, or a tap went astray. No SEND was tapped: run_searches goes back to the
@@ -1678,7 +1757,8 @@ def next_friend():
 
 def one_friend(row, check=False, done=None):
     """open the row's friend page, check, gift and/or tag. -> the gift sent, None (no gift, on purpose), "grey",
-    "misread" (a friend already dealt with opened), "empty" or "raid".
+    "misread" (a friend already dealt with opened), "empty", "raid" or "unsure" (SEND came back to the preview and
+    their SEND GIFT still reads coloured).
     check: on a grey SEND GIFT, tap it anyway to see whether my bag is empty. done: name_keys dealt with this run.
     A row from next_friend ("here") is their page, open already"""
     t0 = time.time()
@@ -1735,7 +1815,11 @@ def one_friend(row, check=False, done=None):
         log(f"{name} ({nick}): 1 point to level up: no gift, tagging WAIT")
         rename("WAIT", nick, listed_nick(row))
         return None
-    title = send_gift()
+    try:
+        title = send_gift()
+    except Unsure as e:
+        log(f"{name} ({nick}): unsure whether {e} went (their SEND GIFT still coloured): left for the next run")
+        return "unsure"
     log(f"{name} ({nick}): {'would send' if DRY else 'sent'} {title} ({time.time() - t0:.0f}s)")
     if n in (1, 2) and not is_tagged(tag := "WAIT" if n == 1 else "SENT", nick):  # (1: a GIFT_WAIT account)
         try:
@@ -1989,7 +2073,8 @@ def walk(base_q, zq, n, act, done, retried, todo_ok, ends, end_note, chain=False
         except base.Lost as e:
             # a late iPhone tap (two X's landing at once closed the friend page, 2026-10-28) left a screen
             # nobody expected. Nothing was sent unseen: after SEND a lost screen is a Stop (but a Pixel game that
-            # took neither SEND tap gets restarted, send_gift). Back to the list, the search typed again (the way
+            # took neither SEND tap gets restarted, send_gift; a friend list or map after SEND is a Lost too: a gift
+            # that went greys them, and the game takes one a day). Back to the list, the search typed again (the way
             # back can pass the map), and this friend tried once more
             lost += 1
             missed = True
@@ -2059,8 +2144,8 @@ def run_searches(limit):
         if st["greys"] >= 9:
             log(f"9 grey SEND GIFTs in a row: likely out of gifts, done ({st['sent']} sent)")
             raise Done("likely out of gifts (9 grey SEND GIFTs in a row)")
-        if got in ("grey", "misread"):  # (a grey one can take a gift minutes later)
-            return "missed"
+        if got in ("grey", "misread", "unsure"):  # (a grey one can take a gift minutes later. unsure: never
+            return "missed"  # a 2nd SEND on one whose gift may have gone: the next run's giftable search decides)
         if got == "raid":
             return "raid"
         if got:

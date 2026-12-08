@@ -179,7 +179,6 @@ The shared tapper: screen reading, taps, timing, run folders and logging, and th
 - `remember(info, texts)`: this steady read of the page's top goes into the database (pokedb): no tap, no look
 - `remember_counts(texts, xl=None)`: the page's Candy, Candy XL and Mega Energy into the database, kept per family, and the Stardust owned, kept per account (pokedb.counts_seen)
 - `short(s)`: for comparing two reads of a name: OCR adds or drops spaces and dots, reads O as 0 ('84 A 0*' is '84 AO*') and * as " ('84 A 0"')
-- `turned_over(a, b)`: one name is the other read upside down, give or take a letter: the iPhone's tile read of Yungoos CP579 as 'soo8un1•', 'sooun•', 'soosun•' five times in a row (/pvpc, …
 - `opened_right(info, tile_name, tile_cp)`: the detail is the tile that was tapped: same CP, and one name starts the other (tiles cut long names)
 - `open_checked(i, tile_name, tile_cp, name_ok=False)`: open tile i and check the detail is the one that was tapped (opened_right) -> (info, texts, path)
 - `is_shadow(texts)`
@@ -861,7 +860,6 @@ Screen reader + tap planner for every script, and the readers under the red GPS 
 - `gps_banner_solid()`: the last read (this thread's) had the solid red 'Failed to detect location
 - `under_gps_banner(path, x0, y0, x1, y1)`: the text under the GPS banner in the box x0,y0-x1,y1 (screen fractions), as ocr() gives it: the box in grey, stretched to full contrast, at 3x
 - `ocr_once(path)`: the png's text, less the game's red 'GPS signal not found
-- `ocr_turned(path)`: the png's text read from a copy turned upside down, each box put back where it is on the png
 - `ocr_2x(path)`: OCR a 2x copy: it reads white on green (a GIV chip, YES) and upside-down lines the 1x read misses
 - `ocr(path)`: the png's text. A list with more tile CPs than names read: once more from a 2x copy, kept if it finds more tiles. A list with no TAGS or EGGS tab read: at 2x, kept if …
 - `trainer_tab(path, texts)`: which profile tab is open (ME, FRIENDS or SOCIAL), by the dark line under it, or None
@@ -903,7 +901,6 @@ Screen reader + tap planner for every script, and the readers under the red GPS 
 - `detail_info(texts)`
 - `tile_cps(texts)`: the CP labels of the list's tiles
 - `under(t, c)`: text t is the name under CP label c: its middle under c's, or a row's names run into one box over c
-- `unflip(name)`: a tile name read upside down, turned back
 - `tiles(texts)`: Pokémon tiles in the list, in reading order: (name, cp, x, y) with x, y = middle of the tile image
 - `dialog_ok(texts)`: the Set Nickname dialog's OK box
 - `teal(r, g, b)`: the round X's teal: its disc (most screens, ~(31-47, 122-134, 141) on the iPhone) or its thin cross and rim (a white disc: the main menu, a PokéStop's page; ~(83-117, …
@@ -1148,9 +1145,8 @@ Each account's saved search Transfer: the Pokémon in its pile (HashTagAJay's Le
 
 - `numbers(texts)`: the 4-digit Pokédex numbers on screen -> [(n, text box)]
 - `near(texts)`: numbers(texts) without misreads: one screen holds about 30 numbers in a row (0560 read as 0990 among 547-569, Lucky page 2026-11-22)
-- `flipped(texts)`: the OCR read a grid number upside down: a 4-letter label that isn't a number (the Lucky page, Pixel, 2026-11-22: rows 1-12 as 'T000 2000 £000 +000'..., and once only …
 - `more_numbers(texts, more)`: texts, plus the numbers in more that texts don't have
-- `upright(path, texts)`: texts, plus the numbers a turned copy reads that these miss, when rows read upside down
+- `fuller(path, texts)`: texts, plus the numbers a 2x read finds that these miss
 - `band(texts)`: the part of the grid nothing covers -> (top, bottom)
 - `hidden(t, top, bottom)`: a number's box under the header or the chips (top, bottom from band): the next screen has it whole
 - `spread(im, t, top)`: how busy the tile is just above its number: a picture, or plain tile

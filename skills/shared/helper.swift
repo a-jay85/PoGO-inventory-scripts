@@ -143,11 +143,34 @@ func onCPU(_ req: VNRequest) {
     }
 }
 
+// Vision's newest reader finds each line's way up on its own, whatever orientation it is told (.up below), and now
+// and then takes a line of the phone's screen as upside down: '96 HD' read 'аH 96', CP634 'Е9d', 'XXS' 'SXX',
+// 'Yungoos' 'soosun' (2026-11 to 12-07, Pixel and iPhone; 541 lines in the kept pngs). The game never draws text
+// upside down, and the line says how it was read: its top-left corner lies right of its top-right one. So every
+// such line is read again from a 3x crop of its own box; a line the crop reads upside down too is read from the
+// crop turned over (then Vision's turn is the right way up). A line no read gets right way up is dropped: a missing
+// line looks again, a turned one was trusted
+// (on stderr, so the run's log shows each one: the scripts read only stdout)
+func note(_ s: String) { FileHandle.standardError.write((s + "\n").data(using: .utf8)!) }
+
+func upsideDown(_ o: VNRecognizedTextObservation) -> Bool { o.topRight.x < o.topLeft.x }
+
+func scaled(_ img: CGImage, _ k: Int, turned: Bool = false) -> CGImage? {
+    let w = img.width * k, h = img.height * k
+    guard let ctx = CGContext(data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: 0,
+                              space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+    else { return nil }
+    ctx.interpolationQuality = .high
+    if turned { ctx.translateBy(x: CGFloat(w), y: CGFloat(h)); ctx.rotate(by: .pi) }
+    ctx.draw(img, in: CGRect(x: 0, y: 0, width: w, height: h))
+    return ctx.makeImage()
+}
+
 func ocr(_ path: String) -> [String] {
     guard let img = NSImage(contentsOf: URL(fileURLWithPath: path)) else { return [] }
     var r = NSRect(origin: .zero, size: img.size)
     guard let cg = img.cgImage(forProposedRect: &r, context: nil, hints: nil) else { return [] }
-    func read(_ rev: Int?) -> [VNRecognizedTextObservation] {
+    func read(_ rev: Int?, _ cg: CGImage) -> [VNRecognizedTextObservation] {
         let req = VNRecognizeTextRequest()
         req.recognitionLevel = .accurate
         req.usesLanguageCorrection = false
@@ -187,15 +210,48 @@ func ocr(_ path: String) -> [String] {
             return ["CP", "DONE", "SEARCH", "TRANSFER", "THIS TAG", "POKÉMON", "EGGS", "FAVORITE", "SELECT ALL"].contains { u.contains($0) }
         }.count
     }
-    var obs = read(nil)
+    var obs = read(nil, cg)
     if !hasClock(obs) && score(obs) == 0 {  // a right-way-up read with a CP in it is fine: skip the 2nd read
-        let old = read(VNRecognizeTextRequestRevision2)
+        let old = read(VNRecognizeTextRequestRevision2, cg)
         if score(old) > score(obs) { obs = old }
     }
-    return obs.map { o in
-        let b = o.boundingBox
-        return String(format: "%.4f %.4f %.4f %.4f\t", b.minX, 1 - b.maxY, b.width, b.height) + (o.topCandidates(1).first?.string ?? "")
+    let W = CGFloat(cg.width), H = CGFloat(cg.height)
+    // boxes as fractions of the png, top-down: x, y, w, h
+    func line(_ b: CGRect, _ s: String) -> String {
+        String(format: "%.4f %.4f %.4f %.4f\t", b.minX, b.minY, b.width, b.height) + s
     }
+    func box(_ o: VNRecognizedTextObservation) -> CGRect {
+        let b = o.boundingBox
+        return CGRect(x: b.minX, y: 1 - b.maxY, width: b.width, height: b.height)
+    }
+    // one upside-down line read again: its box with some room, 3x. The crop's lines whose middle sits in the box
+    func again(_ o: VNRecognizedTextObservation) -> [String] {
+        let b = box(o), px = b.width * 0.15 + 0.01, py = b.height * 0.5
+        let rect = CGRect(x: max(0, b.minX - px) * W, y: max(0, b.minY - py) * H,
+                          width: min(1, b.width + 2 * px) * W, height: min(1, b.height + 2 * py) * H).integral
+            .intersection(CGRect(x: 0, y: 0, width: W, height: H))
+        let said = "'" + (o.topCandidates(1).first?.string ?? "") + "'"
+        guard let crop = cg.cropping(to: rect) else { return [] }
+        for turned in [false, true] {
+            guard let big = scaled(crop, 3, turned: turned) else { continue }
+            // turned over, the crop's text is upside down: the lines Vision turns back are the right way up
+            let got = read(nil, big).compactMap { c -> String? in
+                guard upsideDown(c) == turned else { return nil }
+                var cb = box(c)
+                if turned { cb = CGRect(x: 1 - cb.maxX, y: 1 - cb.maxY, width: cb.width, height: cb.height) }
+                let f = CGRect(x: (rect.minX + cb.minX * rect.width) / W, y: (rect.minY + cb.minY * rect.height) / H,
+                               width: cb.width * rect.width / W, height: cb.height * rect.height / H)
+                return b.contains(CGPoint(x: f.midX, y: f.midY)) ? line(f, c.topCandidates(1).first?.string ?? "") : nil
+            }
+            if !got.isEmpty {
+                note("ocr: a line read upside down, read again: \(said) -> \(got.map { $0.split(separator: "\t").last ?? "" })")
+                return got
+            }
+        }
+        note("ocr: a line read upside down, dropped: \(said)")
+        return []
+    }
+    return obs.flatMap { o in upsideDown(o) ? again(o) : [line(box(o), o.topCandidates(1).first?.string ?? "")] }
 }
 
 func pt(_ i: Int) -> CGPoint { CGPoint(x: Double(args[i])!, y: Double(args[i + 1])!) }

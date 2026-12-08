@@ -382,6 +382,18 @@ def sweep_due(acct=None, due=None):
 
 
 @_guard
+def meta(k, value=None):
+    """a value kept between runs (the meta table). value: set it. -> its value, None if never set"""
+    c = connect()
+    if c is None:
+        return None
+    if value is not None:
+        c.execute("INSERT OR REPLACE INTO meta VALUES (?, ?)", (k, str(value)))
+    row = c.execute("SELECT value FROM meta WHERE key=?", (k,)).fetchone()
+    return row[0] if row else None
+
+
+@_guard
 def find(acct=None, **where):
     """records of an account (default: this run's), filtered by exact column values"""
     c = connect()

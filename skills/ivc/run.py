@@ -753,7 +753,7 @@ def dead_keep(m, n, c):
         return False
     if not door_for(m):
         raise Skip("KEEP, but costume or not isn't known (outside what the door's searches covered): next run")
-    dead = door.dead_end(door_for(m).has("costume", door.key(n, c)), [m["species"]], texts)
+    dead = door.dead_end(door_for(m).is_costume(door.key(n, c), [m["species"]]), [m["species"]], texts)
     if dead is None:
         raise Skip("KEEP, but costume or not / its Evolve button didn't read")
     if dead:

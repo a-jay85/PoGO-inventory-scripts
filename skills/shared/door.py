@@ -71,6 +71,8 @@ EMPTY = []  # (account, a scope's terms, term): the game counted 0 for that sear
 # terms and more (#IVC&590 after #IVC) can only be empty too, so it isn't typed. Only an empty answer is kept: a tile
 # list goes stale when a Pokémon is renamed, and "costume" can't start being true of a Pokémon mid-run
 GYM_TILES = {}  # (account, dex) -> every tile of that gym species, read once a run
+COSTUME_OK = {}  # account -> costume_list_ok's answer this run
+COSTUME_TYPED = []  # an account for each costume_list_ok search typed (it leaves the bar on something else)
 vd = powerup = tagsheet = taps = sort = None  # verdict, powerup, tagsheet, taps, sort: imported by Door(). At the top they'd loop back
 # (/ivc's run.py loads names.py, which loads this)
 
@@ -137,6 +139,36 @@ def candy_owned(texts):
     except Exception:  # (taps.Pass: the row didn't read)
         return None
 
+def costume_list_ok(account, look=True):
+    """does pvp.COSTUME_DEX still hold every costume this account owns? A search for costume ones of every other
+    dex must read 0. New costumes come with each event and the hand list (rules.COSTUME_ICONS) lags (Halloween 2026's
+    Zubat, 2026-12-07), so until it's fixed the door types every costume search again. Once a day per account and
+    per list: a 0 is kept in pokedb. look=False: never types (None: not looked yet today) -> True/False/None"""
+    if account in COSTUME_OK:
+        return COSTUME_OK[account]
+    dex = vd.pvp.COSTUME_DEX
+    k = f"costume_list:{account}"
+    stamp = f"{datetime.date.today()} {hashlib.sha1(search.dex_list(dex).encode()).hexdigest()[:8]}"
+    if pokedb.meta(k) == stamp:
+        COSTUME_OK[account] = True
+        return True
+    if not look:
+        return None
+    import tagsheet as ts
+    search.to_search_list()
+    COSTUME_TYPED.append(account)
+    q = "costume&" + search.dex_list(set(range(1, max(x["dex"] for x in vd.pvp.SPECIES.values()) + 1)) - dex)
+    n = search.result_count(ts.search_exact(q, gap_ok=True, live=True))
+    COSTUME_OK[account] = base.proof("costume_list", n == 0, f"the game says {n}")
+    if n == 0:
+        pokedb.meta(k, stamp)
+        log(f"door: no costume one outside the costume list (pvp.COSTUME_DEX): its species skip the costume search")
+    else:
+        log(f"door: {q[:60]}...: the game says {n}. A costume the list misses: add its dex to rules.COSTUME_ICONS. "
+            f"Every costume search is typed until then")
+    return COSTUME_OK[account]
+
+
 class Door:
     def __init__(self, tag, scope=None, account=None, find=None, rank_gym=False):
         """scope: the search the Pokémon to judge are in (default #tag). account: who's signed in, when known.
@@ -166,19 +198,28 @@ class Door:
             said |= set(rules.SAVED.get(self.account, {}).get(tag, ()))
         self.said = {k: term in said for k, term in SAID.items() if term in said or "!" + term in said}
         self.terms = said
-        empty = lambda term: self.source and any(a == self.account and t == term and wide <= said for a, wide, t in EMPTY)
-        searches = dict(SEARCHES)
         dexes = search.dexes_of(self.scope)
+        # (a scope of dex numbers none of which has a costume, like /ivc's #IVC&96: its costume search can only be 0)
+        checks = len(COSTUME_TYPED)
+        wider = lambda term: self.source and any(a == self.account and t == term and wide <= said for a, wide, t in EMPTY)
+        # (only while the list holds every costume this account owns: costume_list_ok, looked at only when needed)
+        plain = dexes is not None and not wider(SEARCHES["costume"]) and not vd.pvp.can_wear_costume(dexes) \
+            and costume_list_ok(self.account)
+        no_costume = lambda term: term == SEARCHES["costume"] and plain
+        empty = lambda term: wider(term) or no_costume(term)
+        searches = dict(SEARCHES)
         if "!mythical" not in said and (dexes is None or dexes & {x["dex"] for x in vd.pvp.SPECIES.values()
                                                                    if "mythical" in (x.get("tags") or [])}):
             searches["raid"] = RAID
-        self.typed = not all(empty(term) for term in searches.values())  # False: the screen wasn't touched
+        # False: the screen wasn't touched (costume_list_ok's search touches it)
+        self.typed = not all(empty(term) for term in searches.values()) or len(COSTUME_TYPED) > checks
         if self.typed:
             search.to_search_list()
         for k, term in searches.items():
             if empty(term):
                 self.sets[k] = Counter()
-                log(f"door: {self.scope}&{term}: a wider search already found none, not typed")
+                log(f"door: {self.scope}&{term}: " + ("no species in it has a costume, not typed" if no_costume(term)
+                                                      else "a wider search already found none, not typed"))
                 continue
             if term in said or "!" + term in said:
                 self.sets[k] = term in said
@@ -265,6 +306,15 @@ class Door:
         if s is None or isinstance(s, bool):
             return s
         return True if tile in s else None if k in self.partial else False
+
+    def is_costume(self, tile, sp):
+        """has("costume", tile), but a species with no costume (pvp.COSTUME_DEX) is never one, whatever the search
+        read: a short read leaves it None, and that Pokémon not sure"""
+        got = self.has("costume", tile)
+        if got is None and sp and costume_list_ok(self.account, look=False) and all(s in vd.pvp.SPECIES for s in sp) \
+                and not vd.pvp.can_wear_costume({vd.pvp.SPECIES[s]["dex"] for s in sp}):
+            return False
+        return got
 
     def renamed(self, old, new):
         """a tile renamed after the searches (/ivc's LOOK): it's in the same ones under its new name"""
@@ -366,7 +416,7 @@ class Door:
         said = lambda k, v: self.said.get(k, v)
         rows = [ui.norm(t[4]) for t in texts]
         lucky = any(r.startswith("LUCKY POK") for r in rows)  # only a trade makes one lucky
-        costume = self.has("costume", tile)
+        costume = self.is_costume(tile, sp)
         favorite = base.star_now()[0] if costume else False  # (only a costume one's rule asks: verdict.costume_fav)
         f = vd.Facts(evolves=can_evolve(texts), account=self.account, sids=list(sp), iv_sum=sum(ivs) if ivs else None,
                      ivs=tuple(ivs) if ivs else None, shiny=said("shiny", icons.get("shiny")),

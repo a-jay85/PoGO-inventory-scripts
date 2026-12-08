@@ -37,6 +37,7 @@ if len(sys.argv) > 1 and sys.argv[1] == "update":
 GM = gamedata.load()
 SPECIES = {p["speciesId"]: p for p in GM["pokemon"]}
 CPMS = GM["cpms"]
+COSTUME_DEX = frozenset(GM["costumes"])  # dex numbers with a costume (gamedata.costume_dexes): any other can't be one
 LEVELS = [1 + i * 0.5 for i in range(int((MAX_LEVEL - 1) * 2) + 1)]
 
 
@@ -147,6 +148,11 @@ def plain(sid):
 
 
 PLAIN = {s: p for s, p in SPECIES.items() if plain(s)}
+
+
+def can_wear_costume(dexes):
+    """could any of these dex numbers be a costume one? (A `costume` search over none of them can only come back 0)"""
+    return bool(set(dexes) & COSTUME_DEX)
 
 
 def listed(sid):

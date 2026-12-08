@@ -117,6 +117,20 @@ UNRELEASED = (
     "RAGINGBOLT_NORMAL", "IRONBOULDER_NORMAL", "IRONCROWN_NORMAL", "TERAPAGOS_NORMAL", "PECHARUNT_NORMAL", "KORAIDON_APEX", "MIRAIDON_ULTIMATE",
     # seen only in battle: none is ever in a storage
     "AEGISLASH_BLADE", "MIMIKYU_BUSTED", "MORPEKO_HANGRY", "CRAMORANT_GULPING", "CRAMORANT_GORGING")
+# dex numbers with a costume the game knows as a costume, not a form (Pikachu's party hat, Vulpix's ribbon): the game
+# master doesn't list those, so this is a hand list. From PokeMiners' pogo_assets icons (Images/Pokemon/Addressable
+# Assets, any pm<dex>.<...>c<COSTUME> icon, plus 263 from the older icon names), 2026-12-07, and from the Pixel: costume
+# ones of dexes outside it, found by halving searches (CyrillJan 2026-12-07: Halloween 2026's Zubat, Crobat, Machamp,
+# Teddiursa, Noibat, Sinistea, newer than the icons; their next stages too). gamedata.py adds the costume forms the game
+# master does list (pvp.COSTUME_DEX). door.costume_list_ok checks it once a day per account: a dex it misses makes
+# every costume search typed again until it's added here. One too many only costs a search
+COSTUME_ICONS = (1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 20, 25, 26, 31, 33, 34, 37, 38, 39, 40, 41, 42, 50, 51,
+                 54, 55, 68, 77, 78, 79, 88, 89, 94, 104, 105, 113, 125, 131, 133, 134, 135, 136, 143,
+                 149, 150, 163, 164, 169, 172, 175, 176, 194, 195, 196, 197, 202, 215, 216, 217, 234,
+                 238, 239, 242, 249, 263, 265, 281, 282, 287, 288, 289, 330, 355, 356, 359, 363, 387,
+                 390, 393, 403, 426, 427, 428, 440, 453, 454, 466, 468, 470, 471, 477, 522, 546, 547,
+                 572, 573, 656, 657, 658, 700, 702, 710, 711, 714, 715, 722, 723, 724, 831, 832, 854,
+                 855, 907)
 PVP_FLOOR = 5  # every rank 1 IV at least this
 HARD_CANDY = 100  # a stage 1 that costs this much candy to evolve into counts for the evolved GIV rule
 # dex numbers whose shiny the game hasn't released: one is never shiny, whatever the read says (Minior, the user

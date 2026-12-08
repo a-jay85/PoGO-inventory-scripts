@@ -73,8 +73,9 @@ def screen_of(texts):
     if "ADVENTURE SYNC ENABLED" in j:
         return "enabled"
     words = {ui.up(t) for t in texts}
-    if ("GENERAL" in words or {"LANGUAGE", "BATTERY SAVER"} <= words) and row(texts):  # (its rows: the GPS banner
-        # hides the GENERAL title, and evo's switch stopped there, Pixel 2026-11-22)
+    if ("GENERAL" in words or "LANGUAGE" in words or "TRACKS DISTANCE" in j) and row(texts):  # (its rows: the GPS
+        # banner hides the GENERAL title, and evo's switch stopped there, Pixel 2026-11-22. The Battery Saver row is
+        # gone from the game, so Language or Adventure Sync's own line says it, hatch 2026-12-08)
         return "general"
     return account.screen_of(texts)
 
@@ -96,6 +97,7 @@ def to_general():
         screen, texts, path, bounds = home.look()
         mine = screen_of(texts)
         if mine in ("general", "enable", "enabled"):
+            base.proof("advsync-general", True, mine)
             return
         if popups.clear(texts, bounds):  # (the Monday walk reward over the list read as the list, 2026-11-16)
             continue

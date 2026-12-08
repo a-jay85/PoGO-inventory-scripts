@@ -156,6 +156,7 @@ class Facts:
     other_tags: list = field(default_factory=list)  # the user's tags besides the one this script works on
     raid_team: object = ()  # raidteams.on_team: the bosses whose team it's on ([] none, () no count), None not sure
     raid: bool = None  # caught in a raid (the door's `mythical&raid` search: mythicals only)
+    form: str = None  # a color form read off the page (colorform.py: WEST_SEA, YELLOW); None: not read
 
 
 @dataclass
@@ -395,7 +396,9 @@ def usual(f, t, today=None):
         if f.account == EVO_FOR and dexn in TRADE_EVO_DEX and not dead_end(f, sid):
             return tag(EVO, why="traded: evolves for free", off=strip)
         return tag("Transfer", why="traded: can't trade again", off=strip)
-    if to == GIVER and sid in t.get("by_hand", ()):  # (before Old: an old regional is still the user's to tag)
+    # (before Old: an old regional is still the user's to tag). A color form read as one caught around San Francisco
+    # (rules.SF_NATIVE_FORMS) is no special trade: judged like any other
+    if to == GIVER and sid in t.get("by_hand", ()) and f.form not in rules.SF_NATIVE_FORMS:
         if sid in t.get("team_regional", ()):
             return team_regional(f, t, sid, today)
         return unsure("regional or Spinda: likely a special trade, by hand")

@@ -25,7 +25,7 @@ from dataclasses import replace
 
 HERE = os.path.dirname(os.path.realpath(__file__))
 sys.path.insert(0, HERE)
-import ui, base, search, home, pagefacts, pokedb, raidteams
+import ui, base, search, home, pagefacts, pokedb, raidteams, colorform
 import rules
 from rules import GYM_DEX, XL_CAP, UNDER_360_XL
 from base import Stop, log
@@ -418,9 +418,13 @@ class Door:
         lucky = any(r.startswith("LUCKY POK") for r in rows)  # only a trade makes one lucky
         costume = self.is_costume(tile, sp)
         favorite = base.star_now()[0] if costume else False  # (only a costume one's rule asks: verdict.costume_fav)
+        shiny, background = said("shiny", icons.get("shiny")), said("background", icons.get("background"))
+        form = colorform.form_of(sp, shiny, background)  # before page_facts scrolls: Shellos' sea, Flabebe's flower
+        if colorform.dex_of(sp):
+            log(f"  color form: {form or 'not clear (by hand)'}")
         f = vd.Facts(evolves=can_evolve(texts), account=self.account, sids=list(sp), iv_sum=sum(ivs) if ivs else None,
-                     ivs=tuple(ivs) if ivs else None, shiny=said("shiny", icons.get("shiny")),
-                     costume=costume, favorite=favorite, background=said("background", icons.get("background")),
+                     ivs=tuple(ivs) if ivs else None, shiny=shiny, form=form,
+                     costume=costume, favorite=favorite, background=background,
                      shadow=base.is_shadow(texts), lucky=lucky,
                      gigantamax="GIGANTAMAX" in near, dynamax="DYNAMAX" in near, size=size, kg=base.who(info)[2],
                      **self.page_facts(info, lucky, bottom=False),

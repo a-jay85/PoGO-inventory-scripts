@@ -85,9 +85,18 @@ BY_HAND = ("SPINDA_00", "SAWK_NORMAL", "SCATTERBUG_ARCHIPELAGO", "SPEWPA_ARCHIPE
            "ORICORIO_BAILE", "ORICORIO_PAU", "ORICORIO_SENSU", "SHELLOS_EAST_SEA", "GASTRODON_EAST_SEA", "FURFROU_DANDY")
 # regionals that spawn in San Francisco, CA: judged like any other, not by hand (the user, 2026-11-19). From Pokemon GO
 # Hub's regional list (North America, the Americas, the Western Hemisphere). A form the page can't tell apart (Shellos'
-# sea, Basculin's stripe, Flabebe's flower, Tatsugiri, Furfrou's trim, Vivillon's pattern) stays by hand
+# sea, Basculin's stripe, Tatsugiri, Furfrou's trim, Vivillon's pattern) stays by hand. Shellos' sea and Flabebe's
+# flower are read off the page's colors (colorform.py, COLOR_FORMS): a form in SF_NATIVE_FORMS is judged like any other
 SF_NATIVE = {"TAUROS_NORMAL", "TAUROS_PALDEA_AQUA", "ILLUMISE_NORMAL", "SEVIPER_NORMAL", "LUNATONE_NORMAL", "PANPOUR_NORMAL", "SIMIPOUR_NORMAL", "THROH_NORMAL", "DURANT_NORMAL",
              "ORICORIO_POMPOM"}
+# the forms the game data folds into one species id (same stats: ui.species_for picks the first, SHELLOS_EAST_SEA,
+# FLABEBE_BLUE), told apart by color on the page (colorform.py). dex -> (the id's start, the forms)
+COLOR_FORMS = {422: ("SHELLOS", ("EAST_SEA", "WEST_SEA")), 423: ("GASTRODON", ("EAST_SEA", "WEST_SEA")),
+               **{d: (n, ("RED", "YELLOW", "ORANGE", "BLUE", "WHITE"))
+                  for d, n in ((669, "FLABEBE"), (670, "FLOETTE"), (671, "FLORGES"))}}
+# the forms of those caught around San Francisco (Serebii's GO pages, 2026-12-07): West Sea is west of longitude 0.
+# Flabebe: Red Europe/Middle East/Africa, Yellow the Americas, Blue Asia-Pacific, Orange and White every region
+SF_NATIVE_FORMS = {"WEST_SEA", "YELLOW", "ORANGE", "WHITE"}
 # regional exclusives (each gives the game data's "regional" tag). PokeMiners' game master has no region field, so
 # this is a hand list (the user, 2026-11-27): PvPoke's "regional" tag as of 2026-11-27
 REGIONAL = ("FARFETCHD_NORMAL", "KANGASKHAN_NORMAL", "KANGASKHAN_NORMAL_MEGA", "MR_MIME_NORMAL", "TAUROS_NORMAL", "TAUROS_PALDEA_AQUA", "TAUROS_PALDEA_BLAZE",

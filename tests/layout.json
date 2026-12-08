@@ -1979,6 +1979,22 @@
    "skills/pvpc/runs/<time>/steps.txt"
   ]
  },
+ "skills/shared/colorform.py": {
+  "copies": {},
+  "names": [
+   "AHEAD",
+   "BODY_YELLOW",
+   "CLASSES",
+   "SIDE",
+   "SPRITE",
+   "SURE",
+   "counts",
+   "dex_of",
+   "form_of",
+   "read"
+  ],
+  "runs": []
+ },
  "skills/shared/door.py": {
   "copies": {},
   "names": [
@@ -2715,6 +2731,7 @@
    "BULK_GUARD",
    "BY_HAND",
    "CLEAN",
+   "COLOR_FORMS",
    "COSTLY_ENOUGH",
    "COSTLY_LINES",
    "COSTUME_ICONS",
@@ -2754,6 +2771,7 @@
    "REROLL_ML",
    "SAVED",
    "SF_NATIVE",
+   "SF_NATIVE_FORMS",
    "SPECIAL",
    "TAGS",
    "TAG_SKIP",

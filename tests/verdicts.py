@@ -33,7 +33,7 @@ TABLES = {  # made up
     GIVER: {"to": GIVER, "why": {"RHYHORN_NORMAL": ("GIV", "PvP"),
                                  "BULBASAUR_NORMAL": ("Reroll", "Venusaur can mega")}, "lucky": {}, "evolved": {"GOLEM_NORMAL": "stage 2"},
             "no_dmax": set(), "xl_full": set(), "raid": {"RHYHORN_NORMAL", "RHYDON_NORMAL"}, "raid_self": {"RHYDON_NORMAL"}, "strong": {"DRILBUR_NORMAL"},
-            "hard": {"GIBLE_NORMAL": "10 km egg (Gible)", "SMEARGLE_NORMAL": "hard to farm"}, "by_hand": {"SPINDA_00", "TAUROS_NORMAL"},
+            "hard": {"GIBLE_NORMAL": "10 km egg (Gible)", "SMEARGLE_NORMAL": "hard to farm"}, "by_hand": {"SPINDA_00", "TAUROS_NORMAL", "SHELLOS_EAST_SEA"},
             "dmax": {"WOOLOO_NORMAL": 480, "DUBWOOL_NORMAL": 480}, "dmax_top": {"DUBWOOL_NORMAL": "PokéChespin first place: ideal NORMAL defend_vs"}, "team_xl": {"BAGON_NORMAL": [1800, "SALAMENCE_NORMAL", 5], "TRAPINCH_NORMAL": None}},
 }
 
@@ -369,6 +369,9 @@ CASES = {
     "H old regional: by hand": plain(account=TAKER, sids=["TAUROS_NORMAL"], caught=OLD),
     "H 2016 regional: by hand": plain(account=TAKER, sids=["TAUROS_NORMAL"], caught=LUCKY),
     "H traded regional: Transfer": plain(account=TAKER, sids=["TAUROS_NORMAL"], traded=True),
+    "H Shellos, sea not read: by hand": plain(account=TAKER, sids=["SHELLOS_EAST_SEA"]),
+    "H Shellos read East Sea: by hand": plain(account=TAKER, sids=["SHELLOS_EAST_SEA"], form="EAST_SEA"),
+    "H Shellos read West Sea (caught here): judged": plain(account=TAKER, sids=["SHELLOS_EAST_SEA"], form="WEST_SEA"),
     "regional to HashTagAJay: as before": plain(sids=["TAUROS_NORMAL"]),
     # a Team Future/Ideal regional (the user, 2026-12-03)
     "H team regional, no rule wants it: Remote Trade + RT": (plain(account=TAKER, sids=["HERACROSS_NORMAL"]), TEAM_REG),

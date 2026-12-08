@@ -88,14 +88,6 @@ def near(texts):
     mid = statistics.median([n for n, _ in got] or [0])
     return [(n, t) for n, t in got if abs(n - mid) <= FAR]
 
-FLIPPED = re.compile(r"[0-9OoIlTZEL£+S]{4}")  # a grid number read upside down: 'T000' 0001, 'ZIOO' 0012
-
-
-def flipped(texts):
-    """the OCR read a grid number upside down: a 4-letter label that isn't a number (the Lucky page, Pixel,
-    2026-11-22: rows 1-12 as 'T000 2000 £000 +000'..., and once only 0481 as '18+0')"""
-    return any(FLIPPED.fullmatch(t[4].strip()) and not numbers([t]) for t in texts)
-
 
 def more_numbers(texts, more):
     """texts, plus the numbers in more that texts don't have. Where both read a number on one spot, the one that fits
@@ -127,10 +119,11 @@ def more_numbers(texts, more):
     return [t for t in texts if not any(t is d for d in drop)] + add
 
 
-def upright(path, texts):
-    """texts, plus the numbers a turned copy reads that these miss, when rows read upside down. Neither read gets
-    them all: the ★100% grid read 17 numbers plain and 10 turned (2026-11-11), the Lucky one 4 plain, 16 turned"""
-    return more_numbers(texts, ui.ocr_turned(path)) if flipped(texts) else texts
+def fuller(path, texts):
+    """texts, plus the numbers a 2x read finds that these miss. One read leaves a few out: the Lucky grid read 16
+    of 21 numbers at 1x (0835, 0841-0844 unread, Pixel 2026-11-22), and with the 2x read all 21. (Till 2026-12-07
+    this was a read of a copy turned upside down, for rows Vision read upside down; the helper turns those back now)"""
+    return more_numbers(texts, ui.ocr_2x(path))
 
 
 def band(texts):
@@ -240,8 +233,6 @@ def where(path, texts):
     j = ui.joined(texts)
     if numbers(texts) and ("REGIONS" in j or regions_button(texts)):
         return "grid"
-    if flipped(texts) and regions_button(ui.ocr_turned(path)):  # read upside down, REGIONS too: 'SNOI...' (Pixel's
-        return "grid"  # 2x retry on the Lucky page, 2026-11-22: 20 looks in a row 'unknown')
     if "FILTER BY" in j:
         return "dex-search"
     if "POK" in j and "KANTO" in j and caught_total(path, texts) is not None:
@@ -347,7 +338,7 @@ def walk_grid():
         if screen != "grid":
             keep_capture("grid")
             raise Stop(f"not on the Pokédex grid any more ({screen})")
-        texts = upright(path, texts)
+        texts = fuller(path, texts)
         got, rows = read_grid(path, texts, seen)
         def holes():
             """skipped numbers in the rows between the top and bottom ones read: those can be half in (a missing
@@ -368,7 +359,7 @@ def walk_grid():
             # at other heights than the first read's (#463 at 0.789 among rows at 0.808, Lucky page 2026-11-22)
             sharp = ui.android.sharp_last()
             # (it adds to what's read: alone, it lost 480 and 482 that the first read had, Lucky page 2026-11-22)
-            texts = more_numbers(texts, upright(sharp, ui.ocr(sharp)))
+            texts = more_numbers(texts, ui.ocr(sharp))
             got, rows = read_grid(path, texts, seen)
             if holes():
                 keep_capture("holes")

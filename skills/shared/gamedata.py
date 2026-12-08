@@ -8,14 +8,14 @@ PvPoke's league rankings (the meta list). None of it is in the repo: it lives in
   gamedata.py rename [--dry-run] -> once, after the switch to PokeMiners' names: rename the old PvPoke ids in pokemon.db,
                        every skills/*/runs/**.json and skills/*/.state.json (safe to run again)
 
-The species file (species-<key>.json in the same folder) is in PvPoke's shape ({"pokemon": [...], "moves": [...], "cpms": [...]}) under PokeMiners' form names
+The species file (species-<key>.json in the same folder) is in PvPoke's shape ({"pokemon": [...], "moves": [...], "cpms": [...]}, plus "costumes": the dex numbers with a costume) under PokeMiners' form names
 (the template's form, or its species if it has none, plus _SHADOW, _MEGA, _MEGA_X, _MEGA_Y or _PRIMAL: BULBASAUR_NORMAL,
 RAICHU_ALOLA, CHARIZARD_NORMAL_MEGA_X). pvpoke_ids.json (beside this file) says which PokeMiners template each PvPoke
 id is, which also names the forms PvPoke ranks. The file's "renamed" maps each old PvPoke id to its new id. The regional and unreleased lists are hand lists in rules.py. The key is a
 hash of what it's built from (the downloads, the id table, this file, rules.py), so each checkout reads its own
 build and a worktree's never changes what the main checkout reads. load() builds it when it's missing (0.2 s).
 """
-import glob, hashlib, json, math, os, struct, sys, urllib.request
+import glob, hashlib, json, math, os, re, struct, sys, urllib.request
 import jsonfile
 import rules
 
@@ -147,6 +147,21 @@ def evolve_cost(b):
         if v:
             needs.append(f"{what} {v}" if isinstance(v, str) else what)
     return {"candy": b.get("candyCost") or 0, "needs": needs}
+
+
+def costume_dexes(gm):
+    """the dex numbers with a costume: the game master's costume forms (isCostume, or a year in the form's name:
+    BULBASAUR_FALL_2019), the ones a no-evolve costume may still evolve (allowNoevolveEvolution), and rules.py's
+    COSTUME_ICONS (costumes the game master doesn't list). -> sorted list"""
+    out = set(rules.COSTUME_ICONS)
+    for t in gm:
+        tid, d = t["templateId"], t["data"]
+        if tid.startswith("FORMS_V") and any(f.get("isCostume") or re.search(r"_20\d\d", f.get("form", ""))
+                                             for f in (d.get("formSettings") or {}).get("forms") or []):
+            out.add(int(tid[7:11]))
+        if tid.startswith("V") and (d.get("pokemonSettings") or {}).get("allowNoevolveEvolution"):
+            out.add(int(tid[1:5]))
+    return sorted(out)
 
 
 def build():
@@ -331,7 +346,7 @@ def build():
             mid = move_id(t["templateId"].split("_MOVE_", 1)[1], numbers)
             moves_out.append({"moveId": mid, "name": text.get(f"move_name_{n}", mid.replace("_", " ").title()),
                               "type": c.get("type", "").replace("POKEMON_TYPE_", "").lower()})
-    return {"pokemon": out, "moves": moves_out, "cpms": cpms(gm), "renamed": ren}
+    return {"pokemon": out, "moves": moves_out, "cpms": cpms(gm), "renamed": ren, "costumes": costume_dexes(gm)}
 
 
 def rename_saved(dry=False):

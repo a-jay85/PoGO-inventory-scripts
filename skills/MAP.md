@@ -213,12 +213,14 @@ The door: a Pokémon /ivc, /pvpc or /ivc just found isn't a keeper gets its fina
 - `gym_dexes(got, want, account=None)`: the gym species search's tiles [(name, cp)] and the game's count -> the GYM_DEX numbers in them, so each species isn't searched alone (~9 s each, 4 of 6 found none: …
 - `read_twice(find, term)`: find(term), typed once more when it read fewer or more tiles than the game counts: the same search read 12 of 13 costumes, then 13 of 13 a minute later (CyrillJan …
 - `candy_owned(texts)`: the family's Candy count on this page, or None (taps.owned's read)
+- `costume_list_ok(account, look=True)`: does pvp.COSTUME_DEX still hold every costume this account owns? A search for costume ones of every other dex must read 0
 - `class Door`
   - `read_gym_lists(self, find)`: one search for any gym species in the pile (usually none), then the whole list of each one there
   - `splits(self)`: the pile in parts, each part's search saying what the page's bottom would (TRADED_SPLITS, AGE_SPLITS), so more Pokémon are judged off the page's top alone -> [(terms to …
   - `narrow(self, known)`: this door for a part of its pile whose search says known ({"traded": bool, "age": a verdict.AGES key}): the same searches, the same lists
   - `gym_rank(self, sp, cp, ivs, shadow)`: top 20 of its species? None: not a gym defender, its list didn't read, or can't tell
   - `has(self, k, tile)`: a search whose count didn't match (a long list read 57 for 55): a tile read in it is in it, one not read could be a tile it missed -> None
+  - `is_costume(self, tile, sp)`: has("costume", tile), but a species with no costume (pvp.COSTUME_DEX) is never one, whatever the search read: a short read leaves it None, and that Pokémon not sure
   - `renamed(self, old, new)`: a tile renamed after the searches (/ivc's LOOK): it's in the same ones under its new name
   - `listed(self)`: {(tile name, CP) as the walk read them: n} left as not sure by an earlier run of this tag, on this account, under these rules
   - `judge_open(self, i, n, c, **kw)`: open tile i of the list (the walk read it as name n, CP c), appraise it, find its species and judge it
@@ -326,6 +328,7 @@ The game data every script reads: PokeMiners' game master (what the game itself 
 - `move_numbers(gm)`: move number -> its name in the templates (COMBAT_V0482_MOVE_DYNAMAX_CANNON: 482 -> DYNAMAX_CANNON)
 - `move_id(m, numbers)`: PvPoke's move id: no _FAST on the end
 - `evolve_cost(b)`: one evolutionBranch -> {"candy": n, "needs": [what else it asks for: 'item ITEM_KINGS_ROCK', 'gender MALE', 'quest', 'trade' ...]}. Empty needs: candy alone, a tap on …
+- `costume_dexes(gm)`: the dex numbers with a costume: the game master's costume forms (isCostume, or a year in the form's name: BULBASAUR_FALL_2019), the ones a no-evolve costume may still …
 - `build()`: the species data from PokeMiners' game master, the English names and the id table
 - `rename_saved(dry=False)`: the switch to the game's form names (2026-11-27): every species id saved under PvPoke's old one (pokemon.db, every JSON in the skills' runs folders, the .state.json …
 
@@ -476,6 +479,7 @@ A memory of each account's Pokémon, built from what the scripts already read
 - `changed(before, after, **facts)`: the same Pokémon, its CP, HP, weight or height moved (power-up, purify, evolve): the record follows it
 - `gone(who, why)`: it left this account (traded away, transferred): delete its record
 - `sweep_due(acct=None, due=None)`: a bulk tag gave Transfer to ones never opened (savedsearch.tag_pile): ../cleanup/dbsweep.py is due for this account
+- `meta(k, value=None)`: a value kept between runs (the meta table)
 - `find(acct=None, **where)`: records of an account (default: this run's), filtered by exact column values
 - `counts_seen(family, candy=None, xl=None, energy=None, acct=None, dust=None)`: a page's counts: family as its candy label says it ('DRATINI'), energy {species: n}, dust the Stardust owned
 - `candies(acct=None)`: {family: row} of an account's Candy and Candy XL counts
@@ -563,6 +567,7 @@ The game master (PokeMiners', built by gamedata.py, ids are its form names like 
 - `is_shadow(sid)`: a shadow's id: its form's, plus _SHADOW (BULBASAUR_NORMAL_SHADOW)
 - `is_mega(sid)`: a Mega's or a Primal's id: its form's, plus the game's word (CHARIZARD_NORMAL_MEGA_X, KYOGRE_NORMAL_PRIMAL)
 - `plain(sid)`: one entry per real Pokémon: no shadow / mega / primal duplicates
+- `can_wear_costume(dexes)`: could any of these dex numbers be a costume one? (A `costume` search over none of them can only come back 0)
 - `listed(sid)`: what the game data says sid evolves into
 - `parents()`: child -> the one it evolves from
 - `parent(sid)`: what sid evolves from in GO, or None

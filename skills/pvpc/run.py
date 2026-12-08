@@ -153,7 +153,7 @@ def process(i, tile_name, tile_cp):
         sp = appraisal_species(info["texts"])
     ivs, raws = appraise()
     # a costume one that can't evolve (its plain form can): ranked as its own species only (the user, 2026-11-02)
-    dead = door.dead_end(DOOR.has("costume", door.key(tile_name, tile_cp)), sp, texts)
+    dead = door.dead_end(DOOR.is_costume(door.key(tile_name, tile_cp), sp), sp, texts)
     if dead is None:
         go("dialog", "detail")  # (the appraisal hides the close button: the skip's close stopped the run, 2026-11-02)
         raise Skip("costume or not / its Evolve button didn't read: can't tell what it can rank as")
@@ -445,7 +445,7 @@ def appraise_slots(pool, n, c, known=None, gate=None):
     go("dialog", "detail")
     LAST_BARS = bars, raws, info, texts  # (the detail screen read before the appraisal: it fades out slowly)
     ivs = exact_ivs(sp, cp, info["hp"], bars, raws)
-    dead = door.dead_end(gate.has("costume", door.key(n, c)) if gate else None, sp, texts)
+    dead = door.dead_end(gate.is_costume(door.key(n, c), sp) if gate else None, sp, texts)
     if dead is None:
         raise Skip("costume or not / its Evolve button didn't read: can't tell what it ranks as")
     pvp.OWN_ONLY = set(sp) if dead else set()

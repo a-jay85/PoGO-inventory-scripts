@@ -341,13 +341,18 @@ class Door:
         return self.judge(info, texts, sp, ivs, (n, c), size=base.extras(texts)[2], raws=raws, **kw), iv
 
     def judge(self, info, texts, sp, ivs, tile, size=None, raws=None, gym_top20=None, clear=False, unstar=False,
-              iv_top=None, pure_top=None, hold=None):
+              iv_top=None, pure_top=None, hold=None, later=None):
         """the open detail page of a Pokémon that isn't a keeper. tile: (name, CP) as the walk read the tile.
         gym_top20: what the caller already knows of the gym rule. iv_top: of a lucky one's top IV, pure_top: of a shadow's once purified (verdict.Facts). clear: a plain tag clears the name too (an old /ivc
         name would bring it back as a rival or a fallen-out one). unstar: a plain tag takes the star off too (a fallen-out
         keeper). hold: a tag a Transfer verdict gets instead, before any purify or power-up; star and name stay.
+        later: (name, put) for a name the caller held back (/ivc's look): put() puts it on and gives the tile name now,
+        unless the verdict clears the name or gives its own, so a Transfer's name is never typed only to be cleared.
         -> 'left for IVC/PvpC', UNSURE, 'held' or the verdict's kind"""
+        stays = lambda v=None: later and not (v and v.name and not later[0].upper().startswith(v.name.upper()))
         if self.source and any(base.is_tag(t, self.other) for t in info["tags"]):  # the other skill judges it next
+            if stays():
+                later[1]()
             base.set_tags(off=[self.tag])
             log(f"  has {self.other} too: unticked {self.tag} only, {self.other} decides")
             return f"left for {self.other}"
@@ -369,8 +374,13 @@ class Door:
             pvp_cleared(self.account, sp, ivs)
         if hold and v.kind == "tag" and "Transfer" in v.tags:
             log(f"  door: would be {'+'.join(v.tags)} ({v.why}): {hold} instead")
+            if stays(v):
+                later[1]()
             base.set_tags(on=[hold])
             return "held"
+        if stays(v) and not ((clear or v.clear) and v.kind == "tag" and not v.name):  # the name stays: on it goes,
+            tile = (later[1](), tile[1])  # before a purify or power-up changes the page
+            info = dict(info, name=later[0])
         if v.purify:
             v = self.purify(info, v, sp)
         if v.kind == "tag" and "Transfer" in v.tags:

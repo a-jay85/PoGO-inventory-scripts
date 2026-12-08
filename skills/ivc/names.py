@@ -4,7 +4,9 @@ run.py also takes read_one and the name rules from here, to name the ones the so
 
 Start with Pokémon GO open. Pokémon still named after their species get appraised and renamed by IV%
 (see ivc.py). One with nothing to put in the name gets its final tag right there (../shared/door.py): one that
-door isn't sure about keeps IVC and its name, and goes on ../shared/runs/not-sure.json. --dry-run does the
+door isn't sure about keeps IVC and its name, and goes on ../shared/runs/not-sure.json. Run by the sort, one named after
+its species that would get an IV name keeps its species name: the sort's look names it only if the name stays
+(name_later), and takes this pass's appraisal (later.json). --dry-run does the
 reading and appraising but changes nothing: it logs the name each one would get.
 Anything the script isn't sure about is skipped and written to runs/<time>/log.txt with a capture.
 Anything unexpected stops the run. Screen reading, tapping and timing come from ../shared.
@@ -230,11 +232,44 @@ def remember(name, cp, info, texts, shadow, lucky, size, bars, raws):
 
 # ---------- one Pokémon ----------
 
-def process(i, tile_name, tile_cp, dry):
+LATER = "later.json"  # the sort's names pass: ones it left named after their species, with what it read (later_reads)
+
+
+def name_later(tile_name, r):
+    """the sort's names pass: a name the sort's look puts on only if it keeps the name. Most of these turn out DOOR,
+    and the door's Transfer clears a name again (the user, 2026-12-07: renamed, compared, tagged, renamed to blank).
+    Not an xxs or XXL one (xxs.py and the XXL keep name those), and only a tile named after its species (scan's
+    unrenamed ones: a nickname is named here, as it can't be a LOOK)"""
+    return untouched(tile_name) and not r["size"] and r["name"] not in (None, "->PvpC")
+
+
+def save_later(tile_name, r):
+    """what the look needs so it opens it once and appraises nothing (later_reads): its flags spare scan's flag
+    searches"""
+    path = os.path.join(base.RUN_DIR, LATER)
+    got = json.load(open(path)) if os.path.exists(path) else []
+    got.append({"tile": tile_name, "cp": r["cp"], "name": r["name"], "species": list(r["sp"]), "shadow": r["shadow"],
+                "lucky": r["lucky"], "dynamax": base.dynamax(r["texts"]), "bars": list(r["bars"]),
+                "raws": list(r["raws"]) if r["raws"] else None})
+    with open(path, "w") as f:
+        json.dump(got, f, indent=1)
+
+
+def later_reads():
+    """this run's name_later ones (save_later)"""
+    path = os.path.join(base.RUN_DIR, LATER)
+    return json.load(open(path)) if os.path.exists(path) else []
+
+
+def process(i, tile_name, tile_cp, dry, later=False):
     r = read_one(i, tile_name, tile_cp)
     info, texts, sp, ivs, name, what = r["info"], r["texts"], r["sp"], r["ivs"], r["name"], r["what"]
     if dry:
         log(f"DRY {what}")
+    elif later and name_later(tile_name, r):
+        save_later(tile_name, r)
+        what += " (named only if the sort keeps it)"
+        name = "later"
     elif name is None:
         if DOOR.judge(info, texts, sp, ivs, (tile_name, tile_cp), size=r["size"], raws=r["raws"]) == door.UNSURE:
             name = door.UNSURE
@@ -256,8 +291,9 @@ def keep_read(r):
         log(f"  couldn't save what was read ({e!r}): the sort will open it")
 
 
-def read_one(i, tile_name, tile_cp):
-    """open an IVC one, read its detail screen, appraise it and make its name. Leaves the detail screen open.
+def read_one(i, tile_name, tile_cp, known=None):
+    """open an IVC one, read its detail screen, appraise it (known: (bars, raws) the names pass read, not appraised
+    again) and make its name. Leaves the detail screen open.
     -> {info, texts, cp, sp, ivs, bars, raws, shadow, lucky, size, moves, name (None: nothing to show, '->PvpC'), what}"""
     # a tile name OCR cut short ('L+', 'He') needn't start the full one: there only the CP has to match
     info, texts, _ = base.open_checked(i, tile_name, tile_cp, name_ok=not untouched(tile_name))
@@ -282,8 +318,12 @@ def read_one(i, tile_name, tile_cp):
             sp = forms_by_moves(sp, seen)
             log(f"  forms the moves allow: {sp}")
         moves = elite_on(sp, seen)
-    base.open_appraisal()
-    bars, raws = appraise()
+    if known:
+        bars, raws = known
+        log(f"  the names pass's appraisal: {'/'.join(map(str, bars))}, not appraising again")
+    else:
+        base.open_appraisal()
+        bars, raws = appraise()
     ivs = exact_ivs(sp, cp, info["hp"], bars, raws)
     if len(sp) > 1:
         sp = forms_by_stats(sp, cp, info["hp"], ivs)
@@ -297,7 +337,8 @@ def read_one(i, tile_name, tile_cp):
     flags = [f for f, on in (("shadow", shadow), ("lucky", lucky), ("legendary", legendary), ("gym", gym)) if on]
     what = (f"{tile_name} CP{cp} {'/'.join(map(str, ivs))}{''.join(' ' + f for f in flags)}"
             f"{' ' + size if size else ''}{' ' + ','.join(moves) if moves else ''} -> {name or '->door'}")
-    go("dialog", "detail")
+    if not known:
+        go("dialog", "detail")
     return {"info": info, "texts": texts, "cp": cp, "sp": sp, "ivs": ivs, "bars": bars, "raws": raws, "shadow": shadow,
             "lucky": lucky, "size": size, "moves": moves, "name": name, "what": what}
 
@@ -323,7 +364,8 @@ def to_top():
     base.to_top(TAG)
 
 
-def main(limit, dry):
+def main(limit, dry, later=False):
+    """later: the sort runs next (name_later)"""
     global DOOR
     front()
     passed, counts = Counter(), Counter()
@@ -337,7 +379,7 @@ def main(limit, dry):
     def visit(i, n, c):
         log(f"tile {i}: {n} CP{c}")
         try:
-            result = process(i, n, c, dry)
+            result = process(i, n, c, dry, later)
         except Skip as e:
             if str(e) == NOT_MINE:
                 log(f"  {n} CP{c} is {NOT_MINE}, passing it")
@@ -348,9 +390,9 @@ def main(limit, dry):
         except base.Lost:
             counts["skip"] += 1
             raise
-        counts["door" if result is None else result if result in ("->PvpC", door.UNSURE) else "renamed"] += 1
+        counts["door" if result is None else result if result in ("->PvpC", door.UNSURE, "later") else "renamed"] += 1
         counts["done"] += 1
-        return not (dry or result == door.UNSURE)  # (one left as it is still looks untouched)
+        return not (dry or result in (door.UNSURE, "later"))  # (one left as it is still looks untouched)
 
     # (walk_list's limit counts passed ones too)
     if search.walk_list(visit, stop=lambda n: counts["done"] + counts["skip"] >= limit, passed=passed,

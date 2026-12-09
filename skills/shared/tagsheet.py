@@ -56,9 +56,7 @@ def bar_whole(got, q):
 
 def bar_view(got, q):
     """-> ('all' | 'end' | 'start', how many symbols) of q this read of the bar shows, or None"""
-    got = (got or "").replace("‚", ",")  # iPhone OCR reads a ',' as a low quote '‚' (CyrillJan's '#Reroll&0*,1*,2*&',
-    # 2026-12-09: '‚#Rerol|&O*‚1*‚2*&' 3 runs in a row)
-    cut =re.sub(r"\s+[x×⊗]$", "", got or "")  # a long search's start, cut off, with the bar's (x) glued on ('...,@ x')
+    cut = re.sub(r"\s+[x×⊗]$", "", got or "")  # a long search's start, cut off, with the bar's (x) glued on ('...,@ x')
     if cut != (got or "") and (v := bar_view(cut, q)) and v[0] == "start":
         return v
     s = re.sub(r"\s", "", got or "").lower()

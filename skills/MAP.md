@@ -653,6 +653,7 @@ The search list's saved searches: read their labels, run one, add to it, type a 
 - `panel_up()`
 - `bar_end(bounds=None, taps=2)`: tap the filled bar until the panel opens (the iPhone drops a bar tap now and then, and a tap while the list still loads does nothing), then put the cursor at its end
 - `append(suffix, bounds=None, before=None)`: tap the filled bar, type suffix at the end, Return
+- `o_as_0(s)`: the iPhone reads a 0 in the bar as an O ('#Rero||&O*,1*,2*&', 2026-12-09): an o made a 0, on both sides of a check
 - `long_search(q)`: search_exact for a search too long to read back from the bar (it shows ~30 characters): type a head short enough to read back whole, then append the rest a few '&' terms …
 - `tag_pile(name, tag, suffix=None, off=(), query=None)`: tag everything in a shortcut's search + suffix (default: the ones that don't have the tag yet), and take the off tags away from them
 - `close_sheet(texts, bounds)`: leave the tag sheet unsaved by the round X under DONE (the iPhone has no CANCEL either, 2026-11-20), then multi-select

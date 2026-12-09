@@ -546,8 +546,9 @@ def top_clock(texts):
 
 
 # OCR now and then reads a Latin letter as its Cyrillic twin ('сP 927', 'AТК', 'Pvp Uц46'), and a 3 as Cyrillic Ze
-# ('Pvp UЗ0' stopped /pvpc's rename, the clock 'З:44', 2026-11-21)
-LOOKALIKES = str.maketrans("АВЕКМНОРСТХаеорсухіІцЗз", "ABEKMHOPCTXaeopcyxiIu33")
+# ('Pvp UЗ0' stopped /pvpc's rename, the clock 'З:44', 2026-11-21). The iPhone reads a comma as a low quote '‚'
+# ('#Rerol|&O*‚1*‚2*&' for '#Reroll&0*,1*,2*&', 3 search stops in a row, 2026-12-09): the game never shows one
+LOOKALIKES = str.maketrans("АВЕКМНОРСТХаеорсухіІцЗз‚", "ABEKMHOPCTXaeopcyxiIu33,")
 
 
 def find(texts, pred):

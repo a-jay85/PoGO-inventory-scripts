@@ -224,7 +224,7 @@ def append(suffix, bounds=None, before=None):
             if any(same_l(t[4]).endswith(ends) for t in texts):
                 base.key("return")
                 return search.unblank(suffix, bounds)
-        if attempt or not old or not any(same_l(t[4]).rstrip("&").endswith(old) for t in texts):  # (the bar's read
+        if attempt or not old or not any(o_as_0(same_l(t[4])).rstrip("&").endswith(o_as_0(old)) for t in texts):  # (the bar's read
             # ends in the '&' old was cut from: 'w&!shiny&!costume&!background&', iPhone 2026-12-09)
             break
         log(f"  {suffix!r} didn't land in the bar: typing it again")
@@ -236,6 +236,11 @@ def append(suffix, bounds=None, before=None):
     log(f"the bar doesn't end with {suffix!r}: {[t[4] for t in texts if t[1] < 0.62 and '&' in t[4]]}")
     search.close_panel(bounds)
     return False
+
+
+def o_as_0(s):
+    """the iPhone reads a 0 in the bar as an O ('#Rero||&O*,1*,2*&', 2026-12-09): an o made a 0, on both sides of a check"""
+    return s.replace("o", "0")
 
 
 HEAD_MAX, PIECE_MAX = 28, 24  # what the Pixel's bar shows of a whole search, and what append() checks of its end

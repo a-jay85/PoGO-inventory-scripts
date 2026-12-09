@@ -13,7 +13,10 @@ When a step ends STOPPED (exit 1) or CRASHED (exit 2):
 - Anything else: a headless Claude (`claude -p`, CLAUDE_HEADLESS=1) reads the output and the run folder. It fixes the
   code the usual way (worktree, tests, a phone test, PR, squash-merge, pull of the main checkout), or decides there
   is nothing to fix (a flaky lost tap), and answers with the step's args for only what's left. Its actions show here
-  as one short line each; its report goes to ~/claude-plans/_reports/.
+  as one short line each; its report goes to ~/claude-plans/_reports/. Its prompt starts it off with what heal.py
+  found (known(): the file:line that raised it, old heal reports, how often that function was fixed, a person near
+  the phone, the step's carry-on line). Claude out of usage turns heal off for the rest of the run. A heal that
+  ends in "stop" files a by-hand issue in the phone backlog (backlog.py), or adds to the open one.
 - pogo.py then starts over as a fresh process (os.execv, so a pulled fix to any file counts): the step again with
   those args, then the steps after it, every `last` written out as its folder.
 At most FIXES fixes and ROUNDS heals per run. A stop that comes back after its fix ends the run. Ctrl-C never heals.
@@ -171,6 +174,141 @@ def phones_of(phone):
     return {"android": ["android"], "both": ["iphone", "android"]}.get(phone, ["iphone"])
 
 
+# ---------- what heal.py already knows, for Claude's prompt ----------
+
+FRAME = re.compile(r'File "([^"]+)", line (\d+), in (\w+)')
+PAUSE = re.compile(r"paused|you're using the Mac|the iPhone is in use|touched")
+RESUME = re.compile(r"carry on with:|carries on|tries again|--done \d")
+RAISES = re.compile(r"raise |Stop\(|exit\(|log\(|say\(")  # (a line that ends a step, before one that only names it)
+HOT = 8  # fixes to one function since FIX_SINCE that make it a hot spot
+FIX_SINCE = "2026-11-01"
+_fix_counts = None  # (one git log per process)
+
+
+def where_raised(lines):
+    """-> (file:line from the repo root, its function, the words found) that raised the stop or crash, or Nones. A
+    crash: the traceback's last frame in the repo. A stop: the longest run of the STOPPED message's words in skills/"""
+    frames = [m for l in lines for m in FRAME.finditer(l) if m.group(1).startswith(HERE + os.sep)]
+    if frames:
+        f = frames[-1]
+        return f"{os.path.relpath(f.group(1), HERE)}:{f.group(2)}", f.group(3), None
+    m = END.search(end_line(lines))
+    if not m:
+        return None, None, None
+    texts = {}
+    for root, dirs, files in os.walk(os.path.join(HERE, "skills")):
+        dirs[:] = [d for d in dirs if d != "runs" and not d.startswith(".")]
+        for n in files:
+            if n.endswith(".py"):
+                with open(os.path.join(root, n), errors="replace") as fh:
+                    texts[os.path.join(root, n)] = fh.read()
+    for chunk in sorted(re.split(r"""[:'"\d()\[\]{}|<>=]+""", m.group(2)), key=len, reverse=True):
+        words = chunk.split()
+        for k in range(len(words), 2, -1):  # the longest run of 3+ words first
+            for s in range(len(words) - k + 1):
+                phrase = " ".join(words[s:s + k])
+                if len(phrase) < 12:
+                    continue
+                hits = [(path, text, at) for path, text in texts.items() if (at := text.find(phrase)) >= 0]
+                if not hits:
+                    continue
+                path, text, at = next((h for h in hits if RAISES.search(h[1][h[1].rfind("\n", 0, h[2]):h[2]])),
+                                      hits[0])
+                before = text[:at].splitlines()
+                fn = next((d.group(1) for l in reversed(before) if (d := re.match(r"\s*(?:async )?def (\w+)", l))),
+                          None)
+                return f"{os.path.relpath(path, HERE)}:{len(before)}", fn, phrase
+    return None, None, None
+
+
+def fix_counts():
+    """-> {module.function: fix commits on origin/main since FIX_SINCE whose diff hunk headers name it}"""
+    global _fix_counts
+    if _fix_counts is None:
+        try:
+            log = subprocess.run(["git", "-C", HERE, "log", "origin/main", f"--since={FIX_SINCE}", "-U0",
+                                  "--format=%x01%s", "--", "skills/*.py", "skills/**/*.py"],
+                                 capture_output=True, text=True, timeout=30).stdout
+        except (OSError, subprocess.SubprocessError):
+            log = ""
+        counts, seen, fix, fname = collections.Counter(), set(), False, None
+        for d in log.splitlines() + ["\x01"]:
+            if d.startswith("\x01"):
+                counts.update(seen)
+                seen, fix, fname = set(), d[1:].startswith("fix"), None
+            elif d.startswith("+++ b/"):
+                fname = d[6:]
+            elif fix and fname and (m := re.match(r"@@ .* @@ (?:async )?def (\w+)", d)):
+                seen.add(os.path.basename(fname)[:-3] + "." + m.group(1))
+        _fix_counts = counts
+    return _fix_counts
+
+
+def old_reports(words):
+    """-> up to 3 heal reports (newest first) that name any of words"""
+    try:
+        names = sorted((n for n in os.listdir(REPORTS) if "heal-" in n), reverse=True)
+    except OSError:
+        return []
+    out = []
+    for n in names:
+        try:
+            with open(os.path.join(REPORTS, n), errors="replace") as f:
+                text = f.read()
+        except OSError:
+            continue
+        if any(w and w in text for w in words):
+            out.append(os.path.join(REPORTS, n))
+            if len(out) == 3:
+                break
+    return out
+
+
+def known(lines, out=None):
+    """-> a few lines for the prompt: where it was raised, old heal reports for it, how often that function was fixed,
+    a person near the phone, the step's own carry-on line. Each part is left out when it can't be found"""
+    try:
+        with open(out, errors="replace") as f:
+            lines = f.read().splitlines() or lines
+    except (OSError, TypeError):
+        pass
+    got = []
+    for part in (_raised, _pauses, _resume):
+        try:
+            got += part(lines)
+        except Exception:  # (a lead only: never the reason a heal fails)
+            pass
+    return "\n".join(got) or "nothing"
+
+
+def _raised(lines):
+    at, fn, phrase = where_raised(lines)
+    got = [f"- Raised at {at}" + (f", in {fn}()" if fn else "")] if at else []
+    if not fn:
+        return got
+    mod = os.path.basename(at.split(":")[0])[:-3]
+    reports = old_reports([f"{mod}.{fn}", f"{fn}(" if len(fn) > 7 else None, phrase])
+    if reports:
+        got.append("- Old heal reports that name it: " + ", ".join(reports))
+    n = fix_counts().get(f"{mod}.{fn}", 0)
+    if n:
+        got.append(f"- {mod}.{fn} had {n} fix commits since {FIX_SINCE}")
+    if n >= HOT:
+        got.append(f"- HOT SPOT: {mod}.{fn} has been patched {n} times. Look for the root cause or a shared fix "
+                   "(skills/shared/), not one more special case")
+    return got
+
+
+def _pauses(lines):
+    p = [l.strip() for l in lines if PAUSE.search(l)]
+    return [f"- A person was near: {len(p)} pause/touch lines, the last: {p[-1][:160]}"] if p else []
+
+
+def _resume(lines):
+    r = [l.strip() for l in lines if RESUME.search(l)]
+    return [f"- The step's own carry-on line: {r[-1][:200]}"] if r else []
+
+
 # ---------- asking Claude ----------
 
 PROMPT = """You are healing a Pokémon GO storage script that stopped early. Nobody is watching: never ask a question,
@@ -185,6 +323,9 @@ Its end: {end}
 Its whole output: {out}
 Its run folder (log.txt, stop/crash captures): {folder}
 Earlier heals this run: {history}
+
+What heal.py already found (a lead, check it):
+{known}
 
 The last lines of its output:
 {tail}
@@ -210,9 +351,10 @@ Do this:
 3. To fix: a worktree from origin/main, the fix, the tests CLAUDE.md lists for what you changed, then a phone test of
    the fix on the phone that failed, with a small --limit. Run the phone test in the foreground (watch.py, no
    run_in_background: nothing would wake you), and use watch.py --wait if it outlasts the Bash timeout. Before the
-   phone test and before pulling the main checkout, check with ps that no phone script runs other than
-   pogo.py pid {pid} (this run, waiting for you). Then commit, push, PR, squash-merge, ExitWorktree keep, pull the
-   main checkout, wt_cleanup.py. If the test fails and you can't make it pass, close the PR and stop.
+   phone test and before pulling the main checkout, run `python3 {repo}/skills/shared/session.py busy` (it says
+   what uses each phone, without touching one; a hook blocks `ps | grep`): the phone free, and no other script
+   running but pogo.py pid {pid} (this run, waiting for you). Then commit, push, PR, squash-merge, ExitWorktree
+   keep, pull the main checkout, wt_cleanup.py. If the test fails and you can't make it pass, close the PR and stop.
    The merge goes through merge_gate.py (a hook). If it blocks, do what it says (it may ask for a `Siblings:` line).
    Write the PR body whole at gh pr create: a `Siblings:` line, and an `Unreached: <why>` line if the phone test
    can't reach the changed lines. A body fixed after a block: `gh pr edit` in one command, `gh pr merge` in the next
@@ -297,6 +439,64 @@ def read_claude(p, log):
     if result.get("is_error"):
         return None, f"claude failed: {str(result.get('result') or result.get('subtype'))[:300]}"
     return (result.get("result") or last_text), None
+
+
+LIMIT = re.compile(r"hit your .*limit|(weekly|usage|5-hour|session) limit", re.I)  # ("You've hit your weekly limit ·
+# resets 8am": 9 heals in a row, 2026-12-05, each a new Claude that failed at once)
+
+
+# ---------- a heal that ends in a stop goes in the phone backlog ----------
+
+def branches():
+    """-> the local branches now (a heal's worktree branch that's still here wasn't cleaned up after a merge, or
+    never merged)"""
+    try:
+        out = subprocess.run(["git", "-C", HERE, "branch", "--format=%(refname:short)"], capture_output=True, text=True,
+                             timeout=30).stdout
+    except (OSError, subprocess.SubprocessError):
+        return set()
+    return set(out.split())
+
+
+def backlog(phone, title, body):
+    """file a by-hand issue through backlog.py, or add to the open one of the same title. Never raises: says why not"""
+    py = [sys.executable, os.path.join(HERE, "backlog.py")]
+    try:
+        p = subprocess.run(py + ["new", {"android": "pixel", "both": "both"}.get(phone, "iphone"), "by-hand", title,
+                                 body], capture_output=True, text=True, timeout=60)
+        said = (p.stdout + p.stderr).strip()
+        if p.returncode:
+            return say(f"couldn't file it in the backlog: {said[:200]}")
+        if m := re.match(r"already open: #(\d+)", said):
+            p = subprocess.run(py + ["comment", m.group(1), body], capture_output=True, text=True, timeout=60)
+            said = f"#{m.group(1)} (added to it)" if not p.returncode else f"couldn't add to #{m.group(1)}: " \
+                f"{(p.stdout + p.stderr).strip()[:200]}"
+        say(f"in the backlog: {said.splitlines()[-1][:200] if said else '?'}")
+    except Exception as e:  # (never the reason pogo.py crashes)
+        say(f"couldn't file it in the backlog: {e!r}"[:250])
+
+
+def file_stop(name, phone, sig, a, text, lines, out, folder, before):
+    """the heal ended in a stop: what the user must look at, in the backlog. before: the branches before Claude"""
+    origin = folder if "/runs/" in folder else out
+    try:
+        at = where_raised(lines)[0]
+    except Exception:
+        at = None
+    cite = at or f"heal.py:{sys._getframe().f_lineno}"
+    now = branches()
+    named = re.findall(r"\b(?:fix|feat|refactor|chore|docs)/[\w.-]+", text or "")  # (a branch Claude's answer names)
+    left = (now - before) | {b for b in named if b in now}
+    body = "\n".join(x for x in [
+        origin,
+        f"pogo.py step {name} stopped and the heal ended in a stop: {a.get('why') or '(no why)'}",
+        f"Its end: {sig}", f"Raised at: {cite}", f"Its whole output: {out}",
+        f"Claude's PR: {a['pr']}" if a.get("pr") else None,
+        f"Branches the heal left (not merged or not cleaned up): {', '.join(sorted(left))}" if left else None,
+        f"Claude's report: {REPORTS}/ (a *-heal-{name}-* file)",
+        "Look at why it stopped and decide; until then the step stops the same way.",
+    ] if x)
+    backlog(phone, f"heal stop: {name}: {sig}"[:200], body)
 
 
 def answer(text):
@@ -389,6 +589,9 @@ def handle(steps, i, args, code, lines, out, started, folder_of, last, check, ph
     if (h := needs_you(end)) and CANT_REACH not in end:
         say(f"stopped for you ({h}): {end.strip()[:160]}")
         return code
+    if st.get("off"):
+        say(f"heal is off for this run ({st['off'][:120]}): stopping here")
+        return code
     if st["rounds"] >= ROUNDS:
         say(f"{ROUNDS} heals this run already: stopping here")
         return code
@@ -412,12 +615,17 @@ def handle(steps, i, args, code, lines, out, started, folder_of, last, check, ph
                            step=" ".join([name] + args), code=code, end=end.strip(), out=out, folder=folder,
                            history=hist, tail="\n".join(lines[-TAIL:]), pid=os.getpid(), args=json.dumps(args),
                            reports=REPORTS, date=time.strftime("%Y-%m-%d", now), name=name,
-                           hhmm=time.strftime("%H%M", now))
+                           hhmm=time.strftime("%H%M", now), known=known(lines, out))
     say(f"step {i + 1} ({name}) ended: {end.strip()[:160]}")
     say("asking Claude to find why and fix it (Ctrl-C stops it)")
+    before = branches()
     text, err = ask_claude(prompt, out[:-4] + ".claude.jsonl")
     if err:
         say(err)
+        if LIMIT.search(err):
+            st["off"] = err
+            keep(st)
+            say("Claude is out of usage: heal is off for the rest of this run")
         return code
     a = answer(text)
     if a is None:
@@ -434,6 +642,7 @@ def handle(steps, i, args, code, lines, out, started, folder_of, last, check, ph
             st["prs"].append(a["pr"])
         keep(st)
     if a["action"] == "stop":
+        file_stop(name, phone, sig, a, text, lines, out, folder, before)
         return code
     if a.get("fixed") and st["fixes"] > FIXES:
         say(f"that was fix {st['fixes']}, over {FIXES}: stopping here")

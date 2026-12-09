@@ -20,7 +20,8 @@ Pokémon unsure (a read that failed, a by-hand call, a list that ended early).
 2. File: `python3 backlog.py new <phone> <kind> "<title>" "<body>"`.
    - phone: `pixel`, `iphone` or `both`. kind: `verify`, `fix` or `by-hand`.
    - The body's first line is where it came from: the run folder (`skills/cleanup/runs/<stamp>-again-giv`), a
-     `/tmp/pogo-watch/<stamp>.log`, or a PR URL of this repo. It cites a `file:line` and says what to look at and what
+     `/tmp/pogo-watch/<stamp>.log`, a `/tmp/pogo-heal/<stamp>.out` (heal.py files a heal that ended in "stop"),
+     or a PR URL of this repo. It cites a `file:line` and says what to look at and what
      goes wrong if nobody does. `new` exits 2 and names the rule it broke otherwise.
    - Title: the Pokémon or the script step, e.g. `Rattata CP457 2/3/2 (HashTagAJay #GIV): size not read`.
 3. A fix that needs a phone test while the phone is busy: don't wait for it. Open the PR, put `No phone test: phone busy,

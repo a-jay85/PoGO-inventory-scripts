@@ -10,16 +10,17 @@ this repo is public and an issue names trainers, species, CPs and IVs (the user,
   python3 backlog.py close <n> <what closed it>          close with the run or PR that settled it
   python3 backlog.py ready                               are both phones free? Then the open issues, oldest first
 
-A new issue's body: the first line is where it came from (a run folder, a /tmp/pogo-watch log, or a PR URL of this
-repo), it cites a file:line (the rule or reader involved), and it says what to look at on the phone and what goes
-wrong if nobody does: over 100 characters. A title that's already open isn't filed again: its issue is printed.
+A new issue's body: the first line is where it came from (a run folder, a /tmp/pogo-watch log, a /tmp/pogo-heal
+output, or a PR URL of this repo), it cites a file:line (the rule or reader involved), and it says what to look at on
+the phone and what goes wrong if nobody does: over 100 characters. A title that's already open isn't filed again: its issue is printed.
 Kinds: verify (look at the phone and confirm what a script read or did), fix (a script bug seen on the phone: fix it,
 phone-test, merge), by-hand (the user's own call, like a special trade: Claude reads and reports, never tags).
 
 ready: a phone is free when no run holds its lock (skills/shared/locks.py) and
 no skills/ script is running; the Pixel must also show in adb devices. The iPhone's Mirroring isn't opened to check
 (it connects when a run starts). Exit 0 when both are free, 1 when not (and what's using each).
-Scripts never call this: Claude files issues after reading a run, so a phone run never waits on the network.
+Phone scripts never call this: Claude files issues after reading a run, so a phone run never waits on the network.
+heal.py does, once a step has ended and its heal ended in "stop" (a by-hand issue).
 """
 import json, os, re, subprocess, sys
 import repotools  # (stdlib only)
@@ -32,7 +33,8 @@ GH = os.environ.get("BACKLOG_GH", "gh")
 PHONES = ("pixel", "iphone", "both")
 KINDS = ("verify", "fix", "by-hand")
 LOCKS = {"pixel": "android", "iphone": "iphone"}  # backlog phone name -> locks.py phone name
-ORIGIN = re.compile(r"^(https://github\.com/a-jay85/PoGO-inventory-scripts/pull/\d+|\S*(/runs/|/tmp/pogo-watch/)\S+)")
+ORIGIN = re.compile(r"^(https://github\.com/a-jay85/PoGO-inventory-scripts/pull/\d+"
+                    r"|\S*(/runs/|/tmp/pogo-watch/|/tmp/pogo-heal/)\S+)")
 FILE_LINE = re.compile(r"[\w./-]+\.\w+:\d+")
 BODY_MIN = 101
 

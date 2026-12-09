@@ -661,18 +661,20 @@ def back_or_x(bounds):
         tap_x(bounds)
 
 
-def click(fx, fy, bounds, gap=0.0, ms=None, fuzz=0.0, rest=0.0, bring_front=True, spaced=True, counted=True):
+def click(fx, fy, bounds, gap=0.0, ms=None, fuzz=0.0, rest=0.0, bring_front=True, spaced=True, counted=True,
+          under_banner=False):
     """a tap at a spot (window fractions), not a named button: every skill's taps go through here.
     gap: at least this long since the last tap (two quick taps on the search bar would make a double-tap).
     ms: how long it holds (default ui.tap_ms(); 900 is a long press). fuzz: up to this much off in x, half that in y,
     on top of TAP_WOBBLE, which every tap gets so no two land on the same pixel.
     rest: seconds to wait after it.
     bring_front: front() first (iPhone: a click while another app is in front only brings the window forward, and
-    is lost). spaced: wait out tap_gap() and gap first. counted: it counts as the last tap for the next one's gap."""
+    is lost). spaced: wait out tap_gap() and gap first. counted: it counts as the last tap for the next one's gap.
+    under_banner: the spot was checked to sit just under a friend's banner, so the tap doesn't wait for it to go"""
     global last_tap
     if bring_front:
         front(planned=True)
-    if fy < ui.BANNER_LOW:
+    if fy < ui.BANNER_LOW and not under_banner:
         banner_gone()
     fuzz = max(fuzz, TAP_WOBBLE)
     x, y = to_points(fx + random.uniform(-fuzz, fuzz), fy + random.uniform(-fuzz / 2, fuzz / 2), bounds)

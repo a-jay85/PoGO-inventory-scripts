@@ -17,8 +17,10 @@ The ball, read off the screenshot (it sits under the weather and any raid timer,
 Already on: nothing is tapped. A tap on an "on" ball disconnects it at once (no box), so the script never taps one.
 
 It starts from any screen and goes to the map. Then: off -> one tap, and it waits for "on" (CONNECT_TIMEOUT). Not on:
-one more tap and wait (a lost tap, or a try that gave up). Still not on: it stops. The ring is too faint over the light
-map to read, so it isn't used.
+one more tap and wait (a lost tap, or a try that gave up). Still not on: it stops. A tap that opened another screen
+(a friend's banner, the gym under the ball) doesn't count: up to TAPS in all. Right before each tap it looks again:
+a friend's banner over the ball's top -> it taps the bit of ball showing under it (under_banner). The ring is too
+faint over the light map to read, so it isn't used.
 --look reads the ball and says what it is. No taps beyond getting to the map.
 
 The timer (skills/shared/timer.py): once the ball is on (connected, or already on), the next goplus run is set for
@@ -42,6 +44,9 @@ AREA = (0.84, 0.05, 1.0, 0.40)  # where the ball can be: the map's right-hand ic
 # weather and a raid timer. Wider took in a pink gym ring over the night map's blues (2026-11-12)
 AGAIN = 60  # minutes from a connect to the next timed run (the user, 2026-11-14)
 CONNECT_TIMEOUT = 15 # seconds from a tap to "on": about 6 s seen (Pixel, 2026-11-10)
+TAPS = 4  # taps in all, counting ones that opened another screen (connect)
+STRIP = 0.004  # the least of the ball (a share of the screen's height) that must show under a banner for a tap there
+kept = False  # a banner over the ball was kept as a png this run
 
 
 def green(p):
@@ -150,8 +155,54 @@ def find():
     return base.settle(lambda: read()[0], lambda b: b is not None, timeout=10)
 
 
+def under_banner(path, fx, fy):
+    """a friend's banner over the off ball's top -> the middle y (fraction) of the ball's blue bottom still showing
+    under the banner's box, or None: the ball isn't there, or too little of it shows. The Pixel's banner box ends at
+    y 0.162, the ball spans 0.139-0.171 (2026-12-08), so about 20 pixels of blue are left"""
+    from PIL import Image
+    im = Image.open(path).convert("RGB")
+    W, H = im.size
+    px = im.load()
+    x = int(fx * W)
+    rows = range(max(0, int((fy - 0.04) * H)), min(H, int((fy + 0.04) * H)))
+    edge = max((y for y in rows if white(px[x, y]) and y < fy * H + 0.01 * H), default=None)  # the box's last row
+    if edge is None:
+        return None
+    blues, y = [], edge + 1
+    while y < rows.stop and (blue(px[x, y]) or (not blues and y - edge <= 4)):  # (a grey border row under the box)
+        if blue(px[x, y]):
+            blues.append(y)
+        y += 1
+    if len(blues) < STRIP * H or not all(blue(px[x + d, (blues[0] + blues[-1]) // 2]) for d in (-3, 3)):
+        return None
+    return (blues[0] + blues[-1]) / 2 / H
+
+
+def aim(got):
+    """-> (fx, fy, bounds, under): where to tap the off ball, from a look taken right before the tap. Opening the
+    game drops in the friends' banners that piled up, one after another, over the ball: 5 of 8 failed runs
+    (2026-11-29 to 12-08) tapped one and opened NOTIFICATIONS or a gift. A banner over the ball's top: tap the bit
+    of the ball showing under it (under=True), the user's idea (2026-12-08). A banner over all of it: wait it out"""
+    global kept
+    for _ in range(3):
+        _, texts, path, bounds = base.look()
+        if not ui.gift_banner(texts):
+            return got[1], got[2], bounds, False
+        if not kept:
+            keep_capture("banner")  # (what a banner over the ball looks like: none was kept before)
+            kept = True
+        y = under_banner(search.undim(path), got[1], got[2])
+        if y is not None:
+            log(f"  a friend's banner is over the ball: tapping the bit under it, at y {y:.3f}")
+            return got[1], y, bounds, True
+        base.banner_gone()
+    return got[1], got[2], bounds, False
+
+
 def connect():
-    """on the map: the ball off -> tapped, and on. -> seconds it took"""
+    """on the map: the ball off -> tapped, and on. -> seconds it took.
+    A try is a tap the ball took and stayed off. A tap that opened another screen (a banner that dropped in, the gym
+    under the ball) doesn't count as one: up to TAPS taps in all"""
     got = find()
     if not got:
         keep_capture("noball")
@@ -159,17 +210,22 @@ def connect():
     if got[0] == "on":
         log("the GO Plus+ is already connected: no tap")
         return 0
-    t0 = time.time()
-    for tap in (1, 2):  # a second tap: the first was lost, or it tried and gave up (the ball goes off again)
-        _, _, bounds = read()
-        log(f"  the ball is off at ({got[1]:.3f}, {got[2]:.3f}): tap {tap}")
-        base.click(got[1], got[2], bounds, fuzz=0.004)
+    t0, tries, taps = time.time(), 0, 0
+    while tries < 2 and taps < TAPS:  # a second try: the first was lost, or it tried and gave up (the ball goes off)
+        fx, fy, bounds, under = aim(got)
+        taps += 1
+        log(f"  the ball is off at ({got[1]:.3f}, {got[2]:.3f}): tap {taps}")
+        base.click(fx, fy, bounds, fuzz=0 if under else 0.004, under_banner=under)
         now = base.settle(lambda: read()[0], lambda b: b is not None and b[0] == "on", timeout=CONNECT_TIMEOUT)
+        if under:
+            base.proof("under-banner", bool(now and now[0] == "on"), f"tap at y {fy:.3f}")
         if now and now[0] == "on":
             took = time.time() - t0
             log(f"connected in {took:.1f}s")
             return took
-        if not now:  # the tap opened something (a PokéStop, a Pokémon): back to the map, and look again
+        if now:
+            tries += 1
+        else:  # the tap opened something (a banner's page, the gym under the ball): back to the map, and look again
             home.to_map()
             now = find()
             if not now:
@@ -177,10 +233,11 @@ def connect():
             if now[0] == "on":
                 log("connected (seen back on the map)")
                 return time.time() - t0
+            log("  that tap opened another screen: it doesn't count as a try")
         got = now
     keep_capture("noconnect")
-    raise Stop(f"the GO Plus+ didn't connect (2 taps, {CONNECT_TIMEOUT}s each). Its battery may be flat, or it's paired with "
-               f"another phone")
+    raise Stop(f"the GO Plus+ didn't connect ({taps} taps, {CONNECT_TIMEOUT}s each). Its battery may be flat, or it's "
+               f"paired with another phone")
 
 
 def script(only_look):

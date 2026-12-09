@@ -24,8 +24,9 @@ with '&countcandy0-2499' added; never a favorite, NO_FAV), NEXT, and on the conf
 a regular 100 Stardust, 80 on a Friday (white on blue; a special trade shows purple on pink) and, for a far-apart pair, the catch
 spots must be 100+ km apart. Then CONFIRM on both. A special trade's cost (more than a regular one, or purple on pink)
 is never confirmed: pokedb says whose pick makes it special (a legendary, mythical or Ultra Beast, or a species the
-other account has no read or MY RECORDS entry of; CyrillJan most often). Both back out, and from then on that phone
-(both, when pokedb can't tell: on 2026-12-07 and 11-28 it couldn't, a shiny ruled out by !shiny) offers the next one of its search. The run goes on (the user,
+other account has no read or MY RECORDS size of, like CyrillJan's Ludicolo on 2026-12-07). Both back out, and from then on that phone
+(both, when pokedb can't tell: a purified or shiny one, which pokedb doesn't know; on 11-28 a purified Litwick
+or Fraxure, most likely, the user) offers the next one of its search. The run goes on (the user,
 2026-12-08). More than SPECIAL_SKIPS of them in one run stops it. Each phone goes at its own speed: it picks as soon as its own search
 is on, and closes its result screen and taps LOCAL TRADE again as soon as its result screen shows.
 Each account gets a trade's candy for the Pokémon it sends. A far-apart pair (one 0-100km, one 100+km) gives the
@@ -1166,16 +1167,19 @@ def species_of(account, name, cp):
 
 
 def registered(account, sid):
-    """does the account have sid's species in its Pokédex? True: a pokedb read of one, or its MY RECORDS entry.
-    False: neither (pokedb has most, so most likely not)"""
+    """does the account have sid's species in its Pokédex? True: a pokedb read of one, or its MY RECORDS entry with a
+    size. A MY RECORDS row with no size is a species never had (CyrillJan's Ludicolo, 2026-12-07's 800 Stardust: the
+    user). False: neither (pokedb has most, so most likely not)"""
     dex = pvp.SPECIES[sid]["dex"]
-    return dex in pokedb.records(account) or any(pvp.SPECIES.get(r["species"], {}).get("dex") == dex
+    rec = pokedb.records(account).get(dex) or {}
+    return any(rec.get(k) is not None for k in ("kg_min", "kg_max", "m_min", "m_max")) or any(pvp.SPECIES.get(r["species"], {}).get("dex") == dex
                                                  for r in pokedb.find(account))
 
 
 def special_sides(phones):
     """the phones whose pick makes the confirm screen's trade special, and why. A special trade has a legendary,
-    mythical or Ultra Beast, a shiny, or a species the receiver never had in its Pokédex. pokedb has no shiny, and registered() goes by dex
+    mythical or Ultra Beast, a shiny, a purified one, or a species the receiver never had in its Pokédex. pokedb has no
+    shiny or purified, and registered() goes by dex
     number (a form or gender the receiver lacks reads as had), so when neither pick is one of the others: both phones"""
     sure, why = [], []
     for p, other in zip(phones, phones[::-1]):
@@ -1195,7 +1199,7 @@ def special_sides(phones):
         else:
             why.append(f"{other.account} has {species}")
     if not sure:
-        why.append("pokedb can't tell which side: both skip theirs")
+        why.append("pokedb can't tell which side (a purified or shiny one?): both skip theirs")
     return sure or list(phones), "; ".join(why)
 
 

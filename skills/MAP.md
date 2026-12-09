@@ -1923,7 +1923,7 @@ One phone for /trade, run as its own process: trade.py starts one for the iPhone
 - `check_confirm(p)`: three tries at a clean read: a regular cost and the catch spots far enough apart
 - `special_cost(why)`: cost_ok's why says special trade: purple digits on pink, or a number over any regular cost (800 between Best Friends, up to 1,000,000 between Good Friends; 2026-12-07 …
 - `species_of(account, name, cp)`: the species of a pick: its account's pokedb read with that CP (the name's start breaks a tie), else the name read as a species (a nickname reads as None)
-- `registered(account, sid)`: does the account have sid's species in its Pokédex? True: a pokedb read of one, or its MY RECORDS entry
+- `registered(account, sid)`: does the account have sid's species in its Pokédex? True: a pokedb read of one, or its MY RECORDS entry with a size
 - `special_sides(phones)`: the phones whose pick makes the confirm screen's trade special, and why
 - `look_past_lobby(p)`: a look on the confirm screen
 - `confirm(p)`: CONFIRM once. Once it lands the button reads CANCEL in the same spot: only tap again while it says CONFIRM

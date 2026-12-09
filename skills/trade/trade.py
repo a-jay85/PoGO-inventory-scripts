@@ -20,9 +20,11 @@ CyrillJan puts HashTagAJay on the Pixel and the phones trade the other way round
 
 Each round: both phones go to the other account's friend page (map -> profile -> FRIENDS -> SEARCH -> name -> X on
 the gift), both tap LOCAL TRADE, each picks the newest Pokémon of a typed search (its pile and a distance, maybe
-with '&countcandy0-2499' added; never a favorite, NO_FAV), NEXT, and on the confirm screen both costs must read
+with '&countcandy0-2499' added; never a favorite or a purified one, LEAVE_OUT), NEXT, and on the confirm screen both costs must read
 a regular 100 Stardust, 80 on a Friday (white on blue; a special trade shows purple on pink) and, for a far-apart pair, the catch
-spots must be 100+ km apart. Then CONFIRM on both. Each phone goes at its own speed: it picks as soon as its own search
+spots must be 100+ km apart. Then CONFIRM on both. A purified Pokémon makes a trade special (the user, 2026-12-08: on
+11-28 a purified Litwick or Fraxure, most likely): every search leaves it out (LEAVE_OUT), so it's never offered.
+Each phone goes at its own speed: it picks as soon as its own search
 is on, and closes its result screen and taps LOCAL TRADE again as soon as its result screen shows.
 Each account gets a trade's candy for the Pokémon it sends. A far-apart pair (one 0-100km, one 100+km) gives the
 most, so it goes where the candy is needed (under 2,500): PLANS, first one with Pokémon left on both phones wins.
@@ -37,8 +39,8 @@ day's runs) goes on with the other days' rules. A run stops at midnight if that
 changes what it may trade.
 A lucky-trade event (EVENTS: its dates and each account's pile) swaps GIV for its own pile on each phone, typed: Nov
 24-30 2026, HashTagAJay's '#Old&age366-730' (caught 1-2 years ago, raising the lucky odds) for CyrillJan's '#Reroll'.
-The #Old pile leaves out every special trade it can search for (NOT_SPECIAL: shadow, purified, shiny, background,
-costume, Gigantamax, legendary, mythical, Ultra Beast). Each pile goes with its account, so with the phones the other
+The #Old pile leaves out every special trade it can search for (NOT_SPECIAL: shadow, shiny, background,
+costume, Gigantamax, legendary, mythical, Ultra Beast; purified: LEAVE_OUT, in every pile). Each pile goes with its account, so with the phones the other
 way round each one types the other's pile.
 The same far-apart and needy-candy plans, and the run stops when either pile is out (no GIV then). A Friendship Friday
 inside one still trades 2XL; a Friday with no Friendship Friday trades the event's piles. A run stops when an event
@@ -74,16 +76,18 @@ PER_RUN = 48  # a run makes at most this many (--limit): two runs (96) stay unde
 NEED = "&countcandy0-2499"  # typed after a pile: only species this account has under 2,500 candy of
 BAR_A = 30  # the Pixel's bar shows about this many characters of a long search, from its start
 # Every pile leaves out favorites (the user, 2026-12-01): a starred GIV Elgyem hung the iPhone's NEXT three times in a
-# night (2026-11-30). On the iPhone it goes right after the pile (its bar shows a search's end), on the Pixel last
+# night (2026-11-30). And purified ones (the user, 2026-12-08): a purified one makes the trade special (800+
+# Stardust, never confirmed), and pokedb can't tell it.
+# On the iPhone it goes right after the pile (its bar shows a search's end), on the Pixel last
 # (its bar shows a search's start): either way the part each bar shows, that tells the plans apart, stays as it was.
 # So the saved 0-100km / 100+km searches (plain, the user taps them by hand) aren't used: every search is typed
-NO_FAV = "&!favorite"
+LEAVE_OUT = "&!favorite&!purified"
 
 
 def needy(q):
     """q with NEED: at the end, or right after the distance when q starts with it (a long Android pile). Before a last
-    NO_FAV (the Pixel's), so the Pixel's bar still shows it"""
-    tail = NO_FAV if q.endswith(NO_FAV) else ""
+    LEAVE_OUT (the Pixel's), so the Pixel's bar still shows it"""
+    tail = LEAVE_OUT if q.endswith(LEAVE_OUT) else ""
     q = q[:len(q) - len(tail)]
     if q.startswith("distance"):
         head, rest = q.split("&", 1)
@@ -92,7 +96,7 @@ def needy(q):
 
 
 def set_piles(tags, tags_a=None):
-    """what this run trades: each phone's two piles, typed, favorites left out (NO_FAV), and PLANS. tags: the iPhone's pile, tags_a the Android's (None: the same). NEAR_I, FAR_I and NEAR_A, FAR_A: 0-100 km
+    """what this run trades: each phone's two piles, typed, favorites and purified ones left out (LEAVE_OUT), and PLANS. tags: the iPhone's pile, tags_a the Android's (None: the same). NEAR_I, FAR_I and NEAR_A, FAR_A: 0-100 km
     and 100+ km. RICH_I, RICH_A: the 0-100km ones of species this account has 2,500+ candy of.
     A long search doesn't fit in the bar: the iPhone shows its end, the Pixel its first ~30 characters. So the candy
     part goes last on the iPhone and right after the distance on the Pixel: NEAR_A + NEED and NEAR_A +
@@ -104,13 +108,13 @@ def set_piles(tags, tags_a=None):
     0-100km with 0-100km trades the 2,500+ candy ones first: the needy 0-100km ones are kept for a far-apart pair later"""
     global NEAR_I, FAR_I, NEAR_A, FAR_A, RICH_I, RICH_A, PLANS
     tags_a = tags_a or tags
-    NEAR_I, FAR_I = f"{tags}{NO_FAV}&distance0-100", f"{tags}{NO_FAV}&distance100-"
+    NEAR_I, FAR_I = f"{tags}{LEAVE_OUT}&distance0-100", f"{tags}{LEAVE_OUT}&distance100-"
     NEAR_A, FAR_A = f"{tags_a}&distance0-100", f"{tags_a}&distance100-"
     if len(f"{tags_a}&distance100-&c") > BAR_A:  # the Pixel's bar would show the pile alone: the distance goes first
         NEAR_A, FAR_A = f"distance0-100&{tags_a}", f"distance100-&{tags_a}"
-    NEAR_A, FAR_A = NEAR_A + NO_FAV, FAR_A + NO_FAV
+    NEAR_A, FAR_A = NEAR_A + LEAVE_OUT, FAR_A + LEAVE_OUT
     RICH_I = NEAR_I + "&countcandy2500-"
-    RICH_A = f"distance0-100&countcandy2500-&{tags_a}{NO_FAV}"
+    RICH_A = f"distance0-100&countcandy2500-&{tags_a}{LEAVE_OUT}"
     PLANS = [(needy(NEAR_I), needy(FAR_A), "both need the candy"), (needy(FAR_I), needy(NEAR_A), "both need the candy"),
              (needy(NEAR_I), FAR_A, "{ios} needs the candy"), (needy(FAR_I), NEAR_A, "{ios} needs the candy"),
              (NEAR_I, needy(FAR_A), "{android} needs the candy"), (FAR_I, needy(NEAR_A), "{android} needs the candy"),
@@ -124,11 +128,11 @@ def set_piles(tags, tags_a=None):
 # HashTagAJay's Pokémon caught 366-730 days ago (an old one raises the lucky odds; a lucky Reroll has every IV 12+.
 # Nothing 2 years or older is spent: the user).
 # #Old is tagged by age alone, so it holds special trades the confirm screen won't take (a stop, the user 2026-11-28):
-# NOT_SPECIAL leaves them out. It goes right after the tag: the iPhone bar shows a search's end, and the distance and
+# NOT_SPECIAL leaves them out (purified: LEAVE_OUT, in every pile). It goes right after the tag: the iPhone bar shows a search's end, and the distance and
 # candy terms there tell the plans apart. A run stops when either pile runs out: no GIV in an event. A Friendship
 # Friday inside one still trades 2XL. (start, end, {account: its pile}), local time: each pile goes with its account,
 # on whichever phone that account is (sort_accounts)
-NOT_SPECIAL = "".join(f"&!{t}" for t in ("shadow", "purified", "shiny", "background", "costume", "gigantamax",
+NOT_SPECIAL = "".join(f"&!{t}" for t in ("shadow", "shiny", "background", "costume", "gigantamax",
                                          "legendary", "mythical", "ultrabeast"))
 EVENTS = [(datetime.datetime(2026, 11, 24, 10, 0), datetime.datetime(2026, 11, 30, 20, 0),
            {rules.TAKER: "#Old&age366-730" + NOT_SPECIAL, rules.GIVER: "#Reroll"})]
@@ -764,7 +768,7 @@ def results(p):
 
 
 def same_l(s):
-    """OCR mixes up l, i, I, 1 and | in the bar ('xix' for 'xlx'), and reads NO_FAV's '!' as one of them or ':'
+    """OCR mixes up l, i, I, 1 and | in the bar ('xix' for 'xlx'), and reads LEAVE_OUT's '!'s as one of them or ':'
     (savedsearch.same_l): the searches differ elsewhere"""
     return re.sub(r"[il1|!:]", "l", s.lower())
 
@@ -773,7 +777,7 @@ def in_bar(p, q):
     """the bar shows exactly this search. OCR can miss a '-' (the piles still differ without: 'distance0100',
     'distance100'), and reads a '&' after a digit as an 8 or a 0 as an o. A long search doesn't fit in the bar: the
     Pixel shows its first ~30 characters, the iPhone its last. Either counts once it's past where they all differ, and
-    when it isn't the whole of another of this phone's searches (NO_FAV made the iPhone's plain piles long enough to
+    when it isn't the whole of another of this phone's searches (LEAVE_OUT made the iPhone's plain piles long enough to
     read as their needy ones' start).
     A worse read still counts when it's clearly closest to q of this phone's searches (near_bar)"""
     got = same_l(bar(p) or "").replace("-", "")

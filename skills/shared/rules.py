@@ -148,7 +148,8 @@ NO_SHINY = {774}
 BABIES = {172, 173, 174, 175, 236, 238, 239, 240, 298, 360, 406, 433, 438, 439, 440, 446, 447, 458, 848}  # not a stage
 SPECIAL = ("legendary", "mythical", "ultrabeast")  # special trades by species: traded by hand, never tagged
 # every special trade: no search in tradeable.py tags or powers one up. (Not in the taker's dex is one too: the user
-# checks that)
+# checks that. A purified one is one too, but it isn't left out here: verdict.py has no rule for it, so it's tagged
+# like any other, and /trade's searches leave it out instead, trade.py LEAVE_OUT, the user 2026-12-08)
 NO_SPECIAL = "&!gigantamax&!shiny&!xxl" + "".join(f"&!{t}" for t in SPECIAL)  # (xxl: kept, tradeable.keep_xxl_ones)
 DYNAMAX = "&dynamax&!traded"  # a real Dynamax one, never traded (a top one gets Reroll)
 NEVER_TRADE = "&!#&!favorite&!traded&!shadow&!shiny&!XXL&!4*&!3*&"  # the user's: Luckydex never trades these

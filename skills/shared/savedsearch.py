@@ -260,20 +260,28 @@ def long_search(q):
     # search with it last). No repeats. A count term works anywhere in a search: SEARCH.md, tried 2026-11-23)
     while terms and len(head + terms[0]) <= HEAD_MAX:
         head += terms.pop(0)
-    search_exact(head)
-    n = results()
-    done = search.amp(head)  # (as typed)
-    while terms and n:  # (0 stays 0: an AND only narrows it)
-        piece = terms.pop(0)
-        while terms and len(piece + terms[0]) <= PIECE_MAX:
-            piece += terms.pop(0)
-        if not append(piece, before=done):
-            raise Stop(f"couldn't add {piece!r} to the search {q!r}")
-        done += search.amp(piece[1:] if piece.startswith("&") else piece)  # (as append typed it)
-        n2 = results()
-        if n2 > n:
-            raise Stop(f"adding {piece!r} showed {n2}, more than {n}: it didn't land as an AND")
-        n = n2
+    for again in (False, True):  # a piece that won't go in (the iPhone's check that a blank search really ran, its A
+        # unseen, empties the bar: 2026-12-09) gets the whole search typed once more, from its head
+        left = list(terms)
+        search_exact(head)
+        n = results()
+        done = search.amp(head)  # (as typed)
+        while left and n:  # (0 stays 0: an AND only narrows it)
+            piece = left.pop(0)
+            while left and len(piece + left[0]) <= PIECE_MAX:
+                piece += left.pop(0)
+            if not append(piece, before=done):
+                if again:
+                    raise Stop(f"couldn't add {piece!r} to the search {q!r}")
+                log(f"  couldn't add {piece!r}: typing the whole search again")
+                break
+            done += search.amp(piece[1:] if piece.startswith("&") else piece)  # (as append typed it)
+            n2 = results()
+            if n2 > n:
+                raise Stop(f"adding {piece!r} showed {n2}, more than {n}: it didn't land as an AND")
+            n = n2
+        else:
+            break
     log(f"{q}: {n}")
     return n
 

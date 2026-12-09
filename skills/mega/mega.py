@@ -86,6 +86,7 @@ def left_minutes(b):
 
 
 MEGA_MINUTES = 8 * 60  # a Mega Evolution lasts 8 hours: a longer 'left' is the rest timer
+FRESH_MINUTES = 5  # a Mega just made reads 07:57-08:00 left (runs seen: 07:57, 07:58, 07:59)
 
 
 def badge_spot(texts):
@@ -407,7 +408,12 @@ def finish(before=None):
             continue
         b = badge(texts)
         mins = left_minutes(b)
-        if screen == "detail" and mins is not None and mins <= MEGA_MINUTES and b[4].strip() != before:
+        # a new Mega comes after a crystal tap, its timer at 08:00 or just under. 0.2 s after YES the page can still
+        # show the rest timer ('05:12 left', its minute ticked from before): that's no Mega, the crystal is still to
+        # come (91 AD, Pixel, 2026-12-08: logged Mega Evolved, then stopped on the TAP TO MEGA EVOLVE! screen)
+        if (screen == "detail" and tapped and mins is not None and MEGA_MINUTES - FRESH_MINUTES <= mins <= MEGA_MINUTES
+                and b[4].strip() != before):
+            base.proof("mega-crystal", True, b[4].strip())
             time.sleep(1.5)  # the CP still changes a moment after the badge reads 'left': a swipe then doesn't take
             return
     keep_capture("finish")

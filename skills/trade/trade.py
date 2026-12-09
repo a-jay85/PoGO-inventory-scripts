@@ -1182,7 +1182,7 @@ def registered(account, sid):
 def special_sides(phones):
     """the phones whose pick makes the confirm screen's trade special, and why. A special trade has a legendary,
     mythical or Ultra Beast, a shiny, a purified one, or a species the receiver never had in its Pokédex. pokedb has no
-    shiny or purified, and registered() goes by dex
+    shiny (purified ones are left out of every search, LEAVE_OUT), and registered() goes by dex
     number (a form or gender the receiver lacks reads as had), so when neither pick is one of the others: both phones"""
     sure, why = [], []
     for p, other in zip(phones, phones[::-1]):
@@ -1202,7 +1202,7 @@ def special_sides(phones):
         else:
             why.append(f"{other.account} has {species}")
     if not sure:
-        why.append("pokedb can't tell which side (a purified or shiny one?): both skip theirs")
+        why.append("pokedb can't tell which side (a shiny one?): both skip theirs")
     return sure or list(phones), "; ".join(why)
 
 

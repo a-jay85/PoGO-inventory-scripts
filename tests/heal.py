@@ -14,6 +14,7 @@ T = tempfile.mkdtemp(prefix="heal-test-")
 heal.DIR = os.path.join(T, "out")
 heal.WAIT_S = 0
 heal.wait_free = lambda phones: True  # (a real script on a real phone mustn't hold up the test)
+heal.REPORTS = os.path.join(T, "reports")
 
 
 class Restarted(Exception):
@@ -52,10 +53,34 @@ open({CALLS!r}, "a").write(sys.argv[2][:40] + "\\n")
 print(json.dumps({{"type": "assistant", "message": {{"content": [{{"type": "tool_use", "name": "Bash",
       "input": {{"description": "read the log"}}}}]}}}}))
 reply = os.environ["FAKE_REPLY"]
-err = reply == "ERROR"
-print(json.dumps({{"type": "result", "is_error": err, "result": "quota hit" if err else "looked\\n" + reply}}))
+err = reply in ("ERROR", "LIMIT")
+why = "You've hit your weekly limit \u00b7 resets 8am (America/Los_Angeles)" if reply == "LIMIT" else "quota hit"
+print(json.dumps({{"type": "result", "is_error": err, "result": why if err else "looked\\n" + reply}}))
 """)
 os.chmod(os.environ["POGO_CLAUDE_BIN"], 0o755)
+
+GH_CALLS = os.path.join(T, "gh-calls")  # (a heal that ends in "stop" files it in the backlog: never the real one here)
+os.environ["BACKLOG_GH"] = script("gh", f"""#!/usr/bin/env python3
+import json, os, sys
+open({GH_CALLS!r}, "a").write(json.dumps(sys.argv[1:]) + "\\n")
+if os.environ.get("FAKE_GH") == "fail":
+    sys.exit("gh: no network")
+if sys.argv[1:3] == ["issue", "list"]:
+    open_one = os.environ.get("FAKE_GH") == "open"
+    title = sys.argv[sys.argv.index("--search") + 1].split('"')[1] if "--search" in sys.argv else ""
+    print(json.dumps([{{"number": 7, "title": title, "labels": [], "createdAt": "2026"}}] if open_one else []))
+elif sys.argv[1:3] == ["issue", "create"]:
+    print("https://github.com/x/backlog/issues/8")
+""")
+os.chmod(os.environ["BACKLOG_GH"], 0o755)
+
+
+def gh_calls():
+    if not os.path.exists(GH_CALLS):
+        return []
+    got = [json.loads(l) for l in open(GH_CALLS)]
+    os.remove(GH_CALLS)
+    return got
 
 
 def calls():
@@ -130,8 +155,38 @@ logs = [os.path.join(heal.DIR, f) for f in sorted(os.listdir(heal.DIR)) if f.end
 case("Claude's stream and why it failed go to <stamp>.claude.jsonl", open(logs[-1]).read() if logs else "",
      lambda g: '"tool_use"' in g and '"heal-error"' in g and "quota hit" in g)
 
+gh_calls()
 (r, n) = run(["aa"], {"action": "stop", "fixed": False, "why": "a rule for Ajay"})
 case("Claude says stop: stop", r, lambda g: g == ("exit", 1))
+made = [c for c in gh_calls() if c[:2] == ["issue", "create"]]
+body = made[0][made[0].index("--body") + 1] if made else ""
+case("... and it's filed in the backlog as by-hand, its run folder first, the why in it", (made, body),
+     lambda g: len(g[0]) == 1 and "by-hand" in g[0][0] and "/runs/" in g[1].splitlines()[0] and "a rule for Ajay" in g[1])
+
+os.environ["FAKE_GH"] = "open"
+(r, n) = run(["aa"], {"action": "stop", "fixed": False, "why": "a rule for Ajay"})
+got = gh_calls()
+case("... the same stop again: a comment on the open issue, no new one", got,
+     lambda g: not any(c[:2] == ["issue", "create"] for c in g) and any(c[:3] == ["issue", "comment", "7"] for c in g))
+
+os.environ["FAKE_GH"] = "fail"
+(r, n) = run(["aa"], {"action": "stop", "fixed": False, "why": "a rule for Ajay"})
+os.environ.pop("FAKE_GH")
+case("... gh failing to file it doesn't crash the run", r, lambda g: g == ("exit", 1))
+
+(r, n) = run(["aa", "+", "aa", "+", "aa"], "LIMIT")
+case("Claude out of usage: heal off for the rest of the run, Claude asked once", (r, n), lambda g: g == (("exit", 1), 1))
+case("... and the run's heal state says so", heal.state(), lambda g: "weekly limit" in g.get("off", ""))
+
+tb = ["Traceback (most recent call last):", f'  File "{ROOT}/skills/shared/base.py", line 12, in tap',
+      '  File "/usr/lib/python3/json.py", line 3, in loads', "12:00:02 you're using the Mac: paused until it's idle",
+      "12:00:03 stopped? carry on with: raidteam.py count /x/copies.json", "12:00:04 CRASHED: ValueError: x"]
+import time
+t0 = time.time()
+k = heal.known(tb)
+case(f"the prompt's lead: file:line from the traceback, the pause, the carry-on line ({time.time() - t0:.2f}s)", k,
+     lambda g: "skills/shared/base.py:12, in tap()" in g and "paused" in g and "carry on with: raidteam.py" in g)
+case("... nothing found: nothing", heal.known(["12:00 something odd"]), lambda g: g == "nothing")
 
 (r, n) = run(["aa", "+", "bb"], {"action": "next", "fixed": False})
 case("nothing left: on to the next step", r, lambda g: g[0] == "restart" and g[1]["chain"] == ["bb"])

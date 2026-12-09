@@ -1973,9 +1973,16 @@ pogo.py heals: a step that stops or crashes gets fixed, then runs again with onl
 - `needs_you(line)`
 - `wait_free(phones)`
 - `phones_of(phone)`
+- `where_raised(lines)`: -> (file:line from the repo root, its function, the words found) that raised the stop or crash, or Nones
+- `fix_counts()`: -> {module.function: fix commits on origin/main since FIX_SINCE whose diff hunk headers name it}
+- `old_reports(words)`: -> up to 3 heal reports (newest first) that name any of words
+- `known(lines, out=None)`: -> a few lines for the prompt: where it was raised, old heal reports for it, how often that function was fixed, a person near the phone, the step's own carry-on line
 - `show(ev)`: one short pane line per tool Claude uses
 - `ask_claude(prompt, log=os.devnull)`: -> (Claude's last text, None) or (None, why it failed)
 - `read_claude(p, log)`
+- `branches()`: -> the local branches now (a heal's worktree branch that's still here wasn't cleaned up after a merge, or never merged)
+- `backlog(phone, title, body)`: file a by-hand issue through backlog.py, or add to the open one of the same title
+- `file_stop(name, phone, sig, a, text, lines, out, folder, before)`: the heal ended in a stop: what the user must look at, in the backlog
 - `answer(text)`: the HEAL {...} line -> dict, or None
 - `limit_of(args)`
 - `check_answer(a, old_args, phone)`: -> why it can't be used, or None

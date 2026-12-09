@@ -1368,6 +1368,8 @@ Connect the GO Plus+: tap its Poké Ball at the top right of the map
 - `read()`: -> (ball(), path, bounds)
 - `map_trainer(texts)`: the trainer name under the profile picture, bottom left of the map
 - `find()`: the ball on the map, or None
+- `under_banner(path, fx, fy)`: a friend's banner over the off ball's top -> the middle y (fraction) of the ball's blue bottom still showing under the banner's box, or None: the ball isn't there, or …
+- `aim(got)`: -> (fx, fy, bounds, under): where to tap the off ball, from a look taken right before the tap
 - `connect()`: on the map: the ball off -> tapped, and on
 - `script(only_look)`
 - `main()`

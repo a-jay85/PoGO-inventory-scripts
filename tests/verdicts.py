@@ -23,7 +23,7 @@ LUCKY = datetime.date(2019, 6, 1)
 
 TABLES = {  # made up
     TAKER: {"to": TAKER, "why": {"MACHOP_NORMAL": ("Luckydex", "lucky dex hole"), "NIDORAN_FEMALE_NORMAL": ("Luckydex", "lucky dex hole"),
-                                 "RHYHORN_NORMAL": ("Reroll", "#1 raid attacker"), "GEODUDE_NORMAL": ("Reroll", "PvP"),
+                                 "RHYHORN_NORMAL": ("Reroll", "#1 raid attacker"), "GEODUDE_NORMAL": ("Reroll", "strong line"),
                                  "MAGIKARP_NORMAL": ("Reroll", "★100% hole"), "TANDEMAUS_NORMAL": ("Reroll", "family of 3")},
             "lucky": {"NIDORAN_FEMALE_NORMAL": "female"}, "evolved": {"GOLEM_NORMAL": "stage 2"}, "no_dmax": set(),
             "xl_full": set(), "raid": {"RHYHORN_NORMAL", "RHYDON_NORMAL"}, "raid_self": {"RHYDON_NORMAL"}, "strong": {"DRILBUR_NORMAL"},

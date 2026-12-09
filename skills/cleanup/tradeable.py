@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Tag CyrillJan's Tradeable saved search by what a trade to HashTagAJay is worth, and power them up for Candy XL.
 
-  python3 tradeable.py refresh            the Mac: PvPoke's rankings -> pvp-giv-<date>.json, PokeMiners' game master
+  python3 tradeable.py refresh            the Mac: PvPoke's rankings -> pvp-giv-<date>.json and pvp-roll-<date>.json
+                                          (each one's best trade roll), PokeMiners' game master
                                           -> giv-evolved-<date>.json, dynamax-<date>.json and maxmove-xl-<date>.json
                                           (one Max Move's Candy XL per dex number), LeekDuck's egg pools
                                           -> eggs-<date>.json (adds to the last one: a species stays once seen)
@@ -40,8 +41,10 @@ One tag each, the first that fits:
       storage counts as a copy: the /dex run's owned-100.json)
     - HashTagAJay has a lucky one of the family and under 348 candy (read)
     - Tandemaus (rules.REROLL_FOR_TAKER)
-    Then GIV (a PvP pick: Reroll from 2026-11-23 till 2026-12-09, the user): PvPoke top 100 in Great, Ultra or Master
-    League, with every rank 1 IV 5 or more (pvp-giv-<date>.json), when no rule above fits
+    Then GIV (a PvP pick: Reroll from 2026-11-23 till 2026-12-09, the user), when no rule above fits: a PvPoke top 100
+    form in Great, Ultra or Master League (pvp-giv-<date>.json) whose best trade roll (every IV 5 or more, Best
+    Friends: pvp-roll-<date>.json) is in the top 100 IV ranks and beats HashTagAJay's best copy (pokedb, an earlier
+    stage counting as what it evolves into: pvp_beats, the user 2026-12-09). Each earlier stage gets it too
  4. GIV at level 26+ (was XLX, the user 2026-11-19): a power-up costs 4 Candy or more (level 26+: 4,000 Stardust with 4 Candy, or 4,500+). Read one by one in the power-up dialog.
  5. GIV (evolved): a stage 2 (a baby isn't a stage), or a stage 1 that takes 100+ candy, a quest or an item to
     evolve into, or one GO can't evolve into yet (Kleavor, Alolan Marowak) (giv-evolved-<date>.json). Also gym
@@ -126,12 +129,13 @@ def cmd_refresh():
             if sid not in pvp.SPECIES:
                 print(f"{cap}: no {sid} in the game data")
                 continue
-            ivs = (15, 15, 15) if cap == 10000 else pvp.table(sid, cap)[0][2]
-            if min(ivs) >= PVP_FLOOR:
-                keep.setdefault(sid, []).append(f"{cap}:#{i}")
+            keep.setdefault(sid, []).append(f"{cap}:#{i}")  # (every one: cyrill_species' pvp_beats weighs the floor)
     out = os.path.join(HERE, f"pvp-giv-{time.strftime('%Y%m%d')}.json")
     base.write_json(out, dict(sorted(keep.items())), indent=0)
     print(f"{len(keep)} species -> {out}")
+    out = os.path.join(HERE, f"pvp-roll-{time.strftime('%Y%m%d')}.json")
+    base.write_json(out, trade_rolls(keep), indent=0)
+    print(f"each one's best trade roll -> {out}")
     gm = gamedata.raw()
     hard = hard_evolutions(gm)
     out = os.path.join(HERE, f"giv-evolved-{time.strftime('%Y%m%d')}.json")
@@ -478,9 +482,10 @@ def cyrill_species(m):
     roster_f = newest_for(os.path.join("..", "..", "roster", "runs", "*", "roster.json"), TAKER, default=TAKER)
     read_f = newest_for(os.path.join("*-read", "read.json"), TAKER)
     pvp_f = base.newest(HERE, "pvp-giv-*.json")
+    roll_f = base.newest(HERE, "pvp-roll-*.json")
     hard_f = base.newest(HERE, "giv-evolved-*.json")
     lacking = [n for n, v in [("a lucky /dex run", lucky_run), ("a ★100% /dex run", hund_run),
-                              ("roster.json", roster_f), ("read.json", read_f), ("pvp-giv", pvp_f),
+                              ("roster.json", roster_f), ("read.json", read_f), ("pvp-giv", pvp_f), ("pvp-roll", roll_f),
                               ("giv-evolved (python3 tradeable.py refresh)", hard_f)] if not v]
     if lacking:
         raise NoData(f"no {', '.join(lacking)} for {TAKER} yet")
@@ -523,7 +528,8 @@ def cyrill_species(m):
         elif s in roster["giv_plain"]:  # (was GIV: #2-#6 is a Reroll too, the user 2026-11-19)
             why.setdefault(s, ("Reroll", "#2-#6 raid attacker"))
     hund = dex.hundred_useful(set(hund_missing), hund_owned, m.by, m.parent)
-    low = {m.root(s) for s in m.by if m.dex(s) in read["lucky_low_candy"]}
+    beats = pvp_beats(m, ok, pvp_giv, json.load(open(roll_f)))
+    low ={m.root(s) for s in m.by if m.dex(s) in read["lucky_low_candy"]}
     for s in ok:  # (all were GIV till 2026-11-23: HashTagAJay needs them, so Reroll. GIV is now what CyrillJan
         if s in hund:  # needs the trade's candy for: verdict.cyrill_short. The user)
             why.setdefault(s, ("Reroll", "★100% hole"))
@@ -531,8 +537,8 @@ def cyrill_species(m):
             why.setdefault(s, ("Reroll", f"lucky family under {LUCKY_CANDY} candy"))
         elif s in REROLL_FOR_TAKER:
             why.setdefault(s, ("Reroll", REROLL_FOR_TAKER[s]))
-        elif s in pvp_giv:  # (a PvP pick: GIV, not Reroll, the user 2026-12-09. After the Rerolls, so one a Reroll
-            why.setdefault(s, ("GIV", "PvP " + " ".join(pvp_giv[s])))  # rule wants stays Reroll)
+        elif s in beats:  # (a PvP pick: GIV, not Reroll, the user 2026-12-09. After the Rerolls, so one a Reroll
+            why.setdefault(s, ("GIV", beats[s]))  # rule wants stays Reroll)
     evolved = evolved_giv(m, ok, why, json.load(open(hard_f)))
     team_xl, team_f = team_xl_need(m, ok, GIVER)
     return {"why": why, "lucky": lucky, "evolved": evolved, "dmax": dmax_need(m, ok, TAKER), "dmax_top": dmax_tops(TAKER), "team_xl": team_xl,
@@ -540,6 +546,73 @@ def cyrill_species(m):
             "xl_full": {m.dex(x) for s in m.by if m.dex(s) in read["xl_full"] for x in m.family(s)},
             "from": {"lucky": lucky_run, "100": hund_run, "roster": roster_f, "read": read_f, "pvp": pvp_f,
                      "evolved": hard_f, "team100": team_f}}
+
+
+LEAGUE_NAME = {1500: "Great", 2500: "Ultra", 10000: "Master"}
+
+
+def trade_rolls(picks):
+    """{form: {cap: [rank, stat product, ivs]}}: the best IVs a trade can roll (every IV PVP_FLOOR or more: Best
+    Friends) for each of picks' leagues (pvp-giv's {form: ["cap:#n"]}). One IV table per form and league (~0.1 s
+    each), so refresh makes it once and pvp_beats only reads it"""
+    out = {}
+    for form, entries in sorted(picks.items()):
+        for e in entries:
+            cap = int(e.split(":")[0])
+            sp, _, ivs = next(r for r in pvp.table(form, cap) if min(r[2]) >= PVP_FLOOR)
+            out.setdefault(form, {})[str(cap)] = [pvp.rank(form, ivs, cap), sp, list(ivs)]
+    return out
+
+
+def owned_pvp_best(form, cap, rows):
+    """(stat product, ivs) of the best copy any of rows (pokedb rows: plain, with IVs) is or would be as form in the
+    cap's league, counting a copy of an earlier stage that evolves into it, or None. A copy already over the cap (at
+    its level, as form) can't play there; one whose level doesn't read counts"""
+    best, b = None, pvp.SPECIES[form]["baseStats"]
+    for r in rows:
+        ivs = (r["atk"], r["def"], r["sta"])
+        if form not in pvp.family(r["species"], ivs):
+            continue
+        if cap < 10000 and (lv := pvp.level_of(r["species"], ivs, r["cp"], r["hp"])) is not None and pvp.cp(b, ivs, lv) > cap:
+            continue
+        sp = pvp.stat_product(b, ivs, cap)[0]
+        if best is None or sp > best[0]:
+            best = (sp, ivs)
+    return best
+
+
+def pvp_beats(m, ok, picks, rolls, owner=TAKER):
+    """{sid: why} for each of ok a trade could give a PvP copy better than owner's best (the user, 2026-12-09): a
+    PvPoke top 100 form (picks: pvp-giv's {form: ["cap:#n"]}) whose best trade roll (rolls: trade_rolls) is in pvp.TOP
+    by IV rank and beats owner's best copy by stat product (pokedb: plain ones, not tagged Transfer, an earlier stage
+    counts as what it evolves into; a tie keeps, as pvp.rank's ties). The form and each earlier stage that evolves
+    into it get it"""
+    rows = []
+    for r in pokedb.find(owner):
+        tags = json.loads(r["tags"] or "[]") if isinstance(r["tags"], str) else (r["tags"] or [])
+        flags = json.loads(r["flags"] or "{}") if isinstance(r["flags"], str) else (r["flags"] or {})
+        if r["species"] in pvp.SPECIES and None not in (r["atk"], r["def"], r["sta"]) and not flags.get("shadow") \
+                and TRANSFER not in tags:
+            rows.append(r)
+    out = {}
+    for form, entries in picks.items():
+        if form not in pvp.SPECIES:
+            continue
+        for e in entries:
+            cap = int(e.split(":")[0])
+            if not (roll := rolls.get(form, {}).get(str(cap))):
+                continue
+            can, sp, ivs = roll
+            have = owned_pvp_best(form, cap, rows)
+            if can > pvp.TOP or (have and have[0] > sp - 1e-9):
+                continue
+            r = (f"PvP {LEAGUE_NAME.get(cap, cap)} League {form} (PvPoke {e.split(':')[1]}): a trade can roll IV rank "
+                 f"{can} ({'/'.join(map(str, ivs))}), {owner}'s best is "
+                 f"{'/'.join(map(str, have[1])) if have else 'none'}")
+            for x in [form, *dex.ancestors(form, m.parent)]:
+                if x in ok:
+                    out.setdefault(x, r)
+    return out
 
 
 def build_plan(m):

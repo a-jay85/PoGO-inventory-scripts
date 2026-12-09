@@ -32,7 +32,7 @@ LEFTOVERS = "!4*&!3*&!#&!favorite&!shiny&!lucky&!shadow&!legendary&!mythical&!ul
 
 TABLES = {  # made up
     TAKER: {"to": TAKER, "why": {"MACHOP_NORMAL": ("Luckydex", "hole"), "NIDORAN_FEMALE_NORMAL": ("Luckydex", "hole"),
-                                 "RHYHORN_NORMAL": ("Reroll", "#1"), "GEODUDE_NORMAL": ("Reroll", "PvP"), "MAGIKARP_NORMAL": ("Reroll", "hole"),
+                                 "RHYHORN_NORMAL": ("Reroll", "#1"), "GEODUDE_NORMAL": ("Reroll", "strong line"), "MAGIKARP_NORMAL": ("Reroll", "hole"),
                                  "TANDEMAUS_NORMAL": ("Reroll", "family of 3")},
             "lucky": {"NIDORAN_FEMALE_NORMAL": "female"}, "evolved": {"GOLEM_NORMAL": "stage 2"}, "no_dmax": set(), "xl_full": set(),
             "raid": {"RHYHORN_NORMAL", "RHYDON_NORMAL"}, "raid_self": {"RHYDON_NORMAL"}, "hard": {}, "by_hand": set(), "dmax": {"WOOLOO_NORMAL": 480}, "dmax_top": {"WOOLOO_NORMAL": "PokéChespin first place: test"},

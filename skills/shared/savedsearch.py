@@ -224,7 +224,8 @@ def append(suffix, bounds=None, before=None):
             if any(same_l(t[4]).endswith(ends) for t in texts):
                 base.key("return")
                 return search.unblank(suffix, bounds)
-        if attempt or not old or not any(same_l(t[4]).endswith(old) for t in texts):
+        if attempt or not old or not any(same_l(t[4]).rstrip("&").endswith(old) for t in texts):  # (the bar's read
+            # ends in the '&' old was cut from: 'w&!shiny&!costume&!background&', iPhone 2026-12-09)
             break
         log(f"  {suffix!r} didn't land in the bar: typing it again")
         if not ui.ANDROID:  # the panel can be up with no keyboard (a late 2nd bar tap): a tap in the bar brings it back

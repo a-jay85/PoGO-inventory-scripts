@@ -101,6 +101,12 @@ def main():
         out = {}
         try:
             op = req["op"]
+            if op in ("start", "who", "switch"):  # no trade is live yet: a trade box up now is left from an earlier
+                # run (a stopped one's lobby that expired: 2026-11-16 in start, 2026-12-08 in who, which left that
+                # lobby) and gets its OK like in any script
+                popups.HANDS_OFF.discard("trade box")
+            else:
+                popups.HANDS_OFF.add("trade box")
             if op == "look":
                 out = look()
             elif op == "tap":
@@ -141,13 +147,7 @@ def main():
                 session.connect()
             elif op == "start":
                 base.new_run_dir(None, req["run_dir"])  # its log lines and captures go with trade.py's
-                # no trade is live yet: a trade box up now is left from an earlier run (a stopped one's lobby that
-                # expired, 2026-11-16) and gets its OK like in any script
-                popups.HANDS_OFF.discard("trade box")
-                try:
-                    out = {"screen": home.start(storage=False)}
-                finally:
-                    popups.HANDS_OFF.add("trade box")
+                out = {"screen": home.start(storage=False)}
             elif op == "popup":
                 out = {"closed": popups.clear(req["texts"], last or ui.capture()[1])}
             elif op == "unstick":

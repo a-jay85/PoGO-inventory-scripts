@@ -22,9 +22,13 @@ Each round: both phones go to the other account's friend page (map -> profile ->
 the gift), both tap LOCAL TRADE, each picks the newest Pokémon of a typed search (its pile and a distance, maybe
 with '&countcandy0-2499' added; never a favorite or a purified one, LEAVE_OUT), NEXT, and on the confirm screen both costs must read
 a regular 100 Stardust, 80 on a Friday (white on blue; a special trade shows purple on pink) and, for a far-apart pair, the catch
-spots must be 100+ km apart. Then CONFIRM on both. A purified Pokémon makes a trade special (the user, 2026-12-08: on
-11-28 a purified Litwick or Fraxure, most likely): every search leaves it out (LEAVE_OUT), so it's never offered.
-Each phone goes at its own speed: it picks as soon as its own search
+spots must be 100+ km apart. Then CONFIRM on both. A special trade's cost (more than a regular one, or purple on pink)
+is never confirmed: pokedb says whose pick makes it special (a legendary, mythical or Ultra Beast, or a species the
+other account has no read or MY RECORDS size of, like CyrillJan's Ludicolo on 2026-12-07). Both back out, and from then on that phone
+(both, when pokedb can't tell: a shiny one, which pokedb doesn't know) offers the next one of its search. A purified
+one makes a trade special too (the user, 2026-12-08: on 11-28 a purified Litwick or Fraxure, most likely), and
+pokedb doesn't know it either: every search leaves it out (LEAVE_OUT), so it's never offered. The run goes on (the user,
+2026-12-08). More than SPECIAL_SKIPS of them in one run stops it. Each phone goes at its own speed: it picks as soon as its own search
 is on, and closes its result screen and taps LOCAL TRADE again as soon as its result screen shows.
 Each account gets a trade's candy for the Pokémon it sends. A far-apart pair (one 0-100km, one 100+km) gives the
 most, so it goes where the candy is needed (under 2,500): PLANS, first one with Pokémon left on both phones wins.
@@ -67,7 +71,7 @@ from base import Stop, log
 from search import amp, amp_as_8, result_count
 from home import main_menu, map_or_blank, profile as me_tab
 from session import TROUBLE
-import home, popups, pages, rules
+import home, popups, pages, rules, pokedb, pvp
 
 STATE = os.path.join(HERE, ".state.json")
 PER_DAY = 99  # the game allows 100: one is kept for a special trade made by hand
@@ -175,6 +179,7 @@ def friendship_friday():
 
 MIN_KM = 100
 EARTH_KM = 20040  # the farthest two spots on Earth can be apart
+SPECIAL_SKIPS = 6  # special pairs skipped in one run before it stops
 SKIPS = 3  # pairs caught under MIN_KM apart: how many of the Android's next ones to try before stopping
 REGULAR_COST, REGULAR_READS = 100, {"100"}  # Stardust for a regular trade between these two accounts
 RUN_MODE = None  # what this run trades (mode()), set by main(): check_confirm tells a day that changed mid-round
@@ -209,6 +214,18 @@ class NoFriday(Stop):
 class DayChanged(Stop):
     """midnight or an event's start or end came mid-round: the confirm screen shows the new day's cost (11-27, 00:00:18:
     a Thursday round's confirm showed Friday's 80). Nothing traded. main() backs both out and ends the run"""
+
+
+class SpecialPair(Stop):
+    """the confirm screen shows a special trade's cost: nothing traded. skip: [(phone name, its search, tile index)]
+    of the picks that make it special. main() backs both out, and those tiles aren't offered again this run"""
+    def __init__(self, msg, skip, pair=()):  # pair: the two picks' names
+        super().__init__(msg)
+        self.skip, self.pair = skip, pair
+
+
+class SpecialCost(Stop):
+    """check_confirm read a special trade's cost: trade_once works out whose pick it is (SpecialPair)"""
 
 
 class DailyLimit(Stop):
@@ -1012,6 +1029,8 @@ def choose(p, i=0):
     name = next((t[4] for t in sorted(p.texts, key=lambda t: t[1]) if t[1] > 0.09 and t[0] < 0.3), "?")
     cp = next((ui.up(t) for t in p.texts if re.search(r"CP\s*\d+\s*>", ui.up(t))), "")
     log(f"{p.name}: {name.strip()} {cp.split('>')[0].strip()}")
+    m = re.search(r"\d+", cp)
+    p.pick = (name.strip(), int(m.group()) if m else None, i)  # (special_sides looks it up in pokedb)
     for attempt in range(3):
         nxt = label(p, "NEXT")
         if not nxt and attempt and p.screen in ("select", "detail"):
@@ -1121,7 +1140,73 @@ def check_confirm(p):
     p.keep("confirm")
     if RUN_MODE and mode() != RUN_MODE:
         raise DayChanged(f"{p.name}: {why}, and what can be traded changed (midnight or an event's start or end)")
+    if special_cost(why):
+        raise SpecialCost(f"{p.name}: special trade: {why}")
     raise Stop(f"{p.name}: won't confirm: {why}")
+
+
+def special_cost(why):
+    """cost_ok's why says special trade: purple digits on pink, or a number over any regular cost (800 between Best
+    Friends, up to 1,000,000 between Good Friends; 2026-12-07 00:00 read '800')"""
+    if "special trade?" in why:
+        return True
+    m = re.search(r"cost '(?:[^\d\s]\s*)?(\d[\d,.]*)'", why)  # (the Stardust icon may read as one letter)
+    return bool(m) and int(re.sub(r"\D", "", m.group(1))) >= 400
+
+
+def species_of(account, name, cp):
+    """the species of a pick: its account's pokedb read with that CP (the name's start breaks a tie), else the name
+    read as a species (a nickname reads as None). -> a pvp.SPECIES id, or None"""
+    rows = pokedb.find(account, cp=cp) if cp else []
+    if len(rows) > 1:
+        rows = [r for r in rows if (r["nickname"] or "").upper()[:4] == name.upper()[:4]] or rows
+    sids = {r["species"] for r in rows if r["species"] in pvp.SPECIES}
+    if len(sids) == 1:
+        return sids.pop()
+    typed = re.sub(r"[^A-Za-z.' -].*", "", name).strip()
+    sid = pvp.to_sid(typed)
+    if sid in pvp.SPECIES:
+        return sid
+    # a species that only comes in forms (Gastrodon: GASTRODON_EAST_SEA, 2026-12-08's probe crashed on it): any of its
+    # forms, since special_sides only needs its tags and dex number, which every form shares
+    return next((s for s, v in pvp.SPECIES.items() if v["speciesName"].split(" (")[0].upper() == typed.upper()), None)
+
+
+def registered(account, sid):
+    """does the account have sid's species in its Pokédex? True: a pokedb read of one, or its MY RECORDS entry with a
+    size. A MY RECORDS row with no size is a species never had (CyrillJan's Ludicolo, 2026-12-07's 800 Stardust: the
+    user). False: neither (pokedb has most, so most likely not)"""
+    dex = pvp.SPECIES[sid]["dex"]
+    rec = pokedb.records(account).get(dex) or {}
+    return any(rec.get(k) is not None for k in ("kg_min", "kg_max", "m_min", "m_max")) or any(pvp.SPECIES.get(r["species"], {}).get("dex") == dex
+                                                 for r in pokedb.find(account))
+
+
+def special_sides(phones):
+    """the phones whose pick makes the confirm screen's trade special, and why. A special trade has a legendary,
+    mythical or Ultra Beast, a shiny, a purified one, or a species the receiver never had in its Pokédex. pokedb has no
+    shiny (purified ones are left out of every search, LEAVE_OUT), and registered() goes by dex
+    number (a form or gender the receiver lacks reads as had), so when neither pick is one of the others: both phones"""
+    sure, why = [], []
+    for p, other in zip(phones, phones[::-1]):
+        name, cp, _ = getattr(p, "pick", ("?", None, 0))
+        sid = species_of(p.account, name, cp)
+        if not sid:
+            why.append(f"{p.account}'s {name} CP {cp}: species unknown")
+            continue
+        kind = set(pvp.SPECIES[sid].get("tags") or []) & {"legendary", "mythical", "ultrabeast"}
+        species = pvp.SPECIES[sid]["speciesName"]
+        if kind:
+            sure.append(p)
+            why.append(f"{p.account}'s {name} CP {cp} is {kind.pop()}")
+        elif not registered(other.account, sid):
+            sure.append(p)
+            why.append(f"{other.account} has no {species} in pokedb (not in its Pokédex): {p.account}'s {name} CP {cp}")
+        else:
+            why.append(f"{other.account} has {species}")
+    if not sure:
+        why.append("pokedb can't tell which side (a shiny one?): both skip theirs")
+    return sure or list(phones), "; ".join(why)
 
 
 def look_past_lobby(p):
@@ -1187,6 +1272,10 @@ def pick(p, q, specials):
     n = search_for(p, q)
     if not n:
         return n, None
+    i = specials.get("skip", {}).get(f"{p.name}|{q}", 0)  # the top ones a special trade skipped this run
+    if n <= i:
+        log(f"{p.name}: all {n} of this search are special trades: none left")
+        return 0, None
     p.now()
     if p.name not in specials.setdefault("sorted", []):  # once a run: the sort stays put between trades
         if sorted_recent(p.path):
@@ -1196,7 +1285,8 @@ def pick(p, q, specials):
         specials["sorted"].append(p.name)
     elif ui.sort_arrow(p.path, right_most=True) != "down":
         sort_recent(p)
-    return n, choose(p)
+    p.search = q
+    return n, choose(p, i)
 
 
 def plan(phones, specials):
@@ -1277,13 +1367,21 @@ def trade_once(ios, android, specials, fresh=False, rehearse=False):
     log(f"pair: {why.format(ios=ios.account, android=android.account)}")
     far = FAR_I == qi.replace(NEED, "") or FAR_A == qa.replace(NEED, "")  # 0-100km with 0-100km: any distance goes
     for skip in range(SKIPS + 1):
-        reads = both(check_confirm, *[(p,) for p in phones])
-        for _ in range(2):  # a read can drop the decimal point (3,853.3 as 38533.0): read both again
-            if abs(reads[0][0] - reads[1][0]) <= 1:
-                break
-            log(f"the phones read different distances: {reads}: reading again")
-            time.sleep(0.5)
+        try:
             reads = both(check_confirm, *[(p,) for p in phones])
+            for _ in range(2):  # a read can drop the decimal point (3,853.3 as 38533.0): read both again
+                if abs(reads[0][0] - reads[1][0]) <= 1:
+                    break
+                log(f"the phones read different distances: {reads}: reading again")
+                time.sleep(0.5)
+                reads = both(check_confirm, *[(p,) for p in phones])
+        except SpecialCost as e:
+            sides, why = special_sides(phones)
+            raise SpecialPair(f"{e}: {got[0]} <-> {got[1]}. {why}",
+                              [(p.name, p.search, p.pick[2]) for p in sides], tuple(got))
+        last = specials.pop("special_pair", None)
+        if last:  # the round after a special pair's skip: its fresh confirm reads came back regular, on a new pair
+            base.proof("special-skip", tuple(got) != last, f"{got[0]} <-> {got[1]}")
         a, b = sorted(r[0] for r in reads)
         if b > EARTH_KM and abs(b / 10 - a) <= 1:  # no two spots on Earth are that far apart: the point was dropped
             reads = [(a, r[1]) for r in reads]
@@ -1298,7 +1396,7 @@ def trade_once(ios, android, specials, fresh=False, rehearse=False):
         log(f"{got[0]} and {got[1]} were caught only {d} km apart: Android tries its next one")
         android.tap(0.5, 0.932)  # change Pokémon: back to the list, search kept
         android.wait("picker", timeout=10)
-        got[1] = choose(android, skip + 1)
+        got[1] = choose(android, android.pick[2] + 1)
     if rehearse:
         log(f"rehearsal: {got[0]} <-> {got[1]}, {d:,.1f} km, read OK: no CONFIRM")
         return "rehearsed"
@@ -1645,6 +1743,7 @@ def main():
             log(f"trading {plain_piles(ios.account, android.account)}")
         now = RUN_MODE = mode()
         made, n, specials, expired, fresh = made_today(), 0, {}, 0, False
+        special = 0
         rehearsed, in_picker = 0, False
         log(f"{made} trades made today so far, {PER_DAY} a day; this run: at most {a.limit}")
         while n < a.limit and (not a.rehearse or rehearsed < a.rehearse):
@@ -1672,6 +1771,17 @@ def main():
                 log(f"{e}: done for the day")
                 set_made(max(made_today(), PER_DAY))  # a later run today stops at once
                 break
+            except SpecialPair as e:
+                special += 1
+                if special > SPECIAL_SKIPS:
+                    raise Stop(f"{e}: the {special}th special pair this run")
+                skips = specials.setdefault("skip", {})
+                for name, q, i in e.skip:
+                    skips[f"{name}|{q}"] = max(skips.get(f"{name}|{q}", 0), i + 1)
+                log(f"{e}. Backing out; {', '.join(name for name, _, _ in e.skip)} offer the next one from now on")
+                specials["special_pair"] = e.pair
+                fresh = True  # the next round backs both out of this confirm screen first
+                continue
             except Expired as e:
                 expired += 1
                 if expired > 3:

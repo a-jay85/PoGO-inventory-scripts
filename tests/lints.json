@@ -73,7 +73,7 @@
   "skills/shared/tagsheet.py ios_start": 3,
   "skills/shared/tagsheet.py scrolled_bottom": 1,
   "skills/shared/taps.py next_one": 1,
-  "skills/shared/taps.py purify": 2,
+  "skills/shared/taps.py purify": 1,
   "skills/shared/taps.py select_all": 3,
   "skills/shared/ui.py plan": 1,
   "skills/trade/phone.py main": 1,

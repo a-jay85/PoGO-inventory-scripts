@@ -1861,6 +1861,8 @@ One phone for /trade, run as its own process: trade.py starts one for the iPhone
 - `class OutOfRange`: "... is out of range for trading" after LOCAL TRADE, with the phones side by side: nothing traded
 - `class NoFriday`: a Friday run's confirm screen shows the regular cost: no Friendship Friday this week
 - `class DayChanged`: midnight or an event's start or end came mid-round: the confirm screen shows the new day's cost (11-27, 00:00:18: a Thursday round's confirm showed Friday's 80)
+- `class SpecialPair`: the confirm screen shows a special trade's cost: nothing traded
+- `class SpecialCost`: check_confirm read a special trade's cost: trade_once works out whose pick it is (SpecialPair)
 - `class DailyLimit`: the game says an account has made its 100 trades today ("Daily trading limit reached", "... has reached the daily trading limit"): trades by hand or with other friends …
 - `class Lost`: iPhone Mirroring lost the iPhone mid-run ("Connection Interrupted"): open Mirroring again, then the round starts over
 - `paused_so_far()`: the seconds the iPhone's process has been paused for the user (its own clock already leaves them out)
@@ -1919,6 +1921,10 @@ One phone for /trade, run as its own process: trade.py starts one for the iPhone
 - `cost_ok(p, cost=None, reads=None)`: -> (ok, what was read)
 - `km(p)`: the catch spots' distance
 - `check_confirm(p)`: three tries at a clean read: a regular cost and the catch spots far enough apart
+- `special_cost(why)`: cost_ok's why says special trade: purple digits on pink, or a number over any regular cost (800 between Best Friends, up to 1,000,000 between Good Friends; 2026-12-07 …
+- `species_of(account, name, cp)`: the species of a pick: its account's pokedb read with that CP (the name's start breaks a tie), else the name read as a species (a nickname reads as None)
+- `registered(account, sid)`: does the account have sid's species in its Pokédex? True: a pokedb read of one, or its MY RECORDS entry
+- `special_sides(phones)`: the phones whose pick makes the confirm screen's trade special, and why
 - `look_past_lobby(p)`: a look on the confirm screen
 - `confirm(p)`: CONFIRM once. Once it lands the button reads CANCEL in the same spot: only tap again while it says CONFIRM
 - `today()`

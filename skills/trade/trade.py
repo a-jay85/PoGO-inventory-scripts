@@ -1156,17 +1156,20 @@ def special_cost(why):
 
 def species_of(account, name, cp):
     """the species of a pick: its account's pokedb read with that CP (the name's start breaks a tie), else the name
-    read as a species (a nickname reads as None)"""
+    read as a species (a nickname reads as None). -> a pvp.SPECIES id, or None"""
     rows = pokedb.find(account, cp=cp) if cp else []
     if len(rows) > 1:
         rows = [r for r in rows if (r["nickname"] or "").upper()[:4] == name.upper()[:4]] or rows
     sids = {r["species"] for r in rows if r["species"] in pvp.SPECIES}
     if len(sids) == 1:
         return sids.pop()
-    try:
-        return pvp.to_sid(re.sub(r"[^A-Za-z.' -].*", "", name).strip())
-    except Exception:
-        return None
+    typed = re.sub(r"[^A-Za-z.' -].*", "", name).strip()
+    sid = pvp.to_sid(typed)
+    if sid in pvp.SPECIES:
+        return sid
+    # a species that only comes in forms (Gastrodon: GASTRODON_EAST_SEA, 2026-12-08's probe crashed on it): any of its
+    # forms, since special_sides only needs its tags and dex number, which every form shares
+    return next((s for s, v in pvp.SPECIES.items() if v["speciesName"].split(" (")[0].upper() == typed.upper()), None)
 
 
 def registered(account, sid):

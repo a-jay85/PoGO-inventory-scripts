@@ -41,7 +41,8 @@ Turn Adventure Sync on for the account signed in
 - `grey(p)`
 - `row(texts)`: the "Adventure Sync" label's OCR box on the General screen, or None
 - `switch(path, t)`: the switch beside label t: "on", "off" or None (not drawn yet)
-- `screen_of(texts)`: the screens on the way: settings, general, enable (TURN IT ON!), enabled (OK), or account.screen_of's
+- `enable_button(texts)`: the "Enable Adventure Sync: Fitness" box's yes button (TURN IT ON!, or CONTINUE since Pixel 2026-12-08), or None
+- `screen_of(texts)`: the screens on the way: settings, general, enable (TURN IT ON! or CONTINUE), enabled (OK), or account.screen_of's
 - `read_general()`: look until the General screen's switch reads (a blank read may be the screen still drawing)
 - `to_general()`: from any screen to Settings > General
 - `leave()`: Back out of the settings screens to the map

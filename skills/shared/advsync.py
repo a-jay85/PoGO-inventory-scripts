@@ -13,7 +13,8 @@ Learnt on the Pixel (2026-11-13):
 - The switch sits at the right of the "Adventure Sync" row. Off: a grey track (about 219,224,224). On: a green one.
   A tap on a green switch turns it off, so it's tapped only when it reads grey.
 - The tap has to land on the switch itself: a tap 0.017 of the screen below its middle did nothing, with no sign.
-- Off -> on: a box "Enable Adventure Sync: Fitness ... TURN IT ON! / MAYBE LATER" -> TURN IT ON! -> a box "Adventure
+- Off -> on: a box "Enable Adventure Sync: Fitness ... TURN IT ON! / MAYBE LATER" (CONTINUE in place of TURN IT ON!
+  since 2026-12-08) -> that button -> a box "Adventure
   Sync Enabled. Congratulations! ..." -> OK -> the switch is green.
 - The settings screens read as "list" to home.where, so home.start() can't leave them: Back goes out, to the map.
 The game already had the phone's permissions (activity, location all the time). A screen asking for them would stop
@@ -65,10 +66,17 @@ def switch(path, t):
     return None
 
 
+def enable_button(texts):
+    """the "Enable Adventure Sync: Fitness" box's yes button (TURN IT ON!, or CONTINUE since Pixel 2026-12-08), or None"""
+    if "TURN IT ON" not in ui.joined(texts) and not any("ENABLE ADVENTURE SYNC" in ui.up(t) for t in texts):
+        return None
+    return next((t for t in texts if "TURN IT ON" in ui.up(t) or ui.up(t) == "CONTINUE"), None)
+
+
 def screen_of(texts):
-    """the screens on the way: settings, general, enable (TURN IT ON!), enabled (OK), or account.screen_of's"""
+    """the screens on the way: settings, general, enable (TURN IT ON! or CONTINUE), enabled (OK), or account.screen_of's"""
     j = ui.joined(texts)
-    if "TURN IT ON" in j:
+    if enable_button(texts):
         return "enable"
     if "ADVENTURE SYNC ENABLED" in j:
         return "enabled"
@@ -144,8 +152,8 @@ def turn_on():
         screen, texts, path, bounds = home.look()
         mine = screen_of(texts)
         if mine == "enable":
-            log("  Enable Adventure Sync: TURN IT ON!")
-            hit = next(t for t in texts if "TURN IT ON" in ui.up(t))
+            hit = enable_button(texts)
+            log(f"  Enable Adventure Sync: {hit[4]}")
             base.tap_box(hit, bounds, spread=0.15, rest=2.5)
             continue
         if mine == "enabled":

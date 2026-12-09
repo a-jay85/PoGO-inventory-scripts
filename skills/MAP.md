@@ -1107,6 +1107,9 @@ Tag CyrillJan's Tradeable saved search by what a trade to HashTagAJay is worth, 
 - `evolved_giv(m, ok, why, hard)`: -> {sid: why} for the GIV (evolved) rule: stage 2, a hard stage 1 (hard: giv-evolved-<date>.json) or a gym defender, of the ok ones not in why
 - `class NoData`: a file the species lists need isn't there yet
 - `cyrill_species(m)`: CyrillJan's pile, judged for HashTagAJay
+- `trade_rolls(picks)`: {form: {cap: [rank, stat product, ivs]}}: the best IVs a trade can roll (every IV PVP_FLOOR or more: Best Friends) for each of picks' leagues (pvp-giv's {form: …
+- `owned_pvp_best(form, cap, rows)`: (stat product, ivs) of the best copy any of rows (pokedb rows: plain, with IVs) is or would be as form in the cap's league, counting a copy of an earlier stage that …
+- `pvp_beats(m, ok, picks, rolls, owner=TAKER)`: {sid: why} for each of ok a trade could give a PvP copy better than owner's best (the user, 2026-12-09): a PvPoke top 100 form (picks: pvp-giv's {form: ["cap:#n"]}) …
 - `build_plan(m)`: every search tag runs, from the newest /dex, /roster and read data (made fresh each run: no plan step)
 - `cmd_plan(to=TAKER)`: only a preview (plan.md) of the searches tag would run: tag makes its own, nothing reads this
 - `can_dynamax()`: dex numbers that can Dynamax (refresh's dynamax-<date>.json: pvp.can_dynamax)

@@ -372,6 +372,8 @@ class Door:
             base.set_tags(on=[hold])
             return "held"
         if v.purify:
+            if not info["cp"] and tile[1]:  # the page's CP didn't read (Qwilfish CP447, twice, 2026-12-09): the walk's,
+                info["cp"] = tile[1]        # which open_checked held the page to. purify checks the page shows it
             v = self.purify(info, v, sp)
         if v.kind == "tag" and "Transfer" in v.tags:
             v = self.power_up(info, v, tile[1], None if v.purify else f.levels)

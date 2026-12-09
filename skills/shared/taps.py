@@ -343,22 +343,25 @@ def purify(info, species=None):
     """PURIFY once, YES once, wait for the animation to finish. species: the speciesIds it is: a YES/NO naming one of
     them is this one too, when the page's name misread (Machop's reads 'doyew'). -> the new CP"""
     t0 = time.time()
-    _, texts, _, bounds = look()
-    now = ui.detail_info(texts) if ui.classify(texts) == "detail" else {}
+    def page():
+        seen = look()
+        return seen, ui.detail_info(seen[1]) if ui.classify(seen[1]) == "detail" else {}
+    # an unread CP may be the page still drawing (Qwilfish's read CPNone 1 look in 2, 2026-12-09): look again
+    (_, texts, _, bounds), now = base.settle(page, lambda p: p[1].get("cp"), timeout=None, gap=0.15, tries=6)
     pur = exact(texts, "PURIFY")
     if not info["cp"] or (ui.alnum(now.get("name")), now.get("cp")) != (ui.alnum(info["name"]), info["cp"]) or len(pur) != 1:
         raise Again(f"{info['name']} CP{info['cp']} then {now.get('name')} CP{now.get('cp')}")
     press(pur[0], bounds)
-    for _ in range(25):  # the YES/NO dialog
-        time.sleep(base.poll_gap(0.12))
-        _, texts, _, bounds = look()
-        ask = " ".join(t[4] for t in texts if "purify" in t[4].lower() or t[4].strip().endswith("?"))
-        yes = exact(texts, "YES")
-        if "want to purify" in ask and yes:
-            break
-    else:
+    # the YES/NO box slides in: YES is tapped once two looks agree on where it is, as evolve and mega do. A YES read
+    # on the first look (0.82 down, mid-slide; it settles at ~0.57) missed and the box closed (Qwilfish, 2026-12-09)
+    ask_of = lambda tx: " ".join(t[4] for t in tx if "purify" in t[4].lower() or t[4].strip().endswith("?"))
+    spot = lambda tx: (round(y[0][1], 2) if "want to purify" in ask_of(tx) and len(y := exact(tx, "YES")) == 1
+                       else None)  # (YES only: OCR can miss the pale NO)
+    got, texts, bounds = base.steady(spot, tries=25, gap=base.poll_gap(0.12))
+    if got is None:
         keep_capture("nopurifydialog")
         raise Stop("no purify YES/NO after tapping PURIFY")
+    ask, yes = ask_of(texts), exact(texts, "YES")
     t1 = time.time()
     named = re.search(r"purify\s+(.+?)\s*\?", ask, re.I)
     if ui.alnum(info["name"]) not in ui.alnum(ask) and named and ui.names_species(named.group(1), species):
@@ -380,6 +383,8 @@ def purify(info, species=None):
             cp = ui.detail_info(texts)["cp"]
             if cp and cp != info["cp"]:
                 log(f"  timing: to dialog {t1 - t0:.1f}s, animation {time.time() - t1:.1f}s")
+                base.proof("purify", True, f"CP{info['cp']} -> CP{cp}")
                 return cp
+    base.proof("purify", False)
     keep_capture("purify")
     raise Stop("purify didn't finish in 40s")

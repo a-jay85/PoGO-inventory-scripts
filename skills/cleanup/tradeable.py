@@ -59,7 +59,8 @@ One tag each, the first that fits:
 An XXL one gets no tag at all and is never powered up: it's made a favorite first (sizes.py, the user 2026-11-04).
 Special trades get no tag at all and are never powered up: Legendary, Mythical, Ultra Beast, shiny and Gigantamax. The
 user trades them by hand, so a tag never lines one up for a trade that uses up the day's special trade. Shadows can't
-be traded.
+be traded. A purified one is a special trade too, but it gets its tag like any other (verdict.py has no rule for it):
+/trade leaves it out of every search (trade.py LEAVE_OUT, the user 2026-12-08).
 
 Power-ups: only cleantrades' cheap jumps (14->15, 19->20, 22->23, 30->31), never below 1,000,000 Stardust, and only while
 the account that will transfer it has under 360 Candy XL of the family: HashTagAJay (read) for the traded tags,

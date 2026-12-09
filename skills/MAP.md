@@ -1852,7 +1852,7 @@ One phone for /trade, run as its own process: trade.py starts one for the iPhone
 /trade: local trades between the user's two accounts, regular trades only
 
 - `needy(q)`: q with NEED: at the end, or right after the distance when q starts with it (a long Android pile)
-- `set_piles(tags, tags_a=None)`: what this run trades: each phone's two piles, typed, favorites left out (NO_FAV), and PLANS. tags: the iPhone's pile, tags_a the Android's (None: the same)
+- `set_piles(tags, tags_a=None)`: what this run trades: each phone's two piles, typed, favorites and purified ones left out (LEAVE_OUT), and PLANS. tags: the iPhone's pile, tags_a the Android's (None: …
 - `event_now()`: the lucky-trade event on now: {account: its pile}, or None
 - `plain_piles(ios=rules.TAKER, android=rules.GIVER)`: a day with no Friendship Friday: the event's piles while one is on, else GIV on both
 - `mode()`: what a run may trade now: "friday", "event" or "giv"
@@ -1900,7 +1900,7 @@ One phone for /trade, run as its own process: trade.py starts one for the iPhone
 - `specials_left(p)`
 - `bar(p)`
 - `results(p)`: the picker's 'Q (7)' count, or None (the shared reader: Q read as 9, (0) as (O))
-- `same_l(s)`: OCR mixes up l, i, I, 1 and | in the bar ('xix' for 'xlx'), and reads NO_FAV's '!' as one of them or ':' (savedsearch.same_l): the searches differ elsewhere
+- `same_l(s)`: OCR mixes up l, i, I, 1 and | in the bar ('xix' for 'xlx'), and reads LEAVE_OUT's '!'s as one of them or ':' (savedsearch.same_l): the searches differ elsewhere
 - `in_bar(p, q)`: the bar shows exactly this search
 - `whole_other(p, g, q)`: the bar read g is the whole of another of this phone's searches than q
 - `pile(s)`: which distance a search or a bar read is, by where the '-' sits after 'distance': "near" ('0-100'), "far" ('100-'), or None (no '-' read, or 'distance' cut off)

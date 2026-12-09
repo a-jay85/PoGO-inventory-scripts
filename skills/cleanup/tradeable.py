@@ -38,9 +38,10 @@ One tag each, the first that fits:
     - a new 100 would fill a hole on HashTagAJay's ★100% page, itself or by evolving (dex.hundred_useful: a later
       stage on the page counts for the earlier ones, each missing branch wants its own copy, and only a 100 still in
       storage counts as a copy: the /dex run's owned-100.json)
-    - PvPoke top 100 in Great, Ultra or Master League, with every rank 1 IV 5 or more (pvp-giv-<date>.json)
     - HashTagAJay has a lucky one of the family and under 348 candy (read)
     - Tandemaus (rules.REROLL_FOR_TAKER)
+    Then GIV (a PvP pick: Reroll from 2026-11-23 till 2026-12-09, the user): PvPoke top 100 in Great, Ultra or Master
+    League, with every rank 1 IV 5 or more (pvp-giv-<date>.json), when no rule above fits
  4. GIV at level 26+ (was XLX, the user 2026-11-19): a power-up costs 4 Candy or more (level 26+: 4,000 Stardust with 4 Candy, or 4,500+). Read one by one in the power-up dialog.
  5. GIV (evolved): a stage 2 (a baby isn't a stage), or a stage 1 that takes 100+ candy, a quest or an item to
     evolve into, or one GO can't evolve into yet (Kleavor, Alolan Marowak) (giv-evolved-<date>.json). Also gym
@@ -469,7 +470,7 @@ def cyrill_species(m):
     CyrillJan trades only to HashTagAJay, so a Reroll is only for a 100 HashTagAJay still needs (the user, 2026-11-20):
     a place won only as a mega counts for nothing (one 100 is enough there: the ★100% hole rule's Reroll), and a family
     HashTagAJay holds REROLL_ENOUGH 100s of gets no strong-line or raid-attacker Reroll. Either can still get a Reroll
-    from the ★100% hole, PvP, lucky-family or REROLL_FOR_TAKER rules, or 2XL or GIV (candy, distance, ...)
+    from the ★100% hole, lucky-family or REROLL_FOR_TAKER rules, or 2XL or GIV (a PvP pick, candy, distance, ...)
     -> {"why": {sid: (tag, why)}, "lucky": {sid: gender term},
     "evolved": {sid: why}, "xl_full": {dex}, "from": {what: file}}. Shared by plan and ../shared/verdict.py"""
     lucky_missing, lucky_run = dex.latest("lucky", TAKER)  # (an evolve-lucky run counts too)
@@ -523,15 +524,15 @@ def cyrill_species(m):
             why.setdefault(s, ("Reroll", "#2-#6 raid attacker"))
     hund = dex.hundred_useful(set(hund_missing), hund_owned, m.by, m.parent)
     low = {m.root(s) for s in m.by if m.dex(s) in read["lucky_low_candy"]}
-    for s in ok:  # (all three were GIV till 2026-11-23: HashTagAJay needs them, so Reroll. GIV is now what CyrillJan
+    for s in ok:  # (all were GIV till 2026-11-23: HashTagAJay needs them, so Reroll. GIV is now what CyrillJan
         if s in hund:  # needs the trade's candy for: verdict.cyrill_short. The user)
             why.setdefault(s, ("Reroll", "★100% hole"))
-        elif s in pvp_giv:
-            why.setdefault(s, ("Reroll", "PvP " + " ".join(pvp_giv[s])))
         elif m.root(s) in low:
             why.setdefault(s, ("Reroll", f"lucky family under {LUCKY_CANDY} candy"))
         elif s in REROLL_FOR_TAKER:
             why.setdefault(s, ("Reroll", REROLL_FOR_TAKER[s]))
+        elif s in pvp_giv:  # (a PvP pick: GIV, not Reroll, the user 2026-12-09. After the Rerolls, so one a Reroll
+            why.setdefault(s, ("GIV", "PvP " + " ".join(pvp_giv[s])))  # rule wants stays Reroll)
     evolved = evolved_giv(m, ok, why, json.load(open(hard_f)))
     team_xl, team_f = team_xl_need(m, ok, GIVER)
     return {"why": why, "lucky": lucky, "evolved": evolved, "dmax": dmax_need(m, ok, TAKER), "dmax_top": dmax_tops(TAKER), "team_xl": team_xl,

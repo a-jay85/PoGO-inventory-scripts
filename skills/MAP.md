@@ -1517,6 +1517,10 @@ IV% nickname maker for the /ivc skill
 - `to_top()`
 - `main(limit, dry)`
 
+## skills/ivc/probe_tab.py
+(no top comment)
+
+
 ## skills/ivc/run.py
 Unattended /ivc: keep the best IVC Pokémon (favorite + untick IVC)
 

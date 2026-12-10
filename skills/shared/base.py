@@ -1854,8 +1854,8 @@ def open_tag(name):
     """on the Tags tab, scroll down until the tag's row is clear of the bottom buttons, then open it.
     Down first: pulling down at the top of the Tags tab closes the whole Pokémon screen."""
     want = name.upper()
-    for up in (False, True):  # the tab can be left scrolled past the tag: then back up. That stops once the tag
-        prev = None           # shows, so it only pulls at the very top if the tag isn't there at all
+    for up in (False, True, False):  # the tab can be left scrolled past the tag: then back up, as far as its top row.
+        prev, still = None, 0        # From there down once more: every drag of the first go down may have been lost
         for _ in range(40):
             _, texts, _, bounds = wait_for("tag-tab")
             rows = [t for t in texts if ui.norm(t[4]) == want]
@@ -1863,8 +1863,11 @@ def open_tag(name):
                 go(name, "list")
                 return
             seen = [t[4] for t in texts]
-            if seen == prev:
-                break  # list stopped moving: bottom (or top) reached
+            # (one look that didn't change can be a drag the phone lost: at the tab's top that was taken for the
+            # bottom, and the pull back up closed the Pokémon screen. ivc, Pixel 2026-12-10)
+            still = still + 1 if seen == prev else 0
+            if still >= 2 or up and any(ui.norm(t) == "REMOTE TRADE" for t in seen):  # (Remote Trade: the top row)
+                break  # bottom (or top) reached
             prev = seen
             scroll(bounds, "drag", up=up)
     keep_capture("tag")

@@ -731,6 +731,7 @@ In-game searches and list walking, shared by /ivc and /pvpc's fallen-out step
 - `sort_by_name(bounds)`: sorted by Name, at the top of the list (sorting by what it's sorted by already wouldn't move it: so HP first)
 - `to_top(bounds)`: back to the top of the list, the search still in the bar: the slider, else sort by HP then Name
 - `run_search(q, iv_only=False, edit=False)`: type one search, read every tile
+- `swipe_opened(texts)`: after a swipe down the list: did it land as a tap and open a Pokémon? Then backs out to the list
 - `read_results(q, path, texts, bounds, iv_only=False, resorted=False)`: read every tile of the results on screen (any search: typed, or a saved one)
 - `looks_same(a, b)`: '98 AD BS*' and '98 ADBS V': one name OCR'd two ways
 

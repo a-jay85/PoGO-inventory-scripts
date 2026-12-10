@@ -1422,7 +1422,28 @@ def run_search(q, iv_only=False, edit=False):
     return read_results(q, path, texts, bounds, iv_only)
 
 
+MAX_OPENED = 3  # one list read's swipes that opened a Pokémon, backed out of: more is a Stop
 BUBBLES = set()  # (name, cp) of every tile read in this run that showed a lucky's gold bubbles
+
+
+def swipe_opened(texts):
+    """after a swipe down the list: did it land as a tap and open a Pokémon? Then backs out to the list. texts: the
+    screen read after the swipe. No tile at all may be a page still opening: a look again before saying so. (A list's
+    last rows can read 'unknown', so only a page that's seen counts.) -> True if one was open"""
+    n = len(ui.tiles(texts))
+    if n >= 3:  # the list for sure: a page reads as 2 tiles at most (100 kept pngs of one). And 'detail' could be a
+        return False  # tile's 'n/n HP' (a hurt one, a nickname): backing out of the list would close it
+    screen = ui.classify(texts)
+    if screen not in ("detail", "gym"):
+        if n:
+            return False
+        screen = wait_for("list", "detail", "gym")[0]
+        if screen == "list":
+            return False
+    log("  the swipe opened a Pokémon: backing out")
+    back_to_list()
+    base.proof("swipe-opened", bool(ui.tiles(base.look()[1])))
+    return True
 
 
 def read_results(q, path, texts, bounds, iv_only=False, resorted=False):
@@ -1442,7 +1463,15 @@ def read_results(q, path, texts, bounds, iv_only=False, resorted=False):
     most, sightings, seen, stale, last, together = Counter(), Counter(), set(), 0, None, set()
     held = again = False
     grid = []
+    opened = 0
     for turn in range(300):
+        if turn and swipe_opened(texts):  # before any other swipe: on a page it scrolls, or taps a button (Dialga's
+            opened += 1  # page swiped to its bottom, 'unknown', Pixel 2026-12-09: /ivc stopped)
+            if opened > MAX_OPENED:
+                raise Stop(f"{q}: swiping down the list opened a Pokémon {opened} times")
+            path, bounds = ui.capture()
+            texts = ui.ocr(path)
+            last, held, again = None, False, False
         add_to_grid(grid, screen_rows([(c[0] + c[2] / 2, c[1], int(re.sub(r"\D", "", c[4]))) for c in ui.tile_cps(texts)],
                                       ui.tiles(texts)))
         now = Counter((ui.tile_name(t[0]), t[1]) for t in ui.tiles(texts))

@@ -797,6 +797,7 @@ Shared reads and taps: a search typed until the bar reads back exactly, who's on
 - `page_drag(fx, fy, tx, ty, bounds)`: one drag of the detail page (window fractions), with its settle: the Pixel's is quick, the iPhone's as it was
 - `scrolled_bottom(bounds, drags=2)`: drag the detail page up to its bottom (caught date) -> texts seen there, both reads
 - `same_at_top(me, now)`: two who() reads with a CP label at the top of the screen: the same one? The CP itself can't vote: sparkles or a moving part can cover it, in either read (Castform's …
+- `cancel_power_up(texts, bounds)`: a drag of the detail page landed as a tap on POWER UP and its dialog is open: tap CANCEL, so nothing is spent (Slakoth, Pixel 2026-12-10: 12 looks at the dialog, then a …
 - `back_to_top(me, bounds, seen=None)`: drag down until the CP shows
 - `caught(texts)`
 - `still_sheet()`

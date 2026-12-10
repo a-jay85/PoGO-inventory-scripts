@@ -38,7 +38,8 @@ and is opened). One IV set, or none of its IV sets could make a team: no open.
 The name pass also looks for the pile's pre-evolutions (147-149 for Dragonite): a 100 Dratini is a Team Potential
 Dragonite, one evolve away (the user, 2026-12-10). It's never on Team Available: that one is what's ready today.
 The piles the account's last count found empty go first, a whole group in one search (group_empty). Only the ones
-that find something now are searched one by one. So are the families of the piles with none of their own.
+that find something now are searched one by one. The name pass still looks for an empty pile's pre-evolutions.
+A pre-evolution's IV name is enough (name_copy): an open is for what could be on Team Available.
 The rest open in the list's order: the first from the list, then on from page to page by the hidden next button
 under the CP arc (taps.tap_next), no close between, and only while a copy at its CP could beat some boss's 6th.
 An opened copy: CP, HP and the power-up cost on the page's top (no drag) give the level and the IVs that fit
@@ -618,14 +619,16 @@ def name_copy(c, q, p, name, cp):
     """the tile's /ivc name and CP in place of an open: the IVs the name allows (ivc.read_name), at every species and
     level of the pile that gives exactly this CP -> a copy dict like read_copy's, with no HP, weight or height. None:
     no IV name, or the name misses the CP (a misread: open it), or more than one IV set fits and the best could make
-    a team (open it: the appraisal tells)"""
+    a team (open it: the appraisal tells). A pre-evolution only makes Team Potential, where one IV sum's sets score
+    nearly alike: its best fit counts with no open (2026-12-10: opening CyrillJan's 80 shadow ones took 20 minutes)"""
     ivs = ivc.read_name(name, p["shadow"])
     if not ivs or not cp:
         return None
     got = [(s, lv, v) for s in p["sids"] if s in pvp.SPECIES for b in (stats(s),)
            for lv in pvp.LEVELS for v in ivs if pvp.cp(b, v, lv) == cp]
     sure = len({f[2] for f in got}) == 1
-    if not got or not sure and c.could_help(q, got):
+    kin = set(c.piles[q].get("kin") or ())
+    if not got or not sure and not all(f[0] in kin for f in got) and c.could_help(q, got):
         return None
     return {"q": q, "name": name, "tile_cp": cp, "cp": cp, "hp": None, "kg": None, "m": None, "fits": got,
             "ivs_sure": sure, "from": "name"}
@@ -906,10 +909,7 @@ def cmd_count(c, resume, out_dir, piles=None, cmd="raidteam.py count"):
             write_json(path, c.state(who), indent=0)
     lone = [q for q in piles if c.walk[q].get("none") and not c.walk[q]["end"]]  # none, but it has pre-evolutions
     if lone:
-        typed = {q: c.piles[q]["family"] for q in lone if c.beats50(q)}
-        hits = group_empty(sorted(set(typed.values())), "empty piles' families")
-        for q in lone:
-            c.walk[q]["end"] = typed.get(q) not in hits
+        c.walk.update({q: {**c.walk[q], "end": True} for q in lone if not c.beats50(q)})
         write_json(path, c.state(who), indent=0)
     named = False
     for q in piles:  # then by Name once

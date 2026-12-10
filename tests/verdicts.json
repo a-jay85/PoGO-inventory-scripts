@@ -2371,6 +2371,8 @@
  "on_team: over the bar, 2* under the star search": "[]",
  "on_team: over the bar, 3*: the star search had it": "None",
  "on_team: 2*, over the star search's start": "None",
+ "on_team: a pre-evolution, not in the count, 100": "None",
+ "on_team: a pre-evolution, not in the count, under the bar": "[]",
  "on_team: 2*, a shadow: its pile had no star search": "None",
  "on_team: no count": "()"
 }

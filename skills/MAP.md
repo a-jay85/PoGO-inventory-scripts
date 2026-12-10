@@ -630,6 +630,7 @@ The raid team rule (the user, 2026-11-17): a Pokémon on its holder's own team o
 - `path_of(who)`: the teams.json newest(who) read, or None
 - `close(a, b, by)`
 - `outclassed(sid, cp, iv_sum, copies)`: some counted copy of the same species (shadow or not) on no team is at least as good as any copy with this CP and IV sum could be: as high a level or higher (this one's …
+- `potential_bars(t)`: teams dict t's Team Potential bars (species or species|shadow -> the lowest IV sum): the attackers' (bars50; an older count has none) and their pre-evolutions' (grow50: …
 - `on_team(who, sids, shadow, cp, hp, kg=None, m=None, t=None, iv_sum=None)`: -> the bosses whose team it's on (a list: [] = on none), or None: not sure
 
 ## skills/shared/rules.py
@@ -1757,8 +1758,11 @@ Unattended /pvpc: works through the PvpC-tagged list in iPhone Mirroring with no
 - `iv_smax(name)`: the highest IV sum an /ivc name's IV% allows (its % rounded: one more for safety), FULL with no IV name
 - `below(x, y)`: (level, ivs) x rates no higher than y: no higher a level, no higher an IV
 - `fits(sids, cp, hp, levels=None)`: [(sid, level, ivs)] that give exactly this CP and HP, at these levels (None: any)
+- `family_query(q, d, kin)`: pile q (dex number d) and its pre-evolutions, kin [(dex, form terms)], in one search: 149&!shadow -> 147-149&!shadow
 - `class Count`: the counting state for one account: the two pulls' bosses, the piles, the copies opened so far
   - `pile(self, m, i)`
+  - `kin(self)`: each pile's pre-evolutions: a 100 Dratini is a Team Potential Dragonite, one evolve away (the user, 2026-12-10)
+  - `counts_as(self, s, target, b50)`: a copy of species s counts as attacker species target: itself, and on Team Potential what it can become
   - `entries(self, m, b, q)`: the attackers of this pile on this boss's list
   - `loose_asks(self, m, b, q, cp, ents=None)`: ents: these attackers of the pile only (None: all of them)
   - `cap_asks(self, m, b, q, cp, smax=FULL, ents=None)`
@@ -1766,6 +1770,7 @@ Unattended /pvpc: works through the PvpC-tagged list in iPhone Mirroring with no
   - `loose_ok(self, m, b, q, cp, i, b50=False)`: attacker i of pile q as a 15/15/15 at the 0/0/0's level for this CP makes the team (need)
   - `over(self, m, b, q, cp, b50=False, smax=FULL)`: could a copy of pile q with this CP or less (IV sum smax or less) make this boss's team (b50: Team Potential)? Per attacker against what it needs: a 15/15/15 at the …
   - `warm_over(self, wants)`: [(m, b, q, cp, b50, smax)]: everything over() will ask for these, in two lines to rate.mjs
+  - `shadow_of(self, q)`
   - `option_asks(self, m, b, b50=False)`: b50: Team Potential, every copy at level TOP (its IVs, not its level)
   - `options(self, m, b, b50=False)`: [(rating, copy index, attacker index)] for every opened copy that fits an attacker on this list
   - `team(self, m, b, b50=False)`: -> [(rating, copy index, attacker index)]: the 6, best first, and every copy tied with the 6th (ties stay, the user 2026-11-19)
@@ -1774,6 +1779,7 @@ Unattended /pvpc: works through the PvpC-tagged list in iPhone Mirroring with no
   - `warm_sixths(self, pairs=None)`: every pair's 6th, Available and Potential, in one line to rate.mjs
   - `listing(self, q)`
   - `beats(self, q, cp, pairs=None, smax=FULL)`: the pairs (of these, else all listing q) whose 6th a copy of pile q with this CP (and an IV sum of smax or less) could still beat or tie: Team Available at that CP, or …
+  - `beats50(self, q)`: a copy of pile q at level TOP could make some Team Potential, whatever its CP
   - `could_help(self, q, fits_)`: the best of these fits could beat or tie some listing boss's 6th: Team Available as they are, Team Potential at TOP
   - `bars(self)`: pile -> the lowest CP a copy of it could make some team at today (None: none could)
   - `bars50(self)`: pile -> the lowest IV sum a copy of it could make some Team Potential at (level TOP, so any CP), None: not even a 15/15/15 could
@@ -1788,10 +1794,15 @@ Unattended /pvpc: works through the PvpC-tagged list in iPhone Mirroring with no
 - `squash(name)`: a name to match on: OCR drops or adds spaces ('96 D C*X' / '96 D C* X')
 - `top(ts, key, n=TEAM)`: the tiles [(name, cp)] whose key is among the n highest, and every one tied with the nth
 - `piles_in_order(c)`: the piles, best first: by their best place on any boss's list (so the 6ths fill early, and later piles need fewer opens)
-- `known_copy(c, q, name, cp)`: pokedb's record of this tile: its nickname, CP and the pile's species, shadow or not, with its IVs -> a copy dict like read_copy's, or None (not known, more than one …
-- `name_copy(c, q, name, cp)`: the tile's /ivc name and CP in place of an open: the IVs the name allows (ivc.read_name), at every species and level of the pile that gives exactly this CP -> a copy …
-- `open_tiles(c, q, todo, past)`: open these tiles [(name, cp)] of pile q, in its list's order: the first from the list, then on from page to page by the hidden next button (taps.tap_next), no close and …
-- `take(c, q, tiles, past, to_top=None)`: these tiles of pile q count: the ones counted before are passed, pokedb's known ones and the ones whose /ivc name fits their CP (name_copy) are added without an open, …
+- `family(p)`: pile p with its pre-evolutions among its species (the IV name pass: kin)
+- `known_copy(q, p, name, cp)`: pokedb's record of this tile: its nickname, CP and the pile's species, shadow or not, with its IVs -> a copy dict like read_copy's, or None (not known, more than one …
+- `name_copy(c, q, p, name, cp)`: the tile's /ivc name and CP in place of an open: the IVs the name allows (ivc.read_name), at every species and level of the pile that gives exactly this CP -> a copy …
+- `open_tiles(c, q, p, todo, past)`: open these tiles [(name, cp)] of pile q (p: its piles entry, or family of it), in its list's order: the first from the list, then on from page to page by the hidden next …
+- `take(c, q, p, tiles, past, to_top=None)`: these tiles of pile q (p: its piles entry, or family of it) count: the ones counted before are passed, pokedb's known ones and the ones whose /ivc name fits their CP …
+- `none(c, q)`: pile q's search found nothing: done, unless it has pre-evolutions to look for by IV name
+- `empty_before(c, who, cmd)`: the piles still to do that were empty the last time this account's count looked (the newest runs' copies.json: walk's "none")
+- `search_dexes(q)`: the dex numbers a search starts with: 4-6,9&shadow -> [4, 5, 6, 9]
+- `group_empty(qs, what)`: -> which of these searches find something, many at a time: the ones that differ only in their dex numbers go in one search (`3,6,9&shadow`), halved while it finds some …
 - `cp_pass(c, q)`: pile q's top 6 by CP (and ties): the list sorted by CP, highest first
 - `name_pass(c, q, named)`: pile q's top 6 by IV% (and ties), from its /ivc names: the list sorted by Name, where they come first
 - `read_copy(c, q, p, info, texts, name, tile_cp)`: the opened page -> a copy dict, or None (not this pile's, or nothing fits its CP and HP)

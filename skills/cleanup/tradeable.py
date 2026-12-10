@@ -789,7 +789,7 @@ def cyrill_potentials(m):
     for boss, team in t.get("bosses", {}).items():
         if boss.endswith(", level 50)"):
             for e in team:
-                for x in copies[e["copy"]]["species"] if e["copy"] < len(copies) else ():
+                for x in [e["as"]] if "as" in e else copies[e["copy"]]["species"] if e["copy"] < len(copies) else ():
                     if not e["attacker"].startswith("Shadow "):  # (a shadow's spot: a trade gives no shadow)
                         (mega_on if e["attacker"].startswith(("Mega ", "Primal ")) else plain_on).add(x)
     megas = mega_sids() if t else set()

@@ -420,6 +420,7 @@ TEAMS = {"bars": {"RHYHORN_NORMAL": 1500, "RHYHORN_NORMAL|shadow": 1400, "PIDGEY
                     {"species": ["RHYHORN_NORMAL"], "shadow": False, "cp": 1600, "hp": 120, "kg": None, "m": None,
                      "on": ["Boss A (party 1)"]},
                     {"species": ["RHYHORN_NORMAL"], "shadow": False, "cp": 1600, "hp": 120, "kg": None, "m": None, "on": []}],
+         "grow50": {"DRATINI_NORMAL": 41},  # (a Dragonite with 41+ could make a Team Potential)
          "stars": {"RHYHORN_NORMAL": [[36, 2050]]}}  # walked with 3*,4* from CP2050 down
 TEAM_CASES = {  # (sids, shadow, cp, hp, kg, m[, iv_sum]) -> raidteams.on_team
     "on, by kg and m": (["RHYHORN_NORMAL"], False, 2000, 150, 110.5, 1.02),
@@ -440,6 +441,8 @@ TEAM_CASES = {  # (sids, shadow, cp, hp, kg, m[, iv_sum]) -> raidteams.on_team
     "over the bar, 2* under the star search": (["RHYHORN_NORMAL"], False, 2000, 149, 105.0, 1.0, 36),
     "over the bar, 3*: the star search had it": (["RHYHORN_NORMAL"], False, 2000, 149, 105.0, 1.0, 37),
     "2*, over the star search's start": (["RHYHORN_NORMAL"], False, 2100, 151, 105.0, 1.0, 30),
+    "a pre-evolution, not in the count, 100": (["DRATINI_NORMAL"], False, 500, 60, 3.3, 1.8, 45),
+    "a pre-evolution, not in the count, under the bar": (["DRATINI_NORMAL"], False, 500, 60, 3.3, 1.8, 40),
     "2*, a shadow: its pile had no star search": (["RHYHORN_NORMAL"], True, 2000, 149, 105.0, 1.0, 30),
 }
 

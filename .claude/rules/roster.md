@@ -15,4 +15,5 @@ paths:
   - Fused Necrozma and Kyurem have a "Separate" button.
   - Zacian/Zamazenta Hero vs Crowned show in the types on the detail page.
   - Shaymin Sky vs Land shows in the fast move.
+- A pre-evolution counts on Team Potential as what it can become (a 100 Dratini as a Dragonite), never on Team Available (the user, 2026-12-10). teams.json's `grow50` holds their bars; `bars50` stays attackers only, because `tradeable.py` reads it as the list of attackers.
 - /raidteam count (the user, 2026-11-18): per pile (one species search, shadow or not) only its top 6 by CP and its top 6 by IV% from the /ivc names count, ties too. The user puts overall IV% a little over a 15 attack, so there's no walk down the list as a safety net. Hundos come in through their "100" names. pokedb comes first: a tile it knows (nickname, CP, species) isn't opened. On a detail page, a hidden button just under the CP arc's right end opens the next Pokémon in the list (`taps.tap_next`), so wanted tiles in a row need no close between.

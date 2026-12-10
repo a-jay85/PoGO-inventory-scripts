@@ -82,7 +82,6 @@ Before writing a helper, grep `skills/MAP.md` (every function, its arguments and
 ## skills/ivc
 - `skills/ivc/ivc.py`: IV% nickname maker for the /ivc skill
 - `skills/ivc/names.py`: /ivc's names pass (run.py names, and the end of every sort): works through the IVC-tagged list with no Claude
-- `skills/ivc/probe_tab.py`: (no top comment)
 - `skills/ivc/run.py`: Unattended /ivc: keep the best IVC Pokémon (favorite + untick IVC)
 - `skills/ivc/sort.py`: Rules for /ivc: which IVC Pokémon to keep (favorite + untag) and which to send to the door (its final tag)
 - `skills/ivc/xxs.py`: /ivc's rules for an xxs one in #IVC that isn't a top IV copy (the user, 2026-11-27)

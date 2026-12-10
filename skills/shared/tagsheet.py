@@ -11,6 +11,7 @@ HERE = os.path.dirname(os.path.realpath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "shared"))
 import ui
 import base
+import pages
 from base import Stop, log, keep_capture, go, look, wait_for
 import search
 from rules import held
@@ -313,6 +314,20 @@ def same_at_top(me, now):
 WEIGHT_AT_TOP = 0.55  # the weight row sits at ~0.6 at the top of the page, higher once the page has moved
 
 
+def cancel_power_up(texts, bounds):
+    """a drag of the detail page landed as a tap on POWER UP and its dialog is open: tap CANCEL, so nothing is spent
+    (Slakoth, Pixel 2026-12-10: 12 looks at the dialog, then a stop). Only for drags: powerup.py opens the same dialog
+    on purpose. -> True if it was open"""
+    if not pages.power_dialog(texts):
+        return False
+    log("  a drag opened the power-up dialog: CANCEL")
+    base.click(*pages.cancel(texts), bounds)
+    left = base.settle(lambda: look()[1], lambda t: not pages.power_dialog(t), timeout=3)  # (a 2nd tap there, with
+    # the dialog gone, would hit the page's X: only the next look's dialog gets one)
+    base.proof("power-cancel", ui.classify(left) == "detail" and not pages.power_dialog(left))
+    return True
+
+
 def back_to_top(me, bounds, seen=None):
     """drag down until the CP shows. Only drag from labels that are never buttons (weight, candy, the caught box,
     form text), never from the top strip: a drag there pulls down the phone's notification shade.
@@ -321,6 +336,8 @@ def back_to_top(me, bounds, seen=None):
     no_hold = False
     for _ in range(12):
         texts, seen = seen or look()[1], None  # the phone's own screenshot
+        if cancel_power_up(texts, bounds):
+            continue
         now = who(texts)[1] if ui.classify(texts) == "detail" else None
         kg = [t for t in texts if re.search(r"\d\s*kg$", t[4].strip())]
         # the top, shown by the CP label, or by the weight row where only the top has it (a Mewtwo's CP read as a bare

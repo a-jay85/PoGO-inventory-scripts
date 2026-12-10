@@ -1181,20 +1181,27 @@ def remote_trade_box(texts):
 def remote_trade_ok(texts, bounds, again=True):
     """OK on that box. The game once put the tag sheet back after it, not the detail (ivc, Pixel 2026-11-21): DONE
     once more (the ticks are the ones wanted, and the detail's tags get checked after)"""
-    ok = [t for t in texts if ui.norm(t[4]) == "OK"]
-    if len(ok) != 1:
-        raise Stop(f"the Remote Trade question: {len(ok)} OK buttons read")
+    def read():
+        try:
+            return look()
+        except Refused:
+            return "?", [], None, None
+
+    def spot(texts):
+        ys = [t[1] for t in texts if ui.norm(t[4]) == "OK"] if remote_trade_box(texts) else []
+        return round(ys[0], 2) if len(ys) == 1 else None
+    # the box slides in: OK is tapped once two looks agree on where it is. An OK read on the first look (0.88 and 0.71
+    # down, mid-slide; it settles at 0.63) missed: the box stayed up, or the tag sheet came back (ivc, Pixel 2026-12-10)
+    got, texts, bounds = steady(spot, gap=poll_gap(0.12), look=read, first=spot(texts))
+    if got is None:
+        raise Stop("the Remote Trade question: no one OK button that holds still")
     log("  the game: it can trade remotely in a while and keeps the Remote Trade tag: OK")
-    tap_box(ok[0], bounds)
+    tap_box(next(t for t in texts if ui.norm(t[4]) == "OK"), bounds)
     seen = wait_for("detail", "tags")
+    proof("remote-ok", seen[0] == "detail", seen[0])
     if seen[0] == "tags" and again:
         log("  the tag sheet came back after OK: DONE again")
         tap("DONE")
-        def read():
-            try:
-                return look()
-            except Refused:
-                return "?", [], None, None
         seen = settle(read, lambda s: s[0] == "detail" or remote_trade_box(s[1]), timeout=6)
         if remote_trade_box(seen[1]):
             return remote_trade_ok(seen[1], seen[3], again=False)

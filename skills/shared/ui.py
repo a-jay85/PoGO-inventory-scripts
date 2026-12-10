@@ -378,6 +378,10 @@ def ocr(path):
     # closed the whole Pokémon screen, over and over, and no search's count read: Pixel /dex, 2026-11-22)
     eggs_page = kind == "unknown" and any(re.search(r"/\s*\d+\s*km", t[4], re.I) for t in out)  # (the Eggs tab
     # under the banner reads as unknown: advsync's egg check stopped on 'couldn't open the Eggs tab', Pixel 2026-11-22)
+    if kind == "detail" and gps_banner() and search_box(out):
+        # a list whose tiles say 'n/n HP' (a nickname like '87/93 HP EP*', a hurt one), its tabs under the banner: it
+        # read as a detail page, whose X tap closed the whole list (raidteam's 445&shadow, Pixel 2026-12-05 and 12-10)
+        kind = classify(out + banner_tabs(path, out))
     if kind in ("unknown", "tag-tab") and gps_banner() and any("HAVE THIS TAG" in norm(t[4]) for t in out):
         # the Tags tab under the banner: its header row didn't read, so POKÉMON had no box to tap (ivc stopped on
         # 'found 0 matches for POKMON on tag-tab'), and with 2 tag rows read the screen was unknown (Pixel 2026-11-24)

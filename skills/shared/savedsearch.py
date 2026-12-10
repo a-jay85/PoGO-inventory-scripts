@@ -224,7 +224,8 @@ def append(suffix, bounds=None, before=None):
             if any(same_l(t[4]).endswith(ends) for t in texts):
                 base.key("return")
                 return search.unblank(suffix, bounds)
-        if attempt or not old or not any(same_l(t[4]).endswith(old) for t in texts):
+        if attempt or not old or not any(o_as_0(same_l(t[4])).rstrip("&").endswith(o_as_0(old)) for t in texts):  # (the bar's read
+            # ends in the '&' old was cut from: 'w&!shiny&!costume&!background&', iPhone 2026-12-09)
             break
         log(f"  {suffix!r} didn't land in the bar: typing it again")
         if not ui.ANDROID:  # the panel can be up with no keyboard (a late 2nd bar tap): a tap in the bar brings it back
@@ -235,6 +236,11 @@ def append(suffix, bounds=None, before=None):
     log(f"the bar doesn't end with {suffix!r}: {[t[4] for t in texts if t[1] < 0.62 and '&' in t[4]]}")
     search.close_panel(bounds)
     return False
+
+
+def o_as_0(s):
+    """the iPhone reads a 0 in the bar as an O ('#Rero||&O*,1*,2*&', 2026-12-09): an o made a 0, on both sides of a check"""
+    return s.replace("o", "0")
 
 
 HEAD_MAX, PIECE_MAX = 28, 24  # what the Pixel's bar shows of a whole search, and what append() checks of its end
@@ -254,20 +260,28 @@ def long_search(q):
     # search with it last). No repeats. A count term works anywhere in a search: SEARCH.md, tried 2026-11-23)
     while terms and len(head + terms[0]) <= HEAD_MAX:
         head += terms.pop(0)
-    search_exact(head)
-    n = results()
-    done = search.amp(head)  # (as typed)
-    while terms and n:  # (0 stays 0: an AND only narrows it)
-        piece = terms.pop(0)
-        while terms and len(piece + terms[0]) <= PIECE_MAX:
-            piece += terms.pop(0)
-        if not append(piece, before=done):
-            raise Stop(f"couldn't add {piece!r} to the search {q!r}")
-        done += search.amp(piece[1:] if piece.startswith("&") else piece)  # (as append typed it)
-        n2 = results()
-        if n2 > n:
-            raise Stop(f"adding {piece!r} showed {n2}, more than {n}: it didn't land as an AND")
-        n = n2
+    for again in (False, True):  # a piece that won't go in (the iPhone's check that a blank search really ran, its A
+        # unseen, empties the bar: 2026-12-09) gets the whole search typed once more, from its head
+        left = list(terms)
+        search_exact(head)
+        n = results()
+        done = search.amp(head)  # (as typed)
+        while left and n:  # (0 stays 0: an AND only narrows it)
+            piece = left.pop(0)
+            while left and len(piece + left[0]) <= PIECE_MAX:
+                piece += left.pop(0)
+            if not append(piece, before=done):
+                if again:
+                    raise Stop(f"couldn't add {piece!r} to the search {q!r}")
+                log(f"  couldn't add {piece!r}: typing the whole search again")
+                break
+            done += search.amp(piece[1:] if piece.startswith("&") else piece)  # (as append typed it)
+            n2 = results()
+            if n2 > n:
+                raise Stop(f"adding {piece!r} showed {n2}, more than {n}: it didn't land as an AND")
+            n = n2
+        else:
+            break
     log(f"{q}: {n}")
     return n
 

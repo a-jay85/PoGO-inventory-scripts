@@ -56,9 +56,9 @@ Opening (the user, 2026-11-25): a run that's done sending at 23:00 or later open
 midnight. Search "!OPEN&!WAIT&interactable&" (OPEN: CyrillJan's hand-made XP batch, opened by hand. WAIT: wait to open,
 literally: the user opens those by hand, so the script never opens one, the user 2026-12-07), the list sorted GIFT
 (gifts to me first, so the first row with no "sent you a Gift!" ends a search). No time zones (the user, 2026-11-25:
-a gift's opening day doesn't follow the sender's zone). The searches go in the order with the best chance of a new
-Lucky Friend: not lucky with a remote trade, not lucky Forever, not lucky Best, lucky Forever, lucky Best (those four
-with no remote trade), then Ultra, Great, Good, none. Lucky with a remote trade: left out. ?, $ and SENT friends are opened too.
+a gift's opening day doesn't follow the sender's zone). The searches go in this order:
+not lucky with a remote trade (a new Lucky Friend), lucky Forever, lucky Best (they'll want a Lucky Trade once a remote
+trade is possible, the user 2026-12-09), not lucky Forever, not lucky Best (those four with no remote trade), then Ultra, Great, Good, none. Lucky with a remote trade: left out. ?, $ and SENT friends are opened too.
 Each one's friendship screen is read as for a gift. 1 point to go: left unopened (tagged WAIT if it isn't). Tagged
 WAIT (a garbled row the search let through): left, never opened. Tagged SENT or EGG with 2 points to go: left. Tagged
 SENT or EGG and no longer close: they leveled up, so the tag comes off and the gift is opened. The gift box shows only from the list's tap: tap, X, their page, back, tap again, OPEN.
@@ -93,12 +93,13 @@ OPENS = "!OPEN&!WAIT&interactable&"  # the open pass: gifts to me from friends n
 # ?, $, SENT and EGG friends are in: their gifts get opened when not close
 OPEN_FROM = 23  # the hour (local) from which a run opens gifts after sending them, till midnight
 HELD = re.compile(r"^(WAIT|SENT|EGG)\s*")  # nickname tags of a friend close to leveling up: their gift waits
-LUCKY = [  # the open pass's searches, in the order most likely to make a new Lucky Friend (the user, 2026-11-25).
+LUCKY = [  # the open pass's searches, in the user's order (2026-11-25, lucky ones moved up 2026-12-09).
     ("not lucky, remote trade", "!lucky&remotetrade"),  # (lucky and remote trade: left out, the user's call)
-    ("not lucky, forever", "!lucky&!remotetrade&friendlevel5"),
-    ("not lucky, best", "!lucky&!remotetrade&friendlevel4"),
+    # (already lucky: they're the surest to want a Lucky Trade once a remote trade is possible, the user 2026-12-09)
     ("lucky, forever", "lucky&!remotetrade&friendlevel5"),
     ("lucky, best", "lucky&!remotetrade&friendlevel4"),
+    ("not lucky, forever", "!lucky&!remotetrade&friendlevel5"),
+    ("not lucky, best", "!lucky&!remotetrade&friendlevel4"),
     ("ultra", "!remotetrade&friendlevel3"),
     ("great", "!remotetrade&friendlevel2"),
     ("good", "!remotetrade&friendlevel1"),

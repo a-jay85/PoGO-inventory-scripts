@@ -7,6 +7,7 @@ A copy is found in the count by species, shadow, kg and m (a power-up changes CP
 and HP. One the count doesn't have, at or over its pile's bar (the lowest CP that could make some Team Available), was caught
 or powered up after the count: not sure. Under the bar it can still make a Team Potential if its IV sum is at or over the
 pile's bars50 (the lowest IV sum that could make some Team Potential): not sure, and its IV sum unknown is not sure too.
+A pre-evolution has a Team Potential bar too (grow50: a 100 Dratini is a Dragonite one evolve away, the user 2026-12-10).
 Under both it can't make a team. Nor can one whose stars the count's
 search left out (stars: its IV sum that low, its CP that low or lower). Nor can one a counted copy on no team outclasses
 (outclassed: as high a level and every IV as high, whatever this one's IVs are).
@@ -69,6 +70,15 @@ def outclassed(sid, cp, iv_sum, copies):
                and min(c["levels"]) >= top and all(min(v) >= low for v in c["ivs"]) for c in copies)
 
 
+def potential_bars(t):
+    """teams dict t's Team Potential bars (species or species|shadow -> the lowest IV sum): the attackers' (bars50; an
+    older count has none) and their pre-evolutions' (grow50: a 100 Dratini is a Dragonite one evolve away)"""
+    out = dict(t.get("bars50", {}))
+    for k, b in t.get("grow50", {}).items():
+        out[k] = b if out.get(k) is None else min(b, out[k])
+    return out
+
+
 def on_team(who, sids, shadow, cp, hp, kg=None, m=None, t=None, iv_sum=None):
     """-> the bosses whose team it's on (a list: [] = on none), or None: not sure. () when there's no count to ask.
     t: the teams dict (default the account's newest). iv_sum: its IV sum, if known: the count's search may have left
@@ -76,7 +86,7 @@ def on_team(who, sids, shadow, cp, hp, kg=None, m=None, t=None, iv_sum=None):
     t = t if t is not None else newest(who)[0] if who else None
     if t is None:
         return ()
-    b50s = t.get("bars50", {})  # (an older count has Team Available only)
+    b50s = potential_bars(t)
     if not sids or len(sids) != 1:
         return None if sids and any(t["bars"].get(f"{s}{'|shadow' if shadow else ''}") is not None
                                     or b50s.get(f"{s}{'|shadow' if shadow else ''}") is not None for s in sids) else []

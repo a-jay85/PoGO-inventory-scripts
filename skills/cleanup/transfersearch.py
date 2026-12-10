@@ -102,7 +102,8 @@ def always_transfer(bases, t, vd, today):
 def raid_cap(teams, sid):
     """the highest CP a 0-2* one of sid can have and make none of its holder's raid teams (raidteams.py's bars:
     the lowest CP that could make a Team Available, the lowest IV sum that could make a Team Potential); 0: none"""
-    bar50 = teams.get("bars50", {}).get(sid)
+    import raidteams
+    bar50 = raidteams.potential_bars(teams).get(sid)
     if bar50 is not None and bar50 <= MAX_SUM:
         return 0
     bar = teams["bars"].get(sid)

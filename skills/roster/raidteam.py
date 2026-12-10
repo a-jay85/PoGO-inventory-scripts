@@ -35,6 +35,11 @@ again sorted by Name, where the IV names come first. A pile whose best copy at i
 needs neither. A tile pokedb knows (its nickname, CP and the pile's species, shadow or not) counts without an open.
 So does a tile whose /ivc name gives IVs that hit its CP exactly at some level (name_copy; a misread name misses it
 and is opened). One IV set, or none of its IV sets could make a team: no open.
+The name pass also looks for the pile's pre-evolutions (147-149 for Dragonite): a 100 Dratini is a Team Potential
+Dragonite, one evolve away (the user, 2026-12-10). It's never on Team Available: that one is what's ready today.
+The piles the account's last count found empty go first, a whole group in one search (group_empty). Only the ones
+that find something now are searched one by one. The name pass still looks for an empty pile's pre-evolutions.
+A pre-evolution's IV name is enough (name_copy): an open is for what could be on Team Available.
 The rest open in the list's order: the first from the list, then on from page to page by the hidden next button
 under the CP arc (taps.tap_next), no close between, and only while a copy at its CP could beat some boss's 6th.
 An opened copy: CP, HP and the power-up cost on the page's top (no drag) give the level and the IVs that fit
@@ -204,6 +209,19 @@ def fits(sids, cp, hp, levels=None):
     return list(pvp.combos([s for s in sids if s in pvp.SPECIES], cp, hp, levels))
 
 
+def family_query(q, d, kin):
+    """pile q (dex number d) and its pre-evolutions, kin [(dex, form terms)], in one search: 149&!shadow ->
+    147-149&!shadow. A form term only some of them have: one that leaves a form out (!galar) goes on all of them, one
+    that picks a form (galar) skips the rest (`263,264,862&galar,862`)"""
+    import search
+    terms, shadow = q[len(str(d)):].rsplit("&", 1)
+    all_ = {d: terms, **dict(kin)}
+    for t in sorted({t for ts in all_.values() for t in ts.split("&") if t}):
+        free = [] if t.startswith("!") else [str(x) for x, ts in all_.items() if t not in ts.split("&")]
+        shadow = f"{','.join([t] + free)}&{shadow}"
+    return f"{','.join(search.dex_ranges(sorted(all_)))}&{shadow}"
+
+
 class Count:
     """the counting state for one account: the two pulls' bosses, the piles, the copies opened so far"""
 
@@ -220,6 +238,8 @@ class Count:
             for i, *_ in b["list"]:
                 if (id(m), i) not in self.of:
                     self.of[(id(m), i)] = self.pile(m, i)
+        self.grows, self.goes = {}, {}  # sid -> the attackers it can evolve into; (sid, shadow) -> the piles it counts in
+        self.kin()
         self.ent = {}  # (id(model), id(boss)) -> {query: [attacker index]}: each pile's attackers on that list
         for m, b in self.pairs:
             e = self.ent[(id(m), id(b))] = {}
@@ -244,6 +264,31 @@ class Count:
             self.piles[q] = {"dex": d, "shadow": shadow,
                              "sids": sorted(x for x, p in m.by.items() if p["dex"] == d and dex.form_terms(x, m.by) == terms)}
         return q
+
+    def kin(self):
+        """each pile's pre-evolutions: a 100 Dratini is a Team Potential Dragonite, one evolve away (the user,
+        2026-12-10). Sets grows and goes, and per pile "kin" (their sids) and "family" (family_query's): the
+        search its IV name pass types in place of its own"""
+        for m in {id(m): m for m, _ in self.pairs}.values():
+            for (mid, i), q in self.of.items():
+                if mid != id(m) or not q:
+                    continue
+                p = self.piles[q]
+                for x in m.ancestors(m.sid[i]):
+                    if x in pvp.SPECIES and m.by[x]["dex"] != p["dex"]:
+                        p.setdefault("kin", {})[x] = (m.by[x]["dex"], dex.form_terms(x, m.by))
+                        self.grows.setdefault(x, set()).add(m.sid[i])
+                        self.goes.setdefault((x, p["shadow"]), set()).add(q)
+        for q, p in self.piles.items():
+            for x in p["sids"]:
+                self.goes.setdefault((x, p["shadow"]), set()).add(q)
+            if "kin" in p:
+                p["family"] = family_query(q, p["dex"], p["kin"].values())
+                p["kin"] = sorted(p["kin"])
+
+    def counts_as(self, s, target, b50):
+        """a copy of species s counts as attacker species target: itself, and on Team Potential what it can become"""
+        return s == target or b50 and target in self.grows.get(s, ())
 
     def entries(self, m, b, q):
         """the attackers of this pile on this boss's list"""
@@ -278,16 +323,20 @@ class Count:
         self.rater.warm([(m.data["party"], b, self.cap_asks(m, b, q, cp, smax, [i])) for m, b, q, cp, b50, smax in wants
                          for i in self.entries(m, b, q) if self.loose_ok(m, b, q, cp, i, b50)])
 
+    def shadow_of(self, q):  # a carried-on copy's pile can be gone from this run's piles (iPhone 2026-11-19: KeyError
+        return self.piles[q]["shadow"] if q in self.piles else "&shadow" in q  # '36&!shadow' at the report)
+
     def option_asks(self, m, b, b50=False):
         """b50: Team Potential, every copy at level TOP (its IVs, not its level)"""
         asks, who = [], []
         for k, c in enumerate(self.copies):
-            for i in self.entries(m, b, c["q"]):
-                s = m.sid[i]
-                for fs, lv, ivs in c["fits"]:
-                    if fs == s:
-                        asks.append((m.A[i], max(lv, TOP) if b50 else lv, ivs))
-                        who.append((k, i))
+            shadow = self.shadow_of(c["q"])
+            for q in {c["q"]}.union(*(self.goes.get((s, shadow), ()) for s in {f[0] for f in c["fits"]})):
+                for i in self.entries(m, b, q):
+                    for fs, lv, ivs in c["fits"]:
+                        if self.counts_as(fs, m.sid[i], b50):
+                            asks.append((m.A[i], max(lv, TOP) if b50 else lv, ivs))
+                            who.append((k, i))
         return asks, who
 
     def options(self, m, b, b50=False):
@@ -349,11 +398,19 @@ class Count:
         self.warm_over([(m, b, q, cp, False, smax) for m, b in pairs] + [(m, b, q, None, True, smax) for m, b in pairs])
         return [(m, b) for m, b in pairs if self.over(m, b, q, cp, False, smax) or self.over(m, b, q, None, True, smax)]
 
+    def beats50(self, q):
+        """a copy of pile q at level TOP could make some Team Potential, whatever its CP"""
+        pairs = self.listing(q)
+        self.warm_sixths(pairs)
+        self.warm_over([(m, b, q, None, True, FULL) for m, b in pairs])
+        return any(self.over(m, b, q, None, True) for m, b in pairs)
+
     def could_help(self, q, fits_):
         """the best of these fits could beat or tie some listing boss's 6th: Team Available as they are, Team Potential at TOP"""
         pairs = self.listing(q)
         self.warm_sixths(pairs)
-        groups = [(m, b, b50, i, [(m.A[i], max(lv, TOP) if b50 else lv, ivs) for s, lv, ivs in fits_ if s == m.sid[i]])
+        groups = [(m, b, b50, i, [(m.A[i], max(lv, TOP) if b50 else lv, ivs) for s, lv, ivs in fits_
+                                       if self.counts_as(s, m.sid[i], b50)])
                   for m, b in pairs for b50 in (False, True) for i in self.entries(m, b, q)]
         self.rater.warm([(m.data["party"], b, asks) for m, b, _, _, asks in groups])
         return any(asks and tops(max(r or 0 for r in self.rater.rate(m.data["party"], b, asks)), self.need(m, b, i, b50))
@@ -429,14 +486,12 @@ class Count:
                 key = (f"{boss_name(b)}{'' if b['released'] else ' (unreleased)'} (party {m.data['party']}"
                        f"{', level 50' if b50 else ''})")
                 t = self.team(m, b, b50)
-                out["bosses"][key] = [{"attacker": attacker_name(m.A[i]), "rating": round(r, 2), "copy": k} for r, k, i in t]
+                out["bosses"][key] = [{"attacker": attacker_name(m.A[i]), "rating": round(r, 2), "copy": k,
+                                       "as": m.sid[i]} for r, k, i in t]  # (as: a pre-evolution's copy isn't it yet)
                 for r, k, i in t:
                     on.setdefault(k, []).append(key)
-        def shadow_of(q):  # a carried-on copy's pile can be gone from this run's piles (iPhone 2026-11-19: KeyError
-            return self.piles[q]["shadow"] if q in self.piles else "&shadow" in q  # '36&!shadow' at the report)
-
         for k, c in enumerate(self.copies):
-            out["copies"].append({"species": sorted({s for s, *_ in c["fits"]}), "shadow": shadow_of(c["q"]),
+            out["copies"].append({"species": sorted({s for s, *_ in c["fits"]}), "shadow": self.shadow_of(c["q"]),
                                   "cp": c.get("cp", c["tile_cp"]), "hp": c.get("hp"), "kg": c.get("kg"), "m": c.get("m"),
                                   "name": c["name"],
                                   "levels": sorted({lv for _, lv, _ in c["fits"]}),
@@ -445,7 +500,12 @@ class Count:
         bars, bars50 = self.bars(), self.bars50()
         out["stars"] = {}  # [[smax, cp]]: a pile walked with a star term from that CP down: no copy at that CP or
         # under with an IV sum of smax or less can make a team (it was left out of the search)
+        out["grow50"] = {}  # bars50 for the pre-evolutions: the lowest bar of the piles they evolve into. Apart from
+        # bars50: a species list (tradeable.py) asks that one which species are attackers
         for q, p in self.piles.items():
+            for x in p.get("kin", ()) if bars50[q] is not None else ():
+                key = f"{x}{'|shadow' if p['shadow'] else ''}"
+                out["grow50"][key] = min(out["grow50"].get(key, FULL), bars50[q])
             for x in p["sids"]:
                 key = f"{x}{'|shadow' if p['shadow'] else ''}"
                 out["bars"][key] = bars[q]
@@ -524,11 +584,15 @@ def piles_in_order(c):
     return sorted(rank, key=rank.get)
 
 
-def known_copy(c, q, name, cp):
+def family(p):
+    """pile p with its pre-evolutions among its species (the IV name pass: kin)"""
+    return dict(p, sids=[*p["sids"], *p.get("kin", ())])
+
+
+def known_copy(q, p, name, cp):
     """pokedb's record of this tile: its nickname, CP and the pile's species, shadow or not, with its IVs -> a copy
     dict like read_copy's, or None (not known, more than one record, or it doesn't add up at this CP)"""
     import pokedb
-    p = c.piles[q]
     base_of = lambda s: (s or "").removesuffix("_SHADOW")
     sids = {base_of(s) for s in p["sids"]}
 
@@ -544,26 +608,27 @@ def known_copy(c, q, name, cp):
     if len(rows) != 1:
         return None
     r = rows[0]
-    got = [f for f in fits(p["sids"], cp, r["hp"]) if f[2] == (r["atk"], r["def"], r["sta"])]
+    got = [f for f in fits([s for s in p["sids"] if base_of(s) == base_of(r["species"])], cp, r["hp"]) if f[2] == (r["atk"], r["def"], r["sta"])]
     if not got:
         return None
     return {"q": q, "name": name, "tile_cp": cp, "cp": cp, "hp": r["hp"], "kg": r["kg"], "m": r["m"], "fits": got,
             "ivs_sure": True, "from": "pokedb"}
 
 
-def name_copy(c, q, name, cp):
+def name_copy(c, q, p, name, cp):
     """the tile's /ivc name and CP in place of an open: the IVs the name allows (ivc.read_name), at every species and
     level of the pile that gives exactly this CP -> a copy dict like read_copy's, with no HP, weight or height. None:
     no IV name, or the name misses the CP (a misread: open it), or more than one IV set fits and the best could make
-    a team (open it: the appraisal tells)"""
-    p = c.piles[q]
+    a team (open it: the appraisal tells). A pre-evolution only makes Team Potential, where one IV sum's sets score
+    nearly alike: its best fit counts with no open (2026-12-10: opening CyrillJan's 80 shadow ones took 20 minutes)"""
     ivs = ivc.read_name(name, p["shadow"])
     if not ivs or not cp:
         return None
     got = [(s, lv, v) for s in p["sids"] if s in pvp.SPECIES for b in (stats(s),)
            for lv in pvp.LEVELS for v in ivs if pvp.cp(b, v, lv) == cp]
     sure = len({f[2] for f in got}) == 1
-    if not got or not sure and c.could_help(q, got):
+    kin = set(c.piles[q].get("kin") or ())
+    if not got or not sure and not all(f[0] in kin for f in got) and c.could_help(q, got):
         return None
     return {"q": q, "name": name, "tile_cp": cp, "cp": cp, "hp": None, "kg": None, "m": None, "fits": got,
             "ivs_sure": sure, "from": "name"}
@@ -572,8 +637,8 @@ def name_copy(c, q, name, cp):
 PAGE_MISSES = 4  # paging on past this many tiles not wanted in a row: back to the list instead (its walk skips them)
 
 
-def open_tiles(c, q, todo, past):
-    """open these tiles [(name, cp)] of pile q, in its list's order: the first from the list, then on from page to
+def open_tiles(c, q, p, todo, past):
+    """open these tiles [(name, cp)] of pile q (p: its piles entry, or family of it), in its list's order: the first from the list, then on from page to
     page by the hidden next button (taps.tap_next), no close and no tile tap between. past(name, cp): the walk is
     past where they'd be (stop there, not at the list's end)"""
     import base, search, taps, ui
@@ -592,7 +657,7 @@ def open_tiles(c, q, todo, past):
 
     def record(name, cp, info, texts):
         try:
-            one = read_copy(c, q, c.piles[q], info, texts, name, cp)
+            one = read_copy(c, q, p, info, texts, name, cp)
             c.copies.append(one)
             lvs = "/".join(map(str, sorted({lv for _, lv, _ in one["fits"]})))
             log(f"  {name} CP{one['cp']}: level {lvs}, IVs {'sure' if one['ivs_sure'] else str(len(one['fits'])) + ' fits'}")
@@ -646,11 +711,13 @@ def open_tiles(c, q, todo, past):
         log(f"  {q}: not found on its list: {', '.join(f'{n} CP{cp}' for n, cp in +left)}")
 
 
-def take(c, q, tiles, past, to_top=None):
-    """these tiles of pile q count: the ones counted before are passed, pokedb's known ones and the ones whose /ivc
+def take(c, q, p, tiles, past, to_top=None):
+    """these tiles of pile q (p: its piles entry, or family of it) count: the ones counted before are passed, pokedb's known ones and the ones whose /ivc
     name fits their CP (name_copy) are added without an open, and the rest are opened if a copy at their CP could
     still beat some boss's 6th"""
-    have = [(x["name"], x["tile_cp"]) for x in c.copies if x["q"] == q]
+    have = [(x["name"], x["tile_cp"]) for x in c.copies if x["q"] == q  # (an Eevee counted in an
+            # earlier pile's family is that same Eevee here)
+            or p.get("kin") and c.shadow_of(x["q"]) == p["shadow"] and any(f[0] in p["sids"] for f in x["fits"])]
     todo, known, named = [], 0, 0
     for name, cp in tiles:
         # counted before: the same CP and name ('98 AD C* X' by CP, '98 ADC*X ^' by name: one Mewtwo, 2026-11-18)
@@ -659,12 +726,12 @@ def take(c, q, tiles, past, to_top=None):
         if k:
             have.remove(k)
             continue
-        one = known_copy(c, q, name, cp) if cp else None
+        one = known_copy(q, p, name, cp) if cp else None
         if one:
             c.copies.append(one)
             known += 1
             continue
-        one = name_copy(c, q, name, cp)
+        one = name_copy(c, q, p, name, cp)
         if one:
             c.copies.append(one)
             named += 1
@@ -675,7 +742,52 @@ def take(c, q, tiles, past, to_top=None):
     if todo:
         if to_top:
             to_top()
-        open_tiles(c, q, todo, past)
+        open_tiles(c, q, p, todo, past)
+
+
+def none(c, q):
+    """pile q's search found nothing: done, unless it has pre-evolutions to look for by IV name"""
+    c.walk[q].update(none=True, cp_done=True, end=not c.piles[q].get("kin"))
+
+
+def empty_before(c, who, cmd):
+    """the piles still to do that were empty the last time this account's count looked (the newest runs' copies.json:
+    walk's "none")"""
+    import glob
+    kind = "maxteam" if "maxteam" in cmd else "raidteam"
+    last = {}
+    for p in sorted(glob.glob(os.path.join(RUNS, f"*-{kind}", "copies.json")), reverse=True)[:8]:
+        try:
+            j = json.load(open(p))
+        except (OSError, ValueError):
+            continue
+        if j.get("trainer") == who:
+            for q, w in j.get("walk", {}).items():
+                if w.get("none") or w.get("cp_done") or w.get("top_cp"):
+                    last.setdefault(q, bool(w.get("none")))
+    return [q for q in c.walk if last.get(q) and not c.walk[q]["end"] and not c.walk[q].get("cp_done")]
+
+
+def search_dexes(q):
+    """the dex numbers a search starts with: 4-6,9&shadow -> [4, 5, 6, 9]"""
+    return [d for x in q.split("&")[0].split(",") for a, _, b in [x.partition("-")] for d in range(int(a), int(b or a) + 1)]
+
+
+def group_empty(qs, what):
+    """-> which of these searches find something, many at a time: the ones that differ only in their dex numbers go
+    in one search (`3,6,9&shadow`), halved while it finds some (tagsheet.group_hits). 0 found costs one search for
+    all of them (2026-12-10: 194 empty piles took 26 minutes one at a time, and none of them was ever found later)"""
+    import tagsheet
+    groups = {}
+    for q in qs:
+        groups.setdefault(q.split("&", 1)[1], []).append(q)
+    log(f"{len(qs)} {what}: {len(groups)} grouped searches")
+    n, hits = tagsheet.counter({}, edit=True), []
+    for terms, g in groups.items():
+        for i in range(0, len(g), 120):  # (120 searches: about 600 characters of the 1,000 a search holds)
+            part = [(q, search_dexes(q)) for q in g[i:i + 120]]
+            hits += tagsheet.group_hits(part, "", terms, n, [0, len(part)])
+    return hits
 
 
 def cp_pass(c, q):
@@ -688,13 +800,13 @@ def cp_pass(c, q):
     ts = sorted_tiles(c, q)
     if not ts:
         log(f"{q}: none")
-        w["end"] = True
+        none(c, q)
         return
     w["top_cp"] = max((cp for _, cp in ts[:3] if cp), default=None)  # the top row's best: one misread low can't hide it
     hi = top(ts, lambda t: t[1])
     log(f"{q}: top {len(hi)} by CP, CP{hi[0][1]} to CP{hi[-1][1]}")
     low = min(cp for _, cp in hi)
-    take(c, q, hi, past=lambda n, cp: cp is not None and cp < low)
+    take(c, q, c.piles[q], hi, past=lambda n, cp: cp is not None and cp < low)
     w["cp_done"] = True
 
 
@@ -703,30 +815,31 @@ def name_pass(c, q, named):
     named: the list is sorted by Name already. -> named"""
     import base, search
     from tagsheet import search_exact
-    w = c.walk[q]
-    if not c.beats(q, w.get("top_cp")):
+    w, p = c.walk[q], family(c.piles[q])
+    q_ = p.get("family", q)  # what's typed
+    if not w.get("none") and not c.beats(q, w.get("top_cp")):
         log(f"{q}: no copy at its top CP{w.get('top_cp')} could beat any boss's 6th: no IV names needed")
         w["end"] = True
         return named
     if named:
-        ts, _ = search.run_search(q, iv_only=True, edit=True)
+        ts, _ = search.run_search(q_, iv_only=True, edit=True)
     else:
-        search_exact(q, edit=True)
+        search_exact(q_, edit=True)
         path, texts, bounds = search.sort_by_name(base.look()[3])
-        ts, _ = search.read_results(q, path, texts, bounds, iv_only=True)
+        ts, _ = search.read_results(q_, path, texts, bounds, iv_only=True)
         named = True
     hi = top(ts, lambda t: iv_pct(t[0]))
     if not hi:
-        log(f"{q}: no IV names")
+        log(f"{q_}: no IV names")
         w["end"] = True
         return named
-    log(f"{q}: top {len(hi)} by IV name, {max(iv_pct(n) for n, _ in hi)}% down to {min(iv_pct(n) for n, _ in hi)}%")
+    log(f"{q_}: top {len(hi)} by IV name, {max(iv_pct(n) for n, _ in hi)}% down to {min(iv_pct(n) for n, _ in hi)}%")
     plain = [0]
 
     def past(n, cp):  # past the IV names: 3 plain names in a row (one misread IV name isn't the end)
         plain[0] = plain[0] + 1 if iv_pct(n) is None else 0
         return plain[0] >= 3
-    take(c, q, hi, past, to_top=lambda: search_exact(q))  # back to the list's top (a search keeps its sort)
+    take(c, q, p, hi, past, to_top=lambda: search_exact(q_))  # back to the list's top (a search keeps its sort)
     w["end"] = True
     return named
 
@@ -782,10 +895,22 @@ def cmd_count(c, resume, out_dir, piles=None, cmd="raidteam.py count"):
     log(f"stopped? carry on with: {cmd} {path}" + (f" --limit {c.limit}" if c.limit else ""))
     piles = piles_in_order(c) if piles is None else piles
     log(f"{len(piles)} piles: each one's top {TEAM} by CP, then its top {TEAM} by IV name")
+    was = empty_before(c, who, cmd)
+    if was:
+        hits = set(group_empty(was, "piles were empty last time"))
+        for q in was:
+            if q not in hits:
+                none(c, q)
+        log(f"  {len(hits)} of them found something: {', '.join(sorted(hits)) or 'none'}")
+        write_json(path, c.state(who), indent=0)
     for q in piles:  # sorted by CP once, for all of them
         if not c.walk[q]["end"] and not c.walk[q].get("cp_done"):
             cp_pass(c, q)
             write_json(path, c.state(who), indent=0)
+    lone = [q for q in piles if c.walk[q].get("none") and not c.walk[q]["end"]]  # none, but it has pre-evolutions
+    if lone:
+        c.walk.update({q: {**c.walk[q], "end": True} for q in lone if not c.beats50(q)})
+        write_json(path, c.state(who), indent=0)
     named = False
     for q in piles:  # then by Name once
         if not c.walk[q]["end"]:
@@ -837,7 +962,9 @@ def cmd_keep(t, path, limit=None):
     own = {ui_key(x) for x in verdict.OWN_TAGS}
     piles = {}
     for x in todo:
-        piles.setdefault((pvp.SPECIES[x["species"][0]]["dex"], x["shadow"]), []).append(x)
+        # (a tile counted by its name can fit two stages of a family: both numbers)
+        dexes = ",".join(str(d) for d in sorted({pvp.SPECIES[s]["dex"] for s in x["species"]}))
+        piles.setdefault((dexes, x["shadow"]), []).append(x)
 
     def is_it(info, x):
         if not base.same_pokemon(base.who(info), (x["cp"], x["hp"], x["kg"], x["m"])):

@@ -51,7 +51,7 @@ import pvp, evosize, rules
 
 TAKER, GIVER = rules.TAKER, rules.GIVER
 NAME = "xxs"
-MAYBE_CANDY = 10  # a maybe record is worth evolving for with more than this many times the evolving's candy
+MAYBE_CANDY = 7  # a maybe record is worth evolving for with more than this many times the evolving's candy
 KEEP = "keep"  # a Plan tag: no tag, IVC off, star on, named xxs (verdict.max_kept)
 
 
@@ -468,7 +468,8 @@ def test():
                today=day)
     check("CJ Jigglypuff, maybe Wigglytuff record: evolve, Transfer", (jig.path, jig.tag, jig.candy, jig.short),
           (["WIGGLYTUFF_NORMAL"], "Transfer", 50, ("Transfer", None)))
-    check("500 candy is not over 10 x 50", (lambda r: (r.path, r.tag))(afford(jig, 500)), ([], "Transfer"))
+    check("350 candy is not over 7 x 50", (lambda r: (r.path, r.tag))(afford(jig, 350)), ([], "Transfer"))
+    check("351 candy is over 7 x 50: evolve", afford(jig, 351).path, jig.path)
     check("candy not read: no evolving", (lambda r: (r.path, r.tag))(afford(jig, None)), ([], "Transfer"))
     check("2645 candy: evolve", (lambda r: (r.path, r.tag))(afford(jig, 2645)), (["WIGGLYTUFF_NORMAL"], "Transfer"))
     check("CJ Tynamo, maybe Eelektross: Eelektrik, then Evo (a stone)",

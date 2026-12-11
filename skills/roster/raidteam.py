@@ -972,7 +972,7 @@ def cmd_keep(t, path, limit=None):
         # counted by its /ivc name (no HP, weight or height): the name tells twins apart
         return x["hp"] is not None or bare(info["name"]) == bare(x["name"]) or search.looks_same(x["name"], info["name"])
 
-    made = 0
+    made = unstarred = 0
     for (dex, shadow), xs in piles.items():
         for i in range(0, len(xs), 60):  # (60 CPs: about 450 characters, well under the 1,000 a search holds)
             if limit is not None and made >= limit:
@@ -1003,8 +1003,16 @@ def cmd_keep(t, path, limit=None):
                 if mine:
                     log(f"  {x['name']} CP{x['cp']}: has your tag {', '.join(mine)}: passed over (the door judges it)")
                 else:
-                    favorite(info, texts, RAID_OFF)
-                    made += 1
+                    try:
+                        favorite(info, texts, RAID_OFF)
+                        made += 1
+                    except Skip as e:  # (the 'Failed to detect location' banner hid the star, and ended the whole
+                        # keep at copy 13 of 356: HashTagAJay, 2026-12-10. Not in kept.json, so a later keep does it)
+                        log(f"  {x['name']} CP{x['cp']}: passed over ({e})")
+                        unstarred += 1
+                        if not left:
+                            break
+                        continue
                 done.add(member_key(x))
                 write_json(done_path, sorted(done), indent=0)
                 if not left or (limit is not None and made >= limit):
@@ -1012,7 +1020,7 @@ def cmd_keep(t, path, limit=None):
             base.go("close", "list")
             for x in left if limit is None or made < limit else []:  # (cut short by --limit: not looked at yet)
                 log(f"  {x['name']} CP{x['cp']} ({q}): no copy with its HP, weight and height: passed over")
-    log(f"keep: {made} made favorites")
+    log(f"keep: {made} made favorites{f', {unstarred} passed over: raidteam keep does those' if unstarred else ''}")
     return made
 
 

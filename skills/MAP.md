@@ -291,6 +291,7 @@ A Pokémon's height and weight after it evolves, and whether that sets a sure Po
 - `average(sid)`: (average height m, average weight kg) of a species, or None if the game data has no size for it
 - `after(sid, into, kg, m)`: the size of a (not XXL) sid of kg and m once it's into
 - `sure_small(size, record)`: size: after()'s range
+- `maybe_small(size, record)`: size: after()'s range
 - `holds_small(kg, m, record)`: this one, as it is, is (or ties) the record holder on the small side -> ['shortest', 'lightest']
 - `test()`
 
@@ -1647,8 +1648,10 @@ Rules for /ivc: which IVC Pokémon to keep (favorite + untag) and which to send 
 - `path_candy(sid, path)`
 - `line(sid)`: every species it can still become, past forks too (not itself)
 - `dex(sid)`
-- `gains(sid, kg, m, stages, records, missing)`: what each stage would give one account: a sure small-side record (records: {dex: dex_records row}) or an empty xxs entry (missing: its xxs page's missing dex numbers, …
+- `gains(sid, kg, m, stages, records, missing, maybe=False)`: what each stage would give one account: a sure small-side record (records: {dex: dex_records row}) or an empty xxs entry (missing: its xxs page's missing dex numbers, …
 - `evolve(sid, why, end_tag, end_name, gender=None)`: evolve to the stop: a fork or a special need -> Evo, the end -> end_tag
+- `evolve_maybe(sid, why, end_tag, end_name, gender, short)`: evolve() for a maybe record: only with more than MAYBE_CANDY x its candy (act checks), else short (tag, name)
+- `afford(p, have)`: a maybe record's evolving, with have candy (None: not read): over MAYBE_CANDY x its candy, or its short plan
 - `unread(sid, records, missing, stages)`: what's not read yet that a Transfer would rest on -> a reason, or None
 - `first(account, sid, kg, caught, dmax, gender, t, today=None)`: the rules verdict.py's usual() runs before its xxs step, for an untraded one, in its order (the user, 2026-12-01: an old xxs Yamper and four ★100% holes got Transfer …
 - `plan(account, sid, kg, m, traded, records, missing, shadow=False, gender=None, dmax=False, …)`: records, missing: {account: dex_records rows by dex number}, {account: the xxs page's missing numbers or None}. gender: 'male', 'female' or None (not read)

@@ -1200,7 +1200,27 @@ def list_far(row, level):
     full, fill, nick = h
     if nick != bool(row["nick"]) or LIST_TAGS.match(row["nick"] or ""):
         return False  # (a nickname that didn't read, or a tag: the page's read says)
+    if fill < LIST_EMPTY:  # (a row the game just drew shows its hearts or meter empty for a moment, whatever they are: iPhone
+        # 2026-12-10, every friendlevel4 friend read 0 hearts + 0%, and one 42% meter 0%)
+        return False
     return full < WATCH_FROM or fill < HEART_NEAR[full] - LIST_NEAR
+
+
+LIST_EMPTY = 0.03  # a small heart or meter emptier than this may not be drawn yet: their page is read
+
+
+def list_sure(row, level):
+    """list_far on row, and again on a fresh look that reads the same: hearts still being drawn don't"""
+    if not list_far(row, level):
+        return False
+    look()
+    if classify() != "friends":
+        return False
+    for r in rows():
+        if like(r["name"], row["name"]) and abs(r["t"][1] - row["t"][1]) < 0.01:
+            return (list_far(r, level) and r["hearts"][0] == row["hearts"][0]
+                    and abs(r["hearts"][1] - row["hearts"][1]) <= 0.05)
+    return False
 
 
 def poll_until(ok, timeout):
@@ -2354,7 +2374,7 @@ def open_one(row, done, anytime, level=None):
     gift box shows only from the list's tap: tap, X, their page and friendship screen, back, tap, OPEN.
     level: the search's friendlevel, or None. Raises Done when the day's opens are over (midnight, a full item bag, the game's limit)"""
     t0 = time.time()
-    far = list_far(row, level)
+    far = list_sure(row, level)
     s = tap_into(row["t"], "giftpopup", "friend", "luckytrade", "raid")
     if s == "raid":
         keep_capture("raid")

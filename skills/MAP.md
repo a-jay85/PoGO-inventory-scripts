@@ -1316,6 +1316,7 @@ Evolve every free trade evolution tagged Evo, as fast as the game lets it
 - `part(x)`: how full a ring() that isn't red is, 0-1
 - `list_hearts(im, t)`: the five small hearts under a friend's picture on the friend list (t: their name's line) -> (hearts full, how full the next one is, the row has a nickname), or None when …
 - `list_far(row, level)`: the friend list's small hearts say opening this row's gift can't level them up to a heart that's watched
+- `list_sure(row, level)`: list_far on row, and again on a fresh look that reads the same: hearts still being drawn don't
 - `poll_until(ok, timeout)`: look until ok() -> True, or False once timeout seconds have passed (base.settle: a look every 0.1 s)
 - `meter()`: -> friendship points to the next level when that level is the 3rd, 4th or 5th heart or the Forever bar, else None (a level-up there doesn't matter)
 - `title_block(t, lines, left=False)`: t and the lines under it in the same column (centred in the picker, left-aligned on the preview) -> (title, city), when t starts a gift's title

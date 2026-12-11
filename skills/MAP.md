@@ -1310,8 +1310,12 @@ Evolve every free trade evolution tagged Evo, as fast as the game lets it
 - `ribbon()`
 - `points_text()`
 - `hearts_spot()`: -> (x of the first heart's centre, y of the row, 0-1), measured from the FRIENDSHIP LEVEL label above the hearts, or None
-- `forever_fill(im, W, H, cy)`: a Forever Friend's bar right of the one heart -> (5, how full, 0-1), or None when there's no bar
+- `forever_fill(im, W, H, cy, x0=0.45, x1=0.95, least=0.2)`: a Forever Friend's bar right of the one heart -> (5, how full, 0-1), or None when there's no bar
 - `heart_fill()`: the five hearts right of Level on the friend page -> (hearts full, how full the next one is, 0-1), or None when they can't be read
+- `ring(im, cx, cy, r, ry=None)`: the (red, orange, grey) pixels of the heart at cx, cy: a full heart's ring is red, the next one's fills orange from the left over grey, an empty one's is grey
+- `part(x)`: how full a ring() that isn't red is, 0-1
+- `list_hearts(im, t)`: the five small hearts under a friend's picture on the friend list (t: their name's line) -> (hearts full, how full the next one is, the row has a nickname), or None when …
+- `list_far(row, level)`: the friend list's small hearts say opening this row's gift can't level them up to a heart that's watched
 - `poll_until(ok, timeout)`: look until ok() -> True, or False once timeout seconds have passed (base.settle: a look every 0.1 s)
 - `meter()`: -> friendship points to the next level when that level is the 3rd, 4th or 5th heart or the Forever bar, else None (a level-up there doesn't matter)
 - `title_block(t, lines, left=False)`: t and the lines under it in the same column (centred in the picker, left-aligned on the preview) -> (title, city), when t starts a gift's title
@@ -1351,7 +1355,8 @@ Evolve every free trade evolution tagged Evo, as fast as the game lets it
 - `box_from(*names)`: the gift box showing is from one of names (its sender's name sits under the city, Pixel 2026-11-25: 'alestarSK')
 - `untag(nick, listed)`: take the WAIT / SENT / EGG tag off a friend who leveled up -> True when the nickname changed
 - `held(name, nick, listed)`: a friend whose gift waits: OPEN, or close to leveling up
-- `open_one(row, done, anytime)`: open the gift row's friend sent me, unless held() -> "opened", None (left on purpose), "missed" or "raid"
+- `open_one(row, done, anytime, level=None)`: open the gift row's friend sent me, unless held() -> "opened", None (left on purpose), "missed" or "raid"
+- `take(name, nick, t0, anytime)`: the gift box from name is up and may be opened -> "opened"
 - `open_button()`: the gift box's OPEN, low on the screen, or None ('OPENI' too: pages.gift_open)
 - `opened(name, nick, t0)`: tap OPEN on the box from name and wait for their page -> "opened"
 - `open_searches(limit, anytime=False)`: the open pass -> (gifts opened, why it ended)

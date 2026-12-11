@@ -61,7 +61,10 @@ not lucky with a remote trade (a new Lucky Friend), lucky Forever, lucky Best (t
 trade is possible, the user 2026-12-09), not lucky Forever, not lucky Best (those four with no remote trade), then Ultra, Great, Good, none. Lucky with a remote trade: left out. ?, $ and SENT friends are opened too.
 Each one's friendship screen is read as for a gift. 1 point to go: left unopened (tagged WAIT if it isn't). Tagged
 WAIT (a garbled row the search let through): left, never opened. Tagged SENT or EGG with 2 points to go: left. Tagged
-SENT or EGG and no longer close: they leveled up, so the tag comes off and the gift is opened. The gift box shows only from the list's tap: tap, X, their page, back, tap again, OPEN.
+SENT or EGG and no longer close: they leveled up, so the tag comes off and the gift is opened.
+The friend list's own small hearts are read first (the user, 2026-12-10): a friend clearly far from a level-up, with
+no tag, is opened with one tap on the list and OPEN. Only one too close to call has their page read, and the gift box
+shows only from the list's tap: tap, X, their page, back, tap again, OPEN.
 It stops at midnight, at a full item bag, or at the game's daily limit. --limit N: at most N opened too.
 """
 import argparse, difflib, json, os, random, re, subprocess, sys, time
@@ -914,7 +917,8 @@ def rows():
                           or o[0] > 0.6 and -0.01 < o[1] - t[1] < 0.05 and re.fullmatch(r"\d{1,3}:\d{2}:\d{2}", o[4].strip())
                           for o in texts)
     return [{"name": clean(t[4]), "nick": nick, "t": t, "badged": badged(im, t[1]), "trade": trade(t),
-             "gift": sent_me_gift(t)} for t, nick in out if t[1] > 0.26]
+             "gift": (g := sent_me_gift(t)), "hearts": list_hearts(im, t) if g and t[1] < 0.8 else None}
+            for t, nick in out if t[1] > 0.26]  # (hearts: for the open pass, whose rows lie above 0.8)
 
 
 def sent_me_gift(t):
@@ -1084,9 +1088,10 @@ HEARTS_AT = (0.437, 0.572) if ui.ANDROID else (0.442, 0.567)  # hearts_spot() as
 # didn't read: the hearts are a big target, the spots under the name a small one
 
 
-def forever_fill(im, W, H, cy):
+def forever_fill(im, W, H, cy, x0=0.45, x1=0.95, least=0.2):
     """a Forever Friend's bar right of the one heart -> (5, how full, 0-1), or None when there's no bar.
-    It fills orange from the left over grey; each step is about 90 points"""
+    It fills orange from the left over grey; each step is about 90 points. x0, x1, least: where it lies and its
+    shortest length (the friend list's own: list_hearts)"""
     def kind(r, g, b):
         if r > 220 and 90 < g < 225 and b < r - 50:
             return "O"
@@ -1096,9 +1101,9 @@ def forever_fill(im, W, H, cy):
 
     best = None
     for y in range(cy - 4, cy + 5):
-        line = "".join(kind(*im.getpixel((x, y))) for x in range(int(W * 0.45), int(W * 0.95)))
+        line = "".join(kind(*im.getpixel((x, y))) for x in range(int(W * x0), int(W * x1)))
         for run in re.split(r"\.{2,}", line):  # (one stray pixel inside the bar is fine)
-            if len(run) > 0.2 * W and (best is None or len(run) > len(best)):
+            if len(run) > least * W and (best is None or len(run) > len(best)):
                 best = run
     if best is None:
         return None
@@ -1118,25 +1123,84 @@ def heart_fill():
     bar = forever_fill(im, W, H, cy)
     if bar:
         return bar
-    r = round(0.032 * W)
-    fill = []
-    for i in range(5):
-        cx = round((spot[0] + i * 0.0644) * W)
-        red = orange = grey = 0
-        for x in range(cx - r, cx + r + 1):
-            for y in range(cy - r, cy + r + 1):
-                p = im.getpixel((x, y))
-                if p[0] > 220 and p[1] < 140 and p[2] < p[0] - 60:
-                    red += 1
-                elif p[0] > 220 and 140 <= p[1] < 225 and p[2] < p[0] - 50:
-                    orange += 1
-                elif abs(p[0] - p[1]) < 14 and abs(p[1] - p[2]) < 14 and 150 < p[0] < 235:
-                    grey += 1
-        if red + orange + grey < 150:
-            return None  # no ring where a heart should be: the friendship screen can say
-        fill.append((red >= 100, orange / (orange + grey) if orange + grey else 0))
-    full = next((i for i, (is_red, _) in enumerate(fill) if not is_red), 5)
-    return full, (fill[full][1] if full < 5 else 1.0)
+    rings = [ring(im, round((spot[0] + i * 0.0644) * W), cy, round(0.032 * W)) for i in range(5)]
+    if any(sum(x) < 150 for x in rings):
+        return None  # no ring where a heart should be: the friendship screen can say
+    full = next((i for i, x in enumerate(rings) if x[0] < 100), 5)
+    return full, (part(rings[full]) if full < 5 else 1.0)
+
+
+def ring(im, cx, cy, r, ry=None):
+    """the (red, orange, grey) pixels of the heart at cx, cy: a full heart's ring is red, the next one's fills orange
+    from the left over grey, an empty one's is grey"""
+    ry = r if ry is None else ry
+    red = orange = grey = 0
+    for x in range(cx - r, cx + r + 1):
+        for y in range(cy - ry, cy + ry + 1):
+            p = im.getpixel((x, y))
+            if p[0] > 220 and p[1] < 140 and p[2] < p[0] - 60:
+                red += 1
+            elif p[0] > 220 and 140 <= p[1] < 225 and p[2] < p[0] - 50:
+                orange += 1
+            elif abs(p[0] - p[1]) < 14 and abs(p[1] - p[2]) < 14 and 150 < p[0] < 235:
+                grey += 1
+    return red, orange, grey
+
+
+def part(x):
+    """how full a ring() that isn't red is, 0-1"""
+    return x[1] / (x[1] + x[2]) if x[1] + x[2] else 0
+
+
+LIST_HEART_X, LIST_HEART_GAP = (33, 13.4) if ui.ANDROID else (40, 13)  # the list's first small heart's centre, and from
+# one to the next, in the 406-wide capture
+LIST_HEART_DY = (46, 84)  # their row, below the middle of the friend's name: ~56 with no nickname, ~73 with one
+LIST_NICK_DY = 65  # this far down or more: the row has a nickname
+LIST_NEAR = 0.08  # the friend must be this much farther from HEART_NEAR: the small ones read within 0.06 of the page's
+# (iPhone, 2026-12-10)
+
+
+def list_hearts(im, t):
+    """the five small hearts under a friend's picture on the friend list (t: their name's line) -> (hearts full, how
+    full the next one is, the row has a nickname), or None when they don't read clearly: greyed out, cut off, or a
+    remote trade's sign there instead. A Forever Friend has one heart, then a bar"""
+    W, H = im.size
+    if W != 406:
+        return None
+    mid = round((t[1] + t[3] / 2) * H)
+    y0, y1 = mid + LIST_HEART_DY[0], mid + LIST_HEART_DY[1]
+    if y1 + 8 > H:
+        return None
+    cut = im.crop((24, y0 - 8, 106, y1 + 8))  # (only this part: 38 rows looked at, for each friend on the list)
+    cy = max(range(8, cut.height - 8), key=lambda y: sum(ring(cut, 41, y, 40, 5)))
+    nick = mid + LIST_NICK_DY <= y0 - 8 + cy
+    rings = [ring(cut, round(LIST_HEART_X - 24 + i * LIST_HEART_GAP), cy, 6) for i in range(5)]
+    if rings[0][0] >= 35:
+        bar = forever_fill(cut, cut.width, cut.height, cy, 0.25, 1.0, 0.45)
+        if bar:
+            return bar + (nick,)
+    if any(sum(x) < 35 for x in rings):
+        return None
+    full = next((i for i, x in enumerate(rings) if x[0] < 20), 5)
+    if any(x[0] >= 5 or x[1] >= 10 for x in rings[full + 1:]):  # (an empty heart has no red or orange)
+        return None
+    return full, (part(rings[full]) if full < 5 else 1.0), nick
+
+
+LIST_TAGS = re.compile(r"\W*([WVM][AR4][I1L|]T|[S5]EN|[EF][GC6]+G|[O0Q]P[EF]N)", re.I)  # WAIT, SENT, EGG or OPEN, or
+# a near misread: those friends' pages are read
+
+
+def list_far(row, level):
+    """the friend list's small hearts say opening this row's gift can't level them up to a heart that's watched. Any
+    doubt is False: their page is read, as for a gift. level: the friendlevel the search asked for, or None"""
+    h = row["hearts"]
+    if not h or level is not None and h[0] != level:  # (the search's own word on their hearts)
+        return False
+    full, fill, nick = h
+    if nick != bool(row["nick"]) or LIST_TAGS.match(row["nick"] or ""):
+        return False  # (a nickname that didn't read, or a tag: the page's read says)
+    return full < WATCH_FROM or fill < HEART_NEAR[full] - LIST_NEAR
 
 
 def poll_until(ok, timeout):
@@ -2284,11 +2348,13 @@ def held(name, nick, listed):
     return False
 
 
-def open_one(row, done, anytime):
+def open_one(row, done, anytime, level=None):
     """open the gift row's friend sent me, unless held() -> "opened", None (left on purpose), "missed" or "raid".
-    The gift box shows only from the list's tap, so: tap, X, their page and friendship screen, back, tap, OPEN.
-    Raises Done when the day's opens are over (midnight, a full item bag, the game's limit)"""
+    The list's small hearts say they're far from a level-up (list_far): tap, OPEN. Else their page has to say, and the
+    gift box shows only from the list's tap: tap, X, their page and friendship screen, back, tap, OPEN.
+    level: the search's friendlevel, or None. Raises Done when the day's opens are over (midnight, a full item bag, the game's limit)"""
     t0 = time.time()
+    far = list_far(row, level)
     s = tap_into(row["t"], "giftpopup", "friend", "luckytrade", "raid")
     if s == "raid":
         keep_capture("raid")
@@ -2299,6 +2365,14 @@ def open_one(row, done, anytime):
     if s == "friend" and not poll_until(lambda: classify() == "giftpopup", 1.5):
         log(f"  {row['name']}: no gift box came up: skipped")
         return "missed"
+    if far:
+        # (their name can draw a moment after the box. Another friend's box: their page says, as without the hearts)
+        mine = poll_until(lambda: classify() == "giftpopup" and box_from(row["name"]), 1.5)
+        base.proof("list-hearts", mine, f"{row['name']}: {row['hearts']}")
+        if mine:
+            log(f"  the list shows {row['hearts'][0]} hearts + {row['hearts'][1]:.0%} of the next: no level-up close, opened from the list")
+            return take(row["name"], row["nick"], t0, anytime)
+        log(f"  {row['name']}: the gift box doesn't read their name yet: looking at their page")
     close_popup("friend")
     row, name = whose_page(row, done)
     if not name:
@@ -2320,6 +2394,11 @@ def open_one(row, done, anytime):
         log(f"  {name}: the gift box doesn't read their name ({summary()}): left")
         close_popup("friend")
         return "missed"
+    return take(name, nick, t0, anytime)
+
+
+def take(name, nick, t0, anytime):
+    """the gift box from name is up and may be opened -> "opened". Raises Done past midnight"""
     if not anytime and not open_time():
         close_popup("friend")
         raise Done("midnight: the day's opens are over")
@@ -2404,9 +2483,10 @@ def open_searches(limit, anytime=False):
     global sort_name
     done, retried = set(), set()
     st = {"opened": 0}
+    level = None  # this search's friendlevel
 
     def act(row):
-        got = open_one(row, done, anytime)
+        got = open_one(row, done, anytime, level)
         if got == "opened":
             st["opened"] += 1
             if st["opened"] >= limit:
@@ -2426,6 +2506,7 @@ def open_searches(limit, anytime=False):
         for kind, q in LUCKY:
             if not anytime and not open_time():
                 raise Done("midnight: the day's opens are over")
+            level = int(m.group(1)) if (m := re.search(r"friendlevel(\d)", q)) else None
             t0 = time.time()
             n = search(OPENS, q)
             log(f"open + {kind}: ({n}) ({time.time() - t0:.0f}s)")

@@ -37,6 +37,8 @@ So does a tile whose /ivc name gives IVs that hit its CP exactly at some level (
 and is opened). One IV set, or none of its IV sets could make a team: no open.
 The name pass also looks for the pile's pre-evolutions (147-149 for Dragonite): a 100 Dratini is a Team Potential
 Dragonite, one evolve away (the user, 2026-12-10). It's never on Team Available: that one is what's ready today.
+The piles the account's last count found too weak for any team get one search a group too (group_weak: a CP that could
+matter), and the ones skipped are checked against today's teams once every other pile is in.
 The piles the account's last count found empty go first, a whole group in one search (group_empty). Only the ones
 that find something now are searched one by one. The name pass still looks for an empty pile's pre-evolutions.
 A pre-evolution's IV name is enough (name_copy): an open is for what could be on Team Available.
@@ -54,7 +56,8 @@ any team. One over it that isn't among the opened ones came or grew after the co
 
 Keep: the bulk taggers (cleantrades, tradeable tag, specieswise) tag whole searches without opening a page, so they can't
 ask raidteams.py. Every one of their searches leaves out favorites: a team member made a favorite is safe from all of
-them. Each one is found by its dex number, shadow or not and its exact CP, and told apart by HP, weight and height.
+them. Only the ones with no star, or with a tag to take off, are opened: about 15 piles share one search. Each one is
+found by its dex number, shadow or not and its exact CP, and told apart by HP, weight and height.
 A copy counted by its name has no HP, weight or height: its name tells it apart. Favorite on, rules.RAID_OFF off. One with the user's own tag (verdict.OWN_TAGS: Old, Evo, GuaranteedLucky, Remote
 Trade, RT) is passed over, traded or not: the door judges those. One powered up since the count isn't found: passed
 over too (the door and /ivc still keep it). Done ones go in kept.json beside teams.json, so a rerun skips them.
@@ -790,6 +793,59 @@ def group_empty(qs, what):
     return hits
 
 
+def weak_before(c, who):
+    """[(pile, its top CP, its bar)]: the piles this account's last whole count found too weak: its best copy under
+    the CP that could make some Team Available, and no Team Potential even for a 15/15/15. Not a pile that evolves
+    into another one's (shadow Scyther is Scizor's Team Potential): its own CP pass finds those with no IV name"""
+    import glob
+    if c.limit or not hasattr(c, "goes"):  # (maxteam.py's count has no bars)
+        return []
+    for path in sorted(glob.glob(os.path.join(RUNS, "*-raidteam", "teams.json")), reverse=True):
+        try:
+            t, j = json.load(open(path)), json.load(open(os.path.join(os.path.dirname(path), "copies.json")))
+        except (OSError, ValueError):
+            continue
+        if t.get("trainer") == who and not t.get("limit"):
+            break
+    else:
+        return []
+    out = []
+    for q, w in c.walk.items():
+        top_cp, p = j["walk"].get(q, {}).get("top_cp"), c.piles[q]
+        if w["end"] or w.get("cp_done") or not top_cp or any(c.goes[(x, p["shadow"])] - {q} for x in p["sids"]):
+            continue
+        keys = [f"{x}{'|shadow' if p['shadow'] else ''}" for x in p["sids"]]
+        bars = [t["bars"].get(k) for k in keys]
+        if None not in bars and top_cp < min(bars) and all(t["bars50"].get(k, 0) is None for k in keys):
+            out.append((q, top_cp, min(bars)))
+    return out
+
+
+def group_weak(c, weak):
+    """search weak_before's piles many at a time for a copy with a CP that could matter now (`3,6,9&shadow&cp1700-`).
+    One CP serves a group: over each pile's top CP of last time, and no higher than any one's bar. A pile with none
+    skips its CP pass, its top CP known to be under that one: cmd_count asks the final teams again (weak)"""
+    import tagsheet
+    groups = {}
+    for q, top_cp, bar in sorted(weak, key=lambda x: x[2]):
+        gs = groups.setdefault(q.split("&", 1)[1], [])
+        g = next((g for g in gs if top_cp < g[0] and len(g[1]) < 120), None)  # (g[0]: its lowest bar, this one's or lower)
+        if g:
+            g[1].append(q)
+        else:
+            gs.append((bar, [q]))
+    log(f"{len(weak)} piles were too weak last time: {sum(map(len, groups.values()))} grouped searches")
+    n, skipped, hits = tagsheet.counter({}, edit=True), 0, []
+    for terms, gs in groups.items():
+        for cp, g in gs:
+            got = tagsheet.group_hits([(q, search_dexes(q)) for q in g], "", f"{terms}&cp{cp}-", n, [0, len(g)])
+            hits += got
+            for q in set(g) - set(got):
+                c.walk[q].update(top_cp=cp - 1, cp_done=True, weak=True)
+                skipped += 1
+    log(f"  {skipped} still too weak. Stronger now: {', '.join(hits) or 'none'}")
+
+
 def cp_pass(c, q):
     """pile q's top 6 by CP (and ties): the list sorted by CP, highest first. Its first screen holds them"""
     w = c.walk[q]
@@ -903,10 +959,23 @@ def cmd_count(c, resume, out_dir, piles=None, cmd="raidteam.py count"):
                 none(c, q)
         log(f"  {len(hits)} of them found something: {', '.join(sorted(hits)) or 'none'}")
         write_json(path, c.state(who), indent=0)
-    for q in piles:  # sorted by CP once, for all of them
-        if not c.walk[q]["end"] and not c.walk[q].get("cp_done"):
-            cp_pass(c, q)
-            write_json(path, c.state(who), indent=0)
+    weak = weak_before(c, who)
+    if weak:
+        group_weak(c, weak)
+        write_json(path, c.state(who), indent=0)
+
+    def cp_passes():
+        for q in piles:
+            if not c.walk[q]["end"] and not c.walk[q].get("cp_done"):
+                cp_pass(c, q)
+                write_json(path, c.state(who), indent=0)
+    cp_passes()  # sorted by CP once, for all of them
+    again = [q for q in piles if c.walk[q].get("weak") and c.beats(q, c.walk[q]["top_cp"])]
+    if again:  # the last count's bars said too weak, today's teams don't (a team got weaker): looked at after all
+        log(f"{len(again)} skipped piles could make a team now: {', '.join(again)}")
+        for q in again:
+            c.walk[q].update(weak=False, cp_done=False)
+        cp_passes()
     lone = [q for q in piles if c.walk[q].get("none") and not c.walk[q]["end"]]  # none, but it has pre-evolutions
     if lone:
         c.walk.update({q: {**c.walk[q], "end": True} for q in lone if not c.beats50(q)})
@@ -946,50 +1015,92 @@ def member_key(x):
     return f"{'/'.join(x['species'])}|{x['shadow']}|{x['cp']}|{x['hp']}|{x['kg']}|{x['m']}"
 
 
-def cmd_keep(t, path, limit=None):
-    """every copy on a team in teams dict t (from path): a favorite, rules.RAID_OFF off. -> how many made favorites.
-    One search per pile (dex, shadow or not) with all its copies' CPs (`384&!shadow&cp2186,cp2675`), walked once: a
-    search costs about 8 s, so the 309 copies in 101 piles of 2026-11-20 take 101 searches instead of 309"""
-    import base, search, verdict
-    from rules import RAID_OFF
-    from savedsearch import results
-    from taps import details
-    from tagsheet import search_exact, tag_chips, favorite
-    done_path = os.path.join(os.path.dirname(path), "kept.json")
-    done = set(json.load(open(done_path))) if os.path.exists(done_path) else set()
-    todo = [x for x in t["copies"] if x["on"] and x.get("cp") and member_key(x) not in done]
-    log(f"keep: {len(todo)} copies on a team to make favorites ({len(done)} done before)")
-    own = {ui_key(x) for x in verdict.OWN_TAGS}
+KEEP_PILES, KEEP_CHARS = 15, 500  # cmd_keep: a search's most piles, and its most characters of dex numbers and CPs
+KEEP_WALK = 8  # more results than this: the group is halved first (its CPs also find other piles' Pokémon)
+
+
+def keep_groups(todo):
+    """the team copies, in groups of piles one search can hold -> [(shadow, [pile: its copies])]"""
     piles = {}
     for x in todo:
         # (a tile counted by its name can fit two stages of a family: both numbers)
-        dexes = ",".join(str(d) for d in sorted({pvp.SPECIES[s]["dex"] for s in x["species"]}))
-        piles.setdefault((dexes, x["shadow"]), []).append(x)
+        dexes = tuple(sorted({pvp.SPECIES[s]["dex"] for s in x["species"]}))
+        piles.setdefault((x["shadow"], dexes), []).append(x)
+    out = []
+    for (shadow, _), xs in sorted(piles.items(), key=lambda t: t[0]):  # (near dex numbers together)
+        for k in range(0, len(xs), 60):
+            part = xs[k:k + 60]
+            g = out[-1][1] if out and out[-1][0] == shadow else None
+            if g is not None and len(g) < KEEP_PILES and len(keep_query([*g, part])) <= KEEP_CHARS:
+                g.append(part)
+            else:
+                out.append((shadow, [part]))
+    return out
+
+
+def keep_query(g):
+    """a group's dex numbers and CPs: 6,9&cp2186,cp2675"""
+    import search
+    xs = [x for p in g for x in p]
+    dexes = search.dex_ranges(sorted({pvp.SPECIES[s]["dex"] for x in xs for s in x["species"]}))
+    cps = ",".join(f"cp{cp}" for cp in sorted({x["cp"] for x in xs}))
+    return f"{','.join(dexes)}&{cps}"
+
+
+def cmd_keep(t, path, limit=None):
+    """every copy on a team in teams dict t (from path): a favorite, rules.RAID_OFF off. -> how many made favorites.
+    Only the ones that need it are opened: about 15 piles share one search for their CPs with no star, or with a tag
+    to take off (`6,9&cp2186,cp2675&#GIV,#IVC,!favorite&!shadow`). On 2026-12-10 opening all 315 took 38 minutes, for
+    2 star taps and 1 tag"""
+    import base, search, verdict
+    from rules import RAID_OFF, OLD_XLX
+    from taps import details
+    from tagsheet import count_exact, tag_chips, favorite
+    done_path = os.path.join(os.path.dirname(path), "kept.json")
+    done = set(json.load(open(done_path))) if os.path.exists(done_path) else set()
+    todo = [x for x in t["copies"] if x["on"] and x.get("cp") and member_key(x) not in done]
+    groups = keep_groups(todo)
+    log(f"keep: {len(todo)} copies on a team to be favorites ({len(done)} done before), {len(groups)} groups")
+    own = {ui_key(x) for x in verdict.OWN_TAGS}
+    # the '!' terms go last: the bar shows a long search's end while it's typed, and its middle never (search_exact)
+    needs = ",".join([f"#{x}" for x in RAID_OFF if x != OLD_XLX] + ["!favorite"])
+    halves = lambda shadow, g: [(shadow, g[:len(g) // 2]), (shadow, g[len(g) // 2:])]
 
     def is_it(info, x):
         if not base.same_pokemon(base.who(info), (x["cp"], x["hp"], x["kg"], x["m"])):
             return False
-        # counted by its /ivc name (no HP, weight or height): the name tells twins apart
-        return x["hp"] is not None or bare(info["name"]) == bare(x["name"]) or search.looks_same(x["name"], info["name"])
+        if x["hp"] is not None:
+            return True
+        # counted by its /ivc name (no HP, weight or height): the name tells twins apart, and its HP must fit the
+        # species (a group's search finds other species at the same CP)
+        return (bare(info["name"]) == bare(x["name"]) or search.looks_same(x["name"], info["name"])) and (
+            info["hp"] is None or bool(fits(x["species"], x["cp"], info["hp"])))
 
-    made = unstarred = 0
-    for (dex, shadow), xs in piles.items():
-        for i in range(0, len(xs), 60):  # (60 CPs: about 450 characters, well under the 1,000 a search holds)
-            if limit is not None and made >= limit:
-                log(f"--limit {limit} reached")
-                log(f"keep: {made} made favorites")
-                return made
-            left = xs[i:i + 60]
-            cps = ",".join(f"cp{c}" for c in sorted({x["cp"] for x in left}))
-            q = f"{dex}&{'shadow' if shadow else '!shadow'}&{cps}"
-            search.to_search_list()
-            # gap_ok: a pile's CP list is longer than the bar shows (8 CPs: 76 characters, 2026-11-22), and its
-            # middle is only CPs. A mistyped CP finds a tile too many or too few: each tile is checked by is_it below
-            search_exact(q, gap_ok=True)
-            if not results():
-                for x in left:
-                    log(f"  {x['name']} CP{x['cp']} ({q}): none: powered up since the count, or gone")
-                continue
+    search.to_search_list()
+    made = unstarred = fine = others = 0
+    while groups:
+        if limit is not None and made >= limit:
+            log(f"--limit {limit} reached")
+            break
+        shadow, g = groups.pop(0)
+        left = [x for p in g for x in p]
+        q, shape = keep_query(g), "shadow" if shadow else "!shadow"
+        # all of them first: a search typed wrong would find none to fix, and look like all is well
+        there = count_exact(f"{q}&{shape}", edit=True)
+        if there < len(left) / 2:
+            there = count_exact(f"{q}&{shape}")
+        if there < len(left) / 2 and len(g) > 1:
+            groups[:0] = halves(shadow, g)
+            continue
+        if there < len(left):
+            log(f"  {q}&{shape}: {there} of {len(left)} there: the rest powered up since the count, or gone")
+        n = count_exact(f"{q}&{needs}&{shape}", edit=True) if there else 0
+        log(f"  {len(g)} piles, {len(left)} copies: {n} Pokémon at their CPs have no star, or a tag to take off")
+        if n > KEEP_WALK and len(g) > 1:
+            groups[:0] = halves(shadow, g)
+            continue
+        strangers = 0
+        if n:
             # weight and height in the key: twins share name, CP and HP (2 Feraligatr '91 HP HC*' CP2777), and a CP
             # read can fail on all of a pile (Enamorus 'CP1(50'), leaving the name alone. reswipe: a read mid-swipe
             # looks like the last one (dbfill's walk, the same key). CyrillJan, 2026-11-22: 5 team copies missed
@@ -997,30 +1108,37 @@ def cmd_keep(t, path, limit=None):
                 base.OPENED["who"] = base.who(info)  # (the swipe moved here on purpose: the star and tags check this one)
                 x = next((x for x in left if is_it(info, x)), None)
                 if x is None:
-                    continue
-                left.remove(x)
-                mine = [c for c in tag_chips(texts) if ui_key(c) in own]
-                if mine:
-                    log(f"  {x['name']} CP{x['cp']}: has your tag {', '.join(mine)}: passed over (the door judges it)")
+                    strangers += 1
                 else:
-                    try:
-                        favorite(info, texts, RAID_OFF)
-                        made += 1
-                    except Skip as e:  # (the 'Failed to detect location' banner hid the star, and ended the whole
-                        # keep at copy 13 of 356: HashTagAJay, 2026-12-10. Not in kept.json, so a later keep does it)
-                        log(f"  {x['name']} CP{x['cp']}: passed over ({e})")
-                        unstarred += 1
-                        if not left:
-                            break
-                        continue
-                done.add(member_key(x))
-                write_json(done_path, sorted(done), indent=0)
-                if not left or (limit is not None and made >= limit):
+                    left.remove(x)
+                    mine = [c for c in tag_chips(texts) if ui_key(c) in own]
+                    if mine:
+                        log(f"  {x['name']} CP{x['cp']}: has your tag {', '.join(mine)}: passed over (the door judges it)")
+                        done.add(member_key(x))
+                    else:
+                        try:
+                            favorite(info, texts, RAID_OFF)
+                            made += 1
+                            done.add(member_key(x))
+                        except Skip as e:  # (the 'Failed to detect location' banner hid the star, and ended the whole
+                            # keep at copy 13 of 356: HashTagAJay, 2026-12-10. Not in kept.json, so a later keep does it)
+                            log(f"  {x['name']} CP{x['cp']}: passed over ({e})")
+                            unstarred += 1
+                    write_json(done_path, sorted(done), indent=0)
+                if n == 1 or not left or (limit is not None and made >= limit):
                     break
             base.go("close", "list")
-            for x in left if limit is None or made < limit else []:  # (cut short by --limit: not looked at yet)
-                log(f"  {x['name']} CP{x['cp']} ({q}): no copy with its HP, weight and height: passed over")
-    log(f"keep: {made} made favorites{f', {unstarred} passed over: raidteam keep does those' if unstarred else ''}")
+            search.to_search_list()
+        if limit is not None and made >= limit:  # (cut short: the rest not looked at yet)
+            continue
+        others += strangers
+        fine += len(left)
+        if not strangers and there >= len(left):  # (a stranger could be one of them misread: a rerun looks again)
+            done.update(member_key(x) for x in left)
+            write_json(done_path, sorted(done), indent=0)
+    log(f"keep: {made} made favorites, {fine} needed nothing"
+        + (f", {others} others at their CPs left alone" if others else "")
+        + (f", {unstarred} passed over: raidteam keep does those" if unstarred else ""))
     return made
 
 

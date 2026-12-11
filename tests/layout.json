@@ -1555,6 +1555,9 @@
    "HERE",
    "HUNDO",
    "IV_NAME",
+   "KEEP_CHARS",
+   "KEEP_PILES",
+   "KEEP_WALK",
    "PAGE_MISSES",
    "RATE",
    "RUNS",
@@ -1580,9 +1583,12 @@
    "family_query",
    "fits",
    "group_empty",
+   "group_weak",
    "is_mega",
    "iv_pct",
    "iv_smax",
+   "keep_groups",
+   "keep_query",
    "keep_script",
    "known_copy",
    "log",
@@ -1608,11 +1614,13 @@
    "top_level",
    "tops",
    "ui_key",
+   "weak_before",
    "write_json"
   ],
   "runs": [
    "skills/roster/runs",
-   "skills/roster/runs/*-raidteam/copies.json"
+   "skills/roster/runs/*-raidteam/copies.json",
+   "skills/roster/runs/*-raidteam/teams.json"
   ]
  },
  "skills/roster/roster.py": {

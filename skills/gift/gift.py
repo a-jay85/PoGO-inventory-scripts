@@ -1421,6 +1421,13 @@ def send_gift():
                     keep_capture("send_left")
                     raise base.Lost(f"after SEND on {title!r} the screen is {s}")
                 # (the error pill shows for a moment only: looks close together, each read for it)
+                if went and s in ("blank", "unknown") and look() == "blank":
+                    # (the X came before the server's answer and did nothing: the animation ran on 2-3 s more, 6 of 29
+                    # sends on the iPhone 2026-12-10. After one that worked, the 2nd look reads the friend page. Only
+                    # on a blank screen: an X on the friend page closes it)
+                    tap(*base.X_BUTTON, fuzz=0.004, rest=0)
+                    back = poll_until(lambda: (send_pill(), classify())[1] == "friend", 1.0)
+                    base.proof("send-x-again", back, classify())
                 left = ("friend", "friends", "map", "profile")
                 if not (send_pill() and s == "preview"):  # (the wait's own look first)
                     poll_until(lambda: (send_pill(), s := classify())[1] in left or pill and s == "preview", 9 * LAG)

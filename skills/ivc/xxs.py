@@ -9,10 +9,14 @@ tag:
     legendary (verdict.max_kept) -> a favorite named xxs, IVC off, instead.
   untraded, HashTagAJay: it holds (or ties) a small-side record, or some stage of its line would set a sure one or
     fill an empty xxs Pokédex entry -> evolve to the stop. A fork or a special need -> Evo. The end -> GIV, named xxs.
+    Else a maybe record on its line, with more than MAYBE_CANDY x the evolving's candy -> the same evolving.
     Else -> GIV, named xxs (for now: the user may change it if CyrillJan has the platinum xxs medal).
-  untraded, CyrillJan: some stage of its line (itself too) would set a sure record or fill an empty xxs entry in
-    HashTagAJay's Pokédex -> GIV, named xxs. Else some later stage would set a sure record in CyrillJan's own ->
-    evolve to the stop. A fork or a special need -> Evo. The end -> GIV, named xxs. Else -> Transfer.
+  untraded, CyrillJan: some stage of its line (itself too) would set a sure or maybe record or fill an empty xxs
+    entry in HashTagAJay's Pokédex -> GIV, named xxs (a trade costs no candy: a maybe is worth it, the user
+    2026-12-11). Else some later stage would set a sure record in CyrillJan's own -> evolve to the stop. A fork or a
+    special need -> Evo. The end -> GIV, named xxs. Else a maybe record in CyrillJan's own, with more than
+    MAYBE_CANDY x the evolving's candy -> evolve to the stop (a fork or a special need -> Evo), the end -> Transfer
+    (a record stays after its holder is transferred). Else -> Transfer.
   untraded, either account, first (first(): the rules verdict.py runs before its xxs step, in its order): a
     regional for by hand, caught in rules.LUCKY_YEARS -> GuaranteedLucky, Luckydex, caught rules.OLD_AGE days ago or
     more -> Old, a medal weight, a top Dynamax one -> Reroll, the species lists' Reroll or GIV. No evolving. Catch
@@ -21,7 +25,10 @@ tag:
 The stop: the first stage with two or more evolutions (a fork: the user picks), or whose evolution needs more than
 candy (an item, a quest, a buddy walk, a gender, a trade: gamedata.evolve_cost), or the end of the line. "Its line" is
 every species it can still evolve into, past a fork too (the whole line counts, the user 2026-11-27), each one's size
-worked out by evosize.py. A record counts only when it's sure.
+worked out by evosize.py. A sure record is worth any candy. A maybe one (evosize.maybe_small: a tie on the page can
+still be a record, 2026-12-11: a Wigglytuff and an Eelektross both set CyrillJan records as maybes) is worth an
+evolve only when the family has more than MAYBE_CANDY x the evolving's candy (the user, 2026-12-11), and a trade
+to HashTagAJay always.
 
 Unsure (tag None: it's left as it is, IVC on, for the not-sure list): a "nothing found" answer (CyrillJan's Transfer,
 HashTagAJay's plain GIV) that rests on data not read yet (HashTagAJay's xxs page never read, a species of its line with
@@ -44,6 +51,7 @@ import pvp, evosize, rules
 
 TAKER, GIVER = rules.TAKER, rules.GIVER
 NAME = "xxs"
+MAYBE_CANDY = 10  # a maybe record is worth evolving for with more than this many times the evolving's candy
 KEEP = "keep"  # a Plan tag: no tag, IVC off, star on, named xxs (verdict.max_kept)
 
 
@@ -60,6 +68,8 @@ class Plan:
     name: str = None  # the nickname to give it, or None to leave it
     candy: int = 0  # what the evolving costs
     why: list = field(default_factory=list)
+    short: tuple = None  # a maybe record's evolving: (tag, name) instead, no evolving, when the family has no more
+    # than MAYBE_CANDY x candy
 
 
 def pvp_first(p, account, sid, shadow, ivs, judged):
@@ -117,13 +127,14 @@ def dex(sid):
     return pvp.SPECIES[sid]["dex"]
 
 
-def gains(sid, kg, m, stages, records, missing):
+def gains(sid, kg, m, stages, records, missing, maybe=False):
     """what each stage would give one account: a sure small-side record (records: {dex: dex_records row}) or an empty
-    xxs entry (missing: its xxs page's missing dex numbers, None: not read). -> ['Ivysaur: shortest', ...]"""
+    xxs entry (missing: its xxs page's missing dex numbers, None: not read). -> ['Ivysaur: shortest', ...]. maybe:
+    only the records it could set but not surely (evosize.maybe_small) -> ['Ivysaur: maybe shortest', ...]"""
     out = []
     for s in stages:
         name = pvp.SPECIES[s]["speciesName"]
-        if missing is not None and dex(s) in missing:
+        if missing is not None and dex(s) in missing and not maybe:
             out.append(f"{name}: empty xxs entry")
         rec = records.get(dex(s))
         if rec is None:
@@ -131,7 +142,8 @@ def gains(sid, kg, m, stages, records, missing):
         size = (m - evosize.ROUND, m + evosize.ROUND, kg - evosize.ROUND, kg + evosize.ROUND) if s == sid \
             else evosize.after(sid, s, kg, m)
         if size:
-            out += [f"{name}: {w}" for w in evosize.sure_small(size, rec)]
+            out += [f"{name}: maybe {w}" for w in evosize.maybe_small(size, rec)] if maybe else \
+                [f"{name}: {w}" for w in evosize.sure_small(size, rec)]
     return out
 
 
@@ -142,6 +154,20 @@ def evolve(sid, why, end_tag, end_name, gender=None):
         return Plan(path, end_tag, end_name, path_candy(sid, path), why + ["end of its line"])
     return Plan(path, rules.EVO, None, path_candy(sid, path), why + [f"stops before a {stop}" if stop == "fork"
                                                                        else f"next needs {stop}"])
+
+
+def evolve_maybe(sid, why, end_tag, end_name, gender, short):
+    """evolve() for a maybe record: only with more than MAYBE_CANDY x its candy (act checks), else short (tag, name)"""
+    p = evolve(sid, why, end_tag, end_name, gender)
+    p.short = short
+    return p
+
+
+def afford(p, have):
+    """a maybe record's evolving, with have candy (None: not read): over MAYBE_CANDY x its candy, or its short plan"""
+    if p.short and p.path and (have is None or have <= MAYBE_CANDY * p.candy):
+        return Plan([], *p.short, 0, p.why + [f"a maybe record, {have} candy: not over {MAYBE_CANDY} x {p.candy}"])
+    return p
 
 
 def unread(sid, records, missing, stages):
@@ -220,15 +246,21 @@ def judge(account, sid, kg, m, traded, records, missing, gender):
         got = [f"holds {w}" for w in here] + gains(sid, kg, m, line(sid), records[TAKER], missing[TAKER])
         if got:
             return evolve(sid, got, "GIV", NAME, gender)
+        if maybe := gains(sid, kg, m, line(sid), records[TAKER], None, maybe=True):
+            return evolve_maybe(sid, maybe, "GIV", NAME, gender, ("GIV", NAME))
         if why := unread(sid, records, missing, [(s, TAKER) for s in line(sid)]):
             return Plan([], None, None, 0, [f"unsure: {why}"])
         return Plan([], "GIV", NAME, 0, ["no record or xxs entry on HashTagAJay: GIV for CyrillJan"])
     there = gains(sid, kg, m, [sid] + line(sid), records[TAKER], missing[TAKER])
     if there:
         return Plan([], "GIV", NAME, 0, [f"for HashTagAJay: {', '.join(there[:3])}"])
+    if there := gains(sid, kg, m, [sid] + line(sid), records[TAKER], None, maybe=True):
+        return Plan([], "GIV", NAME, 0, [f"for HashTagAJay: {', '.join(there[:3])}"])
     mine = gains(sid, kg, m, line(sid), records[GIVER], None)
     if mine:
         return evolve(sid, mine, "GIV", NAME, gender)
+    if maybe := gains(sid, kg, m, line(sid), records[GIVER], None, maybe=True):
+        return evolve_maybe(sid, maybe, "Transfer", None, gender, ("Transfer", None))
     if why := unread(sid, records, missing, [(s, TAKER) for s in [sid] + line(sid)] + [(s, GIVER) for s in line(sid)]):
         return Plan([], None, None, 0, [f"unsure: {why}"])
     return Plan([], "Transfer", None, 0, ["no record on either account"])
@@ -288,9 +320,10 @@ def act(account, sid, shadow, tile, ivs=None):
     else:
         p = plan(account, sid, kg, m, traded, records, missing, shadow, dmax=base.dynamax(texts),
                  caught=page.get("caught"))
+    have = page.get("candy")
+    p = afford(p, have)
     if p.tag == "Transfer":
         p = pvp_first(p, account, sid, shadow, ivs, door.was_pvp_cleared(account, [sid], ivs))
-    have = page.get("candy")
     log(f"  xxs: {sid} {kg} kg {m} m, {'traded' if traded else 'untraded'}, {have} candy -> "
         f"{' -> '.join(p.path) or 'no evolving'}{f' ({p.candy} candy)' if p.path else ''}, then {p.tag}: {'; '.join(p.why)}")
     if p.tag is None:  # not on the door's not-sure list: that list is skipped until verdict, door or rules change,
@@ -423,6 +456,30 @@ def test():
                                          GIVER: {}}, {TAKER: set(), GIVER: None}, True), ([], None, None))
     check("traded shadow: Transfer still", p(TAKER, "BULBASAUR_NORMAL", 3.0, 0.3, True, none, unread, True),
           (["IVYSAUR_NORMAL", "VENUSAUR_NORMAL"], "Transfer", None))
+    # 2026-12-11, CyrillJan's Transfer pile against the 2026-11-12 record boxes
+    hta = {TAKER: {40: box(1.28, 0.49), 110: box(0.71, 0.59), 39: box(0.87, 0.24), 602: box(0.02, 0.09),
+                   603: box(2.85, 0.59), 604: box(10.44, 1.03)},
+           GIVER: {39: box(0.96, 0.24), 40: box(2.97, 0.49), 110: box(3.27, 0.59), 602: box(0.04, 0.09),
+                   603: box(5.33, 0.59), 604: box(30.21, 1.03)}}
+    check("CJ Weezing ties HTAJ's box: GIV", p(GIVER, "WEEZING_NORMAL", 0.71, 0.59, False, hta, read), ([], "GIV", "xxs"))
+    far = {TAKER: {40: box(1.28, 0.3), 39: box(0.87, 0.2), 602: box(0.02, 0.05), 603: box(1, 0.3), 604: box(1, 0.5)},
+           GIVER: hta[GIVER]}
+    jig = plan(GIVER, "JIGGLYPUFF_NORMAL", 1.37, 0.25, False, far, read, caught=datetime.date(2026, 11, 1), t=no_lists,
+               today=day)
+    check("CJ Jigglypuff, maybe Wigglytuff record: evolve, Transfer", (jig.path, jig.tag, jig.candy, jig.short),
+          (["WIGGLYTUFF_NORMAL"], "Transfer", 50, ("Transfer", None)))
+    check("500 candy is not over 10 x 50", (lambda r: (r.path, r.tag))(afford(jig, 500)), ([], "Transfer"))
+    check("candy not read: no evolving", (lambda r: (r.path, r.tag))(afford(jig, None)), ([], "Transfer"))
+    check("2645 candy: evolve", (lambda r: (r.path, r.tag))(afford(jig, 2645)), (["WIGGLYTUFF_NORMAL"], "Transfer"))
+    check("CJ Tynamo, maybe Eelektross: Eelektrik, then Evo (a stone)",
+          p(GIVER, "TYNAMO_NORMAL", 0.11, 0.1, False, far, read), (["EELEKTRIK_NORMAL"], rules.EVO, None))
+    woo = {TAKER: {831: box(0.87, 0.29), 832: box(10.22, 0.64)}, GIVER: {832: box(10.43, 0.64)}}
+    check("CJ Wooloo 0.30 m: Dubwool 0.639-0.661 m, maybe under HTAJ's 0.64: GIV",
+          p(GIVER, "WOOLOO_NORMAL", 1.96, 0.3, False, woo, read), ([], "GIV", "xxs"))
+    low = {TAKER: {831: box(0.87, 0.29), 832: box(10.22, 0.62)}, GIVER: {832: box(10.43, 0.62)}}
+    check("CJ Wooloo, no maybe: Transfer", p(GIVER, "WOOLOO_NORMAL", 1.96, 0.3, False, low, read),
+          ([], "Transfer", None))
+    check("a sure plan has no short", afford(Plan(["X"], "GIV", NAME, 50, []), 0).path, ["X"])
     check("can't trade Gimmighoul", can_trade("GIMMIGHOUL_NORMAL", False), False)
     check("can trade Bulbasaur", can_trade("BULBASAUR_NORMAL", False), True)
     recs, miss = {TAKER: {2: box(8.0, 0.9)}}, {TAKER: {3}}

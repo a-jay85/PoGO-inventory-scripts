@@ -12,7 +12,9 @@ sizes (xxs to xl), where h never changes.
 
 The page shows kg and m with 2 decimals, so the true values sit 0.005 either side. Weight gets WEIGHT_SLACK more on
 each side: Enright's Noibat -> Noivern test came out 0.3% off the real one, and his range was +-0.6%.
-A record is sure only when the whole range beats the record box's value by more than its rounding.
+A record is sure only when the whole range beats the record box's value by more than its rounding. It's a maybe when
+some of the range could beat it: the box rounds too, so a tie on the page can still be a new record (2026-12-11: a
+0.49 m Wigglytuff set CyrillJan's height record over a 0.49 m box, and an Eelektross the weight one, both maybes).
 """
 import os, sys
 
@@ -54,6 +56,21 @@ def sure_small(size, record):
     return out
 
 
+def maybe_small(size, record):
+    """size: after()'s range. record: a dex_records row. -> the records it could beat on the small side but not surely:
+    ['shortest', 'lightest']. Some of its range sits under the box's top (the box's value + its rounding)"""
+    sure = sure_small(size, record)
+    if sure == ["first record"]:
+        return []
+    m_lo, m_hi, kg_lo, kg_hi = size
+    out = []
+    if "shortest" not in sure and record.get("m_min") is not None and m_lo < record["m_min"] + ROUND:
+        out.append("shortest")
+    if "lightest" not in sure and record.get("kg_min") is not None and kg_lo < record["kg_min"] + ROUND:
+        out.append("lightest")
+    return out
+
+
 def holds_small(kg, m, record):
     """this one, as it is, is (or ties) the record holder on the small side -> ['shortest', 'lightest']"""
     out = []
@@ -80,6 +97,12 @@ def test():
     check("beats a far record", sure_small(s, {"kg_min": 7.0, "m_min": 0.6}), ["shortest", "lightest"])
     check("too close to call", sure_small(s, {"kg_min": 6.6, "m_min": 0.51}), [])
     check("tie is no record", sure_small(s, {"kg_min": 1.0, "m_min": 0.507}), [])
+    check("tie is a maybe", maybe_small(s, {"kg_min": 1.0, "m_min": 0.507}), ["shortest"])
+    check("too close to call is a maybe", maybe_small(s, {"kg_min": 6.6, "m_min": 0.51}), ["shortest", "lightest"])
+    check("a sure one is no maybe", maybe_small(s, {"kg_min": 7.0, "m_min": 0.6}), [])
+    check("far under is no maybe", maybe_small(s, {"kg_min": 1.0, "m_min": 0.3}), [])
+    w = after("JIGGLYPUFF_NORMAL", "WIGGLYTUFF_NORMAL", 1.37, 0.25)  # it set the height record, 0.49 over 0.49
+    check("Wigglytuff 0.49 over a 0.49 box", maybe_small(w, {"kg_min": 2.97, "m_min": 0.49}), ["shortest", "lightest"])
     check("no box yet", sure_small(s, {"kg_min": None, "kg_max": None, "m_min": None, "m_max": None}), ["first record"])
     check("holds", holds_small(3.45, 0.35, {"kg_min": 3.45, "m_min": 0.3}), ["lightest"])
     check("shadow uses plain sizes", after("BULBASAUR_NORMAL_SHADOW", "IVYSAUR_NORMAL_SHADOW", 3.45, 0.35) == s, True)

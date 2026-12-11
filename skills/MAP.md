@@ -1803,12 +1803,16 @@ Unattended /pvpc: works through the PvpC-tagged list in iPhone Mirroring with no
 - `empty_before(c, who, cmd)`: the piles still to do that were empty the last time this account's count looked (the newest runs' copies.json: walk's "none")
 - `search_dexes(q)`: the dex numbers a search starts with: 4-6,9&shadow -> [4, 5, 6, 9]
 - `group_empty(qs, what)`: -> which of these searches find something, many at a time: the ones that differ only in their dex numbers go in one search (`3,6,9&shadow`), halved while it finds some …
+- `weak_before(c, who)`: [(pile, its top CP, its bar)]: the piles this account's last whole count found too weak: its best copy under the CP that could make some Team Available, and no Team …
+- `group_weak(c, weak)`: search weak_before's piles many at a time for a copy with a CP that could matter now (`3,6,9&shadow&cp1700-`)
 - `cp_pass(c, q)`: pile q's top 6 by CP (and ties): the list sorted by CP, highest first
 - `name_pass(c, q, named)`: pile q's top 6 by IV% (and ties), from its /ivc names: the list sorted by Name, where they come first
 - `read_copy(c, q, p, info, texts, name, tile_cp)`: the opened page -> a copy dict, or None (not this pile's, or nothing fits its CP and HP)
 - `cmd_count(c, resume, out_dir, piles=None, cmd='raidteam.py count')`: count c's piles (default piles_in_order: best first) on the signed-in account -> who
 - `report(c, who, out_dir)`
 - `member_key(x)`
+- `keep_groups(todo)`: the team copies, in groups of piles one search can hold -> [(shadow, [pile: its copies])]
+- `keep_query(g)`: a group's dex numbers and CPs: 6,9&cp2186,cp2675
 - `cmd_keep(t, path, limit=None)`: every copy on a team in teams dict t (from path): a favorite, rules.RAID_OFF off
 - `ui_key(s)`
 - `keep_script(a)`

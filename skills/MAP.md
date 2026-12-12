@@ -666,6 +666,7 @@ In-game searches and list walking, shared by /ivc and /pvpc's fallen-out step
 
 - `dex_ranges(ns)`: {1, 2, 3, 7} -> ['1-3', '7']: the game's dex numbers and ranges, in order
 - `dex_list(ns)`: {1, 2, 3, 7} -> '1-3,7': the game's OR of dex numbers and ranges
+- `dex_outside(ns)`: {255, 256, 257} -> '1-254,258-': every dex number but these, as ranges (a search has no 'not' over a comma list)
 - `dex_numbers(s)`: '14,22,29-33' (commas or new lines) -> {14, 22, 29, ..., 33}
 - `dexes_of(q)`: '&1-3,7&!galar' -> {1, 2, 3, 7}: the dex numbers a search is for (its first term of only digits, commas and dashes)
 - `zoom_name(im, t)`: read one tile's name again from a 3x crop under its CP: small names read better big ('od' -> '40 d')
@@ -1886,9 +1887,6 @@ One phone for /trade, run as its own process: trade.py starts one for the iPhone
 
 - `capped(tags, who)`: what a pile adds to leave out families at their Candy XL bar: the 2XL pile (a Friendship Friday's 2 Candy XL) only the families who (the pile's account) is still short …
 - `xl_bars(who)`: -> the 2XL search part for who: under rules.XL_CAP Candy XL, or (the user, 2026-12-11) a Team Future/Ideal line under its own bar, XL_CAP for each 100 who has of its #1 …
-- `runs_of(nums)`: sorted dex numbers -> [(first, last)] of each run in a row
-- `dex_ranges(nums)`: sorted dex numbers -> a search's '255-257,475'
-- `outside(nums)`: sorted dex numbers -> the dex ranges around them, '1-254,258-' (a search has no 'not' over a comma list)
 - `needy(q)`: q with NEED: at the end, or right after the distance when q starts with it (a long Android pile)
 - `set_piles(tags, tags_a=None, ios=rules.TAKER, android=rules.GIVER)`: what this run trades: each phone's two piles, typed, favorites and purified ones left out (LEAVE_OUT), and PLANS. tags: the iPhone's pile, tags_a the Android's (None: …
 - `event_now()`: the lucky-trade event on now: {account: its pile}, or None

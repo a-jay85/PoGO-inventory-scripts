@@ -1282,6 +1282,11 @@ def confirm(p):
             p.tap(*X_BUTTON)
             p.wait("confirm", timeout=5)
         t = confirm_label(p.texts) if p.screen == "confirm" else None
+        if not t and p.screen == "confirm":
+            # a confirm screen with no button read (Pixel 2026-12-11: twice a look right after the tap missed it, the
+            # run took that for the trade animation, and CONFIRM sat untapped until a hand tapped it): look again
+            t = base.settle(lambda: confirm_label(p.texts) if look_past_lobby(p) == "confirm" else None, bool,
+                            timeout=2)
         if not t:
             return  # the trade animation has started
         if ui.norm(t[4]) == "CANCEL":
@@ -1295,7 +1300,7 @@ def confirm(p):
             if look_past_lobby(p) == "detail":
                 break
             t = confirm_label(p.texts) if p.screen == "confirm" else None
-            if not t or ui.norm(t[4]) == "CANCEL":
+            if (not t and p.screen != "confirm") or (t and ui.norm(t[4]) == "CANCEL"):
                 return
     raise Stop(f"{p.name}: CONFIRM wouldn't take")
 

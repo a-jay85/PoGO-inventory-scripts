@@ -1140,7 +1140,13 @@ def warning(p):
 def cost_ok(p, cost=None, reads=None):
     """-> (ok, what was read). cost, reads: the run's COST and COST_READS unless given. Regular: '100' (the
     Stardust icon may read as one stray letter), white digits on a blue box. A special trade: a bigger number, purple digits on a pale pink box"""
-    box = next((t for t in p.texts if 0.3 < t[0] < 0.55 and 0.47 < t[1] < 0.56 and re.search(r"\d", t[4])), None)
+    def find(texts):
+        return next((t for t in texts if 0.3 < t[0] < 0.55 and 0.47 < t[1] < 0.56 and re.search(r"\d", t[4])), None)
+    box = find(p.texts)
+    if not box and p.path and os.path.exists(p.path):
+        # the Pixel's 1x read loses the white '80' on its blue box, and ui.ocr only reads at 2x there when the clock
+        # doesn't read (2026-12-11: 3 regular Friday trades backed out as 'no cost read'). The 2x read of the png has it
+        box = find(ui.ocr_2x(p.path))
     if not box:
         return False, "no cost read"
     text = box[4].strip()
@@ -1625,9 +1631,7 @@ def solo_confirm(p):
         p.tap(*X_BUTTON)
         p.wait("confirm", timeout=20)
     read = lambda: cost_ok(p) if p.look() == "confirm" else (False, f"on {p.screen}")
-    # (a cost can misread on one capture. Pixel 2026-12-11: twice no cost read for the whole 2 s a confirm screen had
-    # just come up, and a regular 80 trade was backed out: 5 s)
-    ok, why = base.settle(read, lambda r: r[0], timeout=5)
+    ok, why = base.settle(read, lambda r: r[0], timeout=2)  # (a cost can misread on one capture)
     if ok:
         candy = next((ui.up(t) for t in p.texts if re.fullmatch(r"\+\d", ui.up(t))), "?")
         return km(p), candy

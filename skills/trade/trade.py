@@ -583,8 +583,15 @@ def to_friend(p, ours=False):
                 p.tap_text(friends, dy=ui.TAB_DY)  # (under the word, as every tab tap)
         elif s == "friend":
             name = friend_name(p)
+            if p.friend and not (name and same_name(name, p.friend)):
+                # the page can still be sliding in (a gift's X just closed): junk reads at its top left ('TROS',
+                # 'NROT'; Pixel 2026-12-11, HashTagAJay's page closed 6 times in a row). Look again before closing it
+                name = base.settle(lambda: friend_name(p) if p.look() == "friend" else None,
+                                   lambda n: bool(n and same_name(n, p.friend)), timeout=3)
             if name and p.friend and same_name(name, p.friend):
                 return
+            if p.screen != "friend":
+                continue
             log(f"{p.name}: on {name}'s page, not {p.friend or 'the friend list'}: closing it")
             p.tap(*X_BUTTON)
         elif s in ("exit", "expired", "range"):
@@ -1133,7 +1140,13 @@ def warning(p):
 def cost_ok(p, cost=None, reads=None):
     """-> (ok, what was read). cost, reads: the run's COST and COST_READS unless given. Regular: '100' (the
     Stardust icon may read as one stray letter), white digits on a blue box. A special trade: a bigger number, purple digits on a pale pink box"""
-    box = next((t for t in p.texts if 0.3 < t[0] < 0.55 and 0.47 < t[1] < 0.56 and re.search(r"\d", t[4])), None)
+    def find(texts):
+        return next((t for t in texts if 0.3 < t[0] < 0.55 and 0.47 < t[1] < 0.56 and re.search(r"\d", t[4])), None)
+    box = find(p.texts)
+    if not box and p.path and os.path.exists(p.path):
+        # the Pixel's 1x read loses the white '80' on its blue box, and ui.ocr only reads at 2x there when the clock
+        # doesn't read (2026-12-11: 3 regular Friday trades backed out as 'no cost read'). The 2x read of the png has it
+        box = find(ui.ocr_2x(p.path))
     if not box:
         return False, "no cost read"
     text = box[4].strip()
@@ -1275,6 +1288,11 @@ def confirm(p):
             p.tap(*X_BUTTON)
             p.wait("confirm", timeout=5)
         t = confirm_label(p.texts) if p.screen == "confirm" else None
+        if not t and p.screen == "confirm":
+            # a confirm screen with no button read (Pixel 2026-12-11: twice a look right after the tap missed it, the
+            # run took that for the trade animation, and CONFIRM sat untapped until a hand tapped it): look again
+            t = base.settle(lambda: confirm_label(p.texts) if look_past_lobby(p) == "confirm" else None, bool,
+                            timeout=2)
         if not t:
             return  # the trade animation has started
         if ui.norm(t[4]) == "CANCEL":
@@ -1288,7 +1306,7 @@ def confirm(p):
             if look_past_lobby(p) == "detail":
                 break
             t = confirm_label(p.texts) if p.screen == "confirm" else None
-            if not t or ui.norm(t[4]) == "CANCEL":
+            if (not t and p.screen != "confirm") or (t and ui.norm(t[4]) == "CANCEL"):
                 return
     raise Stop(f"{p.name}: CONFIRM wouldn't take")
 

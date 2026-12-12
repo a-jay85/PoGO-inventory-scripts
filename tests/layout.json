@@ -1089,6 +1089,7 @@
    "DOOR",
    "GM",
    "HERE",
+   "LATER",
    "MOVE_NAMES",
    "MOVE_STOPS",
    "NOT_MINE",
@@ -1114,9 +1115,11 @@
    "keep_read",
    "knows",
    "label_spot",
+   "later_reads",
    "log",
    "main",
    "moves_on",
+   "name_later",
    "named_species",
    "not_mine",
    "odd",
@@ -1128,6 +1131,7 @@
    "remember",
    "retag",
    "same_name",
+   "save_later",
    "save_read",
    "settle",
    "to_top",
@@ -1136,6 +1140,7 @@
    "wanted"
   ],
   "runs": [
+   "skills/pvpc/runs/<time>/later.json",
    "skills/pvpc/runs/<time>/read.json"
   ]
  },
@@ -1154,6 +1159,7 @@
    "FLAGS",
    "HERE",
    "HOLD",
+   "LATER_USED",
    "MAX_DEX",
    "NotIVC",
    "PILE",
@@ -1247,6 +1253,7 @@
    "unrenamed_dexes",
    "unsure_before",
    "walk_list",
+   "with_later",
    "with_team"
   ],
   "runs": [

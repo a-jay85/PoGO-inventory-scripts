@@ -1519,12 +1519,15 @@ IV% nickname maker for the /ivc skill
 - `retag(new)`: untick IVC, tick the new tag (PvpC)
 - `save_read(r)`: one detail screen's read, with the phone and the time, onto this run's read.json (names' remember and run.py's keep_member both write it; run.py's from_ivc reads it back)
 - `remember(name, cp, info, texts, shadow, lucky, size, bars, raws)`
-- `process(i, tile_name, tile_cp, dry)`
+- `name_later(tile_name, r)`: the sort's names pass: a name the sort's look puts on only if it keeps the name
+- `save_later(tile_name, r)`: what the look needs so it opens it once and appraises nothing (later_reads): its flags spare scan's flag searches
+- `later_reads()`: this run's name_later ones (save_later)
+- `process(i, tile_name, tile_cp, dry, later=False)`
 - `keep_read(r)`
-- `read_one(i, tile_name, tile_cp)`: open an IVC one, read its detail screen, appraise it and make its name
+- `read_one(i, tile_name, tile_cp, known=None)`: open an IVC one, read its detail screen, appraise it (known: (bars, raws) the names pass read, not appraised again) and make its name
 - `wanted(odd)`: -> want(name, cp) for the walk: a tile still named after its species or with a nickname
 - `to_top()`
-- `main(limit, dry)`
+- `main(limit, dry, later=False)`: later: the sort runs next (name_later)
 
 ## skills/ivc/run.py
 Unattended /ivc: keep the best IVC Pokémon (favorite + untick IVC)
@@ -1544,6 +1547,7 @@ Unattended /ivc: keep the best IVC Pokémon (favorite + untick IVC)
 - `chunk_of(m, a, b)`: is this scanned member in the dex chunk a-b? Read in that chunk, or every species it could be is in it
 - `scan(limit=10 ** 9, only=None)`: read the IVC Pokémon of every dex chunk (only: just these chunks)
 - `unrenamed(n, c, in_range)`: an IVC one still named after its species: the name tells the species, the flag searches tell shadow, lucky and Dynamax
+- `with_later(u)`: an unrenamed one the names pass opened and left for the look (names.name_later): its species, flags and appraisal from there, so flag_unrenamed types nothing for it and …
 - `flag_unrenamed(found, a, b)`: the unrenamed ones of chunk a-b: which are shadow, lucky or Dynamax (a search each, over just their dex numbers)
 - `read_search(q, iv_only)`
 - `home(m, read=None)`: the family search this member shows in: its own pool's (shadow or not), else the first one it needs
@@ -1582,7 +1586,7 @@ Unattended /ivc: keep the best IVC Pokémon (favorite + untick IVC)
 - `families(members)`: members whose searches overlap, together: one family's lists are read, then tagged, before the next family
 - `sort_all(limit, look)`: per 50-dex chunk: read its IVC Pokémon
 - `plain_pile()`: one search for two: none of #IVC is XXL or a costume, as most runs find
-- `names(limit, dry=False)`: the names pass: an XXL one in #IVC is kept (the user, 2026-11-04)
+- `names(limit, dry=False, later=False)`: the names pass: an XXL one in #IVC is kept (the user, 2026-11-04)
 - `fallen_out(limit, hold=None)`: the fallen-out ones of this sort run: grouped (searches only), then each one opened and sent to the door
 - `can_dynamax()`: dex numbers that can Dynamax (pvp.can_dynamax)
 - `drop_dmax()`: a fallen-out one whose family's Dynamax list this run didn't read was judged as plain

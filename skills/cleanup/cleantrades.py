@@ -105,8 +105,7 @@ def power_walk(limit, query=None):
             log(f"pass {info['name']} CP{info['cp']}: {e}")
         else:
             done += 1
-            info2 = ui.detail_info(wait_for("detail")[1])
-            info2["cp"] = info2["cp"] or powerup.last_cp  # (the GPS banner can hide the CP)
+            info2 = base.changed_detail(powerup.last_cp)  # (the GPS banner can hide the CP; the HP counts up)
             seen.add((info2["name"], info2["cp"], info2["hp"]))
             pokedb.changed(base.who(info), base.who(info2))  # the database's record follows the new CP
             log(f"powered up {info['name']} CP{info['cp']} -> CP{info2['cp']}, {taps} power-up(s)  ({time.time() - t0:.1f}s)")

@@ -941,8 +941,25 @@ def still_opened(what, info=None):
                    f"It slid to another Pokémon: check that one's tags, star and name by hand")
 
 
+def changed_detail(cp=None, tries=12):
+    """the detail page after a power-up or purify, once it holds still: its HP counts up and the weight and height
+    hide for a moment. Two reads with the same CP, HP, weight and height, all read (or tries looks). cp: the CP to use when
+    the page's is hidden (the GPS banner). On 2026-12-11 a Charmander read HP65 mid-count, then HP67, and the tags
+    stopped it as another Pokémon. -> detail_info"""
+    last = {}
+
+    def read(texts):
+        last["d"] = d = {**(i := ui.detail_info(texts)), "cp": i["cp"] or cp}
+        return who(d) if None not in who(d)[1:] else None
+    if steady(read, tries=tries, gap=poll_gap(0.3))[0] is None:  # never held still: one more read, as before
+        d = detail_now()
+        return {**d, "cp": d["cp"] or cp}
+    return last["d"]
+
+
 def moved(info, **facts):
-    """the opened Pokémon's CP and HP moved (a power-up, purify): still the same one. The database's record follows"""
+    """the opened Pokémon's CP and HP moved (a power-up, purify): still the same one. The database's record follows.
+    info: read with changed_detail(), so a count-up mid-way isn't kept"""
     now = who(info)
     pokedb.changed(OPENED.get("who"), now, **facts)
     OPENED["who"] = now

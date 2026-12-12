@@ -3476,6 +3476,7 @@
   "copies": {},
   "names": [
    "AFTER_PAUSE",
+   "BARS",
    "BAR_A",
    "COST",
    "COST_READS",
@@ -3540,6 +3541,7 @@
    "confirm_label",
    "cooldown",
    "cost_ok",
+   "dex_ranges",
    "edits",
    "event_now",
    "find_request",
@@ -3561,6 +3563,7 @@
    "near_bar",
    "needy",
    "open_trade",
+   "outside",
    "own_leftover",
    "paused_so_far",
    "pick",
@@ -3575,6 +3578,7 @@
    "restart",
    "result_count",
    "results",
+   "runs_of",
    "same_l",
    "same_name",
    "search_for",
@@ -3604,7 +3608,8 @@
    "trade_once",
    "type_search",
    "warning",
-   "whole_other"
+   "whole_other",
+   "xl_bars"
   ],
   "runs": [
    "skills/pvpc/runs/<time>/trace.txt",

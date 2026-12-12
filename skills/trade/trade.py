@@ -1625,7 +1625,9 @@ def solo_confirm(p):
         p.tap(*X_BUTTON)
         p.wait("confirm", timeout=20)
     read = lambda: cost_ok(p) if p.look() == "confirm" else (False, f"on {p.screen}")
-    ok, why = base.settle(read, lambda r: r[0], timeout=2)  # (a cost can misread on one capture)
+    # (a cost can misread on one capture. Pixel 2026-12-11: twice no cost read for the whole 2 s a confirm screen had
+    # just come up, and a regular 80 trade was backed out: 5 s)
+    ok, why = base.settle(read, lambda r: r[0], timeout=5)
     if ok:
         candy = next((ui.up(t) for t in p.texts if re.fullmatch(r"\+\d", ui.up(t))), "?")
         return km(p), candy

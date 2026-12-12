@@ -1228,9 +1228,11 @@ def search_box(texts):
         # Out took the map for the list and stopped). No search has a '/'
         # The map's countdown bubble over the trainer too ('15:03:11', Pixel 2026-12-11: home.trainer took the map
         # for a tag's list, its X and the Pokémon list again 6 times, and stopped short of the profile)
+        # The map's score card's own name too, a person icon and 'Me' ('• Me', '2 Me', '¿ Me' over '7', next to a
+        # friend's 'CPD' over '0', iPhone 2026-12-12: home.trainer went round the same way 6 times and stopped)
         if not (tab(texts, "TAGS") or tab(texts, "EGGS")):
-            hits = [t for t in hits if not re.fullmatch(r"\d+\s*°?\s*[FC]?|(\S{1,2}\s+)?\d+\s*/\s*\d+|\d{1,2}(:\d\d){1,2}",
-                                                        t[4].strip())]
+            hits = [t for t in hits if not re.fullmatch(r"\d+\s*°?\s*[FC]?|(\S{1,2}\s+)?\d+\s*/\s*\d+|\d{1,2}(:\d\d){1,2}"
+                                                        r"|(\S{1,2}\s+)?[Mm]e", t[4].strip())]
     return hits[0] if len(hits) == 1 else None
 
 

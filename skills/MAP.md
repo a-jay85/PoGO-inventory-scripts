@@ -1884,6 +1884,7 @@ One phone for /trade, run as its own process: trade.py starts one for the iPhone
 ## skills/trade/trade.py
 /trade: local trades between the user's two accounts, regular trades only
 
+- `capped(tags)`: what a pile adds to leave out families at the bar: the 2XL pile (a Friendship Friday's 2 Candy XL) only the families its account has under rules.XL_CAP Candy XL of, so …
 - `needy(q)`: q with NEED: at the end, or right after the distance when q starts with it (a long Android pile)
 - `set_piles(tags, tags_a=None)`: what this run trades: each phone's two piles, typed, favorites and purified ones left out (LEAVE_OUT), and PLANS. tags: the iPhone's pile, tags_a the Android's (None: …
 - `event_now()`: the lucky-trade event on now: {account: its pile}, or None

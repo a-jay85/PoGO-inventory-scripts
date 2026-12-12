@@ -36,7 +36,9 @@ When only 0-100km ones are left on both, they're traded with each other, the spe
 for another day. At most 99 trades a day (one is left for a special trade by hand), counted in .state.json;
 --done N says N were already made today. --limit N: at most N trades this run (default 48).
 Fridays are Friendship Fridays: every trade gives 2 Candy XL and double the lucky odds, so a Friday run trades only
-the ones tagged 2XL, on both phones. The rules above stay, with #2xl in place of giv. No GIV on a Friday,
+the ones tagged 2XL, on both phones. The rules above stay, with #2xl in place of giv, and each search keeps only
+families its account has under 360 Candy XL of (countcandyxl0-359): one that reaches 360 mid-run isn't offered
+again. No GIV on a Friday,
 and no 2XL any other day. A regular trade costs 80 Stardust on a Friday (20% off). A Friday whose confirm screen shows
 100 has no Friendship Friday (Niantic skips one now and then): nothing is traded, and the run (and the rest of the
 day's runs) goes on with the other days' rules. A run stops at midnight if that
@@ -88,10 +90,21 @@ BAR_A = 30  # the Pixel's bar shows about this many characters of a long search,
 LEAVE_OUT = "&!favorite&!purified"
 
 
+def capped(tags):
+    """what a pile adds to leave out families at the bar: the 2XL pile (a Friendship Friday's 2 Candy XL) only the
+    families its account has under rules.XL_CAP Candy XL of, so one that reaches it mid-run isn't traded on (the
+    user, 2026-12-11). GIV gets nothing: most GIVs are for other reasons (Candy, distance, medals, eggs). A team line
+    tagged 2XL for a bar over XL_CAP stops at XL_CAP too (the user picked that, 2026-12-11)"""
+    return rules.UNDER_360_XL if tags.lower() == "#2xl" else ""
+
+
+TAIL_A = LEAVE_OUT  # the end of every Android pile: set_piles adds capped()
+
+
 def needy(q):
     """q with NEED: at the end, or right after the distance when q starts with it (a long Android pile). Before a last
-    LEAVE_OUT (the Pixel's), so the Pixel's bar still shows it"""
-    tail = LEAVE_OUT if q.endswith(LEAVE_OUT) else ""
+    TAIL_A (the Pixel's), so the Pixel's bar still shows it"""
+    tail = TAIL_A if q.endswith(TAIL_A) else ""
     q = q[:len(q) - len(tail)]
     if q.startswith("distance"):
         head, rest = q.split("&", 1)
@@ -109,16 +122,19 @@ def set_piles(tags, tags_a=None):
     PLANS: (iPhone search, Android search, why: {ios} and {android} are the phones' accounts), in order: the first
     with Pokémon left on both phones is traded. Each account gets candy for the one it sends, so a needy search keeps
     the far-apart bonus for species that account needs.
-    0-100km with 0-100km trades the 2,500+ candy ones first: the needy 0-100km ones are kept for a far-apart pair later"""
-    global NEAR_I, FAR_I, NEAR_A, FAR_A, RICH_I, RICH_A, PLANS
+    0-100km with 0-100km trades the 2,500+ candy ones first: the needy 0-100km ones are kept for a far-apart pair later.
+    The 2XL pile leaves out families its account has XL_CAP+ Candy XL of (capped), so a family that reaches it
+    mid-run stops being offered: it goes with LEAVE_OUT, where each bar doesn't show it (TAIL_A: the Pixel's end)"""
+    global NEAR_I, FAR_I, NEAR_A, FAR_A, RICH_I, RICH_A, PLANS, TAIL_A
     tags_a = tags_a or tags
-    NEAR_I, FAR_I = f"{tags}{LEAVE_OUT}&distance0-100", f"{tags}{LEAVE_OUT}&distance100-"
+    TAIL_A = LEAVE_OUT + capped(tags_a)
+    NEAR_I, FAR_I = (f"{tags}{LEAVE_OUT}{capped(tags)}&distance{d}" for d in ("0-100", "100-"))
     NEAR_A, FAR_A = f"{tags_a}&distance0-100", f"{tags_a}&distance100-"
     if len(f"{tags_a}&distance100-&c") > BAR_A:  # the Pixel's bar would show the pile alone: the distance goes first
         NEAR_A, FAR_A = f"distance0-100&{tags_a}", f"distance100-&{tags_a}"
-    NEAR_A, FAR_A = NEAR_A + LEAVE_OUT, FAR_A + LEAVE_OUT
+    NEAR_A, FAR_A = NEAR_A + TAIL_A, FAR_A + TAIL_A
     RICH_I = NEAR_I + "&countcandy2500-"
-    RICH_A = f"distance0-100&countcandy2500-&{tags_a}{LEAVE_OUT}"
+    RICH_A = f"distance0-100&countcandy2500-&{tags_a}{TAIL_A}"
     PLANS = [(needy(NEAR_I), needy(FAR_A), "both need the candy"), (needy(FAR_I), needy(NEAR_A), "both need the candy"),
              (needy(NEAR_I), FAR_A, "{ios} needs the candy"), (needy(FAR_I), NEAR_A, "{ios} needs the candy"),
              (NEAR_I, needy(FAR_A), "{android} needs the candy"), (FAR_I, needy(NEAR_A), "{android} needs the candy"),

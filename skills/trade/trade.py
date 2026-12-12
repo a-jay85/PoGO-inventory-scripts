@@ -71,7 +71,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "shared"))
 import ui
 import base
 from base import Stop, log
-from search import amp, amp_as_8, result_count
+from search import amp, amp_as_8, dex_list, dex_outside, result_count
 from home import main_menu, map_or_blank, profile as me_tab
 from session import TROUBLE
 import home, popups, pages, rules, pokedb, pvp
@@ -120,38 +120,12 @@ def xl_bars(who):
             lines[dexes] = max(lines.get(dexes, (0, "")), (v[0], v[1]))
     q = f"&countcandyxl0-{rules.XL_CAP - 1}"
     if lines:
-        q += "," + ",".join(dex_ranges(d) for d in sorted(lines))
-        q += "".join(f"&{outside(d)},countcandyxl0-{bar - 1}" for d, (bar, _) in sorted(lines.items()))
+        q += "," + ",".join(dex_list(d) for d in sorted(lines))
+        q += "".join(f"&{dex_outside(d)},countcandyxl0-{bar - 1}" for d, (bar, _) in sorted(lines.items()))
     log(f"{who}'s 2XL Candy XL bars: " + (", ".join(f"{pick} line {bar}" for bar, pick in lines.values())
                                          or f"all {rules.XL_CAP}") + f" (team100: {f or 'none'})")
     BARS[who] = q
     return q
-
-
-def runs_of(nums):
-    """sorted dex numbers -> [(first, last)] of each run in a row"""
-    out = []
-    for n in nums:
-        if out and n == out[-1][1] + 1:
-            out[-1] = (out[-1][0], n)
-        else:
-            out.append((n, n))
-    return out
-
-
-def dex_ranges(nums):
-    """sorted dex numbers -> a search's '255-257,475'"""
-    return ",".join(str(a) if a == b else f"{a}-{b}" for a, b in runs_of(nums))
-
-
-def outside(nums):
-    """sorted dex numbers -> the dex ranges around them, '1-254,258-' (a search has no 'not' over a comma list)"""
-    out, start = [], 1
-    for a, b in runs_of(nums):
-        if a > start:
-            out.append(str(start) if a - 1 == start else f"{start}-{a - 1}")
-        start = b + 1
-    return ",".join(out + [f"{start}-"])
 
 
 TAIL_A = LEAVE_OUT  # the end of every Android pile: set_piles adds capped()

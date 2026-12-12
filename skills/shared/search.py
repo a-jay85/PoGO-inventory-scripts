@@ -51,6 +51,18 @@ def dex_list(ns):
     return ",".join(dex_ranges(ns))
 
 
+def dex_outside(ns):
+    """{255, 256, 257} -> '1-254,258-': every dex number but these, as ranges (a search has no 'not' over a comma
+    list)"""
+    out, start = [], 1
+    for r in dex_ranges(ns):
+        a, b = (int(x) for x in (r.split("-") if "-" in r else (r, r)))
+        if a > start:
+            out.append(str(start) if a - 1 == start else f"{start}-{a - 1}")
+        start = b + 1
+    return ",".join(out + [f"{start}-"])
+
+
 def dex_numbers(s):
     """'14,22,29-33' (commas or new lines) -> {14, 22, 29, ..., 33}"""
     out = set()

@@ -147,6 +147,7 @@ The shared tapper: screen reading, taps, timing, run folders and logging, and th
 - `same_pokemon(a, b)`: two who() reads: the same Pokémon? Unread values, or a dropped CP digit ('CP62' for CP626), still match
 - `detail_now()`
 - `still_opened(what, info=None)`: raise Stop unless the detail screen still shows the Pokémon that was opened
+- `changed_detail(cp=None, tries=12)`: the detail page after a power-up or purify, once it holds still: its HP counts up and the weight and height hide for a moment
 - `moved(info, **facts)`: the opened Pokémon's CP and HP moved (a power-up, purify): still the same one
 - `detail_tags()`
 - `detail_name()`

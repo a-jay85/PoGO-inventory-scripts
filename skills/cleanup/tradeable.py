@@ -1026,12 +1026,8 @@ def walk(suffix, xlx, power, limit, skip_dex=(), unsure=None):
                     return None
                 n = powerup.power_up(info, texts)
                 done += 1
-                for _ in range(10):  # the new CP sparkles for a moment and can read blank
-                    info2 = ui.detail_info(wait_for("detail")[1])
-                    if info2["cp"] is not None:
-                        break
-                    time.sleep(0.2)
-                info2["cp"] = info2["cp"] or powerup.last_cp  # (the GPS banner can hide the CP)
+                info2 = base.changed_detail(powerup.last_cp)  # the new CP sparkles, the HP counts up (the GPS banner
+                # can hide the CP: the one the power-up reached)
                 seen.add((info2["name"], info2["cp"], info2["hp"]))
                 pokedb.changed(base.who(info), base.who(info2))  # the database's record follows the new CP
                 log(f"powered up {info['name']} CP{info['cp']} -> CP{info2['cp']}, {n} power-up(s)")

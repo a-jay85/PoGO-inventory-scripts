@@ -539,7 +539,7 @@ class Door:
             return vd.unsure(f"purify: {e}")
         log(f"  purified: CP{info['cp']} -> CP{cp}")
         info["cp"] = cp
-        base.moved(base.detail_now(), shadow=False, purified=True)  # its CP and HP moved: still the same one
+        base.moved(base.changed_detail(cp), shadow=False, purified=True)  # its CP and HP moved: still the same one
         return v
 
     def levels(self, texts, info, sp, ivs, tile_cp):
@@ -578,9 +578,12 @@ class Door:
                 if len(texts) > 5 and not any(re.match(r"[cC]\s*[pP].*\+\s*\d+\s*$", t[4].strip()) for t in texts):
                     break
                 time.sleep(base.poll_gap(0.5))
-            d = base.detail_now()
-            base.moved({**d, "cp": d["cp"] or powerup.last_cp})  # its CP and HP moved: still the same one (the
+            base.moved(base.changed_detail(powerup.last_cp))  # its CP and HP moved: still the same one (the
             # GPS banner can hide the CP: the one the power-up reached)
+            if os.environ.get("POGO_PROVE") == "changed-detail":  # a fresh look a moment later: the same one
+                time.sleep(1)
+                base.proof("changed-detail", base.same_pokemon(base.OPENED["who"], base.who(base.detail_now())),
+                           f"{base.OPENED['who']}")
         except powerup.Unsure as e:
             return vd.unsure(f"Transfer, but the power-up check: {e}")
         except taps.Pass as e:

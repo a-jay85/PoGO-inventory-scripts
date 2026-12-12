@@ -37,8 +37,9 @@ for another day. At most 99 trades a day (one is left for a special trade by han
 --done N says N were already made today. --limit N: at most N trades this run (default 48).
 Fridays are Friendship Fridays: every trade gives 2 Candy XL and double the lucky odds, so a Friday run trades only
 the ones tagged 2XL, on both phones. The rules above stay, with #2xl in place of giv, and each search keeps only
-families its account has under 360 Candy XL of (countcandyxl0-359): one that reaches 360 mid-run isn't offered
-again. No GIV on a Friday,
+families its account is short of Candy XL of: under 360, or for a Team Future/Ideal line (its #1 non-mega raid
+attacker) 360 for each 100% the account has of that pick, up to 1,800 (xl_bars). One that reaches its bar mid-run
+isn't offered again. No GIV on a Friday,
 and no 2XL any other day. A regular trade costs 80 Stardust on a Friday (20% off). A Friday whose confirm screen shows
 100 has no Friendship Friday (Niantic skips one now and then): nothing is traded, and the run (and the rest of the
 day's runs) goes on with the other days' rules. A run stops at midnight if that
@@ -90,12 +91,67 @@ BAR_A = 30  # the Pixel's bar shows about this many characters of a long search,
 LEAVE_OUT = "&!favorite&!purified"
 
 
-def capped(tags):
-    """what a pile adds to leave out families at the bar: the 2XL pile (a Friendship Friday's 2 Candy XL) only the
-    families its account has under rules.XL_CAP Candy XL of, so one that reaches it mid-run isn't traded on (the
-    user, 2026-12-11). GIV gets nothing: most GIVs are for other reasons (Candy, distance, medals, eggs). A team line
-    tagged 2XL for a bar over XL_CAP stops at XL_CAP too (the user picked that, 2026-12-11)"""
-    return rules.UNDER_360_XL if tags.lower() == "#2xl" else ""
+def capped(tags, who):
+    """what a pile adds to leave out families at their Candy XL bar: the 2XL pile (a Friendship Friday's 2 Candy XL)
+    only the families who (the pile's account) is still short of, so one that reaches its bar mid-run isn't traded on
+    (the user, 2026-12-11). GIV gets nothing: most GIVs are for other reasons (Candy, distance, medals, eggs)"""
+    return xl_bars(who) if tags.lower() == "#2xl" else ""
+
+
+BARS = {}  # who -> xl_bars' search part, built once a run
+
+
+def xl_bars(who):
+    """-> the 2XL search part for who: under rules.XL_CAP Candy XL, or (the user, 2026-12-11) a Team Future/Ideal
+    line under its own bar, XL_CAP for each 100 who has of its #1 non-mega pick, up to TEAM_SLOTS (the bar
+    verdict.team_short tags 2XL by: tradeable.team_xl_need, from who's newest team100 count). A line the count
+    doesn't have keeps XL_CAP. Searches have no parentheses, so it's '(under XL_CAP, or a team line) and, for each
+    team line, (not that line, or under its bar)', the 'not' as the dex ranges around the line"""
+    if who in BARS:
+        return BARS[who]
+    sys.path.append(os.path.join(HERE, "..", "cleanup"))
+    import tradeable
+    m = tradeable.Model()
+    need, f = tradeable.team_xl_need(m, m.by, who)
+    lines = {}  # the line's dex numbers -> (its bar, its pick)
+    for sid, v in need.items():
+        if v:
+            dexes = tuple(sorted({m.dex(s) for s in m.family(v[1])}))
+            lines[dexes] = max(lines.get(dexes, (0, "")), (v[0], v[1]))
+    q = f"&countcandyxl0-{rules.XL_CAP - 1}"
+    if lines:
+        q += "," + ",".join(dex_ranges(d) for d in sorted(lines))
+        q += "".join(f"&{outside(d)},countcandyxl0-{bar - 1}" for d, (bar, _) in sorted(lines.items()))
+    log(f"{who}'s 2XL Candy XL bars: " + (", ".join(f"{pick} line {bar}" for bar, pick in lines.values())
+                                         or f"all {rules.XL_CAP}") + f" (team100: {f or 'none'})")
+    BARS[who] = q
+    return q
+
+
+def runs_of(nums):
+    """sorted dex numbers -> [(first, last)] of each run in a row"""
+    out = []
+    for n in nums:
+        if out and n == out[-1][1] + 1:
+            out[-1] = (out[-1][0], n)
+        else:
+            out.append((n, n))
+    return out
+
+
+def dex_ranges(nums):
+    """sorted dex numbers -> a search's '255-257,475'"""
+    return ",".join(str(a) if a == b else f"{a}-{b}" for a, b in runs_of(nums))
+
+
+def outside(nums):
+    """sorted dex numbers -> the dex ranges around them, '1-254,258-' (a search has no 'not' over a comma list)"""
+    out, start = [], 1
+    for a, b in runs_of(nums):
+        if a > start:
+            out.append(str(start) if a - 1 == start else f"{start}-{a - 1}")
+        start = b + 1
+    return ",".join(out + [f"{start}-"])
 
 
 TAIL_A = LEAVE_OUT  # the end of every Android pile: set_piles adds capped()
@@ -112,7 +168,7 @@ def needy(q):
     return q + NEED + tail
 
 
-def set_piles(tags, tags_a=None):
+def set_piles(tags, tags_a=None, ios=rules.TAKER, android=rules.GIVER):
     """what this run trades: each phone's two piles, typed, favorites and purified ones left out (LEAVE_OUT), and PLANS. tags: the iPhone's pile, tags_a the Android's (None: the same). NEAR_I, FAR_I and NEAR_A, FAR_A: 0-100 km
     and 100+ km. RICH_I, RICH_A: the 0-100km ones of species this account has 2,500+ candy of.
     A long search doesn't fit in the bar: the iPhone shows its end, the Pixel its first ~30 characters. So the candy
@@ -123,12 +179,14 @@ def set_piles(tags, tags_a=None):
     with Pokémon left on both phones is traded. Each account gets candy for the one it sends, so a needy search keeps
     the far-apart bonus for species that account needs.
     0-100km with 0-100km trades the 2,500+ candy ones first: the needy 0-100km ones are kept for a far-apart pair later.
-    The 2XL pile leaves out families its account has XL_CAP+ Candy XL of (capped), so a family that reaches it
-    mid-run stops being offered: it goes with LEAVE_OUT, where each bar doesn't show it (TAIL_A: the Pixel's end)"""
+    ios, android: each phone's account (sort_accounts; one-phone mode keeps these defaults, as plain_piles does).
+    The 2XL pile leaves out families its account is at its Candy XL bar of (capped: XL_CAP, or a team line's own
+    bar), so a family that reaches it mid-run stops being offered: it goes with LEAVE_OUT, where each bar doesn't
+    show it (TAIL_A: the Pixel's end)"""
     global NEAR_I, FAR_I, NEAR_A, FAR_A, RICH_I, RICH_A, PLANS, TAIL_A
     tags_a = tags_a or tags
-    TAIL_A = LEAVE_OUT + capped(tags_a)
-    NEAR_I, FAR_I = (f"{tags}{LEAVE_OUT}{capped(tags)}&distance{d}" for d in ("0-100", "100-"))
+    TAIL_A = LEAVE_OUT + capped(tags_a, android)
+    NEAR_I, FAR_I = (f"{tags}{LEAVE_OUT}{capped(tags, ios)}&distance{d}" for d in ("0-100", "100-"))
     NEAR_A, FAR_A = f"{tags_a}&distance0-100", f"{tags_a}&distance100-"
     if len(f"{tags_a}&distance100-&c") > BAR_A:  # the Pixel's bar would show the pile alone: the distance goes first
         NEAR_A, FAR_A = f"distance0-100&{tags_a}", f"distance100-&{tags_a}"
@@ -173,9 +231,9 @@ def plain_piles(ios=rules.TAKER, android=rules.GIVER):
         for acct in (ios, android):
             if acct not in ev:
                 raise Stop(f"the lucky-trade event has no pile for {acct}")
-        set_piles(ev[ios], tags_a=ev[android])
+        set_piles(ev[ios], tags_a=ev[android], ios=ios, android=android)
         return f"the lucky-trade event: {ios}'s {ev[ios]} (iPhone) for {android}'s {ev[android]} (Android)"
-    set_piles("giv")
+    set_piles("giv", ios=ios, android=android)
     return "GIV"
 
 
@@ -1752,7 +1810,7 @@ def main():
             set_made(a.done)
         friday = friendship_friday()
         if friday:
-            set_piles("#2xl")
+            set_piles("#2xl", ios=ios.account, android=android.account)
             COST, COST_READS = FRIDAY_COST, FRIDAY_READS
             log("Friendship Friday: only the ones tagged 2XL")
         else:

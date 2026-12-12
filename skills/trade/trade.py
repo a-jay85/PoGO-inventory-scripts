@@ -583,8 +583,15 @@ def to_friend(p, ours=False):
                 p.tap_text(friends, dy=ui.TAB_DY)  # (under the word, as every tab tap)
         elif s == "friend":
             name = friend_name(p)
+            if p.friend and not (name and same_name(name, p.friend)):
+                # the page can still be sliding in (a gift's X just closed): junk reads at its top left ('TROS',
+                # 'NROT'; Pixel 2026-12-11, HashTagAJay's page closed 6 times in a row). Look again before closing it
+                name = base.settle(lambda: friend_name(p) if p.look() == "friend" else None,
+                                   lambda n: bool(n and same_name(n, p.friend)), timeout=3)
             if name and p.friend and same_name(name, p.friend):
                 return
+            if p.screen != "friend":
+                continue
             log(f"{p.name}: on {name}'s page, not {p.friend or 'the friend list'}: closing it")
             p.tap(*X_BUTTON)
         elif s in ("exit", "expired", "range"):

@@ -194,10 +194,13 @@ OWN_H = 857  # the Pixel's own screen, 406 wide: the rows every spot in the code
 CUTS = {"detail": [(0, 0.44, 840, 840), (0.44, 0.56, 690, 690), (0.56, 0.76, 840, 840), (0.76, 1, 690, 690)],
         "appraisal": (540, 540), "list": (800, 800), "tag-tab": (800, 800),
         "map": (300, 300), "tags": (300, 300), "menu": (300, 300), "appraise-intro": (300, 300),
-        "gym-badgelist": (760, 760), "gym-badge": (760, 760), "gym-sortmenu": (300, 300)}
+        "gym-badgelist": (760, 760), "gym-badge": (760, 760), "gym-sortmenu": (300, 300),
+        "gym-berrymenu": (450, 450)}
 # the gym kinds (ui.cut_kind), Pixel set to 6 shapes (shapes.py, SHAPES_SET=gym, 2026-12-12): the badge list's grid
 # and a badge's page pin to the top, their sort button and X (row 780 and lower) to the bottom. The sort menu pins to
-# the bottom. A gym view, a defender's page and its BERRIES menu weren't reached (no defender that night): MIDDLE
+# the bottom, and so does the BERRIES menu (from row 490) under the defender's name. A gym view and a defender's page
+# keep MIDDLE: their 3D scene grows with the screen's height (the hearts at 0.48 of it on 16:9 and on the Pixel), so
+# no pin fits it, and their hearts, CP labels and berry are read on the capture and tapped where read
 MIDDLE = (300, 600)
 screen = None  # the kind ui.classify gave the latest look (ui.ocr sets it): the next look is cut for it
 

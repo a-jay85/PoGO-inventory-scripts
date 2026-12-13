@@ -70,6 +70,8 @@ def reset():
 def one(name, folder):
     """the child: the screens, on whatever shape the parent set"""
     sys.path.insert(0, os.path.join(HERE, "skills", "shared"))
+    if os.environ.get("SHAPES_SET") == "gym":
+        os.environ["POGO_GPS"] = "1"  # with location off a badge's tap went to the map, no gym (6 of 6 shapes)
     import ui, base, home, search, session
     a = ui.android
     os.makedirs(folder, exist_ok=True)

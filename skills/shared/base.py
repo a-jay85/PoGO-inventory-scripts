@@ -1135,7 +1135,12 @@ def tap_tag_row(T, name, first=None):
     rows = lambda look: [t for t in look[0] if row_name(t[4]) == T]
     # a glide stops in ~1 s. The time is for slow looks: over Wi-Fi a look took 1.5-2.5 s, so 2 s held only two looks
     # and a glide caught by the first stopped the run (2026-11-13). A still sheet ends it at the first two that agree
-    settle(read, lambda s: len(s) > 1 and (still(s) or len(rows(s[-1])) != 1), timeout=6)
+    done = lambda s: len(s) > 1 and (still(s) or len(rows(s[-1])) != 1)
+    settle(read, done, timeout=6)
+    # one look can outlast the time: the OCR helper restarted after an e5rt failure took 11 s, so the run stopped on
+    # a single look, with 'moved' (Pixel, 2026-12-13). Two looks are needed to judge it: the time starts again
+    if len(seen) < 2:
+        settle(read, done, timeout=6)
     if not rows(seen[-1]) and not any(map(rows, seen[-2:-1])):  # gone from sight: the lift drag carried it off
         return False  # (Transfer above the top, Evo first, Pixel load 7.2, 2026-11-20): set_tick scrolls back to it
     if len(rows(seen[-1])) != 1:

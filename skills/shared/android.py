@@ -386,8 +386,12 @@ def sharp_last(path="/tmp/pvpc_android_sharp.png"):
 
 
 def capture(path):
-    global bounds
+    global bounds, screen
     _raw[0] = phone_shot()
+    if isinstance(CUTS.get(screen), list):
+        # column cuts slice a box that pops up over the page (the appraisal's first line read 'ck out' and the page
+        # still read as detail, 2026-12-12): read its kind from a plain cut first, ui.ocr cuts again (recut)
+        screen = None
     im, top = shape(_raw[0])  # Mac "points" are the phone's own pixels here, so taps need no conversion
     im.save(path, compress_level=1)  # (the default packing took ~100 ms a look)
     W, H = size()

@@ -170,12 +170,20 @@ def trainer_code(texts):
     return "TRAINER CODE" in j and "2D CODE" in j
 
 
+_CITY = r"[A-ZÀ-Þ][^,]*(?:, [A-ZÀ-Þ][^,]*){1,2}"  # (capitals: a sentence's commas don't match)
+TWO_CITIES = re.compile(rf"{_CITY} {_CITY}")  # 'San Lorenzo, CA, United States San Lorenzo, CA, United States'
+
+
 def gift_list_scrolled(texts):
     """the gift list scrolled past its header: two columns of city lines ('Chicago, IL, United States'). (Letters: the
-    profile's ME tab has two columns of numbers like '145,619,768')"""
+    profile's ME tab has two columns of numbers like '145,619,768'). OCR can read a row's two city lines as one line
+    across both columns ('San Lorenzo, CA, United States San Lorenzo, CA, United States', iPhone 2026-12-12: every
+    row did, and /gift stopped thinking it had left the list): such a line counts once on each side"""
     cities = [t for t in texts if t[1] > 0.12 and t[4].count(",") >= 1 and len(t[4]) > 8
               and re.search(r"[^\W\d_]{3}", t[4])]
-    return "SEND GIFT" not in ui.joined(texts) and {t[0] < 0.4 for t in cities} == {True, False} and len(cities) >= 3
+    sides = [side for t in cities for side in ((True, False) if t[0] < 0.4 and t[0] + t[2] > 0.6
+                                                 and TWO_CITIES.fullmatch(t[4].strip()) else (t[0] < 0.4,))]
+    return "SEND GIFT" not in ui.joined(texts) and set(sides) == {True, False} and len(sides) >= 3
 
 
 def gift_sortmenu(texts):

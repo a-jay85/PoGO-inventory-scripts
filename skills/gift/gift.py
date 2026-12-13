@@ -1586,6 +1586,8 @@ def send_gift():
                     return title
                 raise Unsure(title)
             raise Stop(f"after SEND the screen is {s}: {summary()}")
+        if not pages.gift_picker(texts):  # (scrolled past its header: the city lines alone say it's the gift list)
+            base.proof("picker-scrolled", classify() == "picker", summary()[:80])
         if classify() != "picker":
             # (the user took over and closed it, or a tap went astray. No SEND was tapped: run_searches goes back to the
             # list and tries this friend once more. One the user gifted by hand reads grey by then)

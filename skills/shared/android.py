@@ -188,7 +188,11 @@ OWN_H = 857  # the Pixel's own screen, 406 wide: the rows every spot in the code
 # the detail page is top-pinned down to its moves (792), the appraisal's panel bottom-pinned from its name (589), the
 # list's tiles top-pinned to 780 with the sort button (812) on the bottom, the map bottom-pinned from 694, and the exit
 # box middle-pinned. Kinds not measured yet get the middle band, so a dialog lands right.
-CUTS = {"detail": (840, 840), "appraisal": (540, 540), "list": (800, 800), "tag-tab": (800, 800),
+# A kind can give columns their own cuts instead: [(x0, x1, a, b)], x0..x1 fractions of the width, covering 0..1. The
+# detail page's round buttons (the X in the middle, appraisal and menu on the right) float over its text, pinned to the
+# bottom from row 690, while the text is top-pinned down to its moves
+CUTS = {"detail": [(0, 0.44, 840, 840), (0.44, 0.56, 690, 690), (0.56, 0.76, 840, 840), (0.76, 1, 690, 690)],
+        "appraisal": (540, 540), "list": (800, 800), "tag-tab": (800, 800),
         "map": (300, 300), "tags": (300, 300), "menu": (300, 300), "appraise-intro": (300, 300)}
 MIDDLE = (300, 600)
 screen = None  # the kind ui.classify gave the latest look (ui.ocr sets it): the next look is cut for it
@@ -198,11 +202,18 @@ def own_shape(W, H):
     return abs(H / W - PIXEL_SHAPE) <= 0.01 * PIXEL_SHAPE
 
 
-def runs(h, kind):
-    """for a phone h rows tall (406 wide): which of its rows go where in the 857 rows -> [(p0, p1, src0)]: picture
-    rows p0..p1 show phone rows src0... Bottom rows go first, then the middle, then the top, and a phone row goes in
-    once: on a shorter phone the rows between the parts are left blank, on a taller one the extra rows are left out"""
-    a, b = CUTS.get(kind, MIDDLE)
+def columns(kind):
+    """the kind's cuts as columns -> [(x0, x1, a, b)]"""
+    cut = CUTS.get(kind, MIDDLE)
+    return cut if isinstance(cut, list) else [(0, 1) + tuple(cut)]
+
+
+def runs(h, kind, x=0.5):
+    """for a phone h rows tall (406 wide): which of its rows go where in the 857 rows, in the column at x (a fraction
+    of the width) -> [(p0, p1, src0)]: picture rows p0..p1 show phone rows src0... Bottom rows go first, then the
+    middle, then the top, and a phone row goes in once: on a shorter phone the rows between the parts are left blank,
+    on a taller one the extra rows are left out"""
+    a, b = next((a, b) for x0, x1, a, b in columns(kind) if x0 <= x < x1 or x1 == 1 and x >= 1)
     d = h - OWN_H
     parts = [(b, OWN_H, d), (a, b, d // 2), (0, a, 0)]
     taken, out = [], []
@@ -238,8 +249,10 @@ def shape(im, scale=1):
     im = im.resize((W, round(W * im.height / im.width) if not own else hh), Image.LANCZOS)
     if not own:
         cut = Image.new("RGB", (W, hh), im.getpixel((W // 2, 0)))
-        for p0, p1, s0 in runs(round(WIDTH * im.height / im.width), screen):
-            cut.paste(im.crop((0, s0 * scale, W, (s0 + p1 - p0) * scale)), (0, p0 * scale))
+        for x0, x1, _, _ in columns(screen):
+            c0, c1 = round(x0 * W), round(x1 * W)
+            for p0, p1, s0 in runs(round(WIDTH * im.height / im.width), screen, (x0 + x1) / 2):
+                cut.paste(im.crop((c0, s0 * scale, c1, (s0 + p1 - p0) * scale)), (c0, p0 * scale))
         bottom = im.getpixel((W // 2, im.height - 1))
         im = cut
     else:
@@ -453,7 +466,7 @@ def to_px(x, y, strict=True):
     if not own_shape(W, H):
         h, k = round(WIDTH * H / W), W / WIDTH
         p = float(y) / k  # (bounds start at the top strip's top, -top * k: so y / k is the row under the strip)
-        rs = runs(h, screen)
+        rs = runs(h, screen, min(max(float(x) / W, 0.0), 1.0))
         hit = next(((p0, s0) for p0, p1, s0 in rs if p0 <= p < p1), None)
         if hit is None and not strict:
             p0, p1, s0 = min(rs, key=lambda r: min(abs(p - r[0]), abs(p - r[1] + 1)))

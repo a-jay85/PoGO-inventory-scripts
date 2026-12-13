@@ -75,6 +75,8 @@ POGO_PHONE=android python3 watch.py python3 skills/pvpc/run.py --limit 1
 
 ## Setup
 
+A friend setting up on their own Mac and phone: follow [SETUP.md](SETUP.md), then run `python3 pogo.py doctor`. It checks the Mac and phone without a tap, and prints the fix for anything missing.
+
 - macOS with Python 3 and Pillow (`pip3 install pillow`).
 - The Pixel: USB debugging on, Allow tapped on the phone, and the PIN in `~/.config/pogo/android-pin` (digits only, `chmod 600`). Check it with `POGO_PHONE=android python3 skills/shared/android.py check`.
 - The iPhone: iPhone Mirroring, and Screen Recording allowed for the terminal. `skills/shared/helper` builds itself from `helper.swift` on first use.

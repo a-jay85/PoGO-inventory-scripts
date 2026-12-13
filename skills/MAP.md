@@ -220,6 +220,19 @@ Shellos' sea and Flabebe's flower, read off the detail page's colors
 - `read(path, dex)`: a detail page's capture -> the form ('WEST_SEA', 'YELLOW'), or None when it isn't clear
 - `form_of(sids, shiny=False, background=False, tries=4)`: the open detail page's color form ('YELLOW', 'WEST_SEA': rules.COLOR_FORMS), from two captures that agree
 
+## skills/shared/doctor.py
+Checks a Mac and its phone for what the scripts need, before any tap: for a friend setting them up (SETUP.md)
+
+- `ok(what)`
+- `missing(what, fix)`
+- `note(what, fix)`
+- `run(*cmd, timeout=15)`: -> (exit code, stdout) or (None, '') when the command isn't there or hangs
+- `mac()`
+- `data()`
+- `android()`
+- `iphone()`
+- `main()`
+
 ## skills/shared/door.py
 The door: a Pokémon /ivc, /pvpc or /ivc just found isn't a keeper gets its final tag right there (verdict.py), on the detail page that's still open
 

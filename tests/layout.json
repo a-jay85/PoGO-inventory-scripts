@@ -10,6 +10,7 @@
    "SEP",
    "SKILLS",
    "STEPS",
+   "TRAINERS",
    "check",
    "close",
    "main",
@@ -2054,6 +2055,27 @@
    "dex_of",
    "form_of",
    "read"
+  ],
+  "runs": []
+ },
+ "skills/shared/doctor.py": {
+  "copies": {},
+  "names": [
+   "CONF",
+   "HERE",
+   "MIN_MACOS",
+   "MIN_PY",
+   "PKG",
+   "android",
+   "data",
+   "iphone",
+   "mac",
+   "main",
+   "missing",
+   "note",
+   "ok",
+   "rows",
+   "run"
   ],
   "runs": []
  },

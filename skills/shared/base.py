@@ -949,6 +949,8 @@ def changed_detail(cp=None, tries=12):
     last = {}
 
     def read(texts):
+        if not ui.hp_lines(texts):  # the power-up's sparkles hide the HP line for a moment (2026-12-13): look again
+            return None
         last["d"] = d = {**(i := ui.detail_info(texts)), "cp": i["cp"] or cp}
         return who(d) if None not in who(d)[1:] else None
     if steady(read, tries=tries, gap=poll_gap(0.3))[0] is None:  # never held still: one more read, as before

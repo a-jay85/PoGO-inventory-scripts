@@ -460,6 +460,7 @@ Whole screens that belong to one script, and the way out of each, for every othe
 - `gym_sortmenu(texts)`
 - `gym_badge(texts)`
 - `gym_badgelist(texts)`: the GYM BADGES title, or under the red GPS banner (which hides it whole, even to ui.under_gps_banner) the badges' names in 3 columns, 3 rows or more, in lowercase (a …
+- `gym_berrymenu(texts)`: the BERRIES menu, slid up over a gym defender's page
 - `gym_feed(texts)`: a gym defender's page, its defending time at the top
 - `gym_view(texts)`: inside a gym: CP labels over its Pokémon, the gym's name across the top
 - `glued_labels(texts)`: the middle holds only CP labels read glued together: few words on the whole screen, and each one in the middle mostly digits, 7 or more (a looser rule read 175 of 400 …
@@ -927,6 +928,7 @@ Screen reader + tap planner for every script, and the readers under the red GPS 
 - `below_banners(texts)`: the text under the strip where the game's boxes drop in at the top (a friend's gift banner, the GPS banner, 'Friendship level increased', any new one), whatever its …
 - `profile_page(texts)`: the profile (ME / FRIENDS / SOCIAL tabs across the top) or the Scopely Explore page its EXPLORE button opens
 - `scopely(texts)`: the Scopely Explore page (a web page over the game): 'Return to Pokémon GO' at the top
+- `cut_kind(texts, kind)`: the kind a capture is cut for on another phone shape (android.CUTS): classify's kind, or a /gymfeed screen's own
 - `classify(texts)`
 - `clean_name(s)`: OCR sometimes reads the pencil icon after the name as ' /', a dot ('Shinx.') or a Cyrillic letter ('Raltsр')
 - `tile_name(name)`: a tile name without the tag icon in front, which OCR reads as •, $, or a 9 ('996 HD' is icon + '96 HD')
@@ -1430,6 +1432,7 @@ Feed berries to the Pokémon in the gyms you're defending, from the gym badge li
 
 - `where(path, texts)`: profile, badgelist, sortmenu, badge, gymview, feed, or what home.where says (map, mainmenu, exit ...)
 - `badges_row(texts)`: the profile scrolled down to its GYM BADGES row: the badges' LIST > with MEDALS under it, tabs and the ME rows gone off the top -> the LIST text box, or None
+- `profile_drag_low(texts)`: where a profile scroll starts: PROFILE_DRAG_LOW, or just under the LEVEL line when that sits lower
 - `no_location(texts)`: the profile under the game's red 'Failed to detect location
 - `look()`
 - `cp_labels(texts)`: the gym view's CP labels over its Pokémon -> [(cx, cy)]

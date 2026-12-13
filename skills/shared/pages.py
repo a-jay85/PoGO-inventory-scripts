@@ -267,6 +267,11 @@ def gym_badgelist(texts):
     return sum(len(c) == 3 for c in rows.values()) >= 3
 
 
+def gym_berrymenu(texts):
+    """the BERRIES menu, slid up over a gym defender's page"""
+    return "BERRIES" in words(texts) and "RAZZ BERRY" in ui.joined(texts).upper()
+
+
 def gym_feed(texts):
     """a gym defender's page, its defending time at the top"""
     return any(DEFEND_RE.search(t[4]) and t[1] < 0.22 for t in texts)

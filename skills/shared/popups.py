@@ -118,8 +118,9 @@ def badge_card(texts):
 
 def passenger(texts):
     """'You're going too fast!' (the phone moving): I'M A PASSENGER. OCR runs the words together ('I'M APASSENGER',
-    2026-10-28)"""
-    if "TOO FAST" not in ui.joined(texts):
+    2026-10-28). The box on a fresh start says 'Pokémon GO should not be played while driving' (Pixel, 2026-12-12)"""
+    j = ui.joined(texts)
+    if "TOO FAST" not in j and "WHILE DRIVING" not in j:
         return None
     hit = next((t for t in texts if "PASSENGER" in ui.up(t)), None)
     return ui.center(hit) if hit else None

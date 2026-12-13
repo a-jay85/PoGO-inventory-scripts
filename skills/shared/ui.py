@@ -373,10 +373,11 @@ def ocr(path):
         if not in_use(out):
             last_read = out
     kind = classify(out)
-    if ANDROID and os.path.abspath(path) == os.path.abspath(CAP) and android.recut(kind, path):
+    if ANDROID and os.path.abspath(path) == os.path.abspath(CAP) and android.recut(cut_kind(out, kind), path):
         # another phone shape, cut for the last look's screen: cut again for this one, read again (android.CUTS)
         out = ocr_once(path)
         kind = classify(out)
+        android.screen = cut_kind(out, kind)
     tabs, count = [], []  # the full list's TAGS and EGGS tabs and its '(7)' count, when the GPS banner hides them:
     # read from the contrast crop (the banner comes along from the map. A list read as a tag's list got its X, which
     # closed the whole Pokémon screen, over and over, and no search's count read: Pixel /dex, 2026-11-22)
@@ -701,6 +702,23 @@ def profile_page(texts):
 def scopely(texts):
     """the Scopely Explore page (a web page over the game): 'Return to Pokémon GO' at the top"""
     return any(norm(t[4]).endswith("RETURN TO POKMON GO") and t[1] < 0.1 for t in texts)
+
+
+def cut_kind(texts, kind):
+    """the kind a capture is cut for on another phone shape (android.CUTS): classify's kind, or a /gymfeed screen's
+    own. classify calls those unknown, gym, or now and then list (a gym view's CP labels, 2026-12-12 replay of the
+    kept pngs), and the list's cut pins rows to the top that a gym's bottom buttons sit in. A list with its tabs or
+    its SHOW EVOLUTIONARY LINE stays a list: a list's tiles under a typed search pass for a gym view (108 kept pngs)"""
+    if kind == "list" and any(norm(t[4]) in TABS or "EVOLUTIONARY" in up(t)
+                              for t in texts):
+        return kind
+    import pages
+    for name, read in (("gym-sortmenu", pages.gym_sortmenu), ("gym-badge", pages.gym_badge),
+                       ("gym-badgelist", pages.gym_badgelist), ("gym-berrymenu", pages.gym_berrymenu),
+                       ("gym-feed", pages.gym_feed), ("gym-view", pages.gym_view_alone)):
+        if read(texts):
+            return name
+    return kind
 
 
 def classify(texts):

@@ -85,11 +85,13 @@ def next_one(bounds, moved, poll=0.12, tap=False):
     mid-list (2026-11-19: dbfill's 4* walk ended at 106 of 300+, on Omastar CP955). bounds None: read them before each
     swipe. tap: tap_next instead"""
     for attempt in range(3):
-        (tap_next if tap != (attempt == 2) else swipe_next)(bounds or look()[3])
+        how = tap_next if tap != (attempt == 2) else swipe_next
+        how(bounds or look()[3])
         for _ in range(10):
             time.sleep(poll)
             screen, texts, _, _ = look()
             if screen == "detail" and moved(texts):
+                base.proof("next-moved", attempt == 0, how.__name__)
                 return True
     return False
 

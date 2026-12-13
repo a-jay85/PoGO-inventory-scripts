@@ -114,15 +114,12 @@ def one(name, folder):
             time.sleep(1.5)
         step("map", home.to_map)
         a.key("back")
-        screen, texts, path, bounds = home.look()
-        for _ in range(5):
-            if screen == "exit":
-                break
-            time.sleep(1.0)
-            screen, texts, path, bounds = home.look()
-        if screen == "exit":
+        try:
+            screen, texts, path, bounds = base.wait_for("exit", timeout=5, look=home.look)
             shot("exit")
             home.press_text(texts, bounds, "CANCEL")
+        except base.Lost:
+            print(f"  {name}: exit box not reached")
         json.dump({"name": name, "missed": missed, "wm_size": adb("wm size"), "wm_density": adb("wm density"),
                    "shapes": SHAPES[name]}, open(os.path.join(folder, "meta.json"), "w"), indent=1)
 

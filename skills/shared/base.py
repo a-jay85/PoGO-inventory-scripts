@@ -1314,7 +1314,10 @@ def set_tick(T, v, name, ticks):
 
 
 def set_tags(on=(), off=(), only=False):
-    """tick the on tags and untick the off ones, leave the rest. only: afterwards the detail must show just the on tags"""
+    """tick the on tags and untick the off ones, leave the rest. only: afterwards the detail must show just the on tags.
+    Chips that don't match after DONE get one more pass through the sheet: a look on the tap read PvpC unticked while
+    the tick still stood, so DONE kept the tag (Lechonk, Pixel /pvpc, 2026-12-13). Ticks are set to a state, so the
+    second pass only taps what's still wrong"""
     still_opened("before the tags")
     go("menu", "menu")
     sheet = [go("TAG", "tags")]  # the look that found the sheet: the first show_tag starts from it
@@ -1326,24 +1329,33 @@ def set_tags(on=(), off=(), only=False):
     names = {ui.norm(t): t for t in (*off, *on)}
     down = lambda ts: sorted(ts, key=lambda t: TAG_AT.get(ui.norm(t), 0))  # one trip down the sheet, not back and forth
     want = {**{ui.norm(t): False for t in down(off)}, **{ui.norm(t): True for t in down(on)}}  # unticks first
+    ON, OFF = {ui.norm(t) for t in on}, {ui.norm(t) for t in off}
+    good = lambda t: (sorted(t) == sorted(ON)) if only else (ON <= set(t) and not OFF & set(t))
     with changing("ticking tags"):
-        for T, v in want.items():
-            ticks = show_tag(T, fresh())
-            if ticks is None:  # an off tag this account doesn't have
-                continue
-            ticks = set_tick(T, v, names[T], ticks)
-            if ticks.get(T) is not v:
-                back_out_of_tags(T, ticks)
-        tags_done()
-        TAGS_BACKED_OUT[0] = 0
-        ON, OFF = {ui.norm(t) for t in on}, {ui.norm(t) for t in off}
-        good = lambda t: (sorted(t) == sorted(ON)) if only else (ON <= set(t) and not OFF & set(t))
-        # the chips can draw late: an XLX chip showed after the 3 s look gave up (Pixel /leftovers, 2026-11-16)
-        tags = settle(detail_tags, good, timeout=6)
-        if not good(tags) and LAST_LOOK and LAST_LOOK[2] == "detail":  # white on green: the 1x read can miss a chip
-            # the 2x read sees (a GIV chip, Pixel /tradeable stopped on it 2026-11-19)
-            tags = [row_name(t) for t in ui.detail_info(ui.ocr_2x(LAST_LOOK[4]))["tags"]] or tags
-        if not good(tags):
+        for attempt in range(2):
+            if attempt:
+                log(f"  after DONE tags are {tags}: through the tag sheet once more")
+                go("menu", "menu")
+                sheet = [go("TAG", "tags")]
+            for T, v in want.items():
+                ticks = show_tag(T, fresh())
+                if ticks is None:  # an off tag this account doesn't have
+                    continue
+                ticks = set_tick(T, v, names[T], ticks)
+                if ticks.get(T) is not v:
+                    back_out_of_tags(T, ticks)
+            tags_done()
+            TAGS_BACKED_OUT[0] = 0
+            # the chips can draw late: an XLX chip showed after the 3 s look gave up (Pixel /leftovers, 2026-11-16)
+            tags = settle(detail_tags, good, timeout=6)
+            if not good(tags) and LAST_LOOK and LAST_LOOK[2] == "detail":  # white on green: the 1x read can miss a chip
+                # the 2x read sees (a GIV chip, Pixel /tradeable stopped on it 2026-11-19)
+                tags = [row_name(t) for t in ui.detail_info(ui.ocr_2x(LAST_LOOK[4]))["tags"]] or tags
+            if attempt:
+                proof("tags-again", good(tags))
+            if good(tags):
+                break
+        else:
             keep_capture("tags")
             raise Stop(f"after DONE tags are {tags}, wanted {sorted(ON)} on{' only' if only else ''}, {sorted(OFF)} off")
         pokedb.tagged(OPENED.get("who"), tags)

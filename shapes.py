@@ -5,6 +5,7 @@ detail page, its appraisal, the map and the map's exit box (CANCEL).
 
   POGO_PHONE=android python3 shapes.py                    every shape in SHAPES, into ~/.config/pogo/shapes/<stamp>/
   POGO_PHONE=android python3 shapes.py own 1080x2400      only these
+  POGO_PHONE=android SHAPES_SET=gym python3 shapes.py   /gymfeed's screens instead (nothing fed)
   python3 shapes.py reset                                 the Pixel back to its own size, density, no notch, 3 buttons
   python3 shapes.py measure ~/.config/pogo/shapes/<stamp> [slack]   each text's pin: top, bottom or middle
 
@@ -99,6 +100,73 @@ def one(name, folder):
                 missed.append(screen)
                 return False
 
+        if os.environ.get("SHAPES_SET") == "gym":
+            gym_screens(step, shot)
+        else:
+            storage_screens(step, shot)
+        json.dump({"name": name, "missed": missed, "wm_size": adb("wm size"), "wm_density": adb("wm density"),
+                   "shapes": SHAPES[name]}, open(os.path.join(folder, "meta.json"), "w"), indent=1)
+
+    def gym_screens(step, shot):
+        """/gymfeed's screens, none of them fed: the badge list, its sort menu (shut with its X), the first gym of
+        yours, its view (with where each heart is), a defender's page and its BERRIES menu (shut with Back)"""
+        sys.path.insert(0, os.path.join(HERE, "skills", "gymfeed"))
+        import gymfeed as g
+        if not step("badgelist", g.to_badge_list):
+            return
+
+        def sortmenu():
+            base.click(*g.SORT_BUTTON, g.look()[3], fuzz=0.01)
+            base.wait_for("sortmenu", look=g.look, timeout=6)
+
+        if step("sortmenu", sortmenu):
+            base.click(*g.SORT_BUTTON, g.look()[3], fuzz=0.01)
+            base.wait_for("badgelist", look=g.look, timeout=6)
+        got = [None]
+
+        def badge():
+            got[0] = g.pick(set())
+            if not got[0]:
+                raise base.Stop("no gym of yours on the badge list")
+            _, (fx, fy), bounds = got[0]
+            base.click(fx, fy, bounds, fuzz=0.01)
+            base.wait_for("badge", look=g.look, timeout=20)
+            time.sleep(0.6)
+
+        if not step("badge", badge):
+            return
+
+        def gymview():
+            if g.into_gym() != "gym":
+                raise base.Stop("the gym didn't open (a raid, or none of yours)")
+
+        if not step("gymview", gymview):
+            return
+        _, _, path, bounds = g.look()
+        hearts = g.hearts(path)
+        json.dump(hearts, open(os.path.join(folder, "hearts.json"), "w"))
+        print(f"  {name}: hearts at " + ", ".join(f"{x:.3f},{y:.3f}" for x, y in hearts))
+
+        def feed():
+            spots = sorted(hearts, key=lambda c: -c[0]) or sorted(g.all_labels(), key=lambda c: -c[0])
+            drops = g.HEART_DROPS if hearts else g.TAP_DROPS
+            if not spots or g.open_at(*spots[0], bounds, set(), drops) is None:
+                raise base.Stop("no defender's page opened")
+
+        if not step("feed", feed):
+            return
+
+        def berrymenu():
+            base.click(*g.BERRY_MENU, g.look()[3], fuzz=0.01)
+            base.wait_for("berrymenu", look=g.look, timeout=4)
+            time.sleep(1.0)
+
+        step("berrymenu", berrymenu)
+        a.key("back")  # (a tap above the menu could land on a berry on a shape not measured yet)
+        time.sleep(1.5)
+        g.to_badge_list()
+
+    def storage_screens(step, shot):
         step("list", search.to_search_list)
 
         def to_detail():
@@ -122,8 +190,6 @@ def one(name, folder):
             home.press_text(texts, bounds, "CANCEL")
         except base.Lost:
             print(f"  {name}: exit box not reached")
-        json.dump({"name": name, "missed": missed, "wm_size": adb("wm size"), "wm_density": adb("wm density"),
-                   "shapes": SHAPES[name]}, open(os.path.join(folder, "meta.json"), "w"), indent=1)
 
     session.main(body)
 

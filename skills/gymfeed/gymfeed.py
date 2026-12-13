@@ -84,6 +84,8 @@ LIMIT = 100
 PROFILE_DRAG_LOW = 0.65  # the low end of a profile scroll. A friend level card can come up over the profile between a
 # look and the drag, and its USE LUCKY EGG sits at 0.85 (2026-11-23: a drag from 0.85 almost used an egg). 0.9 is on
 # the bottom banner and doesn't scroll
+LIST_TOP_MIN = 0.2  # the badges' LIST higher than this sits under the profile's tabs (or the GPS bar): a tap
+# there did nothing, 12 times (Pixel set to 1080x2400, 2026-12-12). Past taps on it were all at 0.21 or lower
 BODY_SPOTS = ((0, 0.015), (0.03, 0.02), (-0.03, 0.02), (0, 0.0), (0.05, 0.045), (-0.05, 0.045))  # (dx, dy) from
 # a heart's bottom, for the ones the first taps missed. Snorlax behind Blissey showed only its face, right under its
 # heart: the drops of HEART_DROPS hit Blissey's head (Oracle Park, iPhone, 2026-11-23)
@@ -134,7 +136,6 @@ DEFEND_RE = pages.DEFEND_RE  # '0d 3h 7m' on a gym Pokémon's page
 
 def where(path, texts):
     """profile, badgelist, sortmenu, badge, gymview, feed, or what home.where says (map, mainmenu, exit ...)"""
-    j = ui.joined(texts)
     words = {ui.norm(t[4]) for t in texts}
     if pages.gym_sortmenu(texts):
         return "sortmenu"
@@ -148,7 +149,7 @@ def where(path, texts):
         # FRIENDS hidden it read as a gym view, and to_badge_list tapped X on it, 15 times in 30 s (iPhone, 2026-11-24)
     if pages.gym_badgelist(texts):
         return "badgelist"
-    if "BERRIES" in words and "RAZZ BERRY" in j.upper():
+    if pages.gym_berrymenu(texts):
         return "berrymenu"
     if pages.gym_feed(texts):
         return "feed"
@@ -164,6 +165,14 @@ def badges_row(texts):
     medals = [t for t in texts if ui.norm(t[4]) == "MEDALS"]
     lst = [t for t in texts if ui.norm(t[4]) == "LIST" and medals and t[1] <= medals[0][1] + 0.01]
     return lst[0] if lst else None
+
+
+def profile_drag_low(texts):
+    """where a profile scroll starts: PROFILE_DRAG_LOW, or just under the LEVEL line when that sits lower. On a 16:9
+    phone (Pixel set to 1080x1920, 2026-12-12) LEVEL sits at 0.75, the trainer stands over 0.65, and a drag there
+    turned the trainer round: 11 drags and the profile never moved. On the Pixel's own shape LEVEL is at 0.68"""
+    lv = [t[1] for t in texts if ui.norm(t[4]).startswith("LEVEL")]
+    return min(lv[0] + 0.03, 0.8) if lv and lv[0] > 0.7 else PROFILE_DRAG_LOW
 
 
 def no_location(texts):
@@ -676,7 +685,9 @@ def to_badge_list():
             lst = [t for t in texts if gb and ui.norm(t[4]).startswith("LIST") and t[1] > gb[0][1]]
             if not lst and (row := badges_row(texts)):  # GYM BADGES scrolled off the top, its LIST still on screen
                 lst = [row]
-            if lst and lst[0][1] < 0.85:
+            if lst and lst[0][1] < LIST_TOP_MIN:  # LIST up under the tabs: pull it down first
+                base.drag(0.5, 0.35, 0.5, 0.6, bounds, android_settle=base.LIST_SETTLE)
+            elif lst and lst[0][1] < 0.85:
                 base.tap_box(lst[0], bounds, dy=-0.03)  # the green diamond over LIST >
                 list_top, list_sorted = True, False
                 off_screen(screen)
@@ -686,7 +697,8 @@ def to_badge_list():
                 time.sleep(1.5)
             elif gb or scrolls < 11:
                 scrolls += 1
-                base.drag(0.5, PROFILE_DRAG_LOW, 0.5, 0.25 if gb else 0.12, bounds, android_settle=base.LIST_SETTLE)
+                base.drag(0.5, profile_drag_low(texts), 0.5, 0.25 if gb else 0.12, bounds,
+                          android_settle=base.LIST_SETTLE)
             elif scrolls < 23:  # the profile keeps its scroll: /gift can leave it down in the medals, past the badges
                 scrolls += 1
                 base.drag(0.5, 0.3, 0.5, PROFILE_DRAG_LOW, bounds)

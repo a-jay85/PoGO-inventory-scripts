@@ -611,7 +611,7 @@ def name_in(texts, keep):
 
 # which account, by the storage limit (settings.py's storage: HashTagAJay's 12900, CyrillJan's 7875): the nearer one.
 # Under LEAST_STORAGE is a misread
-STORAGE = settings.S["storage"]
+STORAGE_LIMITS = settings.S["storage"]  # (named STORAGE, it hid the screens tuple above: account stuck on the list, 2026-12-13)
 LEAST_STORAGE = 5_000
 SEEN_LIMIT = {"n": None, "twice": False}  # the limit in the Pokémon screen's header, as look() last read it
 
@@ -620,7 +620,7 @@ def by_storage(limit):
     """the trainer a storage limit belongs to, or None if it can't be either's"""
     if limit < LEAST_STORAGE:
         return None
-    return min(STORAGE, key=lambda n: abs(STORAGE[n] - limit))
+    return min(STORAGE_LIMITS, key=lambda n: abs(STORAGE_LIMITS[n] - limit))
 
 
 def forget_storage():

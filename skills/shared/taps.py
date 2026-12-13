@@ -135,6 +135,8 @@ def next_one(bounds, moved, poll=0.12, tap=False):
 
 def page_who(texts):
     """base.who of a detail page's texts, or None until its HP, weight and height are all read"""
+    if not ui.hp_lines(texts):  # no HP line yet (sparkles, a slide): not read
+        return None
     w = base.who(ui.detail_info(texts))
     return w if None not in w[1:] else None
 
@@ -156,6 +158,8 @@ def next_pokemon(now=None, poll=0.12, bounds=None, unread=None):
     bounds: as next_one's"""
     if now is None or now[2:] == (None, None):  # steady on weight and height only: CP flickers (Chandelure)
         def size_of(t):  # weight and height, or None until one is read
+            if not ui.hp_lines(t):  # no HP line yet (sparkles, a slide): not read
+                return None
             w = base.who(ui.detail_info(t))[2:]
             return w if w != (None, None) else None
         size = base.steady(size_of, tries=10)[0]

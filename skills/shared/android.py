@@ -182,30 +182,93 @@ bounds = None  # the padded picture of the latest capture, in Mac points (what u
 phone = None  # where the phone itself sits, in Mac points: taps are converted with this
 
 
+OWN_H = 857  # the Pixel's own screen, 406 wide: the rows every spot in the code was measured on
+# Each screen kind's cut rows (a, b), in those 857 rows: rows above a stay pinned to the top, rows from b down to the
+# bottom, and rows between them to the middle (the game's dialogs). Measured with shapes.py on 6 shapes (2026-12-12):
+# the detail page is top-pinned down to its moves (792), the appraisal's panel bottom-pinned from its name (589), the
+# list's tiles top-pinned to 780 with the sort button (812) on the bottom, the map bottom-pinned from 694, and the exit
+# box middle-pinned. Kinds not measured yet get the middle band, so a dialog lands right.
+# A kind can give columns their own cuts instead: [(x0, x1, a, b)], x0..x1 fractions of the width, covering 0..1. The
+# detail page's round buttons (the X in the middle, appraisal and menu on the right) float over its text, pinned to the
+# bottom from row 690, while the text is top-pinned down to its moves
+CUTS = {"detail": [(0, 0.44, 840, 840), (0.44, 0.56, 690, 690), (0.56, 0.76, 840, 840), (0.76, 1, 690, 690)],
+        "appraisal": (540, 540), "list": (800, 800), "tag-tab": (800, 800),
+        "map": (300, 300), "tags": (300, 300), "menu": (300, 300), "appraise-intro": (300, 300)}
+MIDDLE = (300, 600)
+screen = None  # the kind ui.classify gave the latest look (ui.ocr sets it): the next look is cut for it
+
+
+def own_shape(W, H):
+    return abs(H / W - PIXEL_SHAPE) <= 0.01 * PIXEL_SHAPE
+
+
+def columns(kind):
+    """the kind's cuts as columns -> [(x0, x1, a, b)]"""
+    cut = CUTS.get(kind, MIDDLE)
+    return cut if isinstance(cut, list) else [(0, 1) + tuple(cut)]
+
+
+def runs(h, kind, x=0.5):
+    """for a phone h rows tall (406 wide): which of its rows go where in the 857 rows, in the column at x (a fraction
+    of the width) -> [(p0, p1, src0)]: picture rows p0..p1 show phone rows src0... Bottom rows go first, then the
+    middle, then the top, and a phone row goes in once: on a shorter phone the rows between the parts are left blank,
+    on a taller one the extra rows are left out"""
+    a, b = next((a, b) for x0, x1, a, b in columns(kind) if x0 <= x < x1 or x1 == 1 and x >= 1)
+    d = h - OWN_H
+    parts = [(b, OWN_H, d), (a, b, d // 2), (0, a, 0)]
+    taken, out = [], []
+    for p0, p1, off in parts:
+        s0, s1 = max(p0 + off, 0), min(p1 + off, h)
+        free = [(s0, s1)]
+        for t0, t1 in taken:
+            free = [piece for f0, f1 in free for piece in ((f0, min(f1, t0)), (max(f0, t1), f1)) if piece[0] < piece[1]]
+        for f0, f1 in free:
+            out.append((f0 - off, f1 - off, f0))
+        taken.append((s0, s1))
+    return sorted(out)
+
+
 def layout(W, H, scale=1):
     """where a W x H screen's own rows go in a capture -> (their height, the top strip above them). The Pixel's own
-    shape gets the strips the iPhone code was measured with. Any other shape (a Pixel set to wm size 1080x2160 or
-    1080x2400) is stretched or squashed to the full height, no strips: the game keeps its top and its bottom buttons
-    the same pixels from each edge, and strips put on one end moved all of the other end (2026-11-30: at 1080x2160 the
-    top strip moved the tabs and bar 45 px down and /mega and /ivc stopped; squashed, both ends land within ~25 px)"""
+    shape gets the strips the iPhone code was measured with. Any other shape is cut into the 857 rows (runs()), under
+    the same top strip"""
     hh = round(WIDTH * scale * H / W)
-    if abs(H / W - PIXEL_SHAPE) > 0.01 * PIXEL_SHAPE:
-        return IPHONE_H * scale, 0
     pad = max(0, IPHONE_H * scale - hh)
+    if not own_shape(W, H):
+        return OWN_H * scale, (IPHONE_H - OWN_H - BOTTOM_PAD) * scale
     return hh, pad - min(BOTTOM_PAD * scale, pad)
 
 
 def shape(im, scale=1):
     """shrink to WIDTH, then add the strips (top one in the top row's colour, bottom one in the bottom row's), as
-    layout() says. scale > 1: the same layout, bigger, for reading small text. -> (image, height of the top strip)"""
+    layout() says. Another phone shape is cut first (runs()). scale > 1: the same layout, bigger, for reading small
+    text. -> (image, height of the top strip)"""
     W = WIDTH * scale
+    own = own_shape(im.width, im.height)
     hh, top = layout(im.width, im.height, scale)
-    im = im.resize((W, hh), Image.LANCZOS)
+    im = im.resize((W, round(W * im.height / im.width) if not own else hh), Image.LANCZOS)
+    if not own:
+        cut = Image.new("RGB", (W, hh), im.getpixel((W // 2, 0)))
+        for x0, x1, _, _ in columns(screen):
+            c0, c1 = round(x0 * W), round(x1 * W)
+            for p0, p1, s0 in runs(round(WIDTH * im.height / im.width), screen, (x0 + x1) / 2):
+                cut.paste(im.crop((c0, s0 * scale, c1, (s0 + p1 - p0) * scale)), (c0, p0 * scale))
+        bottom = im.getpixel((W // 2, im.height - 1))
+        im = cut
+    else:
+        bottom = im.getpixel((W // 2, hh - 1))
     pad = IPHONE_H * scale - hh
     out = Image.new("RGB", (W, IPHONE_H * scale), im.getpixel((W // 2, 0)))
-    out.paste(Image.new("RGB", (W, pad - top), im.getpixel((W // 2, hh - 1))), (0, top + hh))
+    out.paste(Image.new("RGB", (W, pad - top), bottom), (0, top + hh))
     out.paste(im, (0, top))
     return out, top
+
+
+def to_row(W, H, py):
+    """a phone pixel row -> its row in a capture (857 rows space, under the top strip), or None where it isn't shown"""
+    h = round(WIDTH * H / W)
+    r = py * h / H
+    return next((p0 + r - s0 for p0, p1, s0 in runs(h, screen) if s0 <= r < s0 + p1 - p0), None)
 
 
 def raw_shot():
@@ -296,6 +359,12 @@ def band_shot(y0, y1):
         return None
     im = Image.frombuffer("RGBA", (W, r1 - r0), raw, "raw", "RGBA", 0, 1).convert("RGB")
     hh, top = layout(W, H)  # the phone's height in the capture, and its top strip (as shape() pads it)
+    if not own_shape(W, H):  # another shape: where its two ends land in the cut capture (a cut inside is ignored)
+        c0, c1 = to_row(W, H, r0), to_row(W, H, r1 - 1)
+        if c0 is None or c1 is None:
+            return None
+        im = im.resize((WIDTH, max(1, round(c1 + 1 - c0))))
+        return im, ((top + c0) / IPHONE_H, (top + c1 + 1) / IPHONE_H)
     im = im.resize((WIDTH, max(1, round(hh * (r1 - r0) / H))))  # stretched as shape() stretches it
     return im, ((top + r0 / H * hh) / IPHONE_H, (top + r1 / H * hh) / IPHONE_H)
 
@@ -317,16 +386,32 @@ def sharp_last(path="/tmp/pvpc_android_sharp.png"):
 
 
 def capture(path):
-    global bounds
+    global bounds, screen
     _raw[0] = phone_shot()
+    if isinstance(CUTS.get(screen), list):
+        # column cuts slice a box that pops up over the page (the appraisal's first line read 'ck out' and the page
+        # still read as detail, 2026-12-12): read its kind from a plain cut first, ui.ocr cuts again (recut)
+        screen = None
     im, top = shape(_raw[0])  # Mac "points" are the phone's own pixels here, so taps need no conversion
     im.save(path, compress_level=1)  # (the default packing took ~100 ms a look)
     W, H = size()
     globals()["phone"] = [0.0, 0.0, float(W), float(H)]
     k = W / WIDTH
     hh = layout(W, H)[0]  # the phone's own rows in the picture: the rest are shape()'s strips
-    bounds = [0.0, -top * k, float(W), H + (im.height - hh) * k]
+    bounds = [0.0, -top * k, float(W), H + (im.height - hh) * k if own_shape(W, H) else IPHONE_H * k]
     return path, list(bounds)
+
+
+def recut(kind, path):
+    """ui.ocr, once it knows the screen's kind: the next looks get cut for it. On another phone shape, when the
+    latest capture was cut for another kind, cut it again for this one into path -> True (read it again)"""
+    global screen
+    was, screen = screen, kind
+    W, H = size()
+    if own_shape(W, H) or _raw[0] is None or CUTS.get(kind, MIDDLE) == CUTS.get(was, MIDDLE):
+        return False
+    shape(_raw[0])[0].save(path, compress_level=1)
+    return True
 
 
 # ---------- getting ready ----------
@@ -372,14 +457,28 @@ def ready(force=False):
 
 # ---------- doing ----------
 
-def to_px(x, y):
-    """Mac points (made from the latest capture's bounds) -> phone pixels"""
+def to_px(x, y, strict=True):
+    """Mac points (made from the latest capture's bounds) -> phone pixels. On another phone shape, the cut capture's
+    row goes back to the phone's row (runs()). A tap where the capture shows nothing of this phone (a blank band:
+    that spot isn't on a phone this short) stops; strict=False (a drag's ends) moves to the nearest shown row"""
     if phone is None:
         W, H = size()
         globals()["phone"] = [0.0, 0.0, float(W), float(H)]
     bx, by, bw, bh = phone
     W, H = size()
     px, py = (float(x) - bx) / bw * W, (float(y) - by) / bh * H
+    if not own_shape(W, H):
+        h, k = round(WIDTH * H / W), W / WIDTH
+        p = float(y) / k  # (bounds start at the top strip's top, -top * k: so y / k is the row under the strip)
+        rs = runs(h, screen, min(max(float(x) / W, 0.0), 1.0))
+        hit = next(((p0, s0) for p0, p1, s0 in rs if p0 <= p < p1), None)
+        if hit is None and not strict:
+            p0, p1, s0 = min(rs, key=lambda r: min(abs(p - r[0]), abs(p - r[1] + 1)))
+            p = min(max(p, p0), p1 - 1)
+            hit = (p0, s0)
+        if hit is None:
+            raise NotReady(f"tap at row {p:.0f} of the capture is in a part this phone's screen doesn't have")
+        py = (hit[1] + p - hit[0]) * H / h
     if not (0 <= px < W and 0 <= py < H):
         raise NotReady(f"tap at {px:.0f},{py:.0f} is off the phone screen (or in the top strip)")
     return round(px), round(py)
@@ -482,9 +581,9 @@ def act(cmd, *a):
         dx, dy = slide()  # a thumb rolls a pixel or two while it's down: well under the ~20 px that makes it a drag
         shell(f"input swipe {x} {y} {x + dx} {y + dy} {int(float(a[2]))}")
     elif cmd == "drag":  # x1 y1 x2 y2 ms [hold_ms]
-        drag(to_px(a[0], a[1]), to_px(a[2], a[3]), float(a[4]), float(a[5]) if len(a) > 5 else None)
+        drag(to_px(a[0], a[1], False), to_px(a[2], a[3], False), float(a[4]), float(a[5]) if len(a) > 5 else None)
     elif cmd == "scroll":  # x y dy steps: no wheel on a phone, drag the same way (dy < 0 moves the list down)
-        drag(to_px(a[0], a[1]), to_px(a[0], float(a[1]) + float(a[2])), 500)
+        drag(to_px(a[0], a[1], False), to_px(a[0], float(a[1]) + float(a[2]), False), 500)
     elif cmd == "key":
         key(a[0], len(a) > 1 and a[1] == "cmd")
     elif cmd == "type":

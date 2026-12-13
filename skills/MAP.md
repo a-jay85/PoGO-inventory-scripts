@@ -67,17 +67,22 @@ Android phone for the /pvpc and /ivc scripts
 - `gps_off()`: location off for the run, once the game is up (most scripts never need it; the user, 2026-11-22)
 - `gps_back()`: location on again if a run turned it off
 - `size()`: phone screen in pixels, the space adb input works in ('Override size' wins if set)
+- `own_shape(W, H)`
+- `columns(kind)`: the kind's cuts as columns -> [(x0, x1, a, b)]
+- `runs(h, kind, x=0.5)`: for a phone h rows tall (406 wide): which of its rows go where in the 857 rows, in the column at x (a fraction of the width) -> [(p0, p1, src0)]: picture rows p0..p1 …
 - `layout(W, H, scale=1)`: where a W x H screen's own rows go in a capture -> (their height, the top strip above them)
 - `shape(im, scale=1)`: shrink to WIDTH, then add the strips (top one in the top row's colour, bottom one in the bottom row's), as layout() says
+- `to_row(W, H, py)`: a phone pixel row -> its row in a capture (857 rows space, under the top strip), or None where it isn't shown
 - `raw_shot()`: the phone's own screenshot (~0.3 s)
 - `phone_shot()`: the phone's own screenshot
 - `band_shot(y0, y1)`: rows y0..y1 (fractions of the phone's height) of the phone's own screenshot, shrunk to WIDTH wide
 - `sharp(path='/tmp/pvpc_android_sharp.png')`: the phone's own screenshot in the capture layout, 3x bigger, for small symbols ('!', '&')
 - `sharp_last(path='/tmp/pvpc_android_sharp.png')`: sharp() of the last capture()'s own screenshot: no new one
 - `capture(path)`
+- `recut(kind, path)`: ui.ocr, once it knows the screen's kind: the next looks get cut for it
 - `game_in_front()`: Pokémon GO is the app in front
 - `ready(force=False)`: phone plugged in and awake, Pokémon GO in front
-- `to_px(x, y)`: Mac points (made from the latest capture's bounds) -> phone pixels
+- `to_px(x, y, strict=True)`: Mac points (made from the latest capture's bounds) -> phone pixels
 - `has_motionevent()`
 - `slide()`: (dx, dy) phone pixels a tap's finger moves while it's down: 0-3 each way, never both 0
 - `drag(p1, p2, ms, hold=None)`: finger down, slide, pause, lift: the pause stops the list sliding on after the finger lifts

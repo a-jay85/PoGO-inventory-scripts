@@ -2328,6 +2328,7 @@
    "SEEN_LIMIT",
    "START",
    "STORAGE",
+   "STORAGE_LIMITS",
    "Stop",
    "TRAINERS",
    "UNDER_PIC",

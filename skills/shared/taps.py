@@ -64,30 +64,31 @@ def swipe_next(bounds):
 
 
 def low_button(find, seen=None):
-    """a button low on the detail page (POWER UP, EVOLVE, PURIFY): find(texts) -> it, or None. A tag chip or a Mega
-    Energy row pushes the page's last rows down, and POWER UP with them: below the bottom on the Pixel itself
-    (Dragonite, 2026-12-12), and more so on a phone shorter than the Pixel (16:9: 135 of its 857 rows more). When find
-    gives None, the page is dragged up from its weight (no button there) and looked at again: LOW_DRAG rows, plus the
-    rows this phone is short. A level 50 one has no POWER UP: that costs one drag and one look. find must take the button
-    higher up too: the drag lifts it (POWER UP to about 0.58 of the screen, 16:9).
+    """a button low on the detail page (POWER UP, EVOLVE, PURIFY): find(texts) -> it, or None. On a phone shorter than
+    the Pixel the page's last rows are below the screen (16:9: 135 of its 857 rows), and POWER UP with them once a tag
+    chip or a Mega Energy row adds one (Dragonite, 2026-12-12). There, when find gives None, the page is dragged up
+    from its weight (no button there) and looked at again, once it stops gliding. The page is left scrolled. The
+    Pixel's own shape and the iPhone show the whole page: no drag (a miss there is a level 50 one, with no POWER UP).
+    find must take the button higher up too: the drag lifts it (POWER UP to about 0.58 of the screen, 16:9).
     seen: a look() taken where the page is now. -> (what find gave, the look it gave it on)"""
     seen = seen or look()
     got = find(seen[1])
-    if got is not None:
+    short = ui.android.missing_rows() if ui.ANDROID and got is None else 0
+    if not short:
         return got, seen
     kg = [t for t in seen[1] if re.search(r"\d\s*kg$", t[4].strip())]
     if len(kg) != 1:
         return got, seen
-    rows = LOW_DRAG + (ui.android.missing_rows() if ui.ANDROID else 0)
+    rows = LOW_DRAG + short
     fx, fy = kg[0][0] + kg[0][2] / 2, kg[0][1] + kg[0][3] / 2
     import tagsheet  # (tagsheet's page drag: its quick drag and settle)
     tagsheet.page_drag(fx, fy, fx, max(0.05, fy - rows / ui.SIZE[1]), seen[3])
     def where(s):  # (the button's height: the same twice, the page has stopped sliding. Not yet: MEGA EVOLVE
         g = find(s[1])  # slid in under the tap, Heracross 2026-12-12)
         box = g[0] if isinstance(g, tuple) and isinstance(g[0], (tuple, list)) else g
-        return None if g is None else round(box[1], 2)
+        return "none" if g is None else round(box[1], 2)  # (not there twice: a level 50 one, no 10 looks)
     y, seen = base.steady(where, tries=10, gap=0, whole=True)  # (it glides about 1 s: 0.65 to 0.58)
-    got = find(seen[1]) if y is not None else None
+    got = find(seen[1]) if y not in (None, "none") else None
     log(f"  dragged the page up {rows} rows for a button low on it: {'found' if got else 'not there'}")
     if got is None:
         base.keep_capture("low button not there")
@@ -95,8 +96,8 @@ def low_button(find, seen=None):
     return got, seen
 
 
-LOW_DRAG = 100  # rows of 890, on top of the rows the phone is short. 395 on 16:9 lifted POWER UP to 0.37-0.45, and the
-# page never held still for two looks in a row (Heracross 2026-12-12). 235 there: 3 of 3 found
+LOW_DRAG = 100  # rows of 890, on top of the rows the phone is short (missing_rows). 395 on 16:9 lifted POWER UP to
+# 0.37-0.45, and the page never held still for two looks in a row (Heracross 2026-12-12). 235 there: 3 of 3 found
 
 
 NEXT_AT = (0.90, 0.305)  # Android: a hidden button just under the CP arc's right end opens the next Pokémon in the

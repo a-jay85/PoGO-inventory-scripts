@@ -28,6 +28,7 @@ SHAPES = {
     "1080x1920": ("1080x1920", None, "threebutton"),
     "1080x2400-tall": ("1080x2400", "tall", "threebutton"),
     "1080x2400-gestural": ("1080x2400", None, "gestural"),
+    "1080x2400-360dp": ("1080x2400", None, "threebutton", 480),  # a narrower phone in dp (360 wide): bigger bars and UI
 }
 
 
@@ -35,11 +36,12 @@ def adb(cmd):
     return subprocess.run(["adb", "shell", cmd], capture_output=True, text=True, timeout=30).stdout
 
 
-def apply(size, cutout, nav):
+def apply(size, cutout, nav, density=None):
+    """density: the phone's dpi (None: the Pixel's own dp width, 560 * w / 1440)"""
     if size:
         w = int(size.split("x")[0])
         adb(f"wm size {size}")
-        adb(f"wm density {round(OWN_DENSITY * w / 1440)}")
+        adb(f"wm density {density or round(OWN_DENSITY * w / 1440)}")
     for c in CUTOUTS:
         adb(f"cmd overlay {'enable' if c == cutout else 'disable'} {CUTOUT}{c}")
     adb(f"cmd overlay enable-exclusive --category {NAV}{nav}")

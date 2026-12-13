@@ -373,6 +373,10 @@ def ocr(path):
         if not in_use(out):
             last_read = out
     kind = classify(out)
+    if ANDROID and os.path.abspath(path) == os.path.abspath(CAP) and android.recut(kind, path):
+        # another phone shape, cut for the last look's screen: cut again for this one, read again (android.CUTS)
+        out = ocr_once(path)
+        kind = classify(out)
     tabs, count = [], []  # the full list's TAGS and EGGS tabs and its '(7)' count, when the GPS banner hides them:
     # read from the contrast crop (the banner comes along from the map. A list read as a tag's list got its X, which
     # closed the whole Pokémon screen, over and over, and no search's count read: Pixel /dex, 2026-11-22)

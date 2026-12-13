@@ -9,7 +9,7 @@ import base
 from base import Stop, Skip, log, keep_capture, go, look, wait_for
 import search
 import pvp
-from taps import Pass, press, exact, owned
+from taps import Pass, press, exact, owned, low_button
 
 
 class Unsure(Pass):
@@ -205,11 +205,11 @@ def dialog(info, can_be=None, species=None):
     """tap POWER UP on the detail page. can_be: read_dialog's, for a page whose CP didn't read. species: the speciesIds
     it is (the candy line's): a title naming one of them is this one too, when the page's name misread (Machop's big
     name reads 'doyew') or is a nickname. -> read_dialog() without the title"""
-    _, texts, _, bounds = look()
-    btn = [t for t in texts if ui.norm(t[4]) == "POWER UP" and t[1] > 0.6]
-    if len(btn) != 1:
+    btn, (_, texts, _, bounds) = low_button(
+        lambda tx: b[0] if len(b := [t for t in tx if ui.norm(t[4]).startswith("POWER UP") and t[1] > 0.2]) == 1 else None)
+    if btn is None:
         raise Pass("can't find POWER UP")
-    press(btn[0], bounds)
+    press(btn, bounds)
     *got, head = read_dialog(info["cp"], can_be=can_be)
     title = head.split(":", 1)[1]
     name = info["name"] or ""  # (a page whose name didn't read: the title must name the species)

@@ -63,6 +63,42 @@ def swipe_next(bounds):
     base.ui._seen = base.ui._older = None
 
 
+def low_button(find, seen=None):
+    """a button low on the detail page (POWER UP, EVOLVE, PURIFY): find(texts) -> it, or None. A tag chip or a Mega
+    Energy row pushes the page's last rows down, and POWER UP with them: below the bottom on the Pixel itself
+    (Dragonite, 2026-12-12), and more so on a phone shorter than the Pixel (16:9: 135 of its 857 rows more). When find
+    gives None, the page is dragged up from its weight (no button there) and looked at again: LOW_DRAG rows, plus the
+    rows this phone is short. A level 50 one has no POWER UP: that costs one drag and one look. find must take the button
+    higher up too: the drag lifts it (POWER UP to about 0.58 of the screen, 16:9).
+    seen: a look() taken where the page is now. -> (what find gave, the look it gave it on)"""
+    seen = seen or look()
+    got = find(seen[1])
+    if got is not None:
+        return got, seen
+    kg = [t for t in seen[1] if re.search(r"\d\s*kg$", t[4].strip())]
+    if len(kg) != 1:
+        return got, seen
+    rows = LOW_DRAG + (ui.android.missing_rows() if ui.ANDROID else 0)
+    fx, fy = kg[0][0] + kg[0][2] / 2, kg[0][1] + kg[0][3] / 2
+    import tagsheet  # (tagsheet's page drag: its quick drag and settle)
+    tagsheet.page_drag(fx, fy, fx, max(0.05, fy - rows / ui.SIZE[1]), seen[3])
+    def where(s):  # (the button's height: the same twice, the page has stopped sliding. Not yet: MEGA EVOLVE
+        g = find(s[1])  # slid in under the tap, Heracross 2026-12-12)
+        box = g[0] if isinstance(g, tuple) and isinstance(g[0], (tuple, list)) else g
+        return None if g is None else round(box[1], 2)
+    y, seen = base.steady(where, tries=10, gap=0, whole=True)  # (it glides about 1 s: 0.65 to 0.58)
+    got = find(seen[1]) if y is not None else None
+    log(f"  dragged the page up {rows} rows for a button low on it: {'found' if got else 'not there'}")
+    if got is None:
+        base.keep_capture("low button not there")
+    base.proof("low-button", got is not None)
+    return got, seen
+
+
+LOW_DRAG = 100  # rows of 890, on top of the rows the phone is short. 395 on 16:9 lifted POWER UP to 0.37-0.45, and the
+# page never held still for two looks in a row (Heracross 2026-12-12). 235 there: 3 of 3 found
+
+
 NEXT_AT = (0.90, 0.305)  # Android: a hidden button just under the CP arc's right end opens the next Pokémon in the
 # list (its left end, 0.10: the one before). The user found it, 2026-11-18: 2 of 2 taps went on by one tile
 NEXT_AT_IOS = (0.89, 0.312)  # the iPhone (Mirroring window 406x890): right at the arc's right end, (362, 278) in its
@@ -350,10 +386,13 @@ def purify(info, species=None):
         return seen, ui.detail_info(seen[1]) if ui.classify(seen[1]) == "detail" else {}
     # an unread CP may be the page still drawing (Qwilfish's read CPNone 1 look in 2, 2026-12-09): look again
     (_, texts, _, bounds), now = base.settle(page, lambda p: p[1].get("cp"), timeout=None, gap=0.15, tries=6)
-    pur = exact(texts, "PURIFY")
-    if not info["cp"] or (ui.alnum(now.get("name")), now.get("cp")) != (ui.alnum(info["name"]), info["cp"]) or len(pur) != 1:
+    if not info["cp"] or (ui.alnum(now.get("name")), now.get("cp")) != (ui.alnum(info["name"]), info["cp"]):
         raise Again(f"{info['name']} CP{info['cp']} then {now.get('name')} CP{now.get('cp')}")
-    press(pur[0], bounds)
+    pur, (_, texts, _, bounds) = low_button(lambda tx: p[0] if len(p := exact(tx, "PURIFY")) == 1 else None,
+                                            (None, texts, None, bounds))
+    if pur is None:
+        raise Again(f"{info['name']} CP{info['cp']}: no PURIFY")
+    press(pur, bounds)
     # the YES/NO box slides in: YES is tapped once two looks agree on where it is, as evolve and mega do. A YES read
     # on the first look (0.82 down, mid-slide; it settles at ~0.57) missed and the box closed (Qwilfish, 2026-12-09)
     ask_of = lambda tx: " ".join(t[4] for t in tx if "purify" in t[4].lower() or t[4].strip().endswith("?"))

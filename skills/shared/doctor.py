@@ -57,7 +57,7 @@ def mac():
         import PIL
         ok(f"Pillow {PIL.__version__}")
     except ImportError:
-        missing("Pillow (pictures)", "pip3 install pillow")
+        missing("Pillow (pictures)", "brew install pillow")
     if os.path.exists(os.path.join(HERE, "helper")) or run("xcrun", "--find", "swiftc")[0] == 0:
         ok("the Mac helper (screen reading), or swiftc to build it")
     else:
@@ -108,7 +108,7 @@ def data():
 
 def android():
     if not shutil.which("adb"):
-        missing("adb (talks to the phone over USB)", "brew install android-platform-tools")
+        missing("adb (talks to the phone over USB)", "brew install --cask android-platform-tools")
         return
     ok("adb")
     code, out = run("adb", "devices")

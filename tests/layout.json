@@ -3120,6 +3120,31 @@
   ],
   "runs": []
  },
+ "skills/shared/setup.py": {
+  "copies": {},
+  "names": [
+   "ACCOUNTS",
+   "CONF",
+   "HERE",
+   "PIN",
+   "ROOT",
+   "SETTINGS",
+   "ZPROFILE",
+   "accounts",
+   "adb_devices",
+   "android",
+   "ask",
+   "gamedata",
+   "iphone",
+   "main",
+   "number",
+   "pick",
+   "remember",
+   "settings",
+   "write"
+  ],
+  "runs": []
+ },
  "skills/shared/speedtest.py": {
   "copies": {},
   "names": [

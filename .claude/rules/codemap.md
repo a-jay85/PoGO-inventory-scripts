@@ -42,6 +42,7 @@ Before writing a helper, grep `skills/MAP.md` (every function, its arguments and
 - `skills/shared/search.py`: In-game searches and list walking, shared by /ivc and /pvpc's fallen-out step
 - `skills/shared/session.py`: A run's phone from start to end
 - `skills/shared/settings.py`: Each player's own names, from ~/.config/pogo/settings.json: their two accounts, the gift city and the home state
+- `skills/shared/setup.py`: Asks a friend for their names and phone, and writes their files: the last part of setup.sh (SETUP.md)
 - `skills/shared/speedtest.py`: Go through a step's motions on the phone and time them, changing nothing: for speed work, where the logic isn't what's tested (the user, 2026-11-17)
 - `skills/shared/tagsheet.py`: Shared reads and taps: a search typed until the bar reads back exactly, who's on the detail page (name, CP, HP, weight, height), its tag chips, the caught date at the …
 - `skills/shared/taps.py`: Shared taps: the swipe to the next Pokémon, SELECT ALL, an exact search, the Stardust and candy owned, and purify (one PURIFY, one YES, the animation waited out)

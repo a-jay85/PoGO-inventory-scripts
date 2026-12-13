@@ -800,6 +800,22 @@ Each player's own names, from ~/.config/pogo/settings.json: their two accounts, 
 - `load(path=PATH)`: DEFAULTS with the file's keys over them
 - `main()`
 
+## skills/shared/setup.py
+Asks a friend for their names and phone, and writes their files: the last part of setup.sh (SETUP.md)
+
+- `ask(question, default=None, ok=None)`: one answer from the keyboard; Enter takes the default
+- `pick(question, choices, default)`: one of choices (typing its first letter is enough)
+- `number(a)`
+- `write(path, data, mode=None)`
+- `settings()`: -> (main trainer, second trainer)
+- `accounts(names)`
+- `adb_devices()`: -> (allowed serials, any unauthorized)
+- `android()`
+- `iphone()`
+- `remember(phone)`: POGO_PHONE in ~/.zprofile, so every new Terminal window runs the scripts on this phone
+- `gamedata()`
+- `main()`
+
 ## skills/shared/speedtest.py
 Go through a step's motions on the phone and time them, changing nothing: for speed work, where the logic isn't what's tested (the user, 2026-11-17)
 

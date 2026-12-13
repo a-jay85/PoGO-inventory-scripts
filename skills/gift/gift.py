@@ -346,10 +346,11 @@ def tap_into(t, *screens, dy=0.0, timeout=8, on="friends", x=None):
 
 def dimmed():
     """the last capture is greyed all over: the game is busy behind a dark veil (2026-11-02: 30 s after a gift,
-    the friend list at grey 198 where it's white). Taps on it do nothing"""
+    the friend list at grey 198 where it's white). Taps on it do nothing. The rows read are ones every phone shape
+    shows: on a 16:9 phone the friend list's capture has blank rows at 0.3 and 0.7 (android.runs)"""
     im = Image.open(path).convert("RGB")
     W, H = im.size
-    ps = [im.getpixel((int(W * fx), int(H * fy))) for fx in (0.06, 0.94) for fy in (0.3, 0.4, 0.5, 0.6, 0.7, 0.8)]
+    ps = [im.getpixel((int(W * fx), int(H * fy))) for fx in (0.06, 0.94) for fy in (0.4, 0.5, 0.6, 0.8)]
     return all(180 <= p[0] <= 215 and max(p) - min(p) < 8 for p in ps)
 
 

@@ -53,9 +53,9 @@ def swipe_next(bounds):
     front()
     y = 0.33 + random.uniform(-0.02, 0.02)
     if ui.ANDROID:  # a quick plain swipe: android.drag's pause before lifting kills the fling
-        W, H = ui.android.size()
-        x1, x2, y2 = W * random.uniform(0.85, 0.89), W * random.uniform(0.08, 0.12), y + random.uniform(-0.01, 0.01)
-        ui.android.shell(f"input swipe {int(x1)} {int(H * y)} {int(x2)} {int(H * y2)} {random.randint(130, 175)}")
+        x1, y1 = ui.android.own_px(random.uniform(0.85, 0.89), y, False, "detail")
+        x2, y2 = ui.android.own_px(random.uniform(0.08, 0.12), y + random.uniform(-0.01, 0.01), False, "detail")
+        ui.android.shell(f"input swipe {x1} {y1} {x2} {y2} {random.randint(130, 175)}")
     else:
         x1, y1 = base.to_points(0.85, y, bounds)
         x2, y2 = base.to_points(0.12, y, bounds)
@@ -74,8 +74,8 @@ def tap_next(bounds):
     if not ui.ANDROID:
         base.click(*NEXT_AT_IOS, bounds or look()[3])
     else:
-        W, H = ui.android.size()
-        ui.android.shell(f"input tap {int(W * NEXT_AT[0])} {int(H * NEXT_AT[1])}")
+        # (the detail page's cut: its row is top-pinned there, and on /gift's friend page, which taps it too)
+        ui.android.shell("input tap {} {}".format(*ui.android.own_px(*NEXT_AT, kind="detail")))
     base.ui._seen = base.ui._older = None
 
 
@@ -85,11 +85,13 @@ def next_one(bounds, moved, poll=0.12, tap=False):
     mid-list (2026-11-19: dbfill's 4* walk ended at 106 of 300+, on Omastar CP955). bounds None: read them before each
     swipe. tap: tap_next instead"""
     for attempt in range(3):
-        (tap_next if tap != (attempt == 2) else swipe_next)(bounds or look()[3])
+        how = tap_next if tap != (attempt == 2) else swipe_next
+        how(bounds or look()[3])
         for _ in range(10):
             time.sleep(poll)
             screen, texts, _, _ = look()
             if screen == "detail" and moved(texts):
+                base.proof("next-moved", attempt == 0, how.__name__)
                 return True
     return False
 

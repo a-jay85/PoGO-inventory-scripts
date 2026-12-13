@@ -1363,9 +1363,8 @@ def slider_to_top(bounds):
     fx, fy = got
     x1, y1 = base.to_points(fx + random.uniform(-0.004, 0.004), fy, bounds)
     x2, y2 = base.to_points(fx + random.uniform(-0.004, 0.004), random.uniform(0.14, 0.16), bounds)
-    if ui.ANDROID:  # (fractions of the phone's own screen: the capture's strips put fy up to 0.02 off it)
-        W, H = ui.android.size()
-        ui.android.hold_drag(x1 / W, y1 / H, x2 / W, y2 / H)
+    if ui.ANDROID:
+        ui.android.hold_drag((x1, y1), (x2, y2))
     else:  # the helper's 8th arg: hold still that long first (the slider only follows a finger that held still)
         ui.sh(ui.HELPER, "drag", f"{x1:.1f}", f"{y1:.1f}", f"{x2:.1f}", f"{y2:.1f}", f"{random.uniform(150, 250):.0f}",
               f"{random.uniform(350, 450):.0f}")

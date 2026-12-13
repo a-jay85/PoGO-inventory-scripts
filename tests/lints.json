@@ -4,6 +4,11 @@
   "skills/shared/powerup.py cost_levels": 1
  },
  "none": [],
+ "raw": {
+  "skills/shared/account.py swipe_up": 1,
+  "skills/shared/account.py thumb": 2,
+  "skills/shared/session.py unlock": 1
+ },
  "thin": [
   "skills/shared/rules.py SAVED: ends 'thical'"
  ],

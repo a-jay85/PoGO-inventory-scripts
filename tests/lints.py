@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Pins four bad patterns that came back after a fix: a search that ends in a thin letter, a label lookup used
-without a None check, a hand-rolled wait loop, and a hand-rolled "two reads agree" loop. No phone, nothing imported: it reads the code (ast) of
+"""Pins five bad patterns: a search that ends in a thin letter, a label lookup used without a None check, a
+hand-rolled wait loop, a hand-rolled "two reads agree" loop, and a raw adb tap that skips the screen-shape cut. No phone, nothing imported: it reads the code (ast) of
 skills/**/*.py and the root scripts. Today's offenders are pinned in tests/lints.json, so only a new one fails.
 
   python3 tests/lints.py            check against tests/lints.json
@@ -33,6 +33,11 @@ skills/**/*.py and the root scripts. Today's offenders are pinned in tests/lints
           'X[-1] != X[-2]', or an 'if' on 'X[-1] == X[-2]' or 'now == last' with 'last = now' in the loop (alone or in an
           'and') whose body is just a return or break. Not counted: steady itself, loops that scroll or tap (MOVES:
           a scroll-end 'the list didn't move' check), 'same = same + 1 if now == last' counters (no bare if).
+5. raw    a raw adb tap or swipe outside android.py: a shell('input tap|swipe|motionevent ...') call, or
+          android.size() (the phone's pixels). On a phone of another shape the screen is cut (android.runs), so a
+          spot in raw pixels lands on the wrong thing. Use android.own_px (a spot measured on the Pixel's own screen),
+          android.to_px or hold_drag (Mac points of a capture), or ui/base taps. Counted per function. Screens that
+          aren't the game (the lock screen, the Google sign-in) may stay raw: --record and say why.
 LINT_DEBUG=1 lists the searches whose end it couldn't work out.
 Pins: file, function and the expression, never a line number (any edit above would move it). New ones print
 file:line and what to do instead.
@@ -57,6 +62,8 @@ SAY = {"thin": "put a term that doesn't end in a thin letter last (xxl&#IVC, not
        "none": "check it first (t = label(...); if t: ...), or use a walrus: if (t := label(...)):",
        "agree": "use base.steady(read, tries, gap) (look=, first=, whole=, last= for the variants); if it really can't, "
                 "--record and say why in the PR body",
+       "raw": "use android.own_px(fx, fy) for a spot on the Pixel's own screen, or android.to_px(x, y) for a capture's "
+              "points, so it goes through the screen-shape cut; if it's not a game screen, --record and say why",
        "waits": "use base.settle(read, ok, timeout), base.steady(read) or base.wait_for; if it really can't, --record and say why in the "
                 "PR body"}
 
@@ -622,6 +629,45 @@ def check_agree(code):
     return counts, lines
 
 
+# ---------- 5. raw ----------
+
+RAW_INPUT = ("input tap", "input swipe", "input motionevent")
+CUT_TAPS = {"own_px", "to_px"}  # android's spot converters: a function that uses one sends cut-mapped pixels
+
+
+def raw_text(e):
+    """the start of a string or f-string, as typed"""
+    if isinstance(e, ast.Constant) and isinstance(e.value, str):
+        return e.value
+    if isinstance(e, ast.JoinedStr) and e.values and isinstance(e.values[0], ast.Constant):
+        return e.values[0].value
+    if isinstance(e, ast.Call) and isinstance(e.func, ast.Attribute) and e.func.attr == "format":
+        return raw_text(e.func.value)
+    return ""
+
+
+def check_raw(code):
+    counts, lines = {}, collections.defaultdict(list)
+    for m in code.mods.values():
+        if m.name == "android":
+            continue
+        for n in ast.walk(m.tree):
+            if not isinstance(n, ast.Call):
+                continue
+            f = n.func
+            hit = (call_name(n) == "shell" and n.args and raw_text(n.args[0]).startswith(RAW_INPUT)) or (
+                isinstance(f, ast.Attribute) and f.attr == "size" and "android" in ast.unparse(f.value))
+            fn = enclosing(m, n)
+            if hit and fn is not None and any(isinstance(c, ast.Call) and call_name(c) in CUT_TAPS
+                                              for c in ast.walk(fn)):
+                continue  # its spots come through the cut
+            if hit:
+                key = f"{m.rel} {qualname(m, fn)}"
+                counts[key] = counts.get(key, 0) + 1
+                lines[key].append(f"{m.rel}:{n.lineno}")
+    return counts, lines
+
+
 # ---------- the check ----------
 
 def now(code):
@@ -629,9 +675,10 @@ def now(code):
     none, none_note = check_none(code)
     waits, wait_lines = check_waits(code)
     agree, agree_lines = check_agree(code)
+    raw, raw_lines = check_raw(code)
     pins = {"thin": sorted(k for k, _ in thin), "none": sorted(k for k, _ in none), "waits": dict(sorted(waits.items())),
-            "agree": dict(sorted(agree.items()))}
-    where = {"thin": thin, "none": none, "waits": wait_lines, "agree": agree_lines}
+            "agree": dict(sorted(agree.items())), "raw": dict(sorted(raw.items()))}
+    where = {"thin": thin, "none": none, "waits": wait_lines, "agree": agree_lines, "raw": raw_lines}
     return pins, where, {"thin": thin_note, "none": none_note}
 
 
@@ -657,7 +704,7 @@ def main(a):
         for k in ("thin", "none"):
             for key, at in where[k]:
                 print(f"{k}: {at}: {key}")
-        for k in ("waits", "agree"):
+        for k in ("waits", "agree", "raw"):
             for key, ls in where[k].items():
                 print(f"{k}: {', '.join(ls)}: {key}")
         return 0
@@ -666,7 +713,7 @@ def main(a):
             json.dump(pins, f, indent=1, sort_keys=True, ensure_ascii=False)
             f.write("\n")
         print(f"recorded {len(pins['thin'])} thin, {len(pins['none'])} none, {sum(pins['waits'].values())} waits, "
-              f"{sum(pins['agree'].values())} agree -> {GOLD}")
+              f"{sum(pins['agree'].values())} agree, {sum(pins['raw'].values())} raw -> {GOLD}")
         return 0
     gold = json.load(open(GOLD))
     bad = 0
@@ -679,7 +726,8 @@ def main(a):
         for key in sorted(g - n):
             bad += 1
             print(f"{k}: gone: {key} (run --record if that's meant)")
-    for k, what in (("agree", "hand-rolled two-reads-agree loops"), ("waits", "hand-rolled wait loops")):
+    for k, what in (("agree", "hand-rolled two-reads-agree loops"), ("raw", "raw adb taps"),
+                    ("waits", "hand-rolled wait loops")):
         g, n = gold.get(k, {}), pins[k]
         for key in sorted(set(g) | set(n)):
             if g.get(key, 0) == n.get(key, 0):
@@ -690,7 +738,8 @@ def main(a):
                       f"({', '.join(where[k][key])})\n  -> {SAY[k]}")
             else:
                 print(f"{k}: {key}: {g[key]} -> {n.get(key, 0)}: fewer, good (run --record)")
-    total = len(gold.get("thin", [])) + len(gold.get("none", [])) + len(g) + len(gold.get("agree", {}))
+    total = (len(gold.get("thin", [])) + len(gold.get("none", [])) + len(gold.get("waits", {}))
+             + len(gold.get("agree", {})) + len(gold.get("raw", {})))
     print(f"({notes['thin']}; {notes['none']}; {sum(n.values())} wait loops in {len(per_file(n))} files; "
           f"{sum(pins['agree'].values())} agree loops; "
           f"{time.time() - t0:.1f}s)")

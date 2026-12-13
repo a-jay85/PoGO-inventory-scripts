@@ -40,8 +40,9 @@ import dex, pvp
 from base import Stop, log, newest, write_json
 import search, session, tagsheet
 
-TRAINER = "HashTagAJay"  # the default; CyrillJan can be counted too (tradeable.py plan --to CyrillJan)
-TRAINERS = (TRAINER, "CyrillJan")
+from rules import GIVER, TAKER
+TRAINER = TAKER  # the default; the giver can be counted too (tradeable.py plan --to CyrillJan)
+TRAINERS = (TRAINER, GIVER)
 GOOD = "3*,4*"
 TEAM = 6
 POPULAR = 15  # a branch is "on a boss list" when it's in the top this many

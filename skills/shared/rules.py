@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
 """Tag names, rule numbers and species lists that skills and verdict.py (the rule book) use: one copy, here.
-Imports nothing from the skills."""
+Imports nothing from the skills but settings.py (the accounts' names)."""
 import datetime
 import re
+
+from settings import GIVER, TAKER  # Tradeable is the giver's; the taker's dex, candy and XL decide
 
 CLEAN, TRANSFER, EVO = "Clean Trades", "Transfer", "Evo"
 # evolve free once traded: Kadabra, Machoke, Graveler (Alolan too), Haunter, Boldore, Gurdurr, Karrablast, Shelmet,
 # Phantump, Pumpkaboo. Not the base forms (Abra...). Dex numbers:
 # the names make a search too long for the bar to read back
 TRADE_EVOS = "64,67,75,93,525,533,588,616,708,710"
-EVO_FOR = "CyrillJan"  # the account that wants the XP: HashTagAJay transfers them like the rest
+EVO_FOR = GIVER  # the account that wants the XP: the taker transfers them like the rest
 # every family with an evolution that costs over 100 candy (Magikarp 400, Snom 400, Roggenrola 200, ...), from
 # tradeable.py refresh's giv-evolved file (2026-10-29) and the family tree. Special trades left out (never Transfer).
 # An untraded one gets GIV where it would get Transfer (the user, 2026-11-12), except a trade evolution on EVO_FOR,
@@ -31,7 +33,6 @@ RAID_OFF = tuple(t for t in XXL_OFF if t not in ("GuaranteedLucky", "Old"))
 
 ALWAYS_KEEP = 44  # IV sum of 98%: 98% and 100% (a shadow: once purified) never get traded or transferred
 
-GIVER, TAKER = "CyrillJan", "HashTagAJay"  # Tradeable is the giver's; the taker's dex, candy and XL decide
 TAGS = ["Luckydex", "Reroll", "GIV"]  # by species, in this order
 XLX = "GIV"  # the tag a level 26+ one gets (XLX_LEVEL). It was its own tag, XLX, till the user folded it into GIV
 OLD_XLX = "XLX"  # (2026-11-19): every #XLX was retagged GIV on both phones. Still taken off wherever it shows up
@@ -70,7 +71,7 @@ TRANSFER_CANDY = 1
 XLX_LEVEL = 26  # from here a power-up costs 4 Candy or more (4,000 Stardust at 26-26.5, 4,500+ after)
 # CyrillJan's pile only: Reroll, with the other reasons HashTagAJay needs one (GIV till 2026-11-23, when GIV became
 # "CyrillJan needs the trade's candy" and Reroll "HashTagAJay needs it": the user)
-REROLL_FOR_TAKER = {"TANDEMAUS_NORMAL": "HashTagAJay still wants the family of 3 Maushold"}
+REROLL_FOR_TAKER = {"TANDEMAUS_NORMAL": f"{TAKER} still wants the family of 3 Maushold"}
 XLX_FOR = {TAKER: XLX_LEVEL, GIVER: XLX_LEVEL}  # by who'd get it: 4 Candy+ a power-up, both (the user, 2026-11-16)
 PVE_TOP = 6  # verdict.py's "raid" list: a traded copy would be this high against some raid boss in DialgaDex
 # HashTagAJay's pile (Leftovers), judged for CyrillJan or the user's wife's account, which is behind CyrillJan: "good

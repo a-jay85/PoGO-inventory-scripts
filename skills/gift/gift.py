@@ -75,13 +75,14 @@ sys.path.insert(0, os.path.join(HERE, "..", "shared"))
 import ui
 import base
 from base import Stop, keep_capture
-import session, pages
+import session, pages, settings
 from search import amp, nudge_bar
 
-CITY = "SAN FRANCISCO"  # the only gifts sent: the rest (Chicago, North Carolina ...) are kept for sending by hand
+CITY = settings.S["gift_city"].upper()  # the only gifts sent: the rest (Chicago, North Carolina ...) are kept for sending by hand
 KEEP = re.compile(r"\b(lion|tree|(?<!mission )rock)", re.I)  # San Francisco gifts that are kept anyway (Lions, Trees, Rocky too; Mission Rock is sent)
-CALIFORNIA = {"HashTagAJay"}  # these accounts send any California gift. The rest send San Francisco gifts only
-GIFT_WAIT = {"HashTagAJay"}  # these accounts still tag WAIT and SENT, but send a WAIT friend a gift too.
+CALIFORNIA = set(settings.S["whole_state"])  # these accounts send any home-state gift (California). The rest send CITY gifts only
+STATE = [n.upper() for n in settings.S["home_state"]]  # the home state's names on a city line ("CALIFORNIA", "CA")
+GIFT_WAIT = set(settings.S["gift_wait"])  # these accounts still tag WAIT and SENT, but send a WAIT friend a gift too.
 # An unread account holds back, as before
 whole_state = False  # this phone's, picked once the friend list shows whose account it is
 trainer = None  # this phone's account, read by whose(). None: unread, so no "iii" memory
@@ -1317,7 +1318,8 @@ def title_block(t, lines, left=False):
 def in_california(city):
     """the state is the city line's second part: 'Fremont, CA, United' or 'Fremont, California,' (OCR: 'Califomia')"""
     parts = [p.strip() for p in city.upper().split(",")]
-    return len(parts) > 1 and (parts[1] == "CA" or parts[1].startswith("CALIF")) and not any(n in parts[0] for n in NEVER)
+    said = lambda p: any(p == n or (len(n) > 4 and p.startswith(n[:5])) for n in STATE)  # (5 letters: OCR's 'Califomia')
+    return len(parts) > 1 and said(parts[1]) and not any(n in parts[0] for n in NEVER)
 
 
 def ours(title, city):
@@ -2006,7 +2008,7 @@ def whose():
     trainer = me
     whole_state = me in CALIFORNIA
     log(f"account {me or 'unread'}{' (' + how + ')' if me else ''}: "
-        f"{'California' if whole_state else 'San Francisco'} gifts only")
+        f"{settings.S['home_state'][0] if whole_state else settings.S['gift_city']} gifts only")
 
 
 def today():

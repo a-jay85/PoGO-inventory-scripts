@@ -24,7 +24,7 @@ import os, random, re, sys, time
 import ui
 import base
 from base import Stop, log, keep_capture
-import search, session, popups, pages, pokedb
+import search, session, popups, pages, pokedb, settings
 
 STORAGE = ("list", "tag-tab", "detail", "menu", "appraisal", "appraise-intro", "gym")
 OPEN = ("detail", "menu", "appraisal", "appraise-intro", "gym")  # a Pokémon open: back_to_list() closes it
@@ -581,7 +581,7 @@ def reach(storage):
 
 # ---------- who's signed in ----------
 
-TRAINERS = ("HashTagAJay", "CyrillJan")  # the user's two accounts
+TRAINERS = settings.TRAINERS  # the player's two accounts (taker first)
 START = 7  # a name start this long, one trainer's only, is that trainer (clipped_names)
 CLIP = 3  # letters OCR can drop off the end of a trainer name (clipped_names): each start left is still one trainer's
 
@@ -609,17 +609,18 @@ def name_in(texts, keep):
     return None
 
 
-# which account, by the storage limit: HashTagAJay's 12900, CyrillJan's 7875. Under LEAST_STORAGE is a misread
-BIG_STORAGE = 10_000, "HashTagAJay"
+# which account, by the storage limit (settings.py's storage: HashTagAJay's 12900, CyrillJan's 7875): the nearer one.
+# Under LEAST_STORAGE is a misread
+STORAGE = settings.S["storage"]
 LEAST_STORAGE = 5_000
 SEEN_LIMIT = {"n": None, "twice": False}  # the limit in the Pokémon screen's header, as look() last read it
 
 
 def by_storage(limit):
     """the trainer a storage limit belongs to, or None if it can't be either's"""
-    if limit >= BIG_STORAGE[0]:
-        return BIG_STORAGE[1]
-    return next(n for n in TRAINERS if n != BIG_STORAGE[1]) if limit >= LEAST_STORAGE else None
+    if limit < LEAST_STORAGE:
+        return None
+    return min(STORAGE, key=lambda n: abs(STORAGE[n] - limit))
 
 
 def forget_storage():

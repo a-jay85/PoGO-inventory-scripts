@@ -15,7 +15,11 @@ Taught 2026-10-31 on Pixel captures: shiny tiles score 56-62 sparkle pixels (oth
 """
 import re
 
-import ui
+import ui, settings
+
+# the home state's names, settings.py's home_state ("California", "CA"): a catch place there is near (the key stays
+# "california" in the database)
+HOME_STATE = r"\b(" + "|".join(re.escape(ui.norm(n)) for n in settings.S["home_state"]) + r")\b"
 
 CAP_W = 406  # the Android capture's width, that the boxes below are measured in
 DATE_LOWEST = 0.9  # a caught date further down than this: the screen's edge is too close to trust the box's read
@@ -242,7 +246,7 @@ def bottom(reads):
         date = next((t for t in rows if t[1] > label[0][1] and re.search(r"\b\d{1,2}/\d{1,2}/20\d\d\b", t[4])), None)
         place = " ".join(t[4] for t in rows if label[0][1] < t[1] < (date[1] if date else 1) and t[0] < 0.6)
         # the page writes the state either way: "San Francisco, CA, United States" or "..., California, ..."
-        california = re.search(r"\b(CALIFORNIA|CA)\b", ui.norm(place)) is not None if place.strip() else None
+        california = re.search(HOME_STATE, ui.norm(place)) is not None if place.strip() else None
         for k, v in (("traded", traded), ("california", california)):
             if v is not None:
                 out[k] = v if out[k] in (None, v) else None  # two reads that disagree: can't tell

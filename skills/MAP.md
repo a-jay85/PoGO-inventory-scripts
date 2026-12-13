@@ -773,6 +773,12 @@ A run's phone from start to end
 - `limit(a, default=10 ** 9)`: --limit N from a script's arguments
 - `main(body, *args)`: run a script's body(*args), then close the phone if the run opened it
 
+## skills/shared/settings.py
+Each player's own names, from ~/.config/pogo/settings.json: their two accounts, the gift city and the home state
+
+- `load(path=PATH)`: DEFAULTS with the file's keys over them
+- `main()`
+
 ## skills/shared/speedtest.py
 Go through a step's motions on the phone and time them, changing nothing: for speed work, where the logic isn't what's tested (the user, 2026-11-17)
 

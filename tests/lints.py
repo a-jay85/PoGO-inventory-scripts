@@ -105,7 +105,11 @@ class Mod:
 
 
 def load_rules():
-    """rules.py's real values: some are built with joins the ast can't follow. It has no side effects (re only)"""
+    """rules.py's real values: some are built with joins the ast can't follow. It has no side effects (re and
+    settings.py, which reads one json file)"""
+    shared = os.path.join(SKILLS, "shared")
+    if shared not in sys.path:
+        sys.path.insert(0, shared)
     spec = importlib.util.spec_from_file_location("lint_rules", os.path.join(SKILLS, "shared", "rules.py"))
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)

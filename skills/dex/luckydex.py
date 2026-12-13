@@ -23,7 +23,8 @@ import home, session
 import dex
 import favorites
 
-OWNER, SOURCE = "CyrillJan", "HashTagAJay"  # the shortcut is OWNER's, the list SOURCE's Lucky page
+from rules import GIVER, TAKER
+OWNER, SOURCE = GIVER, TAKER  # the shortcut is OWNER's, the list SOURCE's Lucky page
 NAME = "Luckydex"
 from rules import NEVER_TRADE as SAFE
 

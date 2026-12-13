@@ -1767,8 +1767,8 @@ def main():
         if a.cmd != "run":
             sys.exit(f"trade.py {a.cmd} is for the two phones: run it without POGO_PHONE={one}")
         return solo_main(a, "android" if one == "android" else "ios", one == "android")
-    ios = Phone("ios", False, "HashTagAJay", "CyrillJan")
-    android = Phone("android", True, "CyrillJan", "HashTagAJay")
+    ios = Phone("ios", False, rules.TAKER, rules.GIVER)
+    android = Phone("android", True, rules.GIVER, rules.TAKER)
     phones = (ios, android)
     down = 0  # when the trading service last failed (a stop soon after says so: no heal for it)
     try:

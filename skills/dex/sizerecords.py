@@ -44,7 +44,8 @@ TITLE = re.compile(r"(?:^|\s)(\d{4})\s+([^\W\d_].*)$")  # '© 0029 NIDORAN f': t
 VALUE = re.compile(r"^(\d+(?:[.,]\d+)?)\s*(kg|m)l?$")  # '0.14 ml': OCR adds an l
 BOX_ROWS = 0.14  # the values sit within this far below the MY RECORDS label
 SWIPE_NEXT = (0.85, 0.5, 0.15, 0.5)
-ACCOUNTS = ("HashTagAJay", "CyrillJan")
+from rules import GIVER, TAKER
+ACCOUNTS = (TAKER, GIVER)
 REGIONS = (("KANTO", 1), ("JOHTO", 152), ("HOENN", 252), ("SINNOH", 387), ("UNOVA", 494), ("KALOS", 650),
            ("ALOLA", 722), ("GALAR", 810), ("HISUI", 899), ("PALDEA", 906))  # the region list, and each one's first number
 # the records, the side of the box they're on, which way beats, and the storage search for candidates

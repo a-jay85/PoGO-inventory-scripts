@@ -64,7 +64,7 @@ account's last berry; 30-32 min after the run only when no berry was fed in that
 """
 import fcntl, json, os, random, re, subprocess, sys, time
 
-import jsonfile, locks
+import jsonfile, locks, settings
 
 HERE = os.path.dirname(os.path.realpath(__file__))
 SKILLS = os.path.dirname(HERE)
@@ -86,7 +86,7 @@ PLIST = os.path.expanduser(f"~/Library/LaunchAgents/{LABEL}.plist")
 PATH = "/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 RAID_WAIT = 45  # minutes: a raid's length, till a gym with one on gives its Pokémon back
 CHARGING_WAITS = {"hatch"}  # jobs that wait while the Pixel charges
-GOPLUS_FOR = "CyrillJan"  # the one account the GO Plus+ is paired with (goplus.py, account.py)
+GOPLUS_FOR = settings.S["goplus_for"]  # the one account the GO Plus+ is paired with (goplus.py, account.py)
 FED = os.path.join(CONF, "gymfeed_fed.json")  # each account's last berry, and the account each phone's gymfeed last read
 FED_WAIT = 29  # minutes from an account's last berry till its gymfeed runs again (the user, 2026-12-07)
 KEEP = os.path.join(CONF, "gymfeed_keep_on_until")  # (epoch seconds) till then gymfeed's "off" keeps it on (both phones)

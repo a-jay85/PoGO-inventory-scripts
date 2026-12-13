@@ -11,7 +11,7 @@ import ui
 import base
 import pokedb
 from base import Stop, log, keep_capture, look
-from taps import exact, press, yes_no, row_of
+from taps import exact, press, yes_no, row_of, low_button
 
 ANIMATION = 18.3  # YES to the evolved one's page: 18.2 s, every species (the user's run, 2026-11-05)
 SETTLE = 0.4  # after a tap, for the page or box to stop moving: one look then is enough (each look is about 0.4 s)
@@ -20,7 +20,7 @@ SETTLE = 0.4  # after a tap, for the page or box to stop moving: one look then i
 def evolve_row(texts):
     """the detail page's EVOLVE button -> (box, cost). cost: the number on its row, 0 when none shows. None: no button
     (MEGA EVOLVE starts MEGA)"""
-    btn = [t for t in texts if ui.norm(t[4]).startswith("EVOLVE") and t[1] > 0.4]
+    btn = [t for t in texts if ui.norm(t[4]).startswith("EVOLVE") and t[1] > 0.2]  # (0.2: low_button may have lifted it)
     if not btn:
         return None
     nums = [int(n) for t in row_of(texts, btn[0], past=False) for n in re.findall(r"\d+", t[4])]
@@ -51,7 +51,8 @@ def evolve_one(dry, candy):
     time.sleep(SETTLE)
     row = lambda seen: evolve_row(seen[1]) if seen[0] == "detail" else None
     screen, texts, _, bounds = base.settle(look, row, timeout=None, gap=0.05, tries=6)  # 6 looks, 0.05 s apart
-    got = row((screen, texts))
+    got, (_, texts, _, bounds) = low_button(evolve_row, (screen, texts, None, bounds)) if screen == "detail" else (
+        None, (screen, texts, None, bounds))
     if not got:
         return None
     info = ui.detail_info(texts)

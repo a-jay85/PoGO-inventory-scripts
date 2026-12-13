@@ -68,6 +68,7 @@ Android phone for the /pvpc and /ivc scripts
 - `gps_back()`: location on again if a run turned it off
 - `size()`: phone screen in pixels, the space adb input works in ('Override size' wins if set)
 - `own_shape(W, H)`
+- `missing_rows()`: rows of the Pixel's own screen (OWN_H, at 406 wide) this phone doesn't show: 0 on the Pixel's shape and on a taller phone, 135 on a 16:9 one
 - `columns(kind)`: the kind's cuts as columns -> [(x0, x1, a, b)]
 - `runs(h, kind, x=0.5)`: for a phone h rows tall (406 wide): which of its rows go where in the 857 rows, in the column at x (a fraction of the width) -> [(p0, p1, src0)]: picture rows p0..p1 …
 - `layout(W, H, scale=1)`: where a W x H screen's own rows go in a capture -> (their height, the top strip above them)
@@ -827,6 +828,7 @@ Shared taps: the swipe to the next Pokémon, SELECT ALL, an exact search, the St
 - `exact(texts, word)`: boxes whose text is exactly this word, case and all ('TRANSFER' button, not the 'transfer.' line)
 - `yes_no(texts, words)`: a YES / NO box that says `words` (any case): where YES and NO are, (yes y, no y) rounded, for base.steady() to wait on until it's done growing
 - `swipe_next(bounds)`: swipe left across the Pokémon's picture: the next one in the list opens
+- `low_button(find, seen=None)`: a button low on the detail page (POWER UP, EVOLVE, PURIFY): find(texts) -> it, or None
 - `tap_next(bounds)`: on to the next Pokémon in the list by the hidden button at the CP arc's right end (NEXT_AT, NEXT_AT_IOS)
 - `next_one(bounds, moved, poll=0.12, tap=False)`: swipe on to the next Pokémon: True once a detail page shows one moved(texts) says is another
 - `page_who(texts)`: base.who of a detail page's texts, or None until its HP, weight and height are all read

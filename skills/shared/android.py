@@ -202,6 +202,13 @@ def own_shape(W, H):
     return abs(H / W - PIXEL_SHAPE) <= 0.01 * PIXEL_SHAPE
 
 
+def missing_rows():
+    """rows of the Pixel's own screen (OWN_H, at 406 wide) this phone doesn't show: 0 on the Pixel's shape and on a
+    taller phone, 135 on a 16:9 one. A page the game lets scroll has those rows below the screen's bottom"""
+    W, H = size()
+    return 0 if own_shape(W, H) else max(0, OWN_H - round(WIDTH * H / W))
+
+
 def columns(kind):
     """the kind's cuts as columns -> [(x0, x1, a, b)]"""
     cut = CUTS.get(kind, MIDDLE)

@@ -5,6 +5,7 @@
   POGO_PHONE=android python3 pogo.py pvpc --limit 5 + ivc --limit 5
   POGO_PHONE=android python3 pogo.py ivc --limit 5 + ivc fallen last
   python3 pogo.py list                       every step and what it runs
+  python3 pogo.py doctor                     what this Mac and phone still need, with no taps (SETUP.md)
   python3 pogo.py --no-heal <step> ...       a stop just stops (see below)
 
 A step's args are the same as its own script's (see the top of its script; `pogo.py list` shows
@@ -31,6 +32,13 @@ chain there.
 """
 import json, os, subprocess, sys, textwrap, time
 import heal
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.realpath(__file__)), "skills", "shared"))
+try:
+    import settings  # the player's own two account names (standard library only)
+    TRAINERS = {settings.S["taker"], settings.S["giver"]}
+except SystemExit:  # a bad settings.json: doctor says what's wrong, account takes no name
+    TRAINERS = set()
 
 HERE = os.path.dirname(os.path.realpath(__file__))  # the repo root
 SKILLS = os.path.join(HERE, "skills")
@@ -63,7 +71,7 @@ STEPS = {
     "gymdefend":   ("gymfeed/gymdefend.py", set(), set()),
     "goplus":      ("goplus/goplus.py", set(), set()),
     "hatch":       ("hatch/hatch.py", {"shortest", "longest"}, set()),
-    "account":     ("shared/account.py", {"HashTagAJay", "CyrillJan"}, set()),
+    "account":     ("shared/account.py", TRAINERS, set()),
     "advsync":     ("shared/advsync.py", set(), set()),
 }
 NEEDS_WORD = {"dex", "maxteam", "raidteam", "roster", "sizerecords", "specieswise"}  # these have no default: the first word is a must
@@ -176,6 +184,8 @@ def main(argv):
             line = f"  {name:12} {script}{extra}" + (f"  (Mac only: {', '.join(sorted(mac))})" if mac else "")
             print(textwrap.fill(line, 100, subsequent_indent=" " * 15, break_on_hyphens=False))
         return 0
+    if argv == ["doctor"]:
+        return subprocess.run([sys.executable, os.path.join(SKILLS, "shared", "doctor.py")]).returncode
     healing = heal.wanted(argv[0])
     if argv[0] in ("--heal", "--no-heal"):
         argv = argv[1:]

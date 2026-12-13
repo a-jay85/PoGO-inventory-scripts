@@ -82,11 +82,12 @@ Android phone for the /pvpc and /ivc scripts
 - `recut(kind, path)`: ui.ocr, once it knows the screen's kind: the next looks get cut for it
 - `game_in_front()`: Pokémon GO is the app in front
 - `ready(force=False)`: phone plugged in and awake, Pokémon GO in front
-- `to_px(x, y, strict=True)`: Mac points (made from the latest capture's bounds) -> phone pixels
+- `to_px(x, y, strict=True, kind=None)`: Mac points (made from the latest capture's bounds) -> phone pixels
+- `own_px(fx, fy, strict=True, kind=None)`: a spot measured as a fraction of the Pixel's own screen (fx of its width, fy of its height) -> this phone's pixel
 - `has_motionevent()`
 - `slide()`: (dx, dy) phone pixels a tap's finger moves while it's down: 0-3 each way, never both 0
 - `drag(p1, p2, ms, hold=None)`: finger down, slide, pause, lift: the pause stops the list sliding on after the finger lifts
-- `hold_drag(fx1, fy1, fx2, fy2)`: press, hold a moment, then slide (fractions of the screen)
+- `hold_drag(p1, p2)`: press, hold a moment, then slide (Mac points of the latest capture, through to_px)
 - `type_text(text, lo=35, hi=80)`: the whole text in one adb call: 'input text' per word, a space key between words
 - `key(name, cmd=False)`
 - `act(cmd, *a)`: stand-in for the Mac helper's commands: same arguments, Mac points in, adb out

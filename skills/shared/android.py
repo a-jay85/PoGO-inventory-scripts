@@ -457,10 +457,11 @@ def ready(force=False):
 
 # ---------- doing ----------
 
-def to_px(x, y, strict=True):
+def to_px(x, y, strict=True, kind=None):
     """Mac points (made from the latest capture's bounds) -> phone pixels. On another phone shape, the cut capture's
     row goes back to the phone's row (runs()). A tap where the capture shows nothing of this phone (a blank band:
-    that spot isn't on a phone this short) stops; strict=False (a drag's ends) moves to the nearest shown row"""
+    that spot isn't on a phone this short) stops; strict=False (a drag's ends) moves to the nearest shown row.
+    kind: the screen kind whose cut to use (default: the latest look's, android.screen)"""
     if phone is None:
         W, H = size()
         globals()["phone"] = [0.0, 0.0, float(W), float(H)]
@@ -470,7 +471,7 @@ def to_px(x, y, strict=True):
     if not own_shape(W, H):
         h, k = round(WIDTH * H / W), W / WIDTH
         p = float(y) / k  # (bounds start at the top strip's top, -top * k: so y / k is the row under the strip)
-        rs = runs(h, screen, min(max(float(x) / W, 0.0), 1.0))
+        rs = runs(h, kind or screen, min(max(float(x) / W, 0.0), 1.0))
         hit = next(((p0, s0) for p0, p1, s0 in rs if p0 <= p < p1), None)
         if hit is None and not strict:
             p0, p1, s0 = min(rs, key=lambda r: min(abs(p - r[0]), abs(p - r[1] + 1)))
@@ -482,6 +483,17 @@ def to_px(x, y, strict=True):
     if not (0 <= px < W and 0 <= py < H):
         raise NotReady(f"tap at {px:.0f},{py:.0f} is off the phone screen (or in the top strip)")
     return round(px), round(py)
+
+
+def own_px(fx, fy, strict=True, kind=None):
+    """a spot measured as a fraction of the Pixel's own screen (fx of its width, fy of its height) -> this phone's
+    pixel. On the Pixel's own shape that's just fx*W, fy*H. On another shape the spot goes through the cut (to_px),
+    so it lands on the same thing the Pixel's spot did. strict, kind: as to_px (strict=False for a swipe's ends)"""
+    W, H = size()
+    if own_shape(W, H):
+        return int(W * fx), int(H * fy)
+    k = W / WIDTH
+    return to_px(fx * W, fy * OWN_H * k, strict, kind)
 
 
 _motion = None
@@ -524,11 +536,10 @@ def drag(p1, p2, ms, hold=None):
     shell("; ".join(steps))
 
 
-def hold_drag(fx1, fy1, fx2, fy2):
-    """press, hold a moment, then slide (fractions of the screen). The list's slider only follows a finger that
-    held still first: a plain swipe on it moves nothing (Pixel, 2026-10-09)"""
-    W, H = size()
-    x1, y1, x2, y2 = round(fx1 * W), round(fy1 * H), round(fx2 * W), round(fy2 * H)
+def hold_drag(p1, p2):
+    """press, hold a moment, then slide (Mac points of the latest capture, through to_px). The list's slider only
+    follows a finger that held still first: a plain swipe on it moves nothing (Pixel, 2026-10-09)"""
+    (x1, y1), (x2, y2) = to_px(*p1, strict=False), to_px(*p2, strict=False)
     x2, y2 = x2 + random.randint(-4, 4), y2 + random.randint(-4, 4)
     steps = [f"input motionevent DOWN {x1} {y1}", "sleep 0.35"]
     n = random.randint(4, 6)

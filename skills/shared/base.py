@@ -1713,8 +1713,8 @@ def drag(fx, fy, tx, ty, bounds, ms=None, settle=0.7, android_settle=None, bring
     x2, y2 = to_points(tx, ty, bounds)
     ms = random.randint(400, 600) if ms is None else ms
     if fling and ui.ANDROID:  # a plain adb swipe: android.drag pauses before it lifts, and that kills the glide
-        W, H = ui.android.size()
-        ui.android.shell(f"input swipe {int(W * fx)} {int(H * fy)} {int(W * tx)} {int(H * ty)} {int(ms)}")
+        (a, b), (c, d) = ui.android.own_px(fx, fy, strict=False), ui.android.own_px(tx, ty, strict=False)
+        ui.android.shell(f"input swipe {a} {b} {c} {d} {int(ms)}")  # (fx..ty as the Pixel's own screen fractions)
         ui._seen = ui._older = None  # (it doesn't go through ui.sh, which forgets the old looks)
     else:
         ui.sh(ui.HELPER, "drag", f"{x1:.1f}", f"{y1:.1f}", f"{x2:.1f}", f"{y2:.1f}", str(ms),

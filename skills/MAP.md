@@ -66,6 +66,8 @@ Android phone for the /pvpc and /ivc scripts
 - `gps_on()`: the phone's location switch -> True on, False off, None (no answer)
 - `gps_off()`: location off for the run, once the game is up (most scripts never need it; the user, 2026-11-22)
 - `gps_back()`: location on again if a run turned it off
+- `gps_lend()`: location on for a run that needs it (session.NEEDS_GPS), when you left it off: '!distance100-' found 0 and every Transfer search read 0 with it off (the user, 2026-12-14)
+- `gps_return()`: location off again if a run turned it on (gps_lend)
 - `size()`: phone screen in pixels, the space adb input works in ('Override size' wins if set)
 - `own_shape(W, H)`
 - `missing_rows()`: rows of the Pixel's own screen (OWN_H, at 406 wide) this phone doesn't show: 0 on the Pixel's shape and on a taller phone, 135 on a 16:9 one

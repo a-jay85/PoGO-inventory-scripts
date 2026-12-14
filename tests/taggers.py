@@ -143,15 +143,15 @@ def cyrill_short():
     return _GIVER_SHORT
 
 
-def transfer_search(who):
-    """transfersearch.py's Transfer favorite, from TABLES -> the whole search, as favorites.put types it (traded ones
-    too, so it's no longer a part of Tradeable: the user, 2026-12-01)"""
+def transfer_search(who, build=None):
+    """transfersearch.py's Transfer favorite (or build's: its Xfer Traded), from TABLES -> the whole search, as
+    favorites.put types it (traded ones too, so it's no longer a part of Tradeable: the user, 2026-12-01)"""
     import raidteams
     real, real_teams = v.tables, raidteams.newest
     v.tables = lambda to: TABLES[to]
     raidteams.newest = lambda who: (TEAMS, 0)
     try:
-        part, safe = ts.query(who, {pvp.SPECIES[s]["dex"] for s in SIDS})  # (every species: past the gate's 480 s)
+        part, safe = (build or ts.query)(who, {pvp.SPECIES[s]["dex"] for s in SIDS})  # (every species: past the gate's 480 s)
     finally:
         v.tables, raidteams.newest = real, real_teams
     return part + safe
@@ -181,7 +181,7 @@ def main():
     bad += [f"rules.NEVER_TRADE lets {t} through" for t in ("xxl", "shiny", "traded", "shadow", "favorite", "4*", "3*", "#")
             if f"!{t}" not in safe]
     count = tagged = 0
-    transfer = {who: transfer_search(who) for who in (TAKER, GIVER)}
+    transfer = {(who, name): transfer_search(who, build) for who in (TAKER, GIVER) for name, build in ts.SEARCHES}
     found = dict.fromkeys(transfer, 0)
     for base in grid():
         count += 1
@@ -205,17 +205,18 @@ def main():
             if want.kind != "tag" or want.tags != (got,) or want.star:
                 bad.append(f"{name} {who}: tags {got}, the rule book says {want.kind} {want.tags} ({want.why}): {g}")
         # level 26+ too: its CP caps keep them out (the user, 2026-12-01). Level 10 too: the caps are low
-        for (who, q), lv in itertools.product(transfer.items(), {*base.levels, 10}):
+        for ((who, name), q), lv in itertools.product(transfer.items(), {*base.levels, 10}):
             g = v.replace(base, account=who, levels=[lv])
             if not fits(q, g):
                 continue
             tagged += 1
-            found[who] += 1
+            found[who, name] += 1
             # its IVs aren't checked for PvP (pvp_judged): it keeps PvPoke's meta lines out instead (the user, 2026-12-01)
             want = v.final_tag(v.replace(g, pvp_judged=True), TABLES[v.TO[who]], today=TODAY)
             if want.kind != "tag" or want.tags != (rules.TRANSFER,) or want.star or want.purify or want.name:
-                bad.append(f"transfersearch {who}: finds it, the rule book says {want.kind} {want.tags} ({want.why}): {g}")
-    bad += [f"transfersearch {who}: finds none of the made-up Pokémon, so nothing was checked" for who, n in found.items() if not n]
+                bad.append(f"transfersearch {who} {name}: finds it, the rule book says {want.kind} {want.tags} ({want.why}): {g}")
+    bad += [f"transfersearch {who} {name}: finds none of the made-up Pokémon, so nothing was checked"
+            for (who, name), n in found.items() if not n]
     if bad:
         print("\n".join(bad[:25]))
         sys.exit(f"{len(bad)} differences ({count} Pokémon, {tagged} tagged)")

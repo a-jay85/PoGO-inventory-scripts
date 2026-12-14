@@ -6,7 +6,7 @@ with no tag (the user, 2026-11-21). Android only for now.
 
   python3 transfersearch.py plan [HashTagAJay|CyrillJan]                 the Mac: each account's search
   POGO_PHONE=android python3 transfersearch.py [check]                  the Pixel: the signed-in account's
-                                          Transfer favorite put on (or replaced), or check: only checked
+                                          Transfer and Xfer Traded favorites put on (or replaced), or check: only checked
 
 What it finds can all be transferred: none fits another tag or use on either account (the user, 2026-12-01). So each
 species is judged at every value the search can't see (always_transfer: levels under 26, IVs inside 0-2*, catch dates,
@@ -26,9 +26,16 @@ A Dynamax one comes in too: a species is in only if a Dynamax one of it gets Tra
 place gets Reroll, the user 2026-11-28). A traded one comes in at any age or distance (OLD_FAR: Old,
 GuaranteedLucky and far GIV are for untraded ones). HashTagAJay's starts from Leftovers' own terms but age0-7 (older
 catches too, the user 2026-12-01), and ends with countcandyxl360- (2XL under 360 Candy XL).
+HashTagAJay's species are judged at today's Candy and every Candy XL count of 360 up, so one short of 360 today is
+in (the search only finds it once it has 360).
 CyrillJan's ends with countcandy348-&countcandyxl360- (under either, it's GIV: verdict.cyrill_short) and takes only
 species that get Transfer at every count above those (specieswise.cyrill_tag), and it skips tradeable.py's Candy XL
 power-ups.
+
+A second favorite, Xfer Traded (the user, 2026-12-14: more of the rules in a search): traded ones only (&traded), of
+every species whose traded ones get Transfer at any level (judged at TRADED_LEVELS: an untraded one's GIV at level 26+,
+2XL, Reroll and Luckydex are all for a trade, and a traded one can't be traded again). It has no CP caps, so a species
+with any raid team bar is left to Transfer's. The same species rules and safe terms, less OLD_FAR.
 
 The species rules change with the data, so run it again after tradeable.py refresh, a /dex run (lucky or ★100%),
 /roster, or a rule change. ../shared/favorites.py puts it on the phone (luckydex.py does the same for Luckydex).
@@ -70,6 +77,12 @@ DAYS = (0, 7, 30, 299)  # caught that many days ago: !age300- keeps older untrad
 # untraded: under 300 days and near. Traded: any age, near or far (OLD_FAR lets them in)
 CAUGHT = [(False, d, False) for d in DAYS] + [(True, d, far) for d in (*DAYS, 400, 3000) for far in (False, True)]
 GENDERS = ("male", "female", "")
+# the second favorite: traded ones only, of every species whose traded ones get Transfer at any level (most of an
+# untraded one's other tags are for a trade, and a traded one can't be traded again). No CP cap, so only a species
+# with no raid team bar at all is in it. Its name holds no "Transfer": a label read can't mix the two up
+TRADED_NAME = "Xfer Traded"
+TRADED_LEVELS = (*LEVELS, 26.0, 30.0, 35.0, 40.0, 45.0, 50.0)
+TRADED_CAUGHT = [c for c in CAUGHT if c[0]]
 
 
 CAP_STEPS = ((500, 1500), (500,))  # the CP caps, rounded down to these: the first that fits MAX_LEN (one cap per
@@ -84,10 +97,10 @@ def pvp_meta(sid):
     return any(pvp.viable(f, lg) for f in forms for lg in LEAGUES)
 
 
-def always_transfer(bases, t, vd, today):
-    """every Facts in bases, tried at every value above, plain and Dynamax, traded and not -> a plain Transfer every
-    time. PvP IVs aren't looked at (pvp_judged): pvp_meta keeps the lines that matter out"""
-    for f0, lv, ivs, (traded, days, far), g, dyn in itertools.product(bases, LEVELS, IVS, CAUGHT, GENDERS,
+def always_transfer(bases, t, vd, today, levels=LEVELS, caught=CAUGHT):
+    """every Facts in bases, tried at every value above, plain and Dynamax, traded and not (or only caught's) -> a plain
+    Transfer every time. PvP IVs aren't looked at (pvp_judged): pvp_meta keeps the lines that matter out"""
+    for f0, lv, ivs, (traded, days, far), g, dyn in itertools.product(bases, levels, IVS, caught, GENDERS,
                                                                        (False, True)):
         f = dataclasses.replace(f0, levels=[lv], ivs=ivs, iv_sum=sum(ivs), gender=g, dynamax=dyn, raid_team=[],
                                 traded=traded, far=far, pvp_judged=True,
@@ -136,18 +149,37 @@ def cap_terms(caps):
     return "".join(f"&{g}" for g in groups + [f"cp-{levels[-1]}"])
 
 
-def hashtag_caps(dexes=None):
-    """HashTagAJay's species that get Transfer as a plain one, every form agreeing, at every value the search can't
-    see -> {dex: CP cap}"""
+def bases(who, sid, t, counts, vd):
+    """-> the Facts to judge a plain one of sid at: one per Candy and Candy XL count the search lets in ([]: none).
+    HashTagAJay: its Candy today, and every Candy XL from 360 up (the search's countcandyxl360-: a species short today
+    shows up once it has 360). CyrillJan: every count of 348+ Candy and 360+ Candy XL (under either, it's GIV:
+    verdict.cyrill_short), so a Team Future/Ideal line's higher bar, a Dynamax line or a costly line splits it: out"""
+    cs, xs = sw.candy_grid(sid, t)
+    if who == rules.TAKER:
+        b = sw.species_facts(sid, t, counts, vd)
+        return [dataclasses.replace(b, candy_xl=x, xl=None if b.xl is None else x)
+                for x in sorted({max(lo, rules.XL_CAP) for lo, hi in xs if hi >= rules.XL_CAP})]
+    corners = [(max(c, rules.LUCKY_CANDY), max(x, rules.XL_CAP)) for c, ch in cs for x, xh in xs
+               if ch >= rules.LUCKY_CANDY and xh >= rules.XL_CAP]
+    return [vd.Facts(account=who, sids=[sid], traded=False, species_only=True, size="", kg=None, candy_xl=x,
+                     candy=c, xl=x, evolves=vd.plain_evolves(sid), far=False, gym_top20=False) for c, x in corners]
+
+
+def judged(who, dexes=None, traded=False):
+    """-> {dex: {sid: its plain ones always get Transfer}} at every value the search can't see (traded: its traded
+    ones, at any level). Out by species: a gym defender, the medal species, rules.BY_HAND (Spinda's patterns: each a
+    new dex entry for HashTagAJay), a PvPoke meta line (pvp_meta), and on HashTagAJay a family that can Dynamax (its
+    GIV turns on the Candy count)"""
     import verdict as vd
     import pokedb
-    t = vd.tables(vd.TO[rules.TAKER])
+    t = vd.tables(vd.TO[who])
     if "missing" in t:
         raise Stop(f"no species lists: {t['missing']}")
-    counts = pokedb.candies(rules.TAKER)
+    counts = pokedb.candies(rules.TAKER) if who == rules.TAKER else {}
     today = datetime.date.today()
     skip = {*rules.GYM_DEX, *vd.MEDALS}
-    dmax = set(t.get("dmax", {}))
+    dmax = set(t.get("dmax", {})) if who == rules.TAKER else set()
+    how = dict(levels=TRADED_LEVELS, caught=TRADED_CAUGHT) if traded else {}
     by_dex = defaultdict(dict)
     for sid, p in pvp.PLAIN.items():
         if dexes is not None and p["dex"] not in dexes:  # (tests/taggers.py: only its species)
@@ -155,48 +187,34 @@ def hashtag_caps(dexes=None):
         if not p.get("released", True) or set(p.get("tags") or []) & set(rules.SPECIAL):
             continue
         ok = sid not in dmax and p["dex"] not in skip and sid not in rules.BY_HAND and not pvp_meta(sid)
-        by_dex[p["dex"]][sid] = ok and always_transfer([sw.species_facts(sid, t, counts, vd)], t, vd, today)
-    return species_caps(rules.TAKER, by_dex)
+        b = bases(who, sid, t, counts, vd) if ok else []
+        by_dex[p["dex"]][sid] = bool(b) and always_transfer(b, t, vd, today, **how)
+    return by_dex
 
 
-def cyrill_caps(dexes=None):
-    """CyrillJan's species that get Transfer at every count of 348+ Candy and 360+ Candy XL, every form agreeing, at
-    every value the search can't see -> {dex: CP cap}. Under 348 Candy or 360 Candy XL is GIV (verdict.cyrill_short),
-    so the search holds those two count terms, and a species is in only if all of 348+ and 360+ is Transfer (a Team
-    Future/Ideal line's higher bar, a Dynamax line or a costly line splits it: out). rules.BY_HAND (Spinda's patterns:
-    each a new dex entry for HashTagAJay) is out too"""
-    import verdict as vd
-    t = vd.tables(vd.TO[rules.GIVER])
-    if "missing" in t:
-        raise Stop(f"no species lists: {t['missing']}")
-    today = datetime.date.today()
-    skip = {*rules.GYM_DEX, *vd.MEDALS}
-    by_dex = defaultdict(dict)
-    for sid, p in pvp.PLAIN.items():
-        if dexes is not None and p["dex"] not in dexes:  # (tests/taggers.py: only its species)
-            continue
-        if not p.get("released", True) or set(p.get("tags") or []) & set(rules.SPECIAL):
-            continue
-        cs, xs = sw.candy_grid(sid, t)
-        corners = [(max(c, rules.LUCKY_CANDY), max(x, rules.XL_CAP)) for c, ch in cs for x, xh in xs
-                   if ch >= rules.LUCKY_CANDY and xh >= rules.XL_CAP]
-        bases = [vd.Facts(account=rules.GIVER, sids=[sid], traded=False, species_only=True, size="", kg=None,
-                          candy_xl=x, candy=c, xl=x, evolves=vd.plain_evolves(sid), far=False, gym_top20=False)
-                 for c, x in corners]
-        by_dex[p["dex"]][sid] = (p["dex"] not in skip and sid not in rules.BY_HAND and bool(bases) and not pvp_meta(sid)
-                                 and always_transfer(bases, t, vd, today))
-    return species_caps(rules.GIVER, by_dex)
+def traded_dexes(who, dexes=None):
+    """-> the dex numbers whose every form's traded ones get Transfer at any level, and none could make a raid team
+    of its holder's (no bar at all: the search has no CP cap). No raid team count: Stop"""
+    import raidteams
+    teams = raidteams.newest(who)[0]
+    if teams is None:
+        raise Stop(f"no raid team count for {who} (roster/raidteam.py count): can't be sure none is on a team")
+    return sorted(d for d, forms in judged(who, dexes, traded=True).items()
+                  if all(forms.values()) and all(raid_cap(teams, s) >= 10 ** 5 for s in forms))
+
+
+def safe_terms(who):
+    if who == rules.TAKER:
+        return TAKER_SAFE
+    if who == rules.GIVER:
+        return GIVER_SAFE
+    raise Stop(f"no {NAME} search for {who!r}")
 
 
 def query(who, dexes=None):
     """-> (the dex ranges, the CP caps and the terms after them). No species: Stop (an empty part would find the
     whole pile)"""
-    if who == rules.TAKER:
-        caps, safe = hashtag_caps(dexes), TAKER_SAFE
-    elif who == rules.GIVER:
-        caps, safe = cyrill_caps(dexes), GIVER_SAFE
-    else:
-        raise Stop(f"no Transfer search for {who!r}")
+    caps, safe = species_caps(who, judged(who, dexes)), safe_terms(who)
     for steps in CAP_STEPS:
         rounded = {d: max(s for s in steps if s <= c) for d, c in caps.items() if c >= min(steps)}
         if not rounded:
@@ -207,21 +225,40 @@ def query(who, dexes=None):
     raise Stop(f"{who}'s {NAME} search is {len(part + rest)} characters: over {MAX_LEN}")
 
 
+def traded_query(who, dexes=None):
+    """-> (the dex ranges, &traded and the terms after them) for TRADED_NAME: the same safe terms, less OLD_FAR (it
+    only holds untraded ones back). No species: Stop"""
+    ds = traded_dexes(who, dexes)
+    if not ds:
+        raise Stop(f"no species for {who}'s {TRADED_NAME} search")
+    part, rest = ",".join(search.dex_ranges(ds)), "&traded" + safe_terms(who).replace(OLD_FAR, "")
+    if len(part + rest) > MAX_LEN:
+        raise Stop(f"{who}'s {TRADED_NAME} search is {len(part + rest)} characters: over {MAX_LEN}")
+    return part, rest
+
+
+SEARCHES = ((NAME, query), (TRADED_NAME, traded_query))
+
+
 def cmd_plan(whos):
     for who in whos:
-        part, safe = query(who)
-        print(f"{who}: {len(search.dexes_of(part))} dex numbers, {len(part + safe)} characters\n{part + safe}\n")
+        for name, build in SEARCHES:
+            part, safe = build(who)
+            print(f"{who} {name}: {len(search.dexes_of(part))} dex numbers, {len(part + safe)} characters\n"
+                  f"{part + safe}\n")
 
 
 def script(only_check=False):
     import home, favorites
     who = home.trainer()
-    part, safe = query(who)
-    log(f"{who}'s {NAME}: {len(search.dexes_of(part))} dex numbers, {len(part + safe)} characters\n  {part + safe}")
+    built = [(name, *build(who)) for name, build in SEARCHES]  # both first: a Stop before any tap
     home.start()
-    n = favorites.put(NAME, part, safe, only_check)
-    log(f"done: {NAME} on {who} {'checked' if only_check else 'saved'}, finds {n}")
-    print(f"\n{NAME} on {who}: finds {n}\n{part + safe}")
+    for name, part, safe in built:
+        log(f"{who}'s {name}: {len(search.dexes_of(part))} dex numbers, {len(part + safe)} characters\n"
+            f"  {part + safe}")
+        n = favorites.put(name, part, safe, only_check)
+        log(f"done: {name} on {who} {'checked' if only_check else 'saved'}, finds {n}")
+        print(f"\n{name} on {who}: finds {n}\n{part + safe}")
 
 
 if __name__ == "__main__":

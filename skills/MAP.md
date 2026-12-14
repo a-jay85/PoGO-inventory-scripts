@@ -1199,13 +1199,16 @@ Tag CyrillJan's Tradeable saved search by what a trade to HashTagAJay is worth, 
 Each account's saved search Transfer: the Pokémon in its pile (HashTagAJay's Leftovers, CyrillJan's Tradeable, and traded ones on both, the user 2026-12-01), never …
 
 - `pvp_meta(sid)`: some form of sid's line is in PvPoke's top pvp.VIABLE_TOP in a league: out of the search (the user, 2026-12-01: the search checks no IVs for PvP, so a meta line is kept …
-- `always_transfer(bases, t, vd, today)`: every Facts in bases, tried at every value above, plain and Dynamax, traded and not -> a plain Transfer every time
+- `always_transfer(bases, t, vd, today, levels=LEVELS, caught=CAUGHT)`: every Facts in bases, tried at every value above, plain and Dynamax, traded and not (or only caught's) -> a plain Transfer every time
 - `raid_cap(teams, sid)`: the highest CP a 0-2* one of sid can have and make none of its holder's raid teams (raidteams.py's bars: the lowest CP that could make a Team Available, the lowest IV …
 - `species_caps(who, by_dex)`: {dex: {sid: proven Transfer}} -> {dex: its CP cap}, for every dex whose forms are all proven: under level 26 (specieswise.under26) and under the holder's own raid team …
 - `cap_terms(caps)`: {dex: CP cap} -> the AND groups that hold each dex to its own cap (no parentheses: for each cap but the top one, "a dex with a higher cap, or cp-<cap>"; then cp-<the top …
-- `hashtag_caps(dexes=None)`: HashTagAJay's species that get Transfer as a plain one, every form agreeing, at every value the search can't see -> {dex: CP cap}
-- `cyrill_caps(dexes=None)`: CyrillJan's species that get Transfer at every count of 348+ Candy and 360+ Candy XL, every form agreeing, at every value the search can't see -> {dex: CP cap}. Under …
+- `bases(who, sid, t, counts, vd)`: -> the Facts to judge a plain one of sid at: one per Candy and Candy XL count the search lets in ([]: none)
+- `judged(who, dexes=None, traded=False)`: -> {dex: {sid: its plain ones always get Transfer}} at every value the search can't see (traded: its traded ones, at any level)
+- `traded_dexes(who, dexes=None)`: -> the dex numbers whose every form's traded ones get Transfer at any level, and none could make a raid team of its holder's (no bar at all: the search has no CP cap)
+- `safe_terms(who)`
 - `query(who, dexes=None)`: -> (the dex ranges, the CP caps and the terms after them)
+- `traded_query(who, dexes=None)`: -> (the dex ranges, &traded and the terms after them) for TRADED_NAME: the same safe terms, less OLD_FAR (it only holds untraded ones back)
 - `cmd_plan(whos)`
 - `script(only_check=False)`
 

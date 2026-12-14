@@ -223,6 +223,22 @@ def show_me(texts, bounds):
     return True
 
 
+CRYSTAL_Y = 0.70  # the crystal's middle when the TAP line didn't read (Skarmory 0.69, 91 AD 0.70, Pixel)
+
+
+def crystal_y(texts):
+    """the dimmed 'TAP TO MEGA EVOLVE!' screen after YES: where its energy crystal is, or None off it.
+    The crystal sits above the xN and TAP TO MEGA EVOLVE! lines. OCR can miss that white line on the dim page
+    (Skarmory, Pixel, 2026-12-13: missed on every look for 45 s). The screen's title 'Mega Evolve <name>' at the
+    top still reads, so that stands in for it"""
+    tap_line = [t for t in texts if "TAP TO MEGA" in ui.norm(t[4])]
+    if tap_line:
+        return tap_line[0][1] - 0.1
+    if any(t[1] < 0.15 and t[4].startswith("Mega Evolve ") for t in texts):
+        return CRYSTAL_Y
+    return None
+
+
 def close_sheet(done=("detail",)):
     """Back (Android) or the round X: to the Pokémon page. done: the screens that end it, -> the one it ended on.
     to_list passes the list too: a level page opened by a late close tap can close straight to the list, and a
@@ -399,10 +415,9 @@ def finish(before=None):
                 raise Pass("the YES tap didn't take: no Mega Evolution")
             continue
         back_since = None
-        tap_line = [t for t in texts if "TAP TO MEGA" in ui.norm(t[4])]
-        if tap_line and tapped < 6:
-            t = tap_line[0]
-            base.click(0.5, t[1] - 0.1, bounds)  # the crystal sits above the xN and TAP TO MEGA EVOLVE! lines
+        y = crystal_y(texts)
+        if y is not None and tapped < 6:
+            base.click(0.5, y, bounds)
             tapped += 1
             time.sleep(1.5)  # the 'no longer be Mega Evolved' box can take a moment: a 2nd tap would close it
             continue

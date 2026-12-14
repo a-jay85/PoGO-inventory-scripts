@@ -1400,6 +1400,7 @@
  "skills/mega/mega.py": {
   "copies": {},
   "names": [
+   "CRYSTAL_Y",
    "FREE_SEARCH",
    "FRESH_MINUTES",
    "HERE",
@@ -1416,6 +1417,7 @@
    "can",
    "check",
    "close_sheet",
+   "crystal_y",
    "exact",
    "finish",
    "form_of",

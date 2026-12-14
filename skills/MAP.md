@@ -1726,6 +1726,7 @@ Mega Evolve every Pokémon tagged TODO, once a day each
 - `open_sheet(texts, bounds)`
 - `pick_form(form, texts, bounds)`: tap the level page's MEGA <NAME> X/Y tab, and check the energy line names that form
 - `show_me(texts, bounds)`: the 'You can now increase the Mega Level of this Pokémon!' popup after a Mega Evolve: tap its SHOW ME. That only closes it, back to the Pokémon page
+- `crystal_y(texts)`: the dimmed 'TAP TO MEGA EVOLVE!' screen after YES: where its energy crystal is, or None off it
 - `close_sheet(done=('detail',))`: Back (Android) or the round X: to the Pokémon page
 - `to_list(seen=None)`: from a Pokémon's page to the list
 - `check(info, texts, free_only=False)`: -> (Mewtwo, the forms to try: [] for a one-form species)

@@ -159,10 +159,12 @@ def rename(name, to):
         keep_capture("rename")
         raise Stop("no Set Search Name box")
     ui.android.type_text(to)
+    want = savedsearch.key(to)
     for _ in range(6):
         time.sleep(0.5)
         texts, bounds = read()
-        if any(savedsearch.key(t[4]) == savedsearch.key(to) for t in texts if t[1] < 0.5):
+        # a thin last letter can drop on the read ('High Atk Xfe', HashTagAJay 2026-12-14)
+        if any(savedsearch.key(t[4]) in (want, want[:-1]) for t in texts if t[1] < 0.5):
             break
     else:
         keep_capture("rename")

@@ -528,6 +528,7 @@ Boxes the game pops up over any screen, by itself or left over from another scri
 - `trade_limit(texts)`: the account has made the game's 100 trades today: the Pixel's "<trainer> has reached the daily trading limit for today." box (its OK), or the iPhone's "Daily trading …
 - `trade_limit_ok(texts)`: the daily trading limit box's OK (Pixel), or None
 - `manage_favorite(texts)`: the Manage Favorite Search box (a saved-search tap that landed as a long press): its round X
+- `search_name(texts)`: the Set Search Name box, left open by a run that stopped mid-Rename (favorites.rename, HashTagAJay 2026-12-14): CANCEL keeps the old name
 - `exit_box(texts)`: Android: 'Do you want to exit Pokémon GO?' (Back on the map): CANCEL
 - `evolve_box(texts)`: 'Do you want to evolve ...?': a late tap landed on EVOLVE. Never evolve here: NO
 - `friend_card(texts)`: '... and you became Lucky Friends! New Bonus Unlocked', with SHARE and SAVE IMAGE under it: only news

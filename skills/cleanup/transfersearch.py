@@ -35,10 +35,10 @@ power-ups.
 More favorites, one search can't hold it all (the user, 2026-12-14). SLOTS says how many each account has room for:
 searches() splits them the way that finds the most species, so with one it's the old Transfer. The kinds (kinds()):
   Low/Mid/High CP Xfer   the CP bands: the species above, lowest caps first ("Transfer" when it's the only one).
-  High Atk Xfer          a pvp_meta line whose species rules all give Transfer, held to an attack no 0-2* one with a
+  HighAtk Xfer           a pvp_meta line whose species rules all give Transfer, held to an attack no 0-2* one with a
                          Pvp name has (top_attack: pvp.make_name over every IV at any level, as verdict.pvp_first).
                          ATK_FLOORS: 2-4attack (6+) or 3-4attack (11+).
-  Plain Form Xfer        a dex number only its plain form passes, its regional forms left out (&!alola&!galar...).
+  Plain Xfer             a dex number only its plain form passes, its regional forms left out (&!alola&!galar...).
 The names: none starts a word in another (savedsearch.find_label). A name a run no longer uses is removed.
 
 The species rules change with the data, so run it again after tradeable.py refresh, a /dex run (lucky or ★100%),
@@ -54,7 +54,7 @@ sys.path.append(os.path.join(HERE, "..", "ivc"))  # verdict needs /ivc's GYM_DEF
 import base
 from base import Stop, log
 import ui
-import pvp, rules, search
+import favorites, pvp, rules, search
 import specieswise as sw
 
 NAME = rules.TRANSFER
@@ -86,9 +86,10 @@ BAND, ATK, PLAIN = "band", "atk", "plain"
 SLOTS = {rules.TAKER: 4, rules.GIVER: 1}  # the favorites each account has room for (the user, 2026-12-14)
 STEPS = (250, 500, 750, 1000, 1500, 2000)  # the CP caps, rounded down to some of these (one cap per species made a
 #                                            search 300,000 characters long): best() picks the set
-TIERS = ("Low", "Mid", "Upper", "High")  # the CP band searches' names, by their caps. No name starts a word in another
-KIND_NAMES = {ATK: "High Atk Xfer", PLAIN: "Plain Form Xfer"}  # (savedsearch.find_label), and none holds "Transfer"
-ALL_NAMES = {NAME, *(f"{t} CP Xfer" for t in TIERS), *KIND_NAMES.values()}
+TIERS = ("Low", "Mid", "Hi", "Top")  # the CP band searches' names, by their caps. No name starts a word in another
+KIND_NAMES = {ATK: "HighAtk Xfer", PLAIN: "Plain Xfer"}  # (savedsearch.find_label), and none holds "Transfer"
+ALL_NAMES = {NAME, *(f"{t} CP Xfer" for t in (*TIERS, "High")), *KIND_NAMES.values()}
+assert all(len(n) <= favorites.MAX_NAME for n in ALL_NAMES), ALL_NAMES  # the Set Search Name box holds 12
 # a PvP line's top attack (top_attack) -> the attack term above it: 1-5 -> 2-4attack (6+), 6-10 -> 3-4attack (11+)
 ATK_FLOORS = ((5, "2-4attack"), (10, "3-4attack"))
 REGION_TERMS = ("alola", "galar", "hisui", "paldea")
@@ -293,7 +294,7 @@ def band_names(n):
     """the CP band searches' names, lowest caps first: one search is NAME"""
     if n == 1:
         return [NAME]
-    picks = {2: ("Low", "High"), 3: ("Low", "Mid", "High")}.get(n, TIERS)
+    picks = {2: ("Low", "High"), 3: ("Low", "Mid", "High")}.get(n, TIERS)  # 4: Hi and Top (the names hold 12)
     return [f"{t} CP Xfer" for t in picks]
 
 

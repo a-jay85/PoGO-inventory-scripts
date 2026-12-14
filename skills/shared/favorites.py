@@ -24,6 +24,7 @@ SEE = (0.88, 0.234)  # See More / See Less, right of the panel's header
 RECENT_X = 0.165  # the leftmost (newest) Recent search
 BUTTON_UP = 0.055  # a shortcut's round button sits this far above its label
 HOLD_MS = 900
+MAX_NAME = 12  # the Set Search Name box takes no more ('High Atk Xfer' was saved as 'High Atk Xfe', 2026-12-14)
 TOO_MANY = savedsearch.key("too many search")  # 'You have too many search queries favorited...', a banner for a few seconds
 
 
@@ -154,22 +155,18 @@ def remove(name):
 
 
 def rename(name, to):
+    if len(to) > MAX_NAME:
+        raise Stop(f"{to!r} is over {MAX_NAME} characters: the Set Search Name box cuts the rest")
     texts, bounds = manage(name, "Rename")
     if "SET SEARCH NAME" not in ui.joined(texts):
         keep_capture("rename")
         raise Stop("no Set Search Name box")
     ui.android.type_text(to)
-    want, again = savedsearch.key(to), True
-    for _ in range(8):
+    for _ in range(6):
         time.sleep(0.5)
         texts, bounds = read()
-        typed = {savedsearch.key(t[4]) for t in texts if t[1] < 0.5}
-        if want in typed:
+        if any(savedsearch.key(t[4]) == savedsearch.key(to) for t in texts if t[1] < 0.5):
             break
-        # the box's last letter can go missing: 'High Atk Xfe' was saved twice (HashTagAJay 2026-12-14). Once more
-        if again and want[:-1] in typed:
-            again = False
-            ui.android.type_text(to[-1])
     else:
         keep_capture("rename")
         raise Stop(f"{to!r} didn't show in the Set Search Name box")

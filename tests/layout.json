@@ -2264,6 +2264,7 @@
    "BUTTON_UP",
    "HOLD_MS",
    "MAX_FAVORITES",
+   "MAX_NAME",
    "RECENT_X",
    "SEE",
    "Stop",

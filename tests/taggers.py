@@ -49,10 +49,10 @@ SIDS = ["PIDGEY_NORMAL", "MACHOP_NORMAL", "NIDORAN_FEMALE_NORMAL", "RHYHORN_NORM
         "HAUNTER_NORMAL", "MEWTWO_NORMAL", "MELTAN_NORMAL", "MEW_NORMAL", "NIHILEGO_NORMAL", "WOOLOO_NORMAL",
         "SHUCKLE_NORMAL", "PONYTA_NORMAL", "AZUMARILL_NORMAL", "SANDSHREW_NORMAL", "EXEGGUTOR_NORMAL", "EXEGGUTOR_ALOLA"]
 # Shuckle: no PvP league ranks it, so Clean Trades gives it Transfer (the rest: PvpC). Ponyta: in a CP band search.
-# Azumarill (top attack 5 or less) and Sandshrew (10 or less): in High Atk Xfer. Exeggutor: in Plain Form Xfer (its
+# Azumarill (top attack 5 or less) and Sandshrew (10 or less): in HighAtk Xfer. Exeggutor: in Plain Xfer (its
 # Alola form gets Reroll on HashTagAJay's storage, made up: CyrillJan's PLAN has no such Reroll)
 FLAGS = ["lucky", "shiny", "shadow", "costume", "background", "gigantamax", "dynamax"]
-IV_TRIES = ((6, 15, 15), (11, 12, 13))  # High Atk Xfer's: just over each attack bar (the grid's 10 attack is under
+IV_TRIES = ((6, 15, 15), (11, 12, 13))  # HighAtk Xfer's: just over each attack bar (the grid's 10 attack is under
 #                                          the higher one). 0-2*: the grid's iv_sum 30; its 40 ones keep theirs, 3*
 DATES = [datetime.date(2019, 6, 1), datetime.date(2025, 6, 1), datetime.date(2026, 10, 1), datetime.date(2026, 11, 1)]  # (the last: this week, in Leftovers)
 
@@ -217,7 +217,7 @@ def main():
             if want.kind != "tag" or want.tags != (got,) or want.star:
                 bad.append(f"{name} {who}: tags {got}, the rule book says {want.kind} {want.tags} ({want.why}): {g}")
         # level 26+ too: its CP caps keep them out (the user, 2026-12-01). Level 10 too: the caps are low
-        # IVs too: High Atk Xfer holds a PvP line to high attack
+        # IVs too: HighAtk Xfer holds a PvP line to high attack
         for ((who, name), q), lv, ivs in itertools.product(transfer.items(), {*base.levels, 10}, (base.ivs, *IV_TRIES)):
             if (ivs != base.ivs and name != ts.KIND_NAMES[ts.ATK]) \
                     or pvp.SPECIES[base.sids[0]]["dex"] not in listed[who, name]:

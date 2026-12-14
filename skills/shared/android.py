@@ -144,6 +144,7 @@ def gps_on():
 def gps_off():
     """location off for the run, once the game is up (most scripts never need it; the user, 2026-11-22). Only if it
     was on: GPS_FILE marks that, so gps_back() puts it on again, even after a run that ended before it could"""
+    gps_return()  # a killed run that needs location left it on for you: it was off, so off it stays, with no GPS_FILE
     if os.path.exists(GPS_FILE) or gps_on() is not True:
         return False
     os.makedirs(os.path.dirname(GPS_FILE), exist_ok=True)
@@ -158,6 +159,30 @@ def gps_back():
         return False
     shell("cmd location set-location-enabled true")
     os.remove(GPS_FILE)
+    return True
+
+
+LENT_FILE = os.path.expanduser("~/.config/pogo/android-gps-lent")  # there: a run turned location on, and it goes off
+
+
+def gps_lend():
+    """location on for a run that needs it (session.NEEDS_GPS), when you left it off: '!distance100-' found 0 and
+    every Transfer search read 0 with it off (the user, 2026-12-14). LENT_FILE marks that, so gps_return() puts it
+    off again at the end, even after a run that ended before it could. -> True if it did"""
+    if os.path.exists(LENT_FILE) or gps_on() is not False:
+        return False
+    os.makedirs(os.path.dirname(LENT_FILE), exist_ok=True)
+    open(LENT_FILE, "w").write("off\n")
+    shell("cmd location set-location-enabled true")
+    return True
+
+
+def gps_return():
+    """location off again if a run turned it on (gps_lend). -> True if it did"""
+    if not os.path.exists(LENT_FILE):
+        return False
+    shell("cmd location set-location-enabled false")
+    os.remove(LENT_FILE)
     return True
 
 

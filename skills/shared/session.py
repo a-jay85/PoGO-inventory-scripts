@@ -13,7 +13,8 @@
   close() goes to the home screen (the game to the back), then locks the phone.
   Location: once the game is up, home.start() turns the Pixel's location off for the run (gps_off), and close()
   turns it on again. Scripts that need it (NEEDS_GPS: gyms, catching, trades and the distance100- search) keep it
-  on, and turn it on again if a killed run left it off. POGO_GPS=1 keeps it on for any script.
+  on, and turn it on again if a killed run left it off. If you left it off, they turn it on for the run and off
+  again at the end (android.gps_lend). POGO_GPS=1 keeps it on for any script.
 - main(body) runs a script's body: STOPPED / interrupted / CRASHED lines and exit codes 1 / 130 / 2, the run folder
   at the end, and close() if the run opened the phone. A run that never touched the phone (a usage error, a plan step)
   leaves it alone. POGO_KEEP_OPEN=1 leaves the phone as it is at the end.
@@ -362,6 +363,9 @@ def ready():
         ui.android.dim()  # USB or Wi-Fi
         if not opened and needs_gps() and ui.android.gps_back():
             log("turned the phone's location on again (an earlier run left it off)")
+        if not opened and needs_gps() and ui.android.gps_lend():
+            log("turned the phone's location on for the run (it was off; it goes off again at the end)")
+            base.proof("gps-lend", ui.android.gps_on() is True)
     elif not opened or not mirroring_running():
         connect()
     opened = True
@@ -481,6 +485,8 @@ def tidy_up():
         log("put the phone's brightness back")
     if ui.ANDROID and held and ui.android.gps_back():
         log("turned the phone's location on again")
+    if ui.ANDROID and held and ui.android.gps_return():
+        log("turned the phone's location off again (it was off before the run)")
     if ui.ANDROID and held and started:
         try:  # (never in the way of the lock)
             end_health()

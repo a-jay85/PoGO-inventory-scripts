@@ -159,13 +159,17 @@ def rename(name, to):
         keep_capture("rename")
         raise Stop("no Set Search Name box")
     ui.android.type_text(to)
-    want = savedsearch.key(to)
-    for _ in range(6):
+    want, again = savedsearch.key(to), True
+    for _ in range(8):
         time.sleep(0.5)
         texts, bounds = read()
-        # a thin last letter can drop on the read ('High Atk Xfe', HashTagAJay 2026-12-14)
-        if any(savedsearch.key(t[4]) in (want, want[:-1]) for t in texts if t[1] < 0.5):
+        typed = {savedsearch.key(t[4]) for t in texts if t[1] < 0.5}
+        if want in typed:
             break
+        # the box's last letter can go missing: 'High Atk Xfe' was saved twice (HashTagAJay 2026-12-14). Once more
+        if again and want[:-1] in typed:
+            again = False
+            ui.android.type_text(to[-1])
     else:
         keep_capture("rename")
         raise Stop(f"{to!r} didn't show in the Set Search Name box")

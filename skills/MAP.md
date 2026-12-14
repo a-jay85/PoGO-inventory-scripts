@@ -1196,20 +1196,26 @@ Tag CyrillJan's Tradeable saved search by what a trade to HashTagAJay is worth, 
 - `door_walk(suffix, limit, who, shortcut=SHORTCUT, gone=None)`: each one in the pile + suffix gets its final tag at the door (../shared/door.py, the same rules as /ivc's losers), or is left as it is and listed as not sure
 
 ## skills/cleanup/transfersearch.py
-Each account's saved search Transfer: the Pokémon in its pile (HashTagAJay's Leftovers, CyrillJan's Tradeable, and traded ones on both, the user 2026-12-01), never …
+Each account's Transfer saved searches: the Pokémon in its pile (HashTagAJay's Leftovers, CyrillJan's Tradeable, and traded ones on both, the user 2026-12-01), never …
 
 - `pvp_meta(sid)`: some form of sid's line is in PvPoke's top pvp.VIABLE_TOP in a league: out of the search (the user, 2026-12-01: the search checks no IVs for PvP, so a meta line is kept …
-- `always_transfer(bases, t, vd, today, levels=LEVELS, caught=CAUGHT)`: every Facts in bases, tried at every value above, plain and Dynamax, traded and not (or only caught's) -> a plain Transfer every time
+- `always_transfer(bases, t, vd, today)`: every Facts in bases, tried at every value above, plain and Dynamax, traded and not -> a plain Transfer every time
 - `raid_cap(teams, sid)`: the highest CP a 0-2* one of sid can have and make none of its holder's raid teams (raidteams.py's bars: the lowest CP that could make a Team Available, the lowest IV …
-- `species_caps(who, by_dex)`: {dex: {sid: proven Transfer}} -> {dex: its CP cap}, for every dex whose forms are all proven: under level 26 (specieswise.under26) and under the holder's own raid team …
 - `cap_terms(caps)`: {dex: CP cap} -> the AND groups that hold each dex to its own cap (no parentheses: for each cap but the top one, "a dex with a higher cap, or cp-<cap>"; then cp-<the top …
 - `bases(who, sid, t, counts, vd)`: -> the Facts to judge a plain one of sid at: one per Candy and Candy XL count the search lets in ([]: none)
-- `judged(who, dexes=None, traded=False)`: -> {dex: {sid: its plain ones always get Transfer}} at every value the search can't see (traded: its traded ones, at any level)
-- `traded_dexes(who, dexes=None)`: -> the dex numbers whose every form's traded ones get Transfer at any level, and none could make a raid team of its holder's (no bar at all: the search has no CP cap)
+- `judged(who, dexes=None)`: -> {dex: {sid: its plain ones always get Transfer}} at every value the search can't see, PvP left out (the searches below keep pvp_meta lines out, or hold them to high …
+- `top_attack(sid)`: the highest attack IV a 0-2* one of sid with a Pvp name has (pvp.make_name at any level: /pvpc's bar, and verdict.pvp_first's), or -1: none
+- `top_attacks(sids)`: {sid: top_attack(sid)}, on every core when there are many (about 0.6 s a species)
+- `kinds(who, dexes=None)`: -> {kind: ({dex: CP cap}, {dex: the attack term it needs, for ATK})}, one per kind of search: BAND: every form of the dex always gets Transfer, and none is a pvp_meta …
 - `safe_terms(who)`
-- `query(who, dexes=None)`: -> (the dex ranges, the CP caps and the terms after them)
-- `traded_query(who, dexes=None)`: -> (the dex ranges, &traded and the terms after them) for TRADED_NAME: the same safe terms, less OLD_FAR (it only holds untraded ones back)
+- `middle(kind, caps, need)`: the terms between the CP caps and the safe terms: ATK's attack bars, PLAIN's regions left out
+- `text(kind, caps, need, safe)`: -> (the dex ranges, the rest)
+- `pack(kind, caps, need, safe, steps)`: caps rounded down to steps, then cut into searches of MAX_LEN or less, lowest caps first -> [{dex: cap}]
+- `best(kind, caps, need, safe, n)`: the n searches or fewer that find the most species (then the highest caps), over every set of STEPS -> [{dex: cap}]
+- `band_names(n)`: the CP band searches' names, lowest caps first: one search is NAME
+- `searches(who, dexes=None, slots=None)`: -> [(name, dex ranges, the rest)]: the account's searches, slots of them or fewer (SLOTS), split so they find the most species: every way of giving the CP bands 1 to …
 - `cmd_plan(whos)`
+- `drop_stale(used)`: remove this script's favorites a run no longer puts on (a name only when the label reads exactly it)
 - `script(only_check=False)`
 
 ## skills/dex/dex.py

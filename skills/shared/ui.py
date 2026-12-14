@@ -752,9 +752,6 @@ def classify(texts):
         return "tags"
     if any(is_label(w, "ATTACK") for w in words) and any(is_label(w, "DEFENSE") for w in words):
         return "appraisal"
-    # the intro line wraps in different places ("...check out / your 67 d?"): CHECK OUT alone is enough
-    if any("CHECK OUT" in w for w in words) or any(w.startswith("OUT YOUR") for w in words):
-        return "appraise-intro"
     if any(w.startswith("APPRAISE") for w in words) and any(w.startswith("TRANSFER") for w in words):
         return "menu"
     # (a hurt Pokémon's tile in the list shows '82/91 HP' too: the list has its TAGS / EGGS tabs and search bar)
@@ -1458,7 +1455,7 @@ def locate(T, path, texts, screen, aspect):
             raise Refused(f"REFUSED: found {len(c)} {T.lower()} buttons on '{screen}'")
         return c[0][0], c[0][1], lambda: fuzz_circle(*c[0], texts, aspect)
     if T == "DIALOG":
-        if screen not in ("appraisal", "appraise-intro"):
+        if screen != "appraisal":
             raise Refused(f"REFUSED: no appraisal dialog on screen '{screen}'")
         top = min(t[1] for t in texts if t[1] > 0.88)
         return 0.5, top, lambda: fuzz_box(0.2, top, 0.6, 0.03, texts, frac=0)

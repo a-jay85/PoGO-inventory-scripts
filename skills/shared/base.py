@@ -1775,50 +1775,18 @@ def open_tile(i):
     return wait_for("detail")
 
 
-def open_appraisal(again=True):
+def open_appraisal():
     """from the detail screen to the appraisal, its bars showing. Taps the appraisal button above the menu
-    button. A detail screen without one (an older game) goes through the menu's APPRAISE instead.
-    again: once more when the intro's tap left the detail screen (the box closed with no appraisal: Mewtwo, Pixel,
-    raidteam, 2026-11-18, a LOST)"""
+    button: one tap shows the bars (the game's single-tap appraisal, 2026-12-14). When the button finder misses it,
+    the menu's APPRAISE goes there too"""
     try:
-        got = go("appraisal", "appraise-intro", "appraisal")
+        go("appraisal", "appraisal")
     except Lost as e:
         if "appraisal button" not in str(e):
             raise
         log("  no appraisal button: through the menu")
         go("menu", "menu")
-        got = go("APPRAISE", "appraise-intro", "appraisal")
-    if got[0] == "appraise-intro":
-        try:
-            skip_intro(*got[1:])
-        except Lost as e:
-            if not again or "screen is detail" not in str(e):
-                raise
-            log("  the appraisal's intro closed to the detail screen: opening it again")
-            open_appraisal(again=False)
-
-
-INTRO_TAPS = 4
-
-
-def skip_intro(texts, path, bounds):
-    """the gym leader's first box ('...check out your Mareep?'): nothing on it the appraisal doesn't show. Its box is
-    tapped the moment it shows, its words still typing out (no two looks that agree first, as tap() wants: ~1 s).
-    A tap mid-typing may only finish the words: then the box is still up a moment later, and gets one more tap.
-    Never two taps without a look between: a tap on the appraisal closes it.
-    The appraisal can come up just after the quick wait gives up, or the box can still be fading (an unknown look):
-    the second wait takes either screen, so a late appraisal is used, never lost (16 lost in one door run, 2026-11-15)"""
-    for _ in range(INTRO_TAPS):
-        low = [t[1] for t in texts if t[1] > 0.88]  # the box's last line ('dialog' in ui.locate)
-        click(random.uniform(0.3, 0.7), (min(low) if low else 0.9) + random.uniform(0, 0.02), bounds, bring_front=False)
-        try:
-            return wait_for("appraisal", timeout=0.8, capture=False)
-        except Lost:
-            got = wait_for("appraisal", "appraise-intro", timeout=3, capture=False)
-            if got[0] == "appraisal":
-                return got
-            texts, path, bounds = got[1:]
-    raise Stop(f"the appraisal's first box was still up after {INTRO_TAPS} taps")
+        go("APPRAISE", "appraisal")
 
 
 def appraisal_species(detail_texts):

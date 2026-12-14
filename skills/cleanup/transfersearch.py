@@ -11,7 +11,8 @@ with no tag (the user, 2026-11-21). Android only for now.
 What it finds can all be transferred: none fits another tag or use on either account (the user, 2026-12-01). So each
 species is judged at every value the search can't see (always_transfer: levels under 26, IVs inside 0-2*, catch dates,
 gender, plain and Dynamax, traded and not), and is in only if every one gives Transfer. Its CP cap: under its CP at
-level 26 with 0/0/0 IVs, so no level 26+ one comes in (GIV at level 26+ comes before Transfer), and under the
+level 26 with 0/0/0 IVs, so no level 26+ one comes in (GIV at level 26+ comes before Transfer; no such cap when it
+gets Transfer at every level up to 50 too, HIGH_LEVELS, the user 2026-12-14), and under the
 holder's own raid team bars (raidteams.py; a species that could make a Team Potential at 0-2* is out). One cap per
 species makes the search far too long, so each is rounded down to some of STEPS (CP 250 to 2000), and a species whose
 cap is under 250 is out.
@@ -75,6 +76,10 @@ GIVER_SAFE = ("&!3*&!4*&!favorite&!shadow&!#&!shiny&!lucky&!costume&!background&
 # every value the search can't see, tried for each species: it's in only if all of them give Transfer (the user,
 # 2026-12-01: the search means "transfer it all, it fits no other use on either account")
 LEVELS = (1.0, 15.0, 20.0, 25.0, 25.5)  # under level 26: the CP caps keep 26+ out
+# and 26 up to 50 (powered up past 40 too): a species that gets Transfer at these as well needs no level-26 cap, only
+# its raid team cap (the user, 2026-12-14: a Starly at CP 399 was missed)
+HIGH_LEVELS = (26.0, 30.0, 35.0, 40.0, 45.0, 50.0)
+NO, UNDER26, ANY_LEVEL = 0, 1, 2  # judged(): never always Transfer, always under level 26, always at every level
 IVS = ((0, 0, 0), (15, 0, 0), (0, 15, 7), (10, 10, 10), (15, 15, 6))  # inside 0-2* (an IV sum of 0-36)
 MAX_SUM = 36  # the highest IV sum !3*&!4* lets in
 DAYS = (0, 7, 30, 299)  # caught that many days ago: !age300- keeps older untraded ones out
@@ -103,10 +108,10 @@ def pvp_meta(sid):
     return any(pvp.viable(f, lg) for f in forms for lg in LEAGUES)
 
 
-def always_transfer(bases, t, vd, today):
+def always_transfer(bases, t, vd, today, levels=LEVELS):
     """every Facts in bases, tried at every value above, plain and Dynamax, traded and not -> a plain
     Transfer every time. PvP IVs aren't looked at (pvp_judged): pvp_meta keeps the lines that matter out"""
-    for f0, lv, ivs, (traded, days, far), g, dyn in itertools.product(bases, LEVELS, IVS, CAUGHT, GENDERS,
+    for f0, lv, ivs, (traded, days, far), g, dyn in itertools.product(bases, levels, IVS, CAUGHT, GENDERS,
                                                                        (False, True)):
         f = dataclasses.replace(f0, levels=[lv], ivs=ivs, iv_sum=sum(ivs), gender=g, dynamax=dyn, raid_team=[],
                                 traded=traded, far=far, pvp_judged=True,
@@ -155,7 +160,8 @@ def bases(who, sid, t, counts, vd):
 
 
 def judged(who, dexes=None):
-    """-> {dex: {sid: its plain ones always get Transfer}} at every value the search can't see, PvP left out (the
+    """-> {dex: {sid: NO, UNDER26 or ANY_LEVEL}}: its plain ones always get Transfer at every value the search can't
+    see (under level 26, or at every level up to 50 too), PvP left out (the
     searches below keep pvp_meta lines out, or hold them to high attack). Out by species: a gym defender, the medal
     species, rules.BY_HAND (Spinda's patterns: each a new dex entry for HashTagAJay), and on HashTagAJay a family that
     can Dynamax (its GIV turns on the Candy count)"""
@@ -176,7 +182,8 @@ def judged(who, dexes=None):
             continue
         ok = sid not in dmax and p["dex"] not in skip and sid not in rules.BY_HAND
         b = bases(who, sid, t, counts, vd) if ok else []
-        by_dex[p["dex"]][sid] = bool(b) and always_transfer(b, t, vd, today)
+        ok = bool(b) and always_transfer(b, t, vd, today)
+        by_dex[p["dex"]][sid] = (ANY_LEVEL if always_transfer(b, t, vd, today, HIGH_LEVELS) else UNDER26) if ok else NO
     return by_dex
 
 
@@ -207,23 +214,25 @@ def kinds(who, dexes=None):
     a Pvp name (top_attack): the search holds it to that attack.
     PLAIN: the plain form gets Transfer, and every form that doesn't is a regional one: the search leaves out the
     regions (REGION_TERMS).
-    Each CP cap: under level 26 (specieswise.under26) and under the holder's own raid team bars. No raid team count:
+    Each CP cap: under level 26 (specieswise.under26), unless every form gets Transfer at every level (ANY_LEVEL),
+    and under the holder's own raid team bars. No raid team count:
     Stop (it can't be sure)"""
     import raidteams
     teams = raidteams.newest(who)[0]
     if teams is None:
         raise Stop(f"no raid team count for {who} (roster/raidteam.py count): can't be sure none is on a team")
-    cap = lambda sids: min(sw.under26(list(sids)), *(raid_cap(teams, s) for s in sids))
+    cap = lambda forms, sids: min(10 ** 5 if all(forms[s] == ANY_LEVEL for s in sids) else sw.under26(list(sids)),
+                                  *(raid_cap(teams, s) for s in sids))
     out, of = {BAND: {}, ATK: {}, PLAIN: {}}, {}
     for d, forms in judged(who, dexes).items():
         of[d] = list(forms)
         meta = {s for s in forms if pvp_meta(s)}
         good = [s for s, ok in forms.items() if ok and s not in meta]
         if all(forms.values()):
-            out[ATK if meta else BAND][d] = cap(forms)
+            out[ATK if meta else BAND][d] = cap(forms, forms)
         elif good and all(pvp.region(s) is None for s in good) \
                 and all(pvp.region(s) in REGION_TERMS for s in forms if s not in good):
-            out[PLAIN][d] = cap(good)
+            out[PLAIN][d] = cap(forms, good)
     out = {k: {d: c for d, c in v.items() if c >= min(STEPS)} for k, v in out.items()}
     tops = top_attacks({s for d in out[ATK] for s in of[d]})
     need = {}

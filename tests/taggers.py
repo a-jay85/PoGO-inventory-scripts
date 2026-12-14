@@ -38,7 +38,7 @@ TABLES = {  # made up
             "raid": {"RHYHORN_NORMAL", "RHYDON_NORMAL"}, "raid_self": {"RHYDON_NORMAL"}, "hard": {}, "by_hand": set(), "dmax": {"WOOLOO_NORMAL": 480}, "dmax_top": {"WOOLOO_NORMAL": "PokéChespin first place: test"},
             "team_xl": {"PIDGEY_NORMAL": [1440, "PIDGEOT_NORMAL", 4]},
             "team_line": {"PIDGEY_NORMAL", "PIDGEOTTO_NORMAL", "PIDGEOT_NORMAL", "RHYHORN_NORMAL", "RHYDON_NORMAL", "RHYPERIOR_NORMAL"}},  # (a Team Future/Ideal line: 4 100s)
-    GIVER: {"to": GIVER, "why": {"RHYHORN_NORMAL": ("GIV", "PvP")}, "lucky": {}, "evolved": {"GOLEM_NORMAL": "stage 2"},
+    GIVER: {"to": GIVER, "why": {"RHYHORN_NORMAL": ("GIV", "PvP"), "EXEGGUTOR_ALOLA": ("Reroll", "hole")}, "lucky": {}, "evolved": {"GOLEM_NORMAL": "stage 2"},
             "no_dmax": {"WOOLOO_NORMAL"}, "xl_full": set(), "raid": {"RHYHORN_NORMAL", "RHYDON_NORMAL"},
             "raid_self": {"RHYDON_NORMAL"}, "hard": {}, "by_hand": set(), "dmax": {"WOOLOO_NORMAL": 480}, "dmax_top": {"WOOLOO_NORMAL": "PokéChespin first place: test"}},
 }
@@ -47,9 +47,13 @@ PLAN = {"tags": {"Luckydex": ["&66", "&29&female"], "Reroll": ["&111", "&74,129,
         "dmax_reroll": ["&831"], "giv_evolved": ["&76"]}  # tradeable.build_plan's answer for TABLES[TAKER]
 SIDS = ["PIDGEY_NORMAL", "MACHOP_NORMAL", "NIDORAN_FEMALE_NORMAL", "RHYHORN_NORMAL", "RHYDON_NORMAL", "GEODUDE_NORMAL", "MAGIKARP_NORMAL", "GOLEM_NORMAL", "TANDEMAUS_NORMAL", "BLISSEY_NORMAL",
         "HAUNTER_NORMAL", "MEWTWO_NORMAL", "MELTAN_NORMAL", "MEW_NORMAL", "NIHILEGO_NORMAL", "WOOLOO_NORMAL",
-        "SHUCKLE_NORMAL", "PONYTA_NORMAL"]  # Shuckle: no PvP league ranks it, so Clean Trades gives it Transfer (the
-#                                             rest: PvpC). Ponyta: in both Transfer searches (CP cap 500)
+        "SHUCKLE_NORMAL", "PONYTA_NORMAL", "AZUMARILL_NORMAL", "SANDSHREW_NORMAL", "EXEGGUTOR_NORMAL", "EXEGGUTOR_ALOLA"]
+# Shuckle: no PvP league ranks it, so Clean Trades gives it Transfer (the rest: PvpC). Ponyta: in a CP band search.
+# Azumarill (top attack 5 or less) and Sandshrew (10 or less): in HighAtk Xfer. Exeggutor: in Plain Xfer (its
+# Alola form gets Reroll on HashTagAJay's storage, made up: CyrillJan's PLAN has no such Reroll)
 FLAGS = ["lucky", "shiny", "shadow", "costume", "background", "gigantamax", "dynamax"]
+IV_TRIES = ((6, 15, 15), (11, 12, 13))  # HighAtk Xfer's: just over each attack bar (the grid's 10 attack is under
+#                                          the higher one). 0-2*: the grid's iv_sum 30; its 40 ones keep theirs, 3*
 DATES = [datetime.date(2019, 6, 1), datetime.date(2025, 6, 1), datetime.date(2026, 10, 1), datetime.date(2026, 11, 1)]  # (the last: this week, in Leftovers)
 
 
@@ -68,6 +72,12 @@ def term(t, f, tags=()):
         return bool(tags)
     if t.startswith("#"):
         return t[1:] in tags
+    if m := re.fullmatch(r"(\d)(-(\d)?)?attack", t):
+        a = f.ivs[0]
+        b = 0 if a == 0 else 1 if a <= 5 else 2 if a <= 10 else 3 if a <= 14 else 4
+        return int(m[1]) <= b <= (int(m[3]) if m[3] else 4 if m[2] else int(m[1]))
+    if t in ts.REGION_TERMS:
+        return pvp.region(f.sids[0]) == t
     if t in ("3*", "4*"):
         return f.iv_sum == 45 if t == "4*" else 37 <= f.iv_sum < 45
     if t == "traded":
@@ -143,18 +153,18 @@ def cyrill_short():
     return _GIVER_SHORT
 
 
-def transfer_search(who):
-    """transfersearch.py's Transfer favorite, from TABLES -> the whole search, as favorites.put types it (traded ones
-    too, so it's no longer a part of Tradeable: the user, 2026-12-01)"""
+def transfer_searches(who):
+    """transfersearch.py's favorites, from TABLES, every kind (room for all) -> {name: the whole search}, as
+    favorites.put types it (traded ones too, so it's no longer a part of Tradeable: the user, 2026-12-01)"""
     import raidteams
     real, real_teams = v.tables, raidteams.newest
     v.tables = lambda to: TABLES[to]
     raidteams.newest = lambda who: (TEAMS, 0)
     try:
-        part, safe = ts.query(who, {pvp.SPECIES[s]["dex"] for s in SIDS})  # (every species: past the gate's 480 s)
+        built = ts.searches(who, {pvp.SPECIES[s]["dex"] for s in SIDS}, slots=9)  # (every species: past the gate's 480 s)
     finally:
         v.tables, raidteams.newest = real, real_teams
-    return part + safe
+    return {name: part + rest for name, part, rest in built}
 
 
 def grid():
@@ -181,8 +191,10 @@ def main():
     bad += [f"rules.NEVER_TRADE lets {t} through" for t in ("xxl", "shiny", "traded", "shadow", "favorite", "4*", "3*", "#")
             if f"!{t}" not in safe]
     count = tagged = 0
-    transfer = {who: transfer_search(who) for who in (TAKER, GIVER)}
+    transfer = {(who, name): q for who in (TAKER, GIVER) for name, q in transfer_searches(who).items()}
+    print("transfersearch:", sorted(transfer))
     found = dict.fromkeys(transfer, 0)
+    listed = {k: ts.search.dexes_of(q) for k, q in transfer.items()}  # (a species not listed: no need to try it)
     for base in grid():
         count += 1
         f = v.replace(base, account=GIVER)
@@ -205,17 +217,23 @@ def main():
             if want.kind != "tag" or want.tags != (got,) or want.star:
                 bad.append(f"{name} {who}: tags {got}, the rule book says {want.kind} {want.tags} ({want.why}): {g}")
         # level 26+ too: its CP caps keep them out (the user, 2026-12-01). Level 10 too: the caps are low
-        for (who, q), lv in itertools.product(transfer.items(), {*base.levels, 10}):
-            g = v.replace(base, account=who, levels=[lv])
+        # IVs too: HighAtk Xfer holds a PvP line to high attack
+        for ((who, name), q), lv, ivs in itertools.product(transfer.items(), {*base.levels, 10}, (base.ivs, *IV_TRIES)):
+            if (ivs != base.ivs and name != ts.KIND_NAMES[ts.ATK]) \
+                    or pvp.SPECIES[base.sids[0]]["dex"] not in listed[who, name]:
+                continue
+            g = v.replace(base, account=who, levels=[lv], ivs=ivs,
+                          iv_sum=sum(ivs) if base.iv_sum <= ts.MAX_SUM else base.iv_sum)
             if not fits(q, g):
                 continue
             tagged += 1
-            found[who] += 1
+            found[who, name] += 1
             # its IVs aren't checked for PvP (pvp_judged): it keeps PvPoke's meta lines out instead (the user, 2026-12-01)
             want = v.final_tag(v.replace(g, pvp_judged=True), TABLES[v.TO[who]], today=TODAY)
             if want.kind != "tag" or want.tags != (rules.TRANSFER,) or want.star or want.purify or want.name:
-                bad.append(f"transfersearch {who}: finds it, the rule book says {want.kind} {want.tags} ({want.why}): {g}")
-    bad += [f"transfersearch {who}: finds none of the made-up Pokémon, so nothing was checked" for who, n in found.items() if not n]
+                bad.append(f"transfersearch {who} {name}: finds it, the rule book says {want.kind} {want.tags} ({want.why}): {g}")
+    bad += [f"transfersearch {who} {name}: finds none of the made-up Pokémon, so nothing was checked"
+            for (who, name), n in found.items() if not n]
     if bad:
         print("\n".join(bad[:25]))
         sys.exit(f"{len(bad)} differences ({count} Pokémon, {tagged} tagged)")

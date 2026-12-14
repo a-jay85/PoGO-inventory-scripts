@@ -81,6 +81,15 @@ def manage_favorite(texts):
     return MANAGE_X if "MANAGE FAVORITE" in ui.joined(texts) else None
 
 
+def search_name(texts):
+    """the Set Search Name box, left open by a run that stopped mid-Rename (favorites.rename, HashTagAJay 2026-12-14):
+    CANCEL keeps the old name"""
+    if "SET SEARCH NAME" not in ui.joined(texts):
+        return None
+    hit = ui.label(texts, "CANCEL")
+    return ui.center(hit) if hit else None
+
+
 def exit_box(texts):
     """Android: 'Do you want to exit Pokémon GO?' (Back on the map): CANCEL"""
     if "EXIT POK" not in ui.joined(texts):
@@ -307,6 +316,7 @@ BOXES = (
     ("trade box", trade_ok, "a trade's box is up ({}): tapping OK", 1.5),
     ("trade limit", trade_limit_ok, "the daily trading limit box is up: tapping OK", 1.5),
     ("manage favorite", manage_favorite, "the Manage Favorite Search box is up: its X", 1.0),
+    ("search name", search_name, "the Set Search Name box is up: CANCEL", 1.0),
     ("exit", exit_box, "'exit Pokémon GO?' is up: CANCEL", 1.5),
     ("evolve", evolve_box, "an 'evolve?' box came up: NO", 1.0),
     ("friend card", friend_card, "a new friend level card is up: closing it", 1.0),

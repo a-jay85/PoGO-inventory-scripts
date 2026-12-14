@@ -24,6 +24,7 @@ SEE = (0.88, 0.234)  # See More / See Less, right of the panel's header
 RECENT_X = 0.165  # the leftmost (newest) Recent search
 BUTTON_UP = 0.055  # a shortcut's round button sits this far above its label
 HOLD_MS = 900
+MAX_NAME = 12  # the Set Search Name box takes no more ('High Atk Xfer' was saved as 'High Atk Xfe', 2026-12-14)
 TOO_MANY = savedsearch.key("too many search")  # 'You have too many search queries favorited...', a banner for a few seconds
 
 
@@ -120,14 +121,19 @@ def manage(name, action):
     else:
         raise Stop(f"no {name!r} favorite to {action.lower()}: {sorted(savedsearch.labels(texts))}")
     hold(lab[0], lab[1] - BUTTON_UP, bounds)
-    for _ in range(6):
-        time.sleep(0.5)
+
+    def opened():
         texts, bounds = read()
-        row = next((t for t in texts if t[4].strip().upper() == action.upper() and t[1] > 0.6), None)
-        if row and any(ui.norm(t[4]) == "MANAGE FAVORITE SEARCH" for t in texts):
-            search.click(row[0] + row[2] / 2, row[1] + row[3] / 2, bounds)
-            time.sleep(1.2)
-            return read()
+        # the first letter can misread on a live capture ('Kename', CyrillJan 2026-12-14): Rename and Remove differ after it
+        row = next((t for t in texts if ui.norm(t[4])[1:] == action.upper()[1:] and t[1] > 0.6), None)
+        return row if row and any(ui.norm(t[4]) == "MANAGE FAVORITE SEARCH" for t in texts) else None, bounds
+
+    # the box can take 4 s+ to open: a Pixel just booted (CyrillJan 2026-12-14, right after a save filled slot 12)
+    row, bounds = base.settle(opened, lambda v: v[0], timeout=8, gap=0.5)
+    if row:
+        search.click(row[0] + row[2] / 2, row[1] + row[3] / 2, bounds)
+        time.sleep(1.2)
+        return read()
     keep_capture("manage")
     raise Stop(f"holding {name!r} didn't open the Manage Favorite Search box")
 
@@ -149,6 +155,8 @@ def remove(name):
 
 
 def rename(name, to):
+    if len(to) > MAX_NAME:
+        raise Stop(f"{to!r} is over {MAX_NAME} characters: the Set Search Name box cuts the rest")
     texts, bounds = manage(name, "Rename")
     if "SET SEARCH NAME" not in ui.joined(texts):
         keep_capture("rename")

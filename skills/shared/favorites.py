@@ -120,14 +120,18 @@ def manage(name, action):
     else:
         raise Stop(f"no {name!r} favorite to {action.lower()}: {sorted(savedsearch.labels(texts))}")
     hold(lab[0], lab[1] - BUTTON_UP, bounds)
-    for _ in range(6):
-        time.sleep(0.5)
+
+    def opened():
         texts, bounds = read()
         row = next((t for t in texts if t[4].strip().upper() == action.upper() and t[1] > 0.6), None)
-        if row and any(ui.norm(t[4]) == "MANAGE FAVORITE SEARCH" for t in texts):
-            search.click(row[0] + row[2] / 2, row[1] + row[3] / 2, bounds)
-            time.sleep(1.2)
-            return read()
+        return row if row and any(ui.norm(t[4]) == "MANAGE FAVORITE SEARCH" for t in texts) else None, bounds
+
+    # the box can take 4 s+ to open: a Pixel just booted (CyrillJan 2026-12-14, right after a save filled slot 12)
+    row, bounds = base.settle(opened, lambda v: v[0], timeout=8, gap=0.5)
+    if row:
+        search.click(row[0] + row[2] / 2, row[1] + row[3] / 2, bounds)
+        time.sleep(1.2)
+        return read()
     keep_capture("manage")
     raise Stop(f"holding {name!r} didn't open the Manage Favorite Search box")
 

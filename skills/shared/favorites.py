@@ -123,7 +123,8 @@ def manage(name, action):
 
     def opened():
         texts, bounds = read()
-        row = next((t for t in texts if t[4].strip().upper() == action.upper() and t[1] > 0.6), None)
+        # the first letter can misread on a live capture ('Kename', CyrillJan 2026-12-14): Rename and Remove differ after it
+        row = next((t for t in texts if ui.norm(t[4])[1:] == action.upper()[1:] and t[1] > 0.6), None)
         return row if row and any(ui.norm(t[4]) == "MANAGE FAVORITE SEARCH" for t in texts) else None, bounds
 
     # the box can take 4 s+ to open: a Pixel just booted (CyrillJan 2026-12-14, right after a save filled slot 12)

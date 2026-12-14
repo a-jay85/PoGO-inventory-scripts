@@ -1141,8 +1141,11 @@ def tap_tag_row(T, name, first=None):
     # a single look, with 'moved' (Pixel, 2026-12-13). Two looks are needed to judge it: the time starts again
     if len(seen) < 2:
         settle(read, done, timeout=6)
-    if not rows(seen[-1]) and not any(map(rows, seen[-2:-1])):  # gone from sight: the lift drag carried it off
-        return False  # (Transfer above the top, Evo first, Pixel load 7.2, 2026-11-20): set_tick scrolls back to it
+    # gone from sight: the lift drag carried it off (Transfer above the top, Evo first, Pixel load 7.2, 2026-11-20),
+    # or the sheet glided on after one look saw it, and the last look found it faded under the sheet's top edge
+    # ('fransici' over 'Spot Transfer', Pixel load 6.3, 2026-12-14). Either way set_tick scrolls back to it
+    if not rows(seen[-1]):
+        return False
     if len(rows(seen[-1])) != 1:
         raise Stop(f"tag sheet: {len(rows(seen[-1]))} rows read {name!r}, wanted 1")
     if not still(seen):
@@ -1301,6 +1304,7 @@ def set_tick(T, v, name, ticks):
     """row T of the open tag sheet (one Pokémon or a whole search's), showing: tap until its tick reads v. ticks: the
     rows' ticks from show_tag. -> the ticks now: the caller looks at T and leaves the sheet if it didn't take"""
     ASKED.add(T)  # (a row seen earlier this run skips show_tag)
+    back = False
     for wait in (3, 3, 6):  # a tick only gets tapped again once a slow read has shown it didn't change
         if ticks.get(T) is not v:
             if tap_tag_row(T, name, lift_tag_row(T) if ui.ANDROID else None) is False:
@@ -1308,8 +1312,11 @@ def set_tick(T, v, name, ticks):
                 ticks = show_tag(T)  # the row was there a moment ago: scroll back to it, then try again
                 if ticks is None:
                     return {}
+                back = True
                 continue
             ticks = settle(tick_tags, lambda t: t.get(T) is v, timeout=wait)
+            if back:
+                proof("tag-row-back", ticks.get(T) is v, T)
     return ticks
 
 

@@ -216,7 +216,7 @@ def scan(limit=10 ** 9, only=None):
                 save("scan.json", found)
             return False
         if ivcrun.untouched(n):
-            found.append(unrenamed(n, c, in_range))
+            found.append(with_later(unrenamed(n, c, in_range)))
             log(f"  {n} CP{c} still has its species name: opened when its family is sorted")
             save("scan.json", found)
             return False
@@ -317,6 +317,24 @@ def unrenamed(n, c, in_range):
             "shadow": False, "lucky": False, "dynamax": False, "size": None}
 
 
+def with_later(u):
+    """an unrenamed one the names pass opened and left for the look (names.name_later): its species, flags and
+    appraisal from there, so flag_unrenamed types nothing for it and the look appraises nothing"""
+    reads = ivcrun.later_reads()
+    j = next((j for j, r in enumerate(reads) if j not in LATER_USED and r["cp"] == u["cp"]
+              and same_name(r["tile"], u["tile"])), None)
+    r = reads[j] if j is not None else {}
+    sp = [s for s in r.get("species", []) if s in sort.SPECIES]
+    if not sp:
+        return u
+    LATER_USED.add(j)
+    u = dict(u, species_options=sp, species=sort.pick_species(sp) or sp[0], shadow=r["shadow"], lucky=r["lucky"],
+             dynamax=r["dynamax"], flags=True, bars=r["bars"], raws=r["raws"])
+    log(f"  {u['tile']} CP{u['cp']}: {u['species']} {' '.join(f for f in FLAGS if u[f])} (as the names pass read it)")
+    return u
+
+
+LATER_USED = set()  # names-pass reads (their place in later.json) with_later gave out already: two alike tiles get one each
 FLAGS = ("shadow", "lucky", "dynamax")
 
 
@@ -776,7 +794,7 @@ def look(i, n, c, p, members):
     """a LOOK: open it once, appraise and name it as /ivc does, judge it against the pools right there, and favorite
     it or take it to the door while its detail screen is open. -> True if it left the list on screen"""
     try:
-        r = ivcrun.read_one(i, n, c)
+        r = ivcrun.read_one(i, n, c, (p["bars"], p.get("raws")) if p.get("bars") else None)
     except Skip as e:  # another one named after its species, same CP, no IVC tag: the IVC one is further down
         if str(e).startswith(f"no {TAG} tag"):
             raise NotIVC(str(e))
@@ -812,12 +830,22 @@ def look(i, n, c, p, members):
             raise Skip(f"a {m['species']}: outside what the door's searches covered, next run")
         gone = door_for(m).judge(info, texts, sp or [m["species"]], r["ivs"], (n, c), size=r["size"], raws=r["raws"])
     else:
-        ivcrun.do_rename(name, ivcrun.same_name)
-        for d in set(DOORS.values()):  # its costume search read it as n
-            d.renamed(door.key(n, c), door.key(name, c))
-        ivcrun.keep_read(r)  # a later run takes it from here instead of opening it
+        # judged by the name it would get, and named only once the name stays: most LOOKs turn out DOOR, and the
+        # door's Transfer clears a name again (the user, 2026-12-07)
+        named = []
+
+        def name_it():
+            """put the name on, now that it stays -> the tile's name now"""
+            if not named:
+                ivcrun.do_rename(name, ivcrun.same_name)
+                for d in set(DOORS.values()):  # its costume search read it as n
+                    d.renamed(door.key(n, c), door.key(name, c))
+                ivcrun.keep_read(r)  # a later run takes it from here instead of opening it
+                named.append(name)
+                store(dict(m, name=name, tile=name))
+            return name
+
         m["name"] = m["tile"] = name
-        store(m)
         results = {k: [tuple(x) for x in v] for k, v in load("pools.json").items()}
         wants = load("counts.json") if os.path.exists(os.path.join(base.RUN_DIR, "counts.json")) else {}
         renamed_in_pools(results, n, c, name, set(sort.searches_for(m)))
@@ -828,20 +856,30 @@ def look(i, n, c, p, members):
             verdict, why = judge(m, results, wants)
             others = [x for x in load("scan.json") if plan_key(x) != key[0]]
             verdict, why = unrenamed_check(m, others, verdict, why)  # a KEEP waits for the family's other unnamed ones
-        if verdict == "KEEP" and dead_keep(m, name, c):  # (the door knows it by its new name now)
+        if verdict == "KEEP" and dead_keep(m, n, c):  # (the door's costume search read it as n: not named yet)
             verdict = "DOOR"
         gone = verdict
         if verdict == "KEEP":
+            name_it()
             favorite_and_untag()
         elif verdict == "DOOR" and sort.is_xxs(m):
-            gone = to_xxs(m, name, c, r["ivs"])
+            gone = to_xxs(m, name_it(), c, r["ivs"])  # (xxs.py names and clears on its own: named first, as before)
         elif verdict == "DOOR" and not door_for(m):
+            name_it()
             verdict, gone = "LEAVE", "LEAVE"
             why = ["named; DOOR, but outside what the door's searches covered: next run"] + why
         elif verdict == "DOOR":
             info, texts, _ = steady_detail()
-            gone = door_for(m).judge(info, texts, [m["species"]], r["ivs"], (name, c), size=r["size"], raws=r["raws"],
-                                     gym_top20=False, clear=True, unstar=True, iv_top=lucky_rank(m), pure_top=False)
+            gone = door_for(m).judge(info, texts, [m["species"]], r["ivs"], (n, c), size=r["size"], raws=r["raws"],
+                                     gym_top20=False, clear=True, unstar=True, iv_top=lucky_rank(m), pure_top=False,
+                                     later=(name, name_it))
+            if not named:  # the door cleared it (or named it its own way): never typed
+                log(f"  {name!r} never typed: the door's {gone} needs no IV name")
+                if os.environ.get("POGO_PROVE") == "name-once" and not (door_for(m).last and door_for(m).last.name):
+                    now = steady_detail()[0]["name"]  # still its species name, with no rename on the way
+                    base.proof("name-once", ivcrun.untouched(now), f"{n!r} -> {gone}, the page says {now!r}")
+        else:
+            name_it()
     log(f"DONE LOOK -> {verdict}{'' if gone == verdict else ' -> ' + gone} {m['name']!r} CP{c} {m['species']}: "
         f"{why[0] if why else ''}")
     if verdict not in ("LEAVE", "SKIP"):  # a LEAVE stays a member: planned again with the family
@@ -1144,16 +1182,17 @@ def plain_pile():
     return True
 
 
-def names(limit, dry=False):
+def names(limit, dry=False, later=False):
     """the names pass: an XXL one in #IVC is kept (the user, 2026-11-04). Then the old /ivc loop over what's left of
     #IVC. It names the xxs ones again whose name has no IV (named before 2026-11-27), and
     opens a nickname that's no species to read it in full. One still named after its species is named too (the sort
-    couldn't look at it). The next sort ranks what it named"""
+    couldn't look at it). The next sort ranks what it named. later: the sort runs next, so one it would name after its
+    species' IV is left for the sort's look, which names it only if it keeps the name (names.name_later)"""
     if not dry and not plain_pile():
         sys.path.insert(0, os.path.join(HERE, "..", "cleanup"))
         import sizes
         sizes.keep_search(f"xxl&#{TAG}", limit)  # (not ending in xxl: the read of the bar drops its thin last l)
-    counts = ivcrun.main(limit, dry)
+    counts = ivcrun.main(limit, dry, later)
     counts.pop("end", 0)
     log(f"names pass: {dict(counts)}")
 
@@ -1350,7 +1389,7 @@ def script(a, cmd, limit):
     base.start()
     if cmd == "sort":
         if "--look" not in a:  # most unnamed ones are too low to show: door or PvpC here, and their families are never typed
-            names(limit)
+            names(limit, later=True)
         if sort_all(limit, "--look" in a) and "--look" not in a:
             try:  # still on the phone: tag or door what this sort pushed out of the top
                 fallen_out(limit)  # (its own --limit, like /pvpc's)

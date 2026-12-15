@@ -202,8 +202,7 @@ The shared tapper: screen reading, taps, timing, run folders and logging, and th
 - `dynamax(texts)`
 - `drag(fx, fy, tx, ty, bounds, ms=None, settle=0.7, android_settle=None, bring_front=True, …)`: a finger drag from (fx, fy) to (tx, ty), window fractions, then wait for it to stop moving
 - `open_tile(i)`: tap the tile. Now and then the detail opens already scrolled down to the moves: drag it back to the top, starting on the weight (no button there). A Pokémon defending a …
-- `open_appraisal(again=True)`: from the detail screen to the appraisal, its bars showing
-- `skip_intro(texts, path, bounds)`: the gym leader's first box ('...check out your Mareep?'): nothing on it the appraisal doesn't show
+- `open_appraisal()`: from the detail screen to the appraisal, its bars showing
 - `appraisal_species(detail_texts)`: the appraisal's 'This Meditite was caught on ...' line names the species whatever the nickname
 - `exact_ivs(sp, cp, hp, ivs, raws)`: bar reading checked against CP and HP: the names depend on exact IVs
 - `ivs_by_hp(sp, hp, ivs, raws, levels=None)`: exact_ivs for a page whose CP didn't read (busy art or the Pokémon over it): crisp bars only, and their stamina must give this HP at a level the power-up cost allows …

@@ -26,8 +26,8 @@ import base
 from base import Stop, log, keep_capture
 import search, session, popups, pages, pokedb, settings
 
-STORAGE = ("list", "tag-tab", "detail", "menu", "appraisal", "appraise-intro", "gym")
-OPEN = ("detail", "menu", "appraisal", "appraise-intro", "gym")  # a Pokémon open: back_to_list() closes it
+STORAGE = ("list", "tag-tab", "detail", "menu", "appraisal", "gym")
+OPEN = ("detail", "menu", "appraisal", "gym")  # a Pokémon open: back_to_list() closes it
 LOAD_TIMEOUT = 150  # seconds for the game to open and get past its loading screens
 MAX_BACKS = 12  # Back presses (Android) on screens it doesn't know before it gives up
 IOS_OPEN_TRIES = 3  # iPhone: tries at opening the game from the home screen before it gives up
@@ -457,8 +457,6 @@ def reach(storage):
             return screen
         if screen in OPEN:
             try:
-                if screen == "appraise-intro":
-                    base.skip_intro(texts, path, bounds)
                 base.back_to_list()  # the known-safe way out
                 continue
             except Stop as e:  # not a storage Pokémon after all (a trade's result screen): out the other way

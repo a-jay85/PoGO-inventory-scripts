@@ -218,7 +218,7 @@ OWN_H = 857  # the Pixel's own screen, 406 wide: the rows every spot in the code
 # bottom from row 690, while the text is top-pinned down to its moves
 CUTS = {"detail": [(0, 0.44, 840, 840), (0.44, 0.56, 690, 690), (0.56, 0.76, 840, 840), (0.76, 1, 690, 690)],
         "appraisal": (540, 540), "list": (800, 800), "tag-tab": (800, 800),
-        "map": (300, 300), "tags": (300, 300), "menu": (300, 300), "appraise-intro": (300, 300),
+        "map": (300, 300), "tags": (300, 300), "menu": (300, 300),
         "gym-badgelist": (760, 760), "gym-badge": (760, 760), "gym-sortmenu": (300, 300),
         "gym-berrymenu": (450, 450)}
 # the gym kinds (ui.cut_kind), Pixel set to 6 shapes (shapes.py, SHAPES_SET=gym, 2026-12-12): the badge list's grid

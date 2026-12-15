@@ -267,13 +267,16 @@ def ask_helper(line):
 
 OCR_OUTAGE = 12 * 60  # seconds to wait out Vision's e5rt outage before the run crashes
 OCR_RETRY_GAP = 20
+OCR_DOWN = re.compile(r"e5rt|ocr on the CPU failed too")  # the outage, in the helper's stderr: helper.swift says the
+# 2nd only when Vision failed on the Neural Engine and on the CPU
 
 
 def ocr_lines(path):
     """the helper's OCR lines for a png. Vision sometimes fails every read for minutes ("e5rtError ...
     precompiled_compute_operation", on the Neural Engine and the CPU alike: 5 crashed runs 2026-12-01/02, one after
-    5.5 min of failing). It clears by itself (the first good read after takes ~1 min), so that error is waited out,
-    up to OCR_OUTAGE. Any other helper failure crashes at once"""
+    5.5 min of failing). In the same outage it also says just "unknownError", taking turns with e5rt: a /hatch crashed
+    2 min in, on a read where both tries said that (2026-12-14). It clears by itself (the first good read after takes
+    ~1 min), so a read Vision fails both ways is waited out, up to OCR_OUTAGE. Any other helper failure crashes at once"""
     end = time.time() + OCR_OUTAGE
     while True:
         lines = ask_helper(os.path.abspath(path))
@@ -282,9 +285,9 @@ def ocr_lines(path):
         try:
             return sh(HELPER, "ocr", path).splitlines()
         except subprocess.CalledProcessError as e:
-            if "e5rt" not in (e.stderr or "") or time.time() > end:
+            if not OCR_DOWN.search(e.stderr or "") or time.time() > end:
                 raise
-            print(f"{time.strftime('%H:%M:%S')}   ocr: the Mac's text reader is down (e5rt): reading again in "
+            print(f"{time.strftime('%H:%M:%S')}   ocr: the Mac's text reader is down: reading again in "
                   f"{OCR_RETRY_GAP} s, till {time.strftime('%H:%M', time.localtime(end))}", flush=True)
             time.sleep(OCR_RETRY_GAP)
 

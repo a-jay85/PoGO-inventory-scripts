@@ -1953,6 +1953,8 @@ def to_tags_tab():
         if ui.full_list(texts):  # unfiltered list: pulling down here would close the Pokémon screen
             go("TAGS", "tag-tab")
             return
+        if ui.gps_banner() and session.unbanner(solid=False):
+            continue  # the banner can hide the full list's tabs too: its X would close the whole Pokémon screen
         if x_taps < 2:
             x_taps += 1
             log("  a tag's list: its X, back to the Tags tab")

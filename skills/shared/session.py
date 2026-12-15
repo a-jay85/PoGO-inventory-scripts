@@ -412,8 +412,10 @@ GPS_BLIP_WAIT = 10  # seconds the game gets to drop its 'Failed to detect locati
 def gps_blip():
     """the game's solid 'Failed to detect location. (12)' banner (ui.gps_banner_solid) comes after some minutes with
     location off, stays, and hides what's under it. Location on takes it off in ~4 s, and with location off again
-    it stayed gone (Pixel, 2026-11-26). Only when this run turned location off (gps_off). -> True if it went"""
-    if not ui.ANDROID or not os.path.exists(ui.android.GPS_FILE):
+    it stayed gone (Pixel, 2026-11-26). Only with location off: this run's gps_off, or left off by you (then it never
+    went, and the full list's tabs stayed hidden: to_tags_tab took it for a tag's list, Pixel 2026-12-14). Location ends
+    off again either way. -> True if it went"""
+    if not ui.ANDROID or not (os.path.exists(ui.android.GPS_FILE) or ui.android.gps_on() is False):
         return False
     t0 = time.time()
     ui.android.shell("cmd location set-location-enabled true")

@@ -251,7 +251,14 @@ func ocr(_ path: String) -> [String] {
         note("ocr: a line read upside down, dropped: \(said)")
         return []
     }
-    return obs.flatMap { o in upsideDown(o) ? again(o) : [line(box(o), o.topCandidates(1).first?.string ?? "")] }
+    // a friend's page, often turned over: the five hearts ('< 00000'; /gift reads them off the picture) and the XP
+    // ('dX 6588', which no script reads). Reading them again took two more reads a look (0.30 -> 0.09 s without them,
+    // and a /gift run had 200 of its 307 looks at 0.3 s or more, 2026-12-15): kept as they are
+    func unneeded(_ o: VNRecognizedTextObservation) -> Bool {
+        (o.topCandidates(1).first?.string ?? "")
+            .range(of: "^[<>‹› ]*[0Oo•]{4,}[<>‹› ]*$|^dX ?[0-9A-Za-z.,]{3,}$", options: .regularExpression) != nil
+    }
+    return obs.flatMap { o in upsideDown(o) && !unneeded(o) ? again(o) : [line(box(o), o.topCandidates(1).first?.string ?? "")] }
 }
 
 func pt(_ i: Int) -> CGPoint { CGPoint(x: Double(args[i])!, y: Double(args[i + 1])!) }

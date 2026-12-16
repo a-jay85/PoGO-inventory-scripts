@@ -923,7 +923,7 @@ Screen reader + tap planner for every script, and the readers under the red GPS 
 - `ensure_helper()`: build the helper if it's missing or older than helper.swift
 - `window()`
 - `fit_window()`: the iPhone Mirroring window set to WINDOW. -> the size it had before, or None if it was right already
-- `to_size(path)`: the iPhone capture at path scaled to SIZE, in place
+- `to_size(path)`: screencapture's png at path made SIZE and the LG screen's colors, in place, as the helper's own capture saves it (its toSize)
 - `near_len(got, q)`: the iPhone's 3x look costs a capture and a big OCR: only worth it when the read is q less a symbol or two (a much shorter read is keys still landing, or a long search …
 - `sharp()`: a new look 3x bigger, for small symbols ('!', '&') -> its path
 - `capture(paced=True)`: a screenshot -> (path, window bounds)

@@ -3,6 +3,7 @@
 //   helper ocr <png>    -> one line per text: "<x> <y> <w> <h>\t<text>" (0-1 fractions, top-left origin)
 //   helper ocrd         -> the same for each png path read from stdin, each answer ended by a "." line
 //                          A line "capture <png>" saves the iPhone Mirroring window there instead (at 406 x 890): "<x> <y> <w> <h>", or "no"
+//                          A line "fit <png>" makes that png the same size and colors, in place: "ok" or "no"
 //   helper mouse        -> "<x> <y>" cursor position in points (top-left origin)
 //   helper front        -> name of the frontmost app
 //   (click, scroll and drag put the pointer back where it was afterwards, unless the user has moved it)
@@ -110,15 +111,48 @@ let windowImage: WindowImage? = dlsym(dlopen(nil, RTLD_NOW), "CGWindowListCreate
 // scaling here costs about a millisecond, where Python's open, resize and save took 17-29 ms a look
 let SIZE = (w: 406, h: 890)
 
+// every look is also saved in one screen's colors, whichever screen the window is on: the LG ULTRAWIDE's, where every
+// color check was measured. A capture comes in the colors of its own screen, so on the MacBook's the round buttons'
+// teal (32,122,141) read (66,132,150) and no X or menu button was found (cleantrades, 2026-12-15, the LG unplugged).
+// sRGB won't do: the LG's own teal comes out (31,134,153). This is the LG's profile, as macOS made it
+let LG_ICC = Data(base64Encoded:
+    "AAACDGFwcGwEAAAAbW50clJHQiBYWVogB+oADAAOABIACAAmYWNzcEFQUEwAAAAAQVBQTAAAAAAAAAAAAAAAAAAAAAAAAPbWAAEAAAAA0y1hcH" +
+    "BsAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAKZGVzYwAAAPwAAAA0Y3BydAAAATAAAABQd3RwdAAAAYAA" +
+    "AAAUclhZWgAAAZQAAAAUZ1hZWgAAAagAAAAUYlhZWgAAAbwAAAAUclRSQwAAAdAAAAAQY2hhZAAAAeAAAAAsYlRSQwAAAdAAAAAQZ1RSQwAAAd" +
+    "AAAAAQbWx1YwAAAAAAAAABAAAADGVuVVMAAAAYAAAAHABMAEcAIABVAEwAVABSAEEAVwBJAEQARW1sdWMAAAAAAAAAAQAAAAxlblVTAAAANAAA" +
+    "ABwAQwBvAHAAeQByAGkAZwBoAHQAIABBAHAAcABsAGUAIABJAG4AYwAuACwAIAAyADAAMgA2WFlaIAAAAAAAAPbWAAEAAAAA0y1YWVogAAAAAA" +
+    "AAcBYAADiYAAAB4VhZWiAAAAAAAABf2AAAtx4AAA+OWFlaIAAAAAAAACboAAAQSgAAwb5wYXJhAAAAAAAAAAAAAfYEc2YzMgAAAAAAAQu3AAAF" +
+    "lv//81cAAAcpAAD91///+7f///2mAAAD2gAAwPY=")!
+let LG = CGColorSpace(iccData: LG_ICC as CFData)!
+
+func inLG(_ img: CGImage) -> Bool {
+    guard let icc = img.colorSpace?.copyICCData() as Data? else { return false }
+    return icc.dropFirst(128) == LG_ICC.dropFirst(128)  // the first 128 bytes hold the date macOS made it
+}
+
 func toSize(_ img: CGImage) -> CGImage {
-    if img.width == SIZE.w && img.height == SIZE.h { return img }
+    let lg = inLG(img)
+    if lg && img.width == SIZE.w && img.height == SIZE.h { return img }
     guard let ctx = CGContext(data: nil, width: SIZE.w, height: SIZE.h, bitsPerComponent: 8, bytesPerRow: 0,
-                              space: img.colorSpace ?? CGColorSpaceCreateDeviceRGB(),
+                              space: lg ? img.colorSpace! : LG,
                               bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return img }
-    // the window's own color space: a converted one shifts the colors the pixel checks match (teal 32,122,141 read as 31,134,153)
     ctx.interpolationQuality = .high
     ctx.draw(img, in: CGRect(x: 0, y: 0, width: SIZE.w, height: SIZE.h))
     return ctx.makeImage() ?? img
+}
+
+func save(_ img: CGImage, _ path: String) -> Bool {
+    guard let out = CGImageDestinationCreateWithURL(URL(fileURLWithPath: path) as CFURL, "public.png" as CFString, 1, nil)
+    else { return false }
+    CGImageDestinationAddImage(out, toSize(img), nil)
+    return CGImageDestinationFinalize(out)
+}
+
+// a png screencapture took, made the size and colors of capture()'s, in place
+func fit(_ path: String) -> String {
+    guard let src = CGImageSourceCreateWithURL(URL(fileURLWithPath: path) as CFURL, nil),
+          let img = CGImageSourceCreateImageAtIndex(src, 0, nil) else { return "no" }
+    return save(img, path) ? "ok" : "no"
 }
 
 func capture(_ path: String) -> String {
@@ -128,11 +162,9 @@ func capture(_ path: String) -> String {
         let b = w[kCGWindowBounds as String] as! [String: Any]
         if (b["Width"] as? Double ?? 0) < 100 || (b["Height"] as? Double ?? 0) < 100 { continue }
         guard let id = w[kCGWindowNumber as String] as? UInt32,
-              let img = grab(.null, 8, id, 1 | 8)?.takeRetainedValue(),  // only this window, no shadow, best resolution
-              let out = CGImageDestinationCreateWithURL(URL(fileURLWithPath: path) as CFURL, "public.png" as CFString, 1, nil)
+              let img = grab(.null, 8, id, 1 | 8)?.takeRetainedValue()  // only this window, no shadow, best resolution
         else { return "no" }
-        CGImageDestinationAddImage(out, toSize(img), nil)
-        return CGImageDestinationFinalize(out) ? "\(b["X"]!) \(b["Y"]!) \(b["Width"]!) \(b["Height"]!)" : "no"
+        return save(img, path) ? "\(b["X"]!) \(b["Y"]!) \(b["Width"]!) \(b["Height"]!)" : "no"
     }
     return "no"
 }
@@ -321,6 +353,8 @@ case "ocrd":
         autoreleasepool {
             if path.hasPrefix("capture ") {
                 print(capture(String(path.dropFirst(8))))
+            } else if path.hasPrefix("fit ") {
+                print(fit(String(path.dropFirst(4))))
             } else {
                 for l in ocr(path) { print(l) }
             }

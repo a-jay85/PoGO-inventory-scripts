@@ -163,12 +163,11 @@ def fit_window():
 
 
 def to_size(path):
-    """the iPhone capture at path scaled to SIZE, in place. The helper's capture saves it so already (about 1 ms): this
-    is for screencapture's (17-29 ms). Mirroring keeps the iPhone's shape, so it only stretches a
-    pixel or two (397 x 871 -> 406 x 890). The window's bounds still fit it: they're fractions"""
-    im = Image.open(path)
-    if im.size != SIZE:
-        im.resize(SIZE, Image.LANCZOS).save(path, compress_level=1)
+    """screencapture's png at path made SIZE and the LG screen's colors, in place, as the helper's own capture saves it
+    (its toSize). Mirroring keeps the iPhone's shape, so it only stretches a pixel or two (397 x 871 -> 406 x 890).
+    The window's bounds still fit it: they're fractions"""
+    if ask_helper("fit " + os.path.abspath(path)) != ["ok"]:
+        raise Refused(f"{CANT_CAPTURE} (the helper can't read screencapture's picture)")
 
 
 CANT_CAPTURE = "can't capture the iPhone Mirroring window"
@@ -211,7 +210,6 @@ def capture(paced=True):
     last_look = time.time()
     fast = ask_helper("capture " + os.path.abspath(CAP))
     if fast and fast[0] != "no":
-        to_size(CAP)
         return CAP, [float(v) for v in fast[0].split()]
     for wait in (0.5, 1.0, 2.0, 3.0, None):  # the window can change under the shot (crashed /gift as Mirroring opened)
         wid, *bounds = window()

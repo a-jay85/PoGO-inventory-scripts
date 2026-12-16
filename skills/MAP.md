@@ -489,6 +489,7 @@ Whole screens that belong to one script, and the way out of each, for every othe
 - `can_receive(texts)`: the gift sort menu's row (OCR can glue its round pick button on: 'OCAN RECEIVE A GIFT')
 - `which(texts)`: the page on this screen -> (name, (fx, fy)), or None
 - `step_out(texts, bounds)`: one tap out of another script's page, if this is one
+- `trade_movie()`: wait out the animation a tap on 'completed the Remote Trade!' starts: up to MOVIE s, till a screen someone knows shows (the new Pokémon's page)
 
 ## skills/shared/peek.py
 Look at the phone (or a saved png) for as few tokens as possible

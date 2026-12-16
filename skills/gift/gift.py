@@ -2099,6 +2099,19 @@ def walk(base_q, zq, n, act, done, retried, todo_ok, ends, end_note, chain=False
         """the chain went through the whole list: from its top row, as many friends as the search found"""
         return from_top and reached >= n
 
+    def list_ended():
+        """back to the list after all_reached: does its count still say n? A higher one means n was read too early (the
+        list filled in after), so n becomes it and the rest of the list is walked. The next tap used to find those"""
+        nonlocal n
+        to_list()
+        now = base.settle(result, lambda c: c is not None, 2)
+        if now in (None, EMPTY, UNREAD_COUNT) or now <= n:
+            base.proof("last-friend", look() == "friends", f"{reached} of {n}, the list says {now}")
+            return True
+        log(f"  {reached} friends reached, but the list says ({now}), not ({n}): going on down the list")
+        n = now
+        return False
+
     while True:
         if pending:  # a friend the next tap reached (next_friend): their page is open already
             row, pending = pending, None
@@ -2117,12 +2130,12 @@ def walk(base_q, zq, n, act, done, retried, todo_ok, ends, end_note, chain=False
                 continue
             if name_key(row["name"]) in done:  # (dealt with earlier this run, in another search: on past them)
                 log(f"  {row['name']}: dealt with already: on to the next")
-                pending = None if all_reached() else chain_on()
+                last = all_reached()
+                if last and list_ended():
+                    finished = True
+                    break
+                pending = None if last else chain_on()
                 if not pending:
-                    if all_reached():
-                        finished = True
-                        to_list()
-                        break
                     fresh = False  # (the list part below goes back to the list)
                 continue
         else:
@@ -2228,14 +2241,13 @@ def walk(base_q, zq, n, act, done, retried, todo_ok, ends, end_note, chain=False
         if chain and got != "raid":
             # (no list in between: the next friend's page straight from this one. None after the list's last friend: the
             # next tap stays put there, and two taps waited out cost ~11 s a search, 34 s of a 3 min run, 2026-12-15)
-            pending = None if all_reached() else chain_on()
+            last = all_reached()
+            if last and list_ended():
+                finished = True
+                break
+            pending = None if last else chain_on()
             if pending:
                 continue
-            if all_reached():
-                finished = True
-                to_list()
-                base.proof("last-friend", look() == "friends", f"{reached} of {n}")
-                break
         to_list()
         # the next friend is already known (rows keep their place until a new search): tap it the moment
         # the list shows. Only its rows may lag a moment behind the header

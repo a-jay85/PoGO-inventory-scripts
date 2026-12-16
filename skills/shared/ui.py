@@ -359,6 +359,28 @@ def ocr_2x(path):
     return ocr_once(big)
 
 
+TOP_PART = 0.84  # the screen above the storage's round bottom buttons
+
+
+def ocr_top(path, texts):
+    """OCR a 2x copy of the screen without its bottom buttons. Vision can lose lines of a page it half takes for
+    upside down, on the whole page at 1x, 2x and 3x alike; with the bottom off it read every line. -> its text, with
+    texts' own lines from the bottom part added. The boxes are fractions of the whole screen"""
+    im = Image.open(path)
+    part = im.crop((0, 0, im.width, round(im.height * TOP_PART)))
+    k = part.height / im.height
+    cut = f"/tmp/pogo-ocrtop-{os.getpid()}-{threading.get_ident()}.png"
+    part.save(cut, compress_level=1)
+    return [(x, y * k, w, h * k, t) for x, y, w, h, t in ocr_2x(cut)] + [t for t in texts if t[1] >= k]
+
+
+def half_read_list(texts):
+    """CP labels on a screen no one knows, or a list with tiles still missing: a list with lines lost (ocr_top)"""
+    kind = classify(texts)  # (a whole 'CP 695', no bare number: a scrolled page's candy count passes for a shiny's CP)
+    cp = any(t[1] >= CP_TOP and re.fullmatch(r"CP\d+", t[4].upper().replace(" ", "")) for t in texts)
+    return kind == "unknown" and cp or kind == "list" and bool(orphan_names(texts))
+
+
 def ocr(path):
     """the png's text. A list with more tile CPs than names read: once more from a 2x copy, kept if it finds more
     tiles. A list with no TAGS or EGGS tab read: at 2x, kept if that reads one. No clock read at the top (an unknown
@@ -435,7 +457,14 @@ def ocr(path):
                 or flipped and (top_clock(again) or classify(again) != kind or kind == "unknown" and len(again) > len(out)):
             # (an unknown screen keeps the read that saw more: the Pixel's 'Do you really want to power up' box read
             # no YES or NO, its clock read 'З:44', and /cleantrades stopped on 'the power-up didn't show', 2026-11-19)
-            return again + (tabs if not full_list(again) else []) + count
+            out = again + (tabs if not full_list(again) else []) + count
+        if half_read_list(out):
+            # the IVC tag's list, 5 tiles: no 'Search' and 2 of the CPs read at 1x or 2x, so it was unknown, passed for
+            # a gym (pages.py), and its X closed it 3 times till /ivc stopped (iPhone 2026-12-16). Kept only if it
+            # reads as a list with more tiles
+            top = ocr_top(path, out)
+            if classify(top) == "list" and len(tiles(top)) > (len(tiles(out)) if classify(out) == "list" else 0):
+                return top
     return out
 
 

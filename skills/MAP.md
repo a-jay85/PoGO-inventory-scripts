@@ -935,6 +935,8 @@ Screen reader + tap planner for every script, and the readers under the red GPS 
 - `under_gps_banner(path, x0, y0, x1, y1)`: the text under the GPS banner in the box x0,y0-x1,y1 (screen fractions), as ocr() gives it: the box in grey, stretched to full contrast, at 3x
 - `ocr_once(path)`: the png's text, less the game's red 'GPS signal not found
 - `ocr_2x(path)`: OCR a 2x copy: it reads white on green (a GIV chip, YES) and upside-down lines the 1x read misses
+- `ocr_top(path, texts)`: OCR a 2x copy of the screen without its bottom buttons
+- `half_read_list(texts)`: CP labels on a screen no one knows, or a list with tiles still missing: a list with lines lost (ocr_top)
 - `ocr(path)`: the png's text. A list with more tile CPs than names read: once more from a 2x copy, kept if it finds more tiles. A list with no TAGS or EGGS tab read: at 2x, kept if …
 - `trainer_tab(path, texts)`: which profile tab is open (ME, FRIENDS or SOCIAL), by the dark line under it, or None
 - `trainer_words(path, texts)`: a ME / FRIENDS / SOCIAL tab word at the top

@@ -215,7 +215,7 @@ def bar_ends(want):
     end = savedsearch.same_l(want.rstrip("&"))[-20:]  # the game drops a trailing & when it saves a search
     for _ in range(4):
         time.sleep(0.5)
-        if any(savedsearch.same_l(t[4]).endswith(end) for t in ui.ocr(ui.android.sharp())):
+        if any(savedsearch.same_l(ui.search_text(t)).endswith(end) for t in ui.ocr(ui.android.sharp())):
             return True
     return False
 

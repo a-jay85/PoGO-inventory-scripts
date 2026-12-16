@@ -10731,6 +10731,13 @@
   "the list": false,
   "two lines": false
  },
+ "ui.search_text": {
+  "a real * at the end": "&!lucky&!favorite&!3*&!4*",
+  "a search ending in xx": "#IVC&xx",
+  "the (x) after a real *": "&!lucky&!favorite&!3*&!4*",
+  "the (x) read as ' (x', iPhone 2026-12-16": "tamax&113,143,202,242,289,977&",
+  "the (x) read as ' *', iPhone 2026-12-16": "tamax&113,143,202,242,289,977&"
+ },
  "ui.tiles": {
   "a favorite's star after the CP, from the Pixel 2026-11-20": [
    [

@@ -221,10 +221,11 @@ def append(suffix, bounds=None, before=None):
         for i in range(6):
             time.sleep(search.POLL)
             texts = ui.ocr(ui.android.sharp()) if ui.ANDROID and i % 2 else ui.ocr(ui.capture()[0])
-            if any(same_l(t[4]).endswith(ends) for t in texts):
+            if any(same_l(ui.search_text(t)).endswith(ends) for t in texts):  # (search_text drops the bar's (x),
+                # read as ' (x' or ' *' after the piece: /leftovers stopped with the piece in the bar, iPhone 2026-12-16)
                 base.key("return")
                 return search.unblank(suffix, bounds)
-        if attempt or not old or not any(o_as_0(same_l(t[4])).rstrip("&").endswith(o_as_0(old)) for t in texts):  # (the bar's read
+        if attempt or not old or not any(o_as_0(same_l(ui.search_text(t))).rstrip("&").endswith(o_as_0(old)) for t in texts):  # (the bar's read
             # ends in the '&' old was cut from: 'w&!shiny&!costume&!background&', iPhone 2026-12-09)
             break
         log(f"  {suffix!r} didn't land in the bar: typing it again")

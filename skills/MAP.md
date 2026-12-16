@@ -700,6 +700,7 @@ In-game searches and list walking, shared by /ivc and /pvpc's fallen-out step
 - `zoom_name(im, t)`: read one tile's name again from a 3x crop under its CP: small names read better big ('od' -> '40 d')
 - `read_tiles(texts, path, odd=None)`: the list's tiles with clean names
 - `list_ended(ts)`: these tiles leave room for another row: nothing more to scroll to
+- `list_emptied(ts, texts, done, expect)`: no tile on the list, and none to scroll to: the game counts 0, or the walk visited all it counted
 - `walk_list(visit, limit=10 ** 9, stop=None, odd=None, passed=None, want=None, expect=None)`: call visit(i, name, cp) on each tile of the open list once, top to bottom
 - `ball_white(path)`: the map's Poké Ball white (0-255), or None if the Poké Ball isn't there
 - `pokeball(path)`: the red-over-white Poké Ball at the bottom middle of the map, full brightness or dimmed (ball_white)

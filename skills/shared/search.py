@@ -114,6 +114,12 @@ def list_ended(ts):
     return bool(ts) and max(t[3] for t in ts) < LAST_ROW_ABOVE
 
 
+def list_emptied(ts, texts, done, expect):
+    """no tile on the list, and none to scroll to: the game counts 0, or the walk visited all it counted. The last one
+    tagged leaves an empty page, and the walk dragged it 3 times (iPhone, 2026-12-15: 6 s)"""
+    return not ts and (count_read(texts)[0] == 0 or bool(expect) and done >= expect)
+
+
 def walk_list(visit, limit=10 ** 9, stop=None, odd=None, passed=None, want=None, expect=None):
     """call visit(i, name, cp) on each tile of the open list once, top to bottom. visit returns True if the tile
     left the list (so it isn't counted as passed). Ends after END_AFTER_STALE scrolls with nothing new.
@@ -142,6 +148,17 @@ def walk_list(visit, limit=10 ** 9, stop=None, odd=None, passed=None, want=None,
             if here[(n, c)] > passed[(n, c)]:
                 pick = (i, n, c)
                 break
+        if list_emptied(ts, texts, done, expect):  # it may still be drawing after a page closed: look again first
+            def relook():
+                _, t, p, _ = wait_for("list")
+                return read_tiles(t, p, odd), t
+            ts, texts = base.settle(relook, lambda r: bool(r[0]), timeout=1.5, gap=0.2)
+            empty = list_emptied(ts, texts, done, expect)
+            base.proof("empty-list", empty, f"{len(ts)} tiles, {done} of {expect} visited, no drag")
+            if empty:
+                log("end of list (it's empty)")
+                return True
+            continue
         if not pick and list_ended(ts):  # the list may still be drawing after a page closed: look again first
             # (Pixel 2026-11-22: 'end of list' after 15 of 156 Bagons on one read; a rerun went on from the 16th)
             def reread():
@@ -278,6 +295,9 @@ def leave_multiselect(texts, bounds):
     return True
 
 
+BAR_Y = 0.183 if ui.ANDROID else 0.200  # the search bar's middle, its (x) and < too. The iPhone's tabs and bar sit lower
+# than the Pixel's (0.200 to 0.178). With 0.183 on both, a tap on the iPhone's (x) hit the EGGS tab over it or nothing,
+# and the search went out to the map and back (2026-12-15: 2 of 6 taps, 15 s each; 0.180-0.182 missed, 0.183+ didn't)
 BAR_GAP = 0.7  # two taps on the bar closer than this act as a double-tap
 RESUME_DEAF = 40  # s: the Pixel's game, brought back after the phone was locked, drops taps for 7-25 s (2026-11-19)
 POLL = 0.0  # between looks while waiting for the screen: a look itself takes ~0.35 s, and waiting more saved nothing (Android, 2026-10-23)
@@ -285,8 +305,7 @@ POLL = 0.0  # between looks while waiting for the screen: a look itself takes ~0
 
 def whole_count(texts):
     """the POKÉMON tab's count of the whole list is up ('7816/7825'): no search holds it. The EGGS tab's '11/12' is
-    always up and isn't it: x_button took it for the list being back, and the tap on the bar was lost (iPhone,
-    2026-12-15: twice in two runs, each time out to the map and back, ~8 s)"""
+    always up and isn't it: x_button took it for the list being back, also on the Eggs tab (iPhone, 2026-12-15)"""
     return any(t[1] < 0.15 and (m := re.fullmatch(r"[\d,]+\s*/\s*([\d,]+)", t[4].strip()))
                and len(re.sub(r"\D", "", m[1])) >= 3 for t in texts)  # (storage starts at 300, eggs end at 12)
 
@@ -313,7 +332,7 @@ def bare_pill(texts, path):
 
 def open_panel(bounds):
     """tap the search bar. True if the panel opened with an empty bar"""
-    click(random.uniform(0.35, 0.55), 0.183 + random.uniform(-0.003, 0.003), bounds, gap=BAR_GAP)
+    click(random.uniform(0.35, 0.55), BAR_Y + random.uniform(-0.003, 0.003), bounds, gap=BAR_GAP)
     for _ in range(10 if ui.ANDROID else 5):  # Android's keyboard can take over 1.5s to come up
         time.sleep(POLL)
         got, texts = panel_text()
@@ -330,7 +349,7 @@ def leave_panel(texts, bounds):
     if box and ui.search_text(box):
         close_panel(bounds)  # the (x) empties the bar and closes it
     else:  # an empty bar has no (x): the < back arrow
-        click(0.10, 0.176 if ui.ANDROID else 0.183, bounds)  # (on the bar's line: 0.155 misses it on the Pixel, 0.176 on the iPhone)
+        click(0.10, 0.176 if ui.ANDROID else BAR_Y, bounds)  # (on the bar's line: 0.155 misses it on the Pixel, 0.176 on the iPhone)
         time.sleep(1.2)
     return True
 
@@ -476,7 +495,7 @@ def same_query(got, want):
 def x_button(bounds):
     """the (x) at the right end of a typed search bar empties it (much quicker than closing the list).
     Then a tap on the bar opens the panel. True if it's open and empty."""
-    click(0.905 + random.uniform(-0.006, 0.006), 0.183 + random.uniform(-0.003, 0.003), bounds, gap=BAR_GAP)
+    click(0.905 + random.uniform(-0.006, 0.006), BAR_Y + random.uniform(-0.003, 0.003), bounds, gap=BAR_GAP)
     for _ in range(12):  # the whole list reloads: a tap on the bar before it's back gets ignored
         time.sleep(POLL)
         texts = ui.ocr(ui.capture()[0])
@@ -703,7 +722,7 @@ def type_into_panel(q, bounds, check=None):
     q = amp(q)
     for attempt in range(4):
         if attempt:  # the tap that opened the panel already put the cursor in the bar: a 2nd tap can lose it
-            click(random.uniform(0.35, 0.55), 0.183 + random.uniform(-0.003, 0.003), bounds, gap=BAR_GAP)
+            click(random.uniform(0.35, 0.55), BAR_Y + random.uniform(-0.003, 0.003), bounds, gap=BAR_GAP)
             time.sleep(0.3)
             if late_keys(q, check):
                 return True
@@ -805,7 +824,7 @@ def reopen_and_nudge(q, bounds):
     """tap the filled bar and nudge it (nudge_bar): the caller presses Return. q None: whatever the bar holds.
     False: the panel is shut again and the caller types the search whole"""
     for attempt in range(2):  # the iPhone drops a bar tap now and then
-        click(0.45, 0.183 + random.uniform(-0.003, 0.003), bounds, gap=BAR_GAP)
+        click(0.45, BAR_Y + random.uniform(-0.003, 0.003), bounds, gap=BAR_GAP)
         for _ in range(10):
             time.sleep(POLL)
             got, texts = panel_text()
@@ -864,7 +883,7 @@ def unblank(q, bounds):
 def close_panel(bounds):
     """the panel's (x) empties the bar and closes the panel"""
     LAST["q"] = None
-    click(0.905 + random.uniform(-0.006, 0.006), 0.183 + random.uniform(-0.003, 0.003), bounds, gap=BAR_GAP)
+    click(0.905 + random.uniform(-0.006, 0.006), BAR_Y + random.uniform(-0.003, 0.003), bounds, gap=BAR_GAP)
     time.sleep(1.2)
 
 
@@ -1041,7 +1060,7 @@ def edit_tail(prev, q, check):
     if screen != "list" or not ui.full_list(texts) or not box \
             or not check(ui.search_text(box), prev):
         return None
-    click(random.uniform(0.35, 0.55), 0.183 + random.uniform(-0.003, 0.003), bounds, gap=BAR_GAP)
+    click(random.uniform(0.35, 0.55), BAR_Y + random.uniform(-0.003, 0.003), bounds, gap=BAR_GAP)
     for _ in range(10):
         time.sleep(POLL)
         got, texts = panel_text()

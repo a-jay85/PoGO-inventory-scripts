@@ -2961,6 +2961,7 @@
   "names": [
    "BAR_GAP",
    "BAR_TRIES",
+   "BAR_Y",
    "BLANK_WAIT",
    "BUBBLES",
    "Counter",
@@ -3021,6 +3022,7 @@
    "late_keys",
    "leave_multiselect",
    "leave_panel",
+   "list_emptied",
    "list_ended",
    "live_read",
    "live_settle",

@@ -181,7 +181,7 @@ def bar_end(bounds=None, taps=2):
     still loads does nothing), then put the cursor at its end. -> False if the panel never opened"""
     bounds = bounds or look()[3]
     for tap in range(taps):
-        search.click(0.45, 0.183, bounds, gap=search.BAR_GAP)
+        search.click(0.45, search.BAR_Y, bounds, gap=search.BAR_GAP)
         if base.settle(panel_up, bool, timeout=3):
             break
         if tap < taps - 1:
@@ -229,7 +229,7 @@ def append(suffix, bounds=None, before=None):
             break
         log(f"  {suffix!r} didn't land in the bar: typing it again")
         if not ui.ANDROID:  # the panel can be up with no keyboard (a late 2nd bar tap): a tap in the bar brings it back
-            search.click(0.45, 0.183, bounds, gap=search.BAR_GAP)
+            search.click(0.45, search.BAR_Y, bounds, gap=search.BAR_GAP)
             time.sleep(0.8)
             base.key("right", cmd=True)
     keep_capture("append")

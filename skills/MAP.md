@@ -1315,6 +1315,7 @@ Evolve every free trade evolution tagged Evo, as fast as the game lets it
 - `label(name, lo=0.0, hi=1.0)`
 - `menu_label(name)`: a sort menu row's label, or None
 - `send_gift_label()`: the SEND GIFT label's box, or None
+- `send_dy(t)`: how far off the box's middle the words SEND GIFT are: the spot to tap
 - `summary()`
 - `classify()`
 - `look()`: run.look with gift's own screens, kept in the module globals texts/path/bounds (run.look writes steps.txt)

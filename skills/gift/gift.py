@@ -212,6 +212,16 @@ def send_gift_label():
     return None
 
 
+SEND_H = 0.015  # SEND GIFT's one line of words (a raid bonus line can glue on under it: a box 0.027 tall, 2026-12-15)
+
+
+def send_dy(t):
+    """how far off the box's middle the words SEND GIFT are: the spot to tap. The gift picture above them stopped taking
+    taps on the 4-button page (LOCAL and REMOTE TRADE) with game 0.441.2 (Pixel 2026-12-15: picture 0 of 2, words 4 of
+    4). The words work on the 3-button page too"""
+    return (min(t[3], SEND_H) - t[3]) / 2
+
+
 def summary():
     return ui.summary(texts)
 
@@ -1408,7 +1418,12 @@ def send_gift():
         t = base.settle(lambda: (look(), send_gift_label())[1], bool, timeout=3)
     if not t:
         raise Stop(f"no SEND GIFT on the friend page: {summary()}")
-    tap_into(t, "picker", dy=-0.04, on="friend")
+    four, t0 = "LOCAL" in joined(), time.time()  # (the page whose gift picture is dead)
+    try:
+        tap_into(t, "picker", dy=send_dy(t), on="friend")
+    finally:
+        if four:
+            base.proof("send-gift-tap", classify() == "picker" and time.time() - t0 < 8, f"{time.time() - t0:.1f}s")
     blind = max(0, picker_drags - 1)  # where the last gift was found, less one scroll (a sent gift can shift the list up)
     drags = 0
     retaps = 0  # taps on a postcard that didn't open it (at most 2 a send)
@@ -1721,7 +1736,7 @@ def rename(tag, old, listed, new=None):
 def grey_check(t):
     """tap a grey SEND GIFT anyway. -> "picker" (the gift list opened: the grey read was wrong, now closed again),
     "empty" (the game says I have no gifts) or None (nothing opened: that friend just can't take one now)"""
-    tap_text(t, dy=-0.04)
+    tap_text(t, dy=send_dy(t))
     s = wait("picker", "friend", "unknown", timeout=4)
     if s != "picker":
         time.sleep(1.0)

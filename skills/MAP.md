@@ -240,6 +240,7 @@ The door: a Pokémon /ivc, /pvpc or /ivc just found isn't a keeper gets its fina
 - `code_of(f)`: a file's code with no comments and no docstrings (ast.dump): an edit to the words alone keeps every saved judgment (backlog #16, 2026-11-24: any edit to the three files …
 - `tile_icons(info)`: {"shiny", "background"} off the list tile this page was opened from: base.open_tile's, or the last "tile N" any go() tapped (/cleanup, /mega)
 - `key(tile_name, cp)`
+- `gym_names()`: {a gym species' name, as an unnamed tile shows it: its dex number}
 - `gym_dexes(got, want, account=None)`: the gym species search's tiles [(name, cp)] and the game's count -> the GYM_DEX numbers in them, so each species isn't searched alone (~9 s each, 4 of 6 found none: …
 - `read_twice(find, term)`: find(term), typed once more when it read fewer or more tiles than the game counts: the same search read 12 of 13 costumes, then 13 of 13 a minute later (CyrillJan …
 - `candy_owned(texts)`: the family's Candy count on this page, or None (taps.owned's read)
@@ -249,6 +250,9 @@ The door: a Pokémon /ivc, /pvpc or /ivc just found isn't a keeper gets its fina
   - `splits(self)`: the pile in parts, each part's search saying what the page's bottom would (TRADED_SPLITS, AGE_SPLITS), so more Pokémon are judged off the page's top alone -> [(terms to …
   - `narrow(self, known)`: this door for a part of its pile whose search says known ({"traded": bool, "age": a verdict.AGES key}): the same searches, the same lists
   - `gym_rank(self, sp, cp, ivs, shadow)`: top 20 of its species? None: not a gym defender, its list didn't read, or can't tell
+  - `gym_later(self, name)`: a tile named like a gym species, at a door that hasn't read the gym lists: not worth opening yet
+  - `rule(self, f)`: the rule book's answer
+  - `left_out(self, v)`: the search (ask) this unsure answer waits for, when this door left it out, or None
   - `has(self, k, tile)`: a search whose count didn't match (a long list read 57 for 55): a tile read in it is in it, one not read could be a tile it missed -> None
   - `is_costume(self, tile, sp)`: has("costume", tile), but a species with no costume (pvp.COSTUME_DEX) is never one, whatever the search read: a short read leaves it None, and that Pokémon not sure
   - `renamed(self, old, new)`: a tile renamed after the searches (/ivc's LOOK): it's in the same ones under its new name
@@ -620,7 +624,6 @@ The game master (PokeMiners', built by gamedata.py, ids are its form names like 
 - `live(slot)`: a (league, form) slot a name can still show: the form plays that league
 - `all_ranks(species, ivs, level=None)`: [(league, rank, form)] for every eligible form/league
 - `could_rank(species)`: some IVs of it make a Pvp name: a form of its line plays some league (all_ranks with no level: each league a form plays ranks every IV, so some are top 100)
-- `never_rank_dex()`: dex numbers where no form could_rank: a bulk Transfer search can take these without a PvP look
 - `display(s)`
 - `form_letter(form, top)`
 - `fits(ps, plus)`: ps = list of league texts; the name with the fewest spaces dropped that fits, or None
@@ -1052,15 +1055,12 @@ The final tag for a Pokémon that just fell short of a keeper, judged right wher
 - `caught_when(f, today)`: (caught in LUCKY_YEARS?, OLD_DAYS+ ago?, how to say it) from the date read off the page, else from the walk's search (Facts.age)
 
 ## skills/cleanup/cleantrades.py
-Cleanup after trading: tag the saved searches, power up the Clean Trades ones that cross an XL tier, tag them Transfer (only a species no PvP league ranks) or PvpC (the …
+Clean Trades: open each already-traded Pokémon in the shortcut and judge it: keep it, or tag it for where it goes
 
-- `power_walk(limit, query=None)`: open each Clean Trades one (query: each one in this typed search) with under 360 XL and power up those right under a tier
+- `power_walk(limit, query)`: open each one in this typed search with under 360 XL and power up those right under a tier
 - `power_pile(query, limit)`: power_walk for a pile about to be tagged Transfer
-- `keep_xxl()`: the user's rules: an XXL one in Clean Trades, traded or not, is a favorite (2026-11-04); it drops out of Clean Trades (!favorite)
-- `keep_xxs()`: an xxs one in Clean Trades, traded as it is, is kept too: tagged IVC in bulk, for the user to go through on their own (the user, 2026-11-24)
-- `door_ones(limit, who)`: the ones verdict.py has its own rules for (rules.DOOR_PICK: shiny, lucky, legendary, costume, gym defender...) never get a bulk tag: each gets its final tag at the door, …
 - `script(a)`
-- `clean(limit, who)`: the four steps, on the Pokémon screen, signed in as who
+- `clean(limit, who)`: judge every one in Clean Trades, then the bulk tags, on the Pokémon screen, signed in as who
 
 ## skills/cleanup/dbfill.py
 Fills the Pokémon database (../shared/pokedb.py) with the IVs of one search's Pokémon: the ones it doesn't know yet get opened and appraised
@@ -1083,7 +1083,6 @@ Deletes from the Pokémon database (../shared/pokedb.py) the ones a bulk tagger 
 ## skills/cleanup/leftovers.py
 Tag HashTagAJay's Leftovers saved search by what a trade to another account is worth (CyrillJan, or the user's wife's account, which is further behind: good for any …
 
-- `gone(got, gate)`: did the door's answer take this one out of Leftovers? Any tag (!#) or a star (!favorite) does
 - `cmd_door(limit)`
 - `again_done()`
 - `cmd_again(tag, limit, owner=TAKER, narrow='')`: each one in owner's #tag (and narrow, when given) judged again at the door: the pile's tag off, the verdict's on -> Counter of what happened
@@ -1196,7 +1195,8 @@ Tag CyrillJan's Tradeable saved search by what a trade to HashTagAJay is worth, 
 - `cmd_door(limit)`: the tag searches that need no page read first (bulk_first), then the door walk on the rest: the door's rules are the plan's, one by one
 - `bulk_first()`: before the door: the tag searches that need no page read (bulk_searches: GuaranteedLucky, Luckydex, Old, 2XL, Reroll, GIV), so the door opens only the rest
 - `pile_tiles(suffix, shortcut=SHORTCUT)`: the pile + suffix, every tile read -> search.run_search's answer ([(name, cp)], the game's count)
-- `door_walk(suffix, limit, who, shortcut=SHORTCUT, gone=None)`: each one in the pile + suffix gets its final tag at the door (../shared/door.py, the same rules as /ivc's losers), or is left as it is and listed as not sure
+- `out_of_pile(got, gate)`: did the door's answer take this one out of a pile that has !# and !favorite? Any tag or a star does
+- `door_walk(suffix, limit, who, shortcut=SHORTCUT, gone=None, ask=None, needs=None)`: each one in the pile + suffix gets its final tag at the door (../shared/door.py, the same rules as /ivc's losers), or is left as it is and listed as not sure
 
 ## skills/cleanup/transfersearch.py
 Each account's Transfer saved searches: the Pokémon in its pile (HashTagAJay's Leftovers, CyrillJan's Tradeable, and traded ones on both, the user 2026-12-01), never …

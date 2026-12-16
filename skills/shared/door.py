@@ -67,6 +67,7 @@ AGE_SPLITS = ((rules.LUCKY_YEAR[1:], "lucky"), (f"year{Y1 + 1}-{rules.OLD_AGE}",
 DRAG_S, SEARCH_S = 9, 10  # (seconds) a drag to the page's bottom and back (door.md), one typed search counted
 TOP_SETTLES = 0.5  # the share of a pile its parts let the top screen judge (tests/verdicts.py: 142 of 259)
 UNSURE = "unsure"
+LATER = "later"  # judge's answer when the rules need a search this door was told to leave out (Door's ask)
 EMPTY = []  # (account, a scope's terms, term): the game counted 0 for that search this run. A scope with all of those
 # terms and more (#IVC&590 after #IVC) can only be empty too, so it isn't typed. Only an empty answer is kept: a tile
 # list goes stale when a Pokémon is renamed, and "costume" can't start being true of a Pokémon mid-run
@@ -94,13 +95,19 @@ def key(tile_name, cp):
     return ui.tile_name(tile_name), cp
 
 
+def gym_names():
+    """{a gym species' name, as an unnamed tile shows it: its dex number}"""
+    import pvp
+    return {x["speciesName"].split(" (")[0].lower(): x["dex"] for x in pvp.SPECIES.values() if x["dex"] in GYM_DEX}
+
+
 def gym_dexes(got, want, account=None):
     """the gym species search's tiles [(name, cp)] and the game's count -> the GYM_DEX numbers in them, so each
     species isn't searched alone (~9 s each, 4 of 6 found none: backlog #8). A tile's species is its name, or for a
     nickname ('24 a') the database's record of that nickname and CP. None when one tile can't be told, or not every
     tile read: then each one is searched"""
     import pvp, pokedb
-    by_name = {x["speciesName"].split(" (")[0].lower(): x["dex"] for x in pvp.SPECIES.values() if x["dex"] in GYM_DEX}
+    by_name = gym_names()
     if want is None or len(got) != want:
         return None
     dexes = set()
@@ -170,11 +177,12 @@ def costume_list_ok(account, look=True):
 
 
 class Door:
-    def __init__(self, tag, scope=None, account=None, find=None, rank_gym=False):
+    def __init__(self, tag, scope=None, account=None, find=None, rank_gym=False, ask=None):
         """scope: the search the Pokémon to judge are in (default #tag). account: who's signed in, when known.
         find(term) -> search.run_search's answer for the pile & term, for a pile that's no typed search (a saved one).
         Then tag only names the pile (the not-sure list): it isn't a tag to take off. rank_gym: read the lists a gym
-        defender's top 20 needs (the caller doesn't know it)"""
+        defender's top 20 needs (the caller doesn't know it). ask: only these of "costume", "raid" and "gym" are searched
+        (None: all). A Pokémon whose answer needs one left out comes back LATER, and needs says which"""
         global vd, powerup, tagsheet, taps, sort
         run_dir = base.RUN_DIR  # (kept in case an import moves it)
         import verdict as vd
@@ -183,6 +191,7 @@ class Door:
         import taps  # purify
         import sort  # /ivc's gym rule
         base.RUN_DIR = run_dir
+        self.ask, self.needs = ask, set()
         self.tag, self.other = tag, "IVC" if tag.upper() == "PVPC" else "PvpC"
         self.source = find is None  # tag is the Pokémon's own tag, to come off
         find = find or (lambda term: search.run_search(f"{self.scope}&{term}"))
@@ -208,9 +217,12 @@ class Door:
         no_costume = lambda term: term == SEARCHES["costume"] and plain
         empty = lambda term: wider(term) or no_costume(term)
         searches = dict(SEARCHES)
-        if "!mythical" not in said and (dexes is None or dexes & {x["dex"] for x in vd.pvp.SPECIES.values()
+        if "!mythical" not in said and "traded" not in said and (  # (a traded one was no raid mythical)
+                dexes is None or dexes & {x["dex"] for x in vd.pvp.SPECIES.values()
                                                                    if "mythical" in (x.get("tags") or [])}):
             searches["raid"] = RAID
+        if ask is not None:
+            searches = {k: term for k, term in searches.items() if k in ask}
         # False: the screen wasn't touched (costume_list_ok's search touches it)
         self.typed = not all(empty(term) for term in searches.values()) or len(COSTUME_TYPED) > checks
         if self.typed:
@@ -240,7 +252,7 @@ class Door:
             log(f"door: {self.scope}&{term}: {len(got)} read ({len(set(key(n, c) for n, c in got))} different), "
                 f"the game says {want}" + ("" if ok else ": only a tile read in it counts" if usable else ": not used"))
         self.rank_gym = rank_gym
-        if rank_gym:
+        if rank_gym and (ask is None or "gym" in ask):
             self.read_gym_lists(find)
 
     def read_gym_lists(self, find):
@@ -273,7 +285,7 @@ class Door:
                                       for x in self.terms) else None)]
         else:
             ages = AGE_SPLITS
-        traded = [("", None)] if "traded" in self.said else TRADED_SPLITS
+        traded = [("", self.said["traded"] or None)] if "traded" in self.said else TRADED_SPLITS
         out = []
         for tt, tv in traded:
             for at, av in [("", None)] if tv else ages:
@@ -298,6 +310,29 @@ class Door:
         got = None if tiles is None else sort.gym_top20(sp[0], cp, ivs, shadow, tiles)
         log(f"  gym top 20 of {len(tiles or ())} {sp[0]}: {got}")
         return got
+
+    def gym_later(self, name):
+        """a tile named like a gym species, at a door that hasn't read the gym lists: not worth opening yet"""
+        if self.ask is None or "gym" in self.ask or (name or "").strip().lower() not in gym_names():
+            return False
+        self.needs.add("gym")
+        return True
+
+    def rule(self, f):
+        """the rule book's answer. Costume or not not known: both are tried, and when they say the same it doesn't
+        matter. (The star is only read off a costume one, so it's known here only when the pile's search has none)"""
+        v = vd.final_tag(f, self.tables)
+        if f.costume is None and v.kind == UNSURE:
+            star = False if "!favorite" in self.terms else None
+            yes = vd.final_tag(replace(f, costume=True, favorite=star), self.tables)
+            no = vd.final_tag(replace(f, costume=False), self.tables)
+            return no if yes == no else v
+        return v
+
+    def left_out(self, v):
+        """the search (ask) this unsure answer waits for, when this door left it out, or None"""
+        k = "costume" if v.why.startswith("costume or not") else "gym" if v.why.startswith("gym defender: top 20 not") else None
+        return k if v.kind == UNSURE and self.ask is not None and k and k not in self.ask else None
 
     def has(self, k, tile):
         """a search whose count didn't match (a long list read 57 for 55): a tile read in it is in it, one not read
@@ -346,7 +381,7 @@ class Door:
         gym_top20: what the caller already knows of the gym rule. iv_top: of a lucky one's top IV, pure_top: of a shadow's once purified (verdict.Facts). clear: a plain tag clears the name too (an old /ivc
         name would bring it back as a rival or a fallen-out one). unstar: a plain tag takes the star off too (a fallen-out
         keeper). hold: a tag a Transfer verdict gets instead, before any purify or power-up; star and name stay.
-        -> 'left for IVC/PvpC', UNSURE, 'held' or the verdict's kind"""
+        -> 'left for IVC/PvpC', UNSURE, LATER, 'held' or the verdict's kind"""
         if self.source and any(base.is_tag(t, self.other) for t in info["tags"]):  # the other skill judges it next
             base.set_tags(off=[self.tag])
             log(f"  has {self.other} too: unticked {self.tag} only, {self.other} decides")
@@ -356,11 +391,19 @@ class Door:
             sp = got
         base.learn_ivs(sp, info["cp"], info["hp"], ivs, raws)
         f, why = self.facts(info, texts, sp, ivs, key(*tile), size, gym_top20, iv_top, tile[1], pure_top)
-        v = vd.final_tag(f, self.tables) if not why else vd.unsure(why)
+        v = self.rule(f) if not why else vd.unsure(why)
+        if k := self.left_out(v):
+            self.needs.add(k)
+            log(f"  door: {v.why}: later, with the {k} search")
+            return LATER
         if v.kind == UNSURE and not why and "page" not in base.OPENED:  # the top alone wasn't enough: every rule
             # that needs a bottom fact answers unsure while it's None, so the bottom is read and the rules asked again
             f = replace(f, **self.page_facts(info, f.lucky, bottom=True))
-            v = vd.final_tag(f, self.tables)
+            v = self.rule(f)
+            if k := self.left_out(v):
+                self.needs.add(k)
+                log(f"  door: {v.why}: later, with the {k} search")
+                return LATER
         elif "page" not in base.OPENED:
             log(f"  door: page bottom not needed ({v.kind} {'+'.join(v.tags)})")
         if f.lucky and iv_top is False:

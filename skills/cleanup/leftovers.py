@@ -7,9 +7,9 @@ wife's account, which is further behind: good for any account, the user 2026-11-
                                           re-judge a tag pile
 
 Signed in as someone else on the Pixel, it switches to HashTagAJay first (../shared/account.py) and goes on.
-Then cleantrades.py's steps run first, every time (the user, 2026-11-24): the shortcuts' tags, then Clean Trades
-tagged Transfer in bulk (its door ones, legendaries and such, opened one by one). A traded one in Leftovers is a Clean
-Trades one, so none is left here to open. --limit N goes to cleantrades too (at most N power-ups).
+Then cleantrades.py runs first, every time (the user, 2026-11-24): each Clean Trades one is opened and judged, then
+the shortcuts' tags. A traded one in Leftovers is a Clean Trades one, so none is left here to open. --limit N goes to
+cleantrades too: at most N opened there, and N here.
 
 HashTagAJay has 360+ Candy XL of most families, so only a trade worth something to the other side goes. Each one is
 opened once and gets its final tag at the door (../shared/door.py, ../shared/verdict.py's rules for HashTagAJay):
@@ -51,11 +51,6 @@ SHORTCUT = "Leftovers"
 SUFFIX = ""  # Leftovers leaves out the special trades itself, Gigantamax too (rules.SAVED, the user 2026-11-19)
 
 
-def gone(got, gate):
-    """did the door's answer take this one out of Leftovers? Any tag (!#) or a star (!favorite) does"""
-    return got == "keep" or got == "tag" and bool(gate.last.tags or gate.last.star)
-
-
 def cmd_door(limit):
     base.new_run_dir(os.path.join(HERE, "runs"), suffix="leftovers")
     who = home.trainer()
@@ -65,10 +60,10 @@ def cmd_door(limit):
         log(f"signed in as {who!r}: Leftovers is {TAKER}'s, switching")
         who = account.switch(TAKER)
     home.start()
-    import cleantrades  # every time, first: a traded one in Leftovers is a Clean Trades one, tagged there in bulk
-    cleantrades.clean(limit, who)  # (Transfer) instead of opened here (64 opened that way, 2026-11-16 and 11-18)
+    import cleantrades  # every time, first: a traded one in Leftovers is a Clean Trades one, judged there
+    cleantrades.clean(limit, who)
     home.start()
-    got = tradeable.door_walk(SUFFIX, limit, who, shortcut=SHORTCUT, gone=gone)
+    got = tradeable.door_walk(SUFFIX, limit, who, shortcut=SHORTCUT, gone=tradeable.out_of_pile)
     log(f"Leftovers, through the door: {dict(got)}")
 
 

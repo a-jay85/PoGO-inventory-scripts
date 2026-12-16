@@ -38,7 +38,7 @@ POGO_PHONE=android python3 watch.py python3 skills/pvpc/run.py --limit 1
 |---|---|
 | `pvpc` | Works through the PvpC-tagged list: keeps top PvP IVs and names them |
 | `ivc` | Works through the IVC-tagged list: keeps the best IVs, names them by IV% |
-| `cleantrades` | After trading: tags the saved searches, powers up for Candy XL, tags Transfer |
+| `cleantrades` | After trading: opens each already-traded Pokémon in Clean Trades, keeps it or tags it (Transfer, PvpC...) |
 | `tradeable` | Tags CyrillJan's Tradeable search by what a trade to HashTagAJay is worth |
 | `leftovers` | Tags HashTagAJay's Leftovers search by what a trade to another account is worth |
 | `specieswise` | Re-judges the #GIV or #Transfer pile by species alone, opening nothing |

@@ -301,15 +301,6 @@ def could_rank(species):
                for s in forms for tag, cap in LEAGUES)  # all_ranks' leagues, with no rank worked out: 0.1 s, not 85
 
 
-@lru_cache(None)
-def never_rank_dex():
-    """dex numbers where no form could_rank: a bulk Transfer search can take these without a PvP look"""
-    by_dex = {}
-    for s in PLAIN:
-        by_dex.setdefault(SPECIES[s]["dex"], []).append(s)
-    return sorted(d for d, forms in by_dex.items() if not any(could_rank(s) for s in forms))
-
-
 def display(s):
     return SPECIES[s]["speciesName"].split(" (")[0]
 

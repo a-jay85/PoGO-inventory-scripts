@@ -12,6 +12,7 @@ paths:
 - Rebuild `rules.COSTLY_LINES` from `tradeable.py refresh`'s giv-evolved file when a new >100-candy evolution comes out.
 - Transfer, XLX and PvP door opens can't be replaced by bulk searches: level isn't searchable, and high-attack PvP ones often get kept.
 - `savedsearches.py` can't see past the first page of favorites. 0-100km and 100+km are past it, so they aren't in `rules.SAVED`.
+- `cleantrades.py` judges first (the user, 2026-12-15: it front-loaded every edge case, 4 minutes of searches and 0 of 61 opened): the door opens every Clean Trades one, with no costume, raid or gym search before it. Gym species (Snorlax...) wait for a second walk, which reads their lists only if there are any. Bulk tags (xxs, PvpC1, PvpC2, IV Check) go last. Don't put a search back in front.
 - Before a tagging script runs on a phone, tell the user what its first steps touch. They expect cleantrades to act on Clean Trades only.
 - Never run on the iPhone yet: multi-select and swipe; the sizes.py sweep on HashTagAJay.
 

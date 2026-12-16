@@ -22,7 +22,6 @@ import pvp  # noqa: E402
 import rules  # noqa: E402
 import tradeable as tr  # noqa: E402
 import transfersearch as ts  # noqa: E402
-import cleantrades as ct  # noqa: E402
 from ivc import GYM_DEFENDERS  # noqa: E402
 
 TODAY = datetime.date(2026, 11, 4)
@@ -132,14 +131,9 @@ def tradeable_bulk(f):
 
 
 def clean_bulk(f):
-    """cleantrades' steps after the door's ones -> the tag this one gets, or None. An xxs one left before them
-    (keep_xxs: IVC, for the user to go through, the user 2026-11-24): not the rule book's, so not checked here"""
-    pile = fits(CLEAN_TRADES[f.account] + rules.BULK_GUARD + "&!xxs", f)
-    if pile and f.account == rules.EVO_FOR and fits(rules.TRADE_EVOS, f):
-        return rules.EVO
-    if not pile:
-        return None
-    return rules.TRANSFER if fits(ct.NEVER_RANK, f) else "PvpC"
+    """cleantrades.py evo's bulk Evo -> the tag this one gets, or None. (Plain cleantrades opens each one)"""
+    pile = fits(CLEAN_TRADES[f.account] + rules.BULK_GUARD, f)
+    return rules.EVO if pile and fits(rules.TRADE_EVOS, f) else None
 
 
 MODEL = tr.Model()
@@ -199,21 +193,12 @@ def main():
         count += 1
         f = v.replace(base, account=GIVER)
         for name, who, got in (("tradeable", GIVER, tradeable_bulk(f)),
-                               ("cleantrades", GIVER, clean_bulk(f)),
-                               ("cleantrades", TAKER, clean_bulk(v.replace(base, account=TAKER)))):
+                               ("cleantrades", GIVER, clean_bulk(f))):
             g = v.replace(base, account=who)
             if not got:
-                if name == "cleantrades" and fits(CLEAN_TRADES[who], g) and not fits(rules.DOOR_PICK, g) \
-                        and g.size not in ("xxl", "xxs"):
-                    bad.append(f"{name} {who}: in the pile, but no step takes it: {g}")
                 continue
             tagged += 1
             want = v.final_tag(g, TABLES[v.TO[who]], today=TODAY)
-            if got == "PvpC":  # /pvpc opens it and gives its final tag: the rule book's Transfer, or PvpC for its IVs
-                want = v.final_tag(v.replace(g, ivs=None), TABLES[v.TO[who]], today=TODAY)
-                if not (want.kind == "unsure" and "IVs not read" in want.why):
-                    bad.append(f"{name} {who}: tags PvpC, the rule book says {want.kind} {want.tags} ({want.why}): {g}")
-                continue
             if want.kind != "tag" or want.tags != (got,) or want.star:
                 bad.append(f"{name} {who}: tags {got}, the rule book says {want.kind} {want.tags} ({want.why}): {g}")
         # level 26+ too: its CP caps keep them out (the user, 2026-12-01). Level 10 too: the caps are low

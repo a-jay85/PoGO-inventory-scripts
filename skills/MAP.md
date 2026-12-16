@@ -1339,6 +1339,7 @@ Evolve every free trade evolution tagged Evo, as fast as the game lets it
 - `box_end(box)`: the search box's read, squeezed, without the clear X it can end with
 - `ends_like(t, want)`: t (box_end) ends with want, one misread allowed
 - `ends_zone(t, z)`: t (box_end) ends with the short zone z
+- `leftover(t, base_q, old)`: t (box_end) still holds the start of the short zone old right after base_q: 'EGG' + 'M' with 'mo' on its way out
 - `ends_query(t, q)`: t (box_end) ends with the last letters of q: its short zone and the 3 letters before it ('EGG' + 'EA'), one misread allowed
 - `box_tapped()`: after a tap on the search box: on the Pixel, type once the keyboard is up (0.2-0.5 s, 2026-11-29; the old fixed rest was 1.2 s)
 - `commit_search()`: the search is typed: commit it -> its result count, or None when none shows
@@ -1410,6 +1411,7 @@ Evolve every free trade evolution tagged Evo, as fast as the game lets it
 - `iii_remember(zone, day)`: zone: an "iii" zone, or "iii rest" / "lll rest"
 - `class Done`: a pass is over: why (None: --limit)
 - `walk(base_q, zq, n, act, done, retried, todo_ok, ends, end_note, chain=False)`: walk the list of the search just typed (base_q + zq, (n) friends) from its top, and act(row) on each friend todo_ok(row) lets through, top down, till the first one left …
+- `short_count(n, left)`: a rest search's count n is far under the friends left (the whole search's count less the gifts sent since): a misread or half-typed search
 - `run_searches(limit)`: the send pass -> (gifts sent, why it ended)
 - `open_time()`: late enough to open gifts: from OPEN_FROM till midnight
 - `box_from(*names)`: the gift box showing is from one of names (its sender's name sits under the city, Pixel 2026-11-25: 'alestarSK')

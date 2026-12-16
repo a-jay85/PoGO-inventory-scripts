@@ -909,6 +909,17 @@
   "!?&!$&!WAIT&!OPEN&interactable&!EGG&m›\t!?&!$&!WAIT&!OPEN&interactable&!EGG&mo": true,
   "!?&!$&!WAIT&!OPEN&interactable&!EGG›\t!?&!$&!WAIT&!OPEN&interactable&!EGG&mo": false
  },
+ "gift.leftover": {
+  "!?&!$&!WAIT&!OPEN&interactable&!EGG&\tmo": false,
+  "!?&!$&!WAIT&!OPEN&interactable&!EGG& X\tmo": false,
+  "!?&!$&!WAIT&!OPEN&interactable&!EGG& \\\tmo": false,
+  "!?&!$&!WAIT&!OPEN&interactable&!EGG&\\\tmo": false,
+  "!?&!$&!WAIT&!OPEN&interactable&!EGG&m\tmo": true,
+  "!?&!$&!WAIT&!OPEN&interactable&!EGG&m/\tmo": true,
+  "!?&!$&!WAIT&!OPEN&interactable&!EGG&ma&\tmo": false,
+  "!?&!$&!WAIT&!OPEN&interactable&!EGG&mo&\tmo": false,
+  "!?&!$&!WAIT&!OPEN&interactable&!EGG&m›\tmo": true
+ },
  "gift.ours, whole_state False": {
   "Hydrant | Raleigh, NC, United": false,
   "Mission Rock | San Francisco, CA, United": true,
@@ -1041,6 +1052,16 @@
   "lyc60\tlycбo": true,
   "lycбo\tlycbo": true,
   "xXS 96\tXXS 96": true
+ },
+ "gift.short_count": {
+  "0 of 1": false,
+  "1 of 21": true,
+  "2 of 23": true,
+  "27 of 27": false,
+  "3 of 5": false,
+  "4 of 45": true,
+  "45 of 45": false,
+  "5 of 50": true
  },
  "gift.whole": {
   "!?&!$&!WAIT&!OPEN&interactable&!EG\t!?&!$&!WAIT&!OPEN&interactable&!EGG&ea": true,

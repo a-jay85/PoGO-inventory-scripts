@@ -197,6 +197,8 @@ BOX_ENDS = [  # the friend search box's read, and the search typed (gift.ends_qu
     ("!?&!$&!WAIT&!OPEN&interactable&!EGG&mol", "!?&!$&!WAIT&!OPEN&interactable&!EGG&mo"),  # 2026-11-07
     ("!?&!$&!WAIT&!OPEN&interactable&!EGG&c›", "!?&!$&!WAIT&!OPEN&interactable&!EGG&mo"),  # a wrong zone, X on its end
 ]
+BOX_LEFT = [("!?&!$&!WAIT&!OPEN&interactable&!EGG" + end, "!?&!$&!WAIT&!OPEN&interactable&!EGG&", "mo")
+            for end in ("&m", "&m/", "&m›", "&mo&", "&ma&", "& X", "&", "&\\", "& \\")]  # "m": a delete not landed, 2026-12-15
 GIFTS = [("Mission Walk", "San Francisco, California,"), ("Mission Walk", "San Francisco, CA, United"), ("Mural", "Chicago, IL, United States"),
          ("Hydrant", "Raleigh, NC, United"), ("Mural", "Fremont, CA, United"), ("Mural", "Fremont, California,"), ("Mural", "Fremont, Califomia,"),
          ("Park", "Reno, NV, United"), ("Park", "Toronto, Canada"), ("Park", "Charlotte, North Carolina,"), ("Sea Lion", "San Francisco, CA, United"),
@@ -683,6 +685,10 @@ def answers():
     out["gift.page_name, page_nickname"] = {k: answer(friend_top, ts) for k, ts in FRIEND_TOPS.items()}
     out["gift.ends_query"] = {f"{g}\t{q}": answer(lambda g, q: gift.ends_query(gift.box_end(box(.1, .2, g)), q), g, q)
                               for g, q in BOX_ENDS}
+    out["gift.leftover"] = {f"{t}\t{old}": answer(lambda t, q, old: gift.leftover(gift.box_end(box(.1, .2, t)), q, old), t, q, old)
+                            for t, q, old in BOX_LEFT}
+    out["gift.short_count"] = {f"{n} of {left}": answer(gift.short_count, n, left)
+                               for n, left in ((5, 50), (4, 45), (2, 23), (1, 21), (45, 45), (27, 27), (0, 1), (3, 5))}
     out["gift.whole"] = {f"{g}\t{q}": answer(lambda g, q: gift.whole(box(.1, .2, g), q), g, q)
                          for g, q in BOX_ENDS + [("&", "giftable&UK:Spain:Germany&"), ("& X", "giftable&UK:Spain:Germany&")]}
     gift.whole_state = False

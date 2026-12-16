@@ -636,6 +636,14 @@ def ends_zone(t, z):
     return same(t) or same(t[:-1])
 
 
+def leftover(t, base_q, old):
+    """t (box_end) still holds the start of the short zone old right after base_q: 'EGG' + 'M' with 'mo' on its way
+    out. ends_query lets one stray letter pass (the X or the '&' misread), and this one is a search of its own"""
+    end = ui.norm(base_q).replace(" ", "")[-3:]
+    old = ui.norm(old)
+    return any(t.rstrip(HIDDEN).endswith(end + old[:k]) for k in range(1, len(old)))
+
+
 def ends_query(t, q):
     """t (box_end) ends with the last letters of q: its short zone and the 3 letters before it ('EGG' + 'EA'), one
     misread allowed. 2026-11-10 iPhone: the box lost its last keys and read '...&interactable&!EG' (the eastern
@@ -674,7 +682,13 @@ def commit_search():
         if n is not None:
             base.key("return")
             time.sleep(0.8)
-            return n
+            # (looked at fresh, box and count in one look: the count above can be from before the last key landed. Mo...
+            # deleted for the rest showed '...&!EGG&m' and (5), its M... friends, then the whole list of 50 came up:
+            # 7 of 10 such swaps ended iii + rest or lll + rest 20-45 friends early, 2026-12-05 to 12-15)
+            n = base.settle(result, lambda n: n is not None, 3)
+            if n == EMPTY:
+                n = base.settle(result, lambda n: n != EMPTY, EMPTY_SURE)
+            return 0 if n == EMPTY else n
     ok = None
     if ui.ANDROID:  # (the input strip's OK shows 0.6-0.8 s after the last key, 2026-11-29)
         ok = base.settle(lambda: (look(), find(lambda t: ui.norm(t[4]) == "OK" and t[0] > 0.75
@@ -861,7 +875,8 @@ def swap_zone(base_q, old, new):
         took = True
     else:
         took = full_box(box, typed) or ((ends_query(t, typed) and not (old and t.endswith(old.upper()))) if new else
-                                        (not ends_zone(t, old) and ends_query(t, base_q)))
+                                        (not ends_zone(t, old) and not (len(old) <= 3 and leftover(t, base_q, old))
+                                         and ends_query(t, base_q)))
     if not ui.ANDROID:  # (the phone test: the box holds the new search, whole)
         base.proof("short-swap" if len(tail) <= 3 else "cmd-a-swap", n is not None and took and whole(box, typed),
                    f"{old[:8]!r} -> {new[:8]!r}")
@@ -2080,6 +2095,10 @@ def walk(base_q, zq, n, act, done, retried, todo_ok, ends, end_note, chain=False
             log(f"  lost after the next tap ({e}): back to the list")
             return None
 
+    def all_reached():
+        """the chain went through the whole list: from its top row, as many friends as the search found"""
+        return from_top and reached >= n
+
     while True:
         if pending:  # a friend the next tap reached (next_friend): their page is open already
             row, pending = pending, None
@@ -2098,9 +2117,9 @@ def walk(base_q, zq, n, act, done, retried, todo_ok, ends, end_note, chain=False
                 continue
             if name_key(row["name"]) in done:  # (dealt with earlier this run, in another search: on past them)
                 log(f"  {row['name']}: dealt with already: on to the next")
-                pending = chain_on()
+                pending = None if all_reached() else chain_on()
                 if not pending:
-                    if from_top and reached >= n:
+                    if all_reached():
                         finished = True
                         to_list()
                         break
@@ -2207,12 +2226,15 @@ def walk(base_q, zq, n, act, done, retried, todo_ok, ends, end_note, chain=False
         if got == "done":
             top = False  # their row changes, but they keep their place until the next search
         if chain and got != "raid":
-            pending = chain_on()  # (no list in between: the next friend's page straight from this one)
+            # (no list in between: the next friend's page straight from this one. None after the list's last friend: the
+            # next tap stays put there, and two taps waited out cost ~11 s a search, 34 s of a 3 min run, 2026-12-15)
+            pending = None if all_reached() else chain_on()
             if pending:
                 continue
-            if from_top and reached >= n:  # the next tap went through the whole list and stayed on its last friend
+            if all_reached():
                 finished = True
                 to_list()
+                base.proof("last-friend", look() == "friends", f"{reached} of {n}")
                 break
         to_list()
         # the next friend is already known (rows keep their place until a new search): tap it the moment
@@ -2221,6 +2243,13 @@ def walk(base_q, zq, n, act, done, retried, todo_ok, ends, end_note, chain=False
             poll_until(lambda: classify() != "friends" or rows(), 2.0)
         fresh = classify() == "friends"
     return finished, missed
+
+
+def short_count(n, left):
+    """a rest search's count n is far under the friends left (the whole search's count less the gifts sent since): a
+    misread or half-typed search. The 11 good ones on the iPhone matched exactly, the 7 bad read 1-5 for 21-50
+    (2026-12-02 to 12-15). An unread count (UNREAD_COUNT) says nothing"""
+    return left != UNREAD_COUNT and left - n > max(2, left / 2)
 
 
 def run_searches(limit):
@@ -2287,7 +2316,7 @@ def run_searches(limit):
                     continue
                 if n_all < ZONES_MIN:
                     log(f"  only {n_all} in {first}: its zones skipped, straight to the whole list")
-            opened0, clean = st["opened"], True  # clean: every zone walked so far finished, nobody missed
+            opened0, sent0, clean = st["opened"], st["sent"], True  # clean: every zone walked so far finished, nobody missed
             few = not straight and n_all < ZONES_MIN
             for zone, zq in ZONES:
                 if few and zone != "rest":
@@ -2310,6 +2339,9 @@ def run_searches(limit):
                 elif prev is not None and (not ui.ANDROID or (len(prev) == 2 and len(zq) <= 2)):
                     n = swap_zone(base_q, prev, zq)  # ea -> ce -> mo -> (none): change just the end (iPhone: any zone)
                 if n is None:
+                    n = search(base_q, zq)
+                if zone == "rest" and not straight and short_count(n, n_all - (st["sent"] - sent0)):
+                    log(f"  {first} + rest reads ({n}), but {n_all} - {st['sent'] - sent0} sent are left: searching again")
                     n = search(base_q, zq)
                 prev = zq
                 log(f"{first} + {zone}: ({n}) ({time.time() - t0:.0f}s)")

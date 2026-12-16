@@ -166,6 +166,16 @@ func scaled(_ img: CGImage, _ k: Int, turned: Bool = false) -> CGImage? {
     return ctx.makeImage()
 }
 
+// what a line read upside down turned out to say, by its crop's place and exact pixels: scripts look at one screen many
+// times, and 2,607 of 2,868 re-reads in the run logs said what an earlier one had (2026-12-15). One changed pixel, and
+// it's read again, so this never gives an answer a fresh read of the same pixels wouldn't. Only "ocrd" lives long
+// enough to use it
+var readBefore: [Data: [String]] = [:]
+func memoryKey(_ rect: CGRect, _ W: CGFloat, _ H: CGFloat, _ crop: CGImage) -> Data? {
+    guard let d = scaled(crop, 1)?.dataProvider?.data as Data? else { return nil }
+    return Data("\(rect) \(W) \(H) ".utf8) + d
+}
+
 func ocr(_ path: String) -> [String] {
     guard let img = NSImage(contentsOf: URL(fileURLWithPath: path)) else { return [] }
     var r = NSRect(origin: .zero, size: img.size)
@@ -232,6 +242,16 @@ func ocr(_ path: String) -> [String] {
             .intersection(CGRect(x: 0, y: 0, width: W, height: H))
         let said = "'" + (o.topCandidates(1).first?.string ?? "") + "'"
         guard let crop = cg.cropping(to: rect) else { return [] }
+        let key = memoryKey(rect, W, H, crop)
+        if let key, let got = readBefore[key] {
+            note("ocr: a line read upside down, same as before: \(said) -> \(got.map { $0.split(separator: "\t").last ?? "" })")
+            return got
+        }
+        func keep(_ got: [String]) -> [String] {
+            if readBefore.count >= 300 { readBefore.removeAll() }  // (a crop is 10-100 KB)
+            if let key { readBefore[key] = got }
+            return got
+        }
         for turned in [false, true] {
             guard let big = scaled(crop, 3, turned: turned) else { continue }
             // turned over, the crop's text is upside down: the lines Vision turns back are the right way up
@@ -245,11 +265,11 @@ func ocr(_ path: String) -> [String] {
             }
             if !got.isEmpty {
                 note("ocr: a line read upside down, read again: \(said) -> \(got.map { $0.split(separator: "\t").last ?? "" })")
-                return got
+                return keep(got)
             }
         }
         note("ocr: a line read upside down, dropped: \(said)")
-        return []
+        return keep([])
     }
     // a friend's page, often turned over: the five hearts ('< 00000'; /gift reads them off the picture) and the XP
     // ('dX 6588', which no script reads). Reading them again took two more reads a look (0.30 -> 0.09 s without them,

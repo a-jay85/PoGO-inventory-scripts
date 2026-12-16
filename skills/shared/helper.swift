@@ -278,13 +278,21 @@ func ocr(_ path: String) -> [String] {
         (o.topCandidates(1).first?.string ?? "")
             .range(of: "^[<>‹› ]*[0Oo•]{4,}[<>‹› ]*$|^dX ?[0-9A-Za-z.,]{3,}$", options: .regularExpression) != nil
     }
-    // the ♀ sign on a Pokémon's page reads upside down as '+C', and no read of it ever came right (38 of 38, 2026-12-15).
+    // the ♀ sign on a Pokémon's page reads upside down as '+C' ('+O', '+Ю'), and no read of it ever came right (38 of 38, 2026-12-15).
     // No script reads the sign (gender comes from the search terms male and female): dropped with no re-read. The ♂
     // sign never read upside down in the 6,121 kept pngs, so it has no pattern here
     func genderSign(_ o: VNRecognizedTextObservation) -> Bool {
-        (o.topCandidates(1).first?.string ?? "").range(of: "^\\+ ?[CС]$", options: .regularExpression) != nil
+        (o.topCandidates(1).first?.string ?? "").range(of: "^\\+ ?[CСOОЮ]$", options: .regularExpression) != nil
     }
-    return obs.filter { !(upsideDown($0) && genderSign($0)) }.flatMap { o in upsideDown(o) && !unneeded(o) ? again(o) : [line(box(o), o.topCandidates(1).first?.string ?? "")] }
+    // the phone's battery, top right ('100' as 'OOT', 'COL S', 'OO S110'): no script reads it off the screen, and a
+    // /gift on the iPhone read it again look after look (2026-12-15). Dropped with no re-read. Only the strip over the
+    // EGGS tab (its middle is 0.084 down or lower), out to the right edge and short: a scrolled page's HEIGHT (it ends
+    // before 0.88) or candy name can be up there. A nickname '100' sits mid-page, and is read again
+    func battery(_ o: VNRecognizedTextObservation) -> Bool {
+        let b = box(o), s = o.topCandidates(1).first?.string ?? ""
+        return b.minX > 0.65 && b.maxX > 0.88 && b.midY < 0.08 && s.filter { $0.isLetter || $0.isNumber }.count <= 8
+    }
+    return obs.filter { !(upsideDown($0) && (genderSign($0) || battery($0))) }.flatMap { o in upsideDown(o) && !unneeded(o) ? again(o) : [line(box(o), o.topCandidates(1).first?.string ?? "")] }
 }
 
 func pt(_ i: Int) -> CGPoint { CGPoint(x: Double(args[i])!, y: Double(args[i + 1])!) }

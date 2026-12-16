@@ -29,6 +29,7 @@ GYM_SORT_BUTTON = (0.85, 0.93)  # the gym badge list's sort button, bottom right
 CP_RE = re.compile(r"^\W*[cC][pP]\s*\d{2,4}\W*$")
 # '0d 3h 7m' on a gym Pokémon's page. OCR reads any 0 as O: 'Od 3h 7m.', 'Od 12h Om'
 DEFEND_RE = re.compile(r"\b[0-9O]+d\s*[0-9O]+h\s*[0-9O]+m")
+MOVIE = 45  # seconds a trade's animation may take, as /trade's finish waits
 left = {}  # page name -> the times it was left lately
 
 
@@ -417,7 +418,25 @@ def step_out(texts, bounds):
     base.log(f"  on another script's page ({name}): its way out")
     base.click(fx, fy, bounds, fuzz=0.004)
     time.sleep(1.5)
+    if remote_trade_done(texts):
+        trade_movie()
     return name
+
+
+def trade_movie():
+    """wait out the animation a tap on 'completed the Remote Trade!' starts: up to MOVIE s, till a screen someone
+    knows shows (the new Pokémon's page). Callers give an unknown screen a few seconds, and a Lucky Trade's animation
+    takes longer: the run stopped in the middle of it (iPhone 2026-12-15). Still the 'completed' screen after 3 s: the
+    tap missed, the caller taps again"""
+    t0 = time.time()
+
+    def over(look):
+        screen, texts = look[:2]
+        if remote_trade_done(texts):
+            return time.time() > t0 + 3
+        return screen != "unknown" or bool(which(texts))
+    look = base.settle(lambda: base.look(remember=False), over, MOVIE)
+    base.log(f"  the trade's animation: {time.time() - t0:.0f}s" + ("" if over(look) else ", and it isn't over"))
 
 
 if __name__ == "__main__":

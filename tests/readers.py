@@ -296,6 +296,15 @@ BARS = {  # the search bar's box, left edge and width too: the box can take in t
 }
 
 
+BAR_LINES = {  # the bar's line in more than one box: a long search's two halves join, the round (x)'s own box doesn't
+    "the (x) in a box of its own, iPhone 2026-12-16": [(.1913, .1862, .6419, .0293, "Q &pvp&113,143,202,242,289,977&"),
+                                                       (.8719, .1888, .0493, .0202, "(×)")],
+    "two halves": [(.18, .187, .2, .02, "Q 483*,"), (.4, .187, .3, .02, "4*&shadow")],
+    "two halves, the 2nd with the (x)": [(.18, .187, .2, .02, "Q 483*,"), (.4, .187, .52, .02, "4*&shadow (x")],
+    "two halves, the 2nd ends in xx": [(.18, .187, .2, .02, "Q 483*,"), (.4, .187, .3, .02, "4*&xx")],
+}
+
+
 MENUS = {  # the main menu: the iPhone read POKEMON with a plain E, and /mega stuck on it (2026-12-02)
     "plain E": [box(.06, .08, "14:30 1"), box(.6, .14, "SETTINGS"), box(.4, .19, "IN-PERSON EVENT TICKETS"),
                 box(.2, .57, "POKÉDEX"), box(.7, .57, "BATTLE"), box(.7, .67, "SHOP"), box(.2, .78, "POKEMON"),
@@ -676,6 +685,7 @@ def answers():
     out["base.same_pokemon"] = {k: answer(base.same_pokemon, *v) for k, v in SAME.items()}
     out["ui.classify"] = {k: answer(ui.classify, ts) for k, ts in SCREENS.items()}
     out["ui.search_text"] = {k: answer(ui.search_text, t) for k, t in BARS.items()}
+    out["search.bar_read line"] = {k: answer(search.bar_read, ts) for k, ts in BAR_LINES.items()}
     out["ui.main_menu"] = {k: answer(ui.main_menu, ts) for k, ts in MENUS.items()}
     out["base.screen_changed"] = {k: answer(base.screen_changed, *v) for k, v in CHANGES.items()}
     out["mega.ask_cost"] ={k: answer(mega.ask_cost, ts) for k, ts in ASKS.items()}

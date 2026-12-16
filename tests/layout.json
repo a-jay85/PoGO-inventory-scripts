@@ -681,6 +681,7 @@
    "REOPEN_LOAD",
    "ROW_DY",
    "ROW_X",
+   "SEND_H",
    "SEND_W",
    "SENT_X_WAIT",
    "SORT_BUTTON",
@@ -798,6 +799,7 @@
    "seen",
    "seen_me",
    "send_button",
+   "send_dy",
    "send_gift",
    "send_gift_label",
    "send_pill",
@@ -1663,11 +1665,7 @@
    "weak_before",
    "write_json"
   ],
-  "runs": [
-   "skills/roster/runs",
-   "skills/roster/runs/*-raidteam/copies.json",
-   "skills/roster/runs/*-raidteam/teams.json"
-  ]
+  "runs": []
  },
  "skills/roster/roster.py": {
   "copies": {},
@@ -1714,9 +1712,7 @@
    "script",
    "write_json"
   ],
-  "runs": [
-   "skills/roster/runs"
-  ]
+  "runs": []
  },
  "skills/roster/sigmoves.py": {
   "copies": {},
@@ -2453,10 +2449,7 @@
    "tops",
    "update"
   ],
-  "runs": [
-   "skills/roster/runs",
-   "skills/roster/runs/*-maxteam/teams.json"
-  ]
+  "runs": []
  },
  "skills/shared/pagefacts.py": {
   "copies": {},
@@ -2839,10 +2832,7 @@
    "potential_bars",
    "read_json"
   ],
-  "runs": [
-   "skills/roster/runs",
-   "skills/roster/runs/*-raidteam/teams.json"
-  ]
+  "runs": []
  },
  "skills/shared/rules.py": {
   "copies": {},

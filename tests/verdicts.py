@@ -485,7 +485,39 @@ def top_only():
     return bad
 
 
+def clean_trades():
+    """cleantrades.py's first walk types no costume or gym search (door.Door's ask). In its pile (traded, 0-2*, no
+    star) the costume question must never hold one up, and no answer may differ from the one with every fact read"""
+    gate = object.__new__(door.Door)
+    gate.ask, gate.needs, gate.terms = (), set(), {"traded", "!3*", "!4*", "!favorite", "!#"}
+    door.vd, bad, real = v, [], v.final_tag
+    try:
+        for k, c in CASES.items():
+            f, t = c if isinstance(c, tuple) else (c, None)
+            if f.account not in v.TO or f.iv_sum is None or f.iv_sum > 36 or f.lucky:
+                continue
+            gate.tables = t or TABLES[v.TO[f.account]]
+            v.final_tag = lambda f, t: real(f, t, today=TODAY)
+            for costume in (True, False):
+                for top in (True, False, None):
+                    full = replace(f, traded=True, favorite=False, costume=costume, gym_top20=top)
+                    want, got = v.final_tag(full, gate.tables), gate.rule(replace(full, costume=None))
+                    if "costume" in got.why and got.kind == "unsure":
+                        bad.append(f"{k}: waits for costume or not ({want.kind} {want.tags} with it)")
+                    elif (got.kind, got.tags, got.star, got.name) != (want.kind, want.tags, want.star, want.name):
+                        bad.append(f"{k}: {got}, with every fact {want}")
+                    if top is None and got.why.startswith("gym defender") and gate.left_out(got) != "gym":
+                        bad.append(f"{k}: a gym defender isn't left for later")
+    finally:
+        v.final_tag = real
+    return sorted(set(bad))
+
+
 def main():
+    if wrong := clean_trades():
+        print("\n".join(wrong))
+        print(f"{len(wrong)} answers in Clean Trades differ without the costume search")
+        return 1
     if wrong := top_only():
         print("\n".join(wrong))
         print(f"{len(wrong)} answers made without the page's bottom differ from the answer with it")

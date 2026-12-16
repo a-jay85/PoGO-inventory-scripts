@@ -11,7 +11,7 @@ record, with no tap. Only when two records fit does it open the tile: the page's
 them apart, and its Transfer chip deletes the right one. It never drags down a page. --limit N opens at most N.
 A tile that fits no record is passed over: it was never opened, so it was never in the database.
 
-cleantrades.py runs it on its own, right after it tags Clean Trades Transfer (sweep(who, only_due=True)): only when a
+cleantrades.py runs it on its own, at its end (sweep(who, only_due=True)): only when a
 bulk Transfer tag marked it due (pokedb.sweep_due), so a healed rerun still sweeps. A whole walk clears the mark.
 
 A record is one the scripts opened before, so a tile with the same name and CP is almost always it. If it isn't (a

@@ -1209,13 +1209,22 @@ def pile_tiles(suffix, shortcut=SHORTCUT):
     return search.read_results(f"{shortcut}{suffix}", path, texts, bounds)
 
 
-def door_walk(suffix, limit, who, shortcut=SHORTCUT, gone=None):
+def out_of_pile(got, gate):
+    """did the door's answer take this one out of a pile that has !# and !favorite? Any tag or a star does"""
+    return got == "keep" or got == "tag" and bool(gate.last.tags or gate.last.star)
+
+
+def door_walk(suffix, limit, who, shortcut=SHORTCUT, gone=None, ask=None, needs=None):
     """each one in the pile + suffix gets its final tag at the door (../shared/door.py, the same rules as /ivc's
     losers), or is left as it is and listed as not sure. Never a Transfer by default. gone(what the door said, the
-    door): did that one leave this pile? -> Counter of what happened"""
+    door): did that one leave this pile? ask: the only searches the door types first (door.Door). The ones that wait
+    for another one stay in the pile, and needs (a set) gets its name. -> Counter of what happened"""
     import door
     from ivc import GYM_DEFENDERS  # noqa: F401 (verdict, loaded by Door, needs /ivc on the path)
-    gate = door.Door(shortcut, account=who, find=lambda term: pile_tiles(f"{suffix}&{term}", shortcut), rank_gym=True)
+    gate = door.Door(shortcut, account=who, rank_gym=True, ask=ask, find=lambda term: pile_tiles(
+        suffix if suffix.endswith(f"&{term}") else f"{suffix}&{term}", shortcut))
+    if needs is not None:
+        gate.needs = needs  # (the parts of the pile share it: Door.narrow)
     passed = gate.listed()
     log(f"door: {sum(passed.values())} on the not-sure list, passed over")
     counts, judged = Counter(), set()
@@ -1226,6 +1235,8 @@ def door_walk(suffix, limit, who, shortcut=SHORTCUT, gone=None):
             return False
         if (n, c) in judged:  # the list hasn't dropped it yet (or a twin: the next run gets that one). Never judged twice
             log(f"  {n!r} CP{c}: done, still on the list: passed over")
+            return False
+        if gate.gym_later(n):
             return False
         counts["opened"] += 1
         got, iv = gate.judge_open(i, n, c)

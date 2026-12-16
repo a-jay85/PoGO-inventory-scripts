@@ -91,7 +91,7 @@ def ios_start(q):
     """iPhone: a long search shows only its end, after Return too. Open the bar, put the cursor at the start
     (cmd+Left) and read that, then Return again (the same search)"""
     bounds = look()[3]
-    search.click(0.45, 0.183, bounds, gap=search.BAR_GAP)
+    search.click(0.45, search.BAR_Y, bounds, gap=search.BAR_GAP)
     for _ in range(10):
         time.sleep(0.3)
         if ui.search_panel(ui.ocr(ui.capture()[0])):

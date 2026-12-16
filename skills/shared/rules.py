@@ -161,13 +161,12 @@ OLD, OLD_AGE = "Old", "&age300-"  # caught 300+ days ago: after Luckydex, before
 MEDALS = [("Rattata", "&19", lambda kg: kg <= 2.41), ("Magikarp", "&129", lambda kg: kg >= 13.13)]
 MEDAL_KG = {"Rattata": (0.5, 10), "Magikarp": (2, 30)}  # a weight outside this is a misread (a lost decimal point)
 
-# the bulk taggers (tradeable.py tag, cleantrades.py) only tag what's sure to get that same tag from verdict.py. These
+# the bulk taggers (tradeable.py tag, cleantrades.py evo) only tag what's sure to get that same tag from verdict.py. These
 # have rules of their own there, so they stay out of a tag search and go through the door one by one
 GYM_DEX = (113, 143, 202, 242, 289, 977)  # ivc.GYM_DEFENDERS: the gym rule needs its top 20
 ODD = ("lucky", "costume", "background")
 TAG_SKIP = "".join(f"&!{t}" for t in (*ODD, *GYM_DEX, *sorted(MAX_FARM_DEX)))  # (Max Battle candy lines: the door)  # NO_SPECIAL leaves out the others
 BULK_GUARD = NO_SPECIAL + TAG_SKIP
-DOOR_PICK = "&!xxl&" + ",".join(map(str, ("shiny", "gigantamax", *SPECIAL, *ODD, *GYM_DEX, *sorted(MAX_FARM_DEX))))  # all but xxl: BULK_GUARD's
 NEVER_TRADED = {999, 1000}  # Gimmighoul, Gholdengo: can't be traded, so never lucky
 LUCKY_YEARS = (2016, 2020)  # an untraded catch from these years is lucky once traded
 GUARANTEED = "GuaranteedLucky"

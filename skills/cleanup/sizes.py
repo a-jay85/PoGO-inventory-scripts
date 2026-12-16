@@ -27,7 +27,6 @@ import ui
 import base
 from base import Stop, Skip, log, go, wait_for
 import search, session, home
-import cleantrades as ct
 from taps import Pass, press, details
 from tagsheet import search_exact, favorite
 from savedsearch import results, tag_pile

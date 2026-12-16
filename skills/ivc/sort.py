@@ -517,11 +517,39 @@ def gym_keep(m, tiles):
     return ("LEAVE" if unsure else None), why
 
 
-def gym_top20(sid, cp, ivs, shadow, tiles):
+THREE_STAR = 37  # the lowest IV sum the game's 3* finds
+
+
+def name_known(tiles, records):
+    """the tiles of one species, each whose name doesn't say its IVs named by the ones the database has (pokedb.find's
+    records of it). The tile proves it's still owned: a record no tile shows is never used. Same name and CP twice:
+    only with a record for each. A shadow's record is left out (its name would count as purified here)"""
+    key = lambda n, cp: (alnum(n or "").lower(), cp)
+    there = Counter(key(n, c) for n, c in tiles if c)
+    ivs = {}
+    for r in records:
+        if None not in (r["atk"], r["def"], r["sta"]) and not (r["flags"] or {}).get("shadow"):
+            ivs.setdefault(key(r["nickname"], r["cp"]), []).append((r["atk"], r["def"], r["sta"]))
+    out = []
+    for n, c in tiles:
+        got = ivs.get(key(n, c), ())
+        if value(n, False) is None and not parse_name(n).pvp and got and len(got) == there[key(n, c)]:
+            n = make_name(got.pop(), False, gym=True)
+            there[key(*tiles[len(out)])] -= 1
+        out.append((n, c))
+    return out
+
+
+def gym_top20(sid, cp, ivs, shadow, tiles, three_star=0):
     """gym_keep for one whose IVs were read but whose name may not say them (the door). tiles: every one of its species.
     gym_keep leaves a tile with no IV name out of the IV side. With few named, that keeps everything (12 named of 65
     Blissey, 2026-11-04), so here an unnamed one could be ahead of it: True only if it's top 20 even if they all are.
+    three_star: how many of its species the game counts at 3* or 4* (their names may not say it). One under 3* is out by
+    IV once that many fill the top 20, and only CP is left to ask.
     -> True (top 20) | False | None (can't tell: unnamed ones or hidden CPs could decide it, or no IVs read)"""
+    if ivs and not shadow and sum(ivs) < THREE_STAR and three_star >= TOP_GYM_IV:
+        verdict, _ = gym_keep({"species": sid, "cp": cp, "name": "", "shadow": shadow}, tiles)
+        return {"KEEP": True, "LEAVE": None, None: False}[verdict]
     name = make_name(tuple(ivs), shadow, gym=True) if ivs else None
     m = {"species": sid, "cp": cp, "name": name or "", "shadow": shadow}
     verdict, _ = gym_keep(m, tiles)
@@ -758,6 +786,28 @@ def test():
                                                              [("93 all", 2500)] * 12 + [("Blissey", 2500)] * 53), None)
     check("door: its IVs beat all but a few unnamed", gym_top20("BLISSEY_NORMAL", 2000, (15, 15, 15), False,
                                                                 [("96 HD", 3500)] * 25 + [("Blissey", 3500)] * 5), True)
+    check("door: 20 unnamed at 3*+ are ahead, and 20 have more CP: out",
+          gym_top20("BLISSEY_NORMAL", 2000, (12, 12, 12), False, full, three_star=20), False)
+    check("door: 19 at 3*+ leave a spot: can't tell",
+          gym_top20("BLISSEY_NORMAL", 2000, (12, 12, 12), False, full, three_star=19), None)
+    check("door: 3* itself, the count can't place it: can't tell",
+          gym_top20("BLISSEY_NORMAL", 2000, (13, 12, 12), False, full, three_star=20), None)
+    check("door: out by IV, top 20 CP keeps it",
+          gym_top20("BLISSEY_NORMAL", 3600, (1, 2, 3), False, full, three_star=20), True)
+    check("door: out by IV, hidden CPs: can't tell",
+          gym_top20("BLISSEY_NORMAL", 2000, (1, 2, 3), False, [("Blissey", 3500)] * 19 + [("Blissey", 0)] * 3, three_star=20), None)
+    rec = lambda n, cp, ivs, **flags: {"nickname": n, "cp": cp, "atk": ivs[0], "def": ivs[1], "sta": ivs[2], "flags": flags}
+    check("database: names the tile it fits, leaves named, unknown, shadow and gone ones",
+          [value(n, False) for n, _ in name_known(
+              [("Blissey", 1500), ("93", 1400), ("Blissey", 1300), ("Blissey", 1200)],
+              [rec("Blissey", 1500, (12, 14, 14)), rec("93", 1400, (1, 1, 1)), rec("Blissey", 1200, (15, 15, 14), shadow=True),
+               rec("Blissey", 999, (15, 15, 15))])], [40, value("93", False), None, None])
+    twins = [("Blissey", 1500)] * 2
+    check("database: one record, two tiles alike: neither", name_known(twins, [rec("Blissey", 1500, (12, 14, 14))]), twins)
+    check("database: two records, two tiles alike: both", sorted(value(n, False) for n, _ in name_known(
+        twins, [rec("Blissey", 1500, (12, 14, 14)), rec("Blissey", 1500, (9, 9, 9))])), [27, 40])
+    check("door: the database's IVs settle it", gym_top20("BLISSEY_NORMAL", 2000, (1, 2, 3), False, name_known(
+        [("Blissey", 3000 + i) for i in range(20)], [rec("Blissey", 3000 + i, (12, 14, 14)) for i in range(20)])), False)
     full = [("96 HD", 3500)] * 20
     check("door: out of both", gym_top20("BLISSEY_NORMAL", 2000, (1, 2, 3), False, full), False)
     check("door: its IVs get a spot", gym_top20("BLISSEY_NORMAL", 2000, (15, 15, 15), False, full), True)

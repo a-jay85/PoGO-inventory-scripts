@@ -1281,11 +1281,15 @@ def see_less(texts):
 BAR_X_EDGE = 0.9  # the typed text ends at 0.87 or before on every kept png; the bar's (x) ends at 0.92
 
 
+def no_bar_x(box):
+    """the box's text without the search bar's round (x), when the box reaches the (x)'s spot: '977& (x', '977& *', or
+    the (x) in a box of its own, '(×)' -> '' (both iPhone 2026-12-16)"""
+    return re.sub(r"\s*\(?[xX×*⊗]\)?\s*$", "", box[4]) if box[0] + box[2] > BAR_X_EDGE else box[4]
+
+
 def search_text(box):
     """what's typed in the search bar, as OCR reads it ('' if it just says Search)"""
-    t = box[4]
-    if box[0] + box[2] > BAR_X_EDGE:  # the box takes in the bar's round (x): '977& (x', '977& *' (iPhone 2026-12-16)
-        t = re.sub(r"\s*\(?[xX×*⊗]\)?\s*$", "", t)
+    t = no_bar_x(box)
     t = re.sub(r"^(?:[<‹]\s*[Q9]|Q)[\s,.]+|^[<‹]\s*Q?|^Q(?=\d)|^[Q9](?=Search$)|^9\s+", "", t).strip()  # 9: the magnifier misread
     t = re.sub(r"\s*\|$", "", t)  # the blinking text cursor, read as a last | ('#Nope&4hp|', iPhone 2026-10-28)
     return "" if t.lower() in ("search", "9", "q") else t

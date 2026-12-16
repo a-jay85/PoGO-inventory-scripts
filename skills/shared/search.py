@@ -627,12 +627,13 @@ def count_read(texts):
 
 def bar_read(texts):
     """the search bar's text, no spaces. OCR can split a long query in two boxes on the bar's line ('483*,' +
-    '4*&shadow'): join them"""
+    '4*&shadow'): join them. The bar's (x) can be a box of its own on that line too ('...977&' + '(×)', iPhone
+    2026-12-16: /pvpc stopped with the search typed right): not text"""
     box = ui.search_box(texts)
     if not box:
         return ""
     rest = sorted((t for t in texts if t is not box and t[0] > box[0] and abs(t[1] - box[1]) < 0.01), key=lambda t: t[0])
-    return re.sub(r"\s", "", ui.search_text(box) + "".join(t[4] for t in rest))
+    return re.sub(r"\s", "", ui.search_text(box) + "".join(ui.no_bar_x(t) for t in rest))
 
 
 def panel_text(quick=False):

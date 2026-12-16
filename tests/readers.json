@@ -3356,6 +3356,12 @@
   "y&Icostume&legendary\t#Nope&!traded&!shiny&!costume&legendary": "",
   "•215&!hisui&dynamax&!gigantamax\t215&!hisui&dynamax&!gigantamax&": ""
  },
+ "search.bar_read line": {
+  "the (x) in a box of its own, iPhone 2026-12-16": "&pvp&113,143,202,242,289,977&",
+  "two halves": "483*,4*&shadow",
+  "two halves, the 2nd ends in xx": "483*,4*&xx",
+  "two halves, the 2nd with the (x)": "483*,4*&shadow"
+ },
  "search.bar_shows": {
   "\t#GIV&!legendary&!mythical&!ultrabeasts&!gigantamax&!#IVC&!#PvpC&,876-877,884-887,899,901,904,906-911,915-945,948-950,955-956,960-962,968,971-975,977-980,982-983,999-1000,1011-1013,1019": false,
   "\t#Nope&!shadow&4attack,4defense&4attack,4hp&4defense,4hp": false,

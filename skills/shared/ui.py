@@ -832,8 +832,14 @@ def detail_info(texts):
     return {"name": name, "cp": cp, "hp": hp, "tags": tags, "texts": [t[4] for t in texts]}
 
 
+CP_TOP = 0.1  # no tile's CP sits above this: the status bar (0.06) and the tabs do. The highest CP on any kept list: 0.17
+
+
 def tile_cps(texts):
-    """the CP labels of the list's tiles"""
+    """the CP labels of the list's tiles. Nothing above CP_TOP: the iPhone's battery reads as a shiny's CP ('(951',
+    '.574', '÷ 919'), and on an empty list the search bar's (×) under it was its name. The walk tapped between the two,
+    on the EGGS tab, and cleantrades stopped there (iPhone, 2026-12-15)"""
+    texts = [t for t in texts if t[1] >= CP_TOP]
     # (EP: the C read as E, iPhone, raidteam keep stopped on 'EP2549', 2026-11-19. One glyph after the digits: a
     # favorite's gold star read as 'K', 'CP 2186K', Pixel, raidteam keep stopped on a 1-tile list it read as 0, 2026-11-20)
     cps = [t for t in texts if re.fullmatch(r"[CE]P\d+[^\d•·]?", t[4].upper().replace(" ", ""))]

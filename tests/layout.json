@@ -1665,7 +1665,11 @@
    "weak_before",
    "write_json"
   ],
-  "runs": []
+  "runs": [
+   "skills/roster/runs",
+   "skills/roster/runs/*-raidteam/copies.json",
+   "skills/roster/runs/*-raidteam/teams.json"
+  ]
  },
  "skills/roster/roster.py": {
   "copies": {},
@@ -1712,7 +1716,9 @@
    "script",
    "write_json"
   ],
-  "runs": []
+  "runs": [
+   "skills/roster/runs"
+  ]
  },
  "skills/roster/sigmoves.py": {
   "copies": {},
@@ -2449,7 +2455,10 @@
    "tops",
    "update"
   ],
-  "runs": []
+  "runs": [
+   "skills/roster/runs",
+   "skills/roster/runs/*-maxteam/teams.json"
+  ]
  },
  "skills/shared/pagefacts.py": {
   "copies": {},
@@ -2832,7 +2841,10 @@
    "potential_bars",
    "read_json"
   ],
-  "runs": []
+  "runs": [
+   "skills/roster/runs",
+   "skills/roster/runs/*-raidteam/teams.json"
+  ]
  },
  "skills/shared/rules.py": {
   "copies": {},

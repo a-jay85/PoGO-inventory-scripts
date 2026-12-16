@@ -258,7 +258,13 @@ func ocr(_ path: String) -> [String] {
         (o.topCandidates(1).first?.string ?? "")
             .range(of: "^[<>‹› ]*[0Oo•]{4,}[<>‹› ]*$|^dX ?[0-9A-Za-z.,]{3,}$", options: .regularExpression) != nil
     }
-    return obs.flatMap { o in upsideDown(o) && !unneeded(o) ? again(o) : [line(box(o), o.topCandidates(1).first?.string ?? "")] }
+    // the ♀ sign on a Pokémon's page reads upside down as '+C', and no read of it ever came right (38 of 38, 2026-12-15).
+    // No script reads the sign (gender comes from the search terms male and female): dropped with no re-read. The ♂
+    // sign never read upside down in the 6,121 kept pngs, so it has no pattern here
+    func genderSign(_ o: VNRecognizedTextObservation) -> Bool {
+        (o.topCandidates(1).first?.string ?? "").range(of: "^\\+ ?[CС]$", options: .regularExpression) != nil
+    }
+    return obs.filter { !(upsideDown($0) && genderSign($0)) }.flatMap { o in upsideDown(o) && !unneeded(o) ? again(o) : [line(box(o), o.topCandidates(1).first?.string ?? "")] }
 }
 
 func pt(_ i: Int) -> CGPoint { CGPoint(x: Double(args[i])!, y: Double(args[i + 1])!) }

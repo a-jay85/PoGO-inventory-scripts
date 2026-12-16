@@ -247,6 +247,7 @@ The door: a Pokémon /ivc, /pvpc or /ivc just found isn't a keeper gets its fina
 - `costume_list_ok(account, look=True)`: does pvp.COSTUME_DEX still hold every costume this account owns? A search for costume ones of every other dex must read 0
 - `class Door`
   - `read_gym_lists(self, find)`: one search for any gym species in the pile (usually none), then the whole list of each one there
+  - `count_stars(self, dex, tiles)`: how many of a gym species are 3* or better, when its tile names don't show 20 such: one search that only gets counted
   - `splits(self)`: the pile in parts, each part's search saying what the page's bottom would (TRADED_SPLITS, AGE_SPLITS), so more Pokémon are judged off the page's top alone -> [(terms to …
   - `narrow(self, known)`: this door for a part of its pile whose search says known ({"traded": bool, "age": a verdict.AGES key}): the same searches, the same lists
   - `gym_rank(self, sp, cp, ivs, shadow)`: top 20 of its species? None: not a gym defender, its list didn't read, or can't tell
@@ -705,6 +706,7 @@ In-game searches and list walking, shared by /ivc and /pvpc's fallen-out step
 - `undim(path)`: a dimmed map's screenshot brought back to full brightness (a copy next to it), for readers that go by colour (goplus's ball)
 - `off_map()`: a pull-down past the top of the list closes the Pokémon screen
 - `leave_multiselect(texts, bounds)`: a tap read as a long press puts the list in multi-select ('SELECT ALL', X top left), which hides the count
+- `whole_count(texts)`: the POKÉMON tab's count of the whole list is up ('7816/7825'): no search holds it
 - `empty_bar(texts)`: after the (x) clears it, the bar shows only the magnifier, or nothing past the < (no 'Search' word)
 - `bare_pill(texts, path)`: an empty bar OCR reads nothing in (not even the magnifier): the POKÉMON count up top, no words in the bar row, and the bar's pale green pill there (iPhone 2026-10-28)
 - `open_panel(bounds)`: tap the search bar
@@ -1693,7 +1695,8 @@ Rules for /ivc: which IVC Pokémon to keep (favorite + untag) and which to send 
 - `judge_pool(m, results, pool, what, mine, r, me_in_pool=True, extra=())`: -> (keep?, reason, notes)
 - `hd(name)`: how many of HP and Defense an /ivc name marks 15 (its capitals, '96 HD' -> 2, '96HA' -> 1; older names spell them out, '98 ATK DEF' -> 1)
 - `gym_keep(m, tiles)`: the gym defender rule (the user, 2026-10-27): top TOP_GYM_CP by CP or top TOP_GYM_IV by IV, among every one of that species in tiles (Chansey and Blissey each get their …
-- `gym_top20(sid, cp, ivs, shadow, tiles)`: gym_keep for one whose IVs were read but whose name may not say them (the door)
+- `name_known(tiles, records)`: the tiles of one species, each whose name doesn't say its IVs named by the ones the database has (pokedb.find's records of it)
+- `gym_top20(sid, cp, ivs, shadow, tiles, three_star=0)`: gym_keep for one whose IVs were read but whose name may not say them (the door)
 - `decide(m, results)`: m: dict species, cp, name, shadow, lucky, dynamax (raid_team: raidteams.on_team's answer)
 - `is_xxs(m)`: an xxs one: its name says xxs, or the badge read on its detail screen does
 - `pick_species(options)`: one species from the CP/HP guesses

@@ -283,10 +283,18 @@ RESUME_DEAF = 40  # s: the Pixel's game, brought back after the phone was locked
 POLL = 0.0  # between looks while waiting for the screen: a look itself takes ~0.35 s, and waiting more saved nothing (Android, 2026-10-23)
 
 
+def whole_count(texts):
+    """the POKÉMON tab's count of the whole list is up ('7816/7825'): no search holds it. The EGGS tab's '11/12' is
+    always up and isn't it: x_button took it for the list being back, and the tap on the bar was lost (iPhone,
+    2026-12-15: twice in two runs, each time out to the map and back, ~8 s)"""
+    return any(t[1] < 0.15 and (m := re.fullmatch(r"[\d,]+\s*/\s*([\d,]+)", t[4].strip()))
+               and len(re.sub(r"\D", "", m[1])) >= 3 for t in texts)  # (storage starts at 300, eggs end at 12)
+
+
 def empty_bar(texts):
     """after the (x) clears it, the bar shows only the magnifier, or nothing past the < (no 'Search' word)"""
     bar = [t[4].strip() for t in texts if 0.15 < t[1] < 0.2]
-    whole = any(t[1] < 0.15 and re.fullmatch(r"[\d,]+\s*/\s*[\d,]+", t[4].strip()) for t in texts)  # 'POKÉMON 7816/7825'
+    whole = whole_count(texts)  # 'POKÉMON 7816/7825'
     return bool(bar) and all(b in ("Q", "9", "<", "‹", "< Q", "‹ Q", "< 9", "‹ 9") for b in bar) and (whole or "Q" in bar)
 
 
@@ -295,7 +303,7 @@ def bare_pill(texts, path):
     row, and the bar's pale green pill there (iPhone 2026-10-28)"""
     if any(0.15 < t[1] < 0.2 for t in texts):
         return False
-    if not any(t[1] < 0.15 and re.fullmatch(r"[\d,]+\s*/\s*[\d,]+", t[4].strip()) for t in texts):
+    if not whole_count(texts):
         return False
     im = Image.open(path).convert("RGB")
     w, h = im.size
@@ -472,10 +480,12 @@ def x_button(bounds):
     for _ in range(12):  # the whole list reloads: a tap on the bar before it's back gets ignored
         time.sleep(POLL)
         texts = ui.ocr(ui.capture()[0])
-        if any(t[1] < 0.15 and re.fullmatch(r"[\d,]+\s*/\s*[\d,]+", t[4].strip()) for t in texts):
+        if whole_count(texts):
             break  # 'POKÉMON 7816/7825' is back
-    for _ in range(2):
-        if open_panel(bounds):
+    for n in range(2):
+        up = open_panel(bounds)
+        base.proof("bar-tap", up and n == 0, "the first tap on the bar opened the panel")
+        if up:
             return True
     return False
 

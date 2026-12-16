@@ -13,7 +13,7 @@ A search whose tiles didn't all read is typed once more (read_twice). Still shor
 Pokémon that needs it comes out not sure.
 
 A gym defender's top 20 (rank_gym): before the walk the door looks for gym species in the pile, and reads the whole list
-of each one it finds, once a run. sort.gym_top20, /ivc's own rule, ranks each one opened. /ivc passes its own answer.
+of each one it finds, once a run (and counts its 3*+ ones, when the names don't say). sort.gym_top20, /ivc's own rule, ranks each one opened. /ivc passes its own answer.
 
 A lucky one only /ivc can rank (verdict.lucky): anywhere else the door sends it to IVC. One /ivc found out of the
 top IV is written to runs/lucky-out.json, so /pvpc's door knows that when the lucky rule sends it on to PvpC (else it
@@ -72,6 +72,7 @@ EMPTY = []  # (account, a scope's terms, term): the game counted 0 for that sear
 # terms and more (#IVC&590 after #IVC) can only be empty too, so it isn't typed. Only an empty answer is kept: a tile
 # list goes stale when a Pokémon is renamed, and "costume" can't start being true of a Pokémon mid-run
 GYM_TILES = {}  # (account, dex) -> every tile of that gym species, read once a run
+GYM_STARS = {}  # (account, dex) -> how many of them the game counts at 3* or 4*, for the ones whose names don't say their IVs
 COSTUME_OK = {}  # account -> costume_list_ok's answer this run
 COSTUME_TYPED = []  # an account for each costume_list_ok search typed (it leaves the bar on something else)
 vd = powerup = tagsheet = taps = sort = None  # verdict, powerup, tagsheet, taps, sort: imported by Door(). At the top they'd loop back
@@ -272,7 +273,25 @@ class Door:
                 got, want = search.run_search(str(dex))
                 log(f"door: gym list {dex}: {len(got)} read, the game says {want}")
                 if want is not None and len(got) == want:  # (else: those come out not sure)
-                    GYM_TILES[self.account, dex] = got
+                    records = [r for r in pokedb.find(self.account)
+                               if vd.pvp.SPECIES.get(r["species"] or "", {}).get("dex") == dex]
+                    for r in records:
+                        r["flags"] = json.loads(r["flags"] or "{}")
+                    GYM_TILES[self.account, dex] = named = sort.name_known(got, records)
+                    log(f"door: gym list {dex}: IVs known for {sum(sort.value(n, False) is not None for n, _ in named)}, "
+                        f"{sum(a != b for a, b in zip(got, named))} of them from the database")
+                    self.count_stars(dex, named)
+
+    def count_stars(self, dex, tiles):
+        """how many of a gym species are 3* or better, when its tile names don't show 20 such: one search that only
+        gets counted. With 20 of them, one under 3* is out by IV (sort.gym_top20)"""
+        good = sum(v >= sort.THREE_STAR for v, _, _ in sort.pool_values(tiles, False))
+        if good >= sort.TOP_GYM_IV or len(tiles) <= sort.TOP_GYM_IV:
+            return
+        n = search.result_count(search.start_search(f"{dex}&3*,4*&!shadow")[1])
+        log(f"door: gym list {dex}: {good} named 3* or better, the game counts {n}")
+        pvp_named = sum(bool(sort.parse_name(name).pvp) for name, _ in tiles)
+        GYM_STARS[self.account, dex] = max(0, (n or 0) - pvp_named)  # (a PvP one takes no IV spot: sort.pool_values)
 
     def splits(self):
         """the pile in parts, each part's search saying what the page's bottom would (TRADED_SPLITS, AGE_SPLITS), so
@@ -306,8 +325,9 @@ class Door:
         """top 20 of its species? None: not a gym defender, its list didn't read, or can't tell"""
         if not self.rank_gym or len(sp) != 1 or sp[0] not in vd.GYM_DEFENDERS:
             return None
-        tiles = GYM_TILES.get((self.account, vd.pvp.SPECIES[sp[0]]["dex"]))
-        got = None if tiles is None else sort.gym_top20(sp[0], cp, ivs, shadow, tiles)
+        its = self.account, vd.pvp.SPECIES[sp[0]]["dex"]
+        tiles = GYM_TILES.get(its)
+        got = None if tiles is None else sort.gym_top20(sp[0], cp, ivs, shadow, tiles, GYM_STARS.get(its, 0))
         log(f"  gym top 20 of {len(tiles or ())} {sp[0]}: {got}")
         return got
 

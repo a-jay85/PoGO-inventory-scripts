@@ -1101,7 +1101,7 @@ Scans the families nobody scanned yet: their best ones get opened, and the Poké
 - `scan_gym(dex)`: the top 20 by CP of one gym species, then its best by IV
 - `open_search(q)`: type q -> base.look()'s answer for its results
 - `tell(what, n)`
-- `top_unknown(tiles, shadow, spots, records)`: the family's best by IV name, as many as it has spots, the ones the database has IVs for left out
+- `top_unknown(tiles, q, spots, records)`: the family's best by IV name, as many as it has spots, the ones the database has IVs for left out (a record of the family with the same IV and CP: the tile's marks read …
 - `scan_family(q, spots)`: the family's top IVs: read off the names, and the ones the database doesn't know opened
 - `maybe_empty(todo, who)`: the searches of todo whose family the database never saw on this account: likely none there
 - `drop_empty(todo, who)`: todo without the families this account has none of, found many at a time (tagsheet.group_hits)

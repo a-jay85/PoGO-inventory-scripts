@@ -6,8 +6,8 @@ Claude doesn't need screenshots, and hands back fuzzed tap spots in screenshot c
   ui.py calib <sx> <sy>   after mouse_move to (sx, sy) in a screenshot: learn screenshot->screen scale
   ui.py read [png]        what's on screen: detail (name/CP/HP), menu, appraisal (IVs + verdict), ...
   ui.py tap <target>      "x y" to click, in screenshot coords. Targets: tile N, menu, close, dialog,
-                          pencil, field, search, star, or a word on screen (APPRAISE, TAG, DONE, OK, CANCEL,
-                          PvpC, Nope, IVC, Pokémon tab)
+                          pencil (taps the nickname, which opens the rename box), field, search, star, or a word
+                          on screen (APPRAISE, TAG, DONE, OK, CANCEL, PvpC, Nope, IVC, Pokémon tab)
   ui.py look              save the window capture to /tmp/pvpc_<phone>_cap.png (Read it if you must see it;
                           peek.py --text or peek.py --crop is cheaper)
   ui.py press <target>    plan a tap like `tap` and do it (Android: adb taps the phone, no clicking needed)
@@ -1527,12 +1527,10 @@ def locate(T, path, texts, screen, aspect):
         name = name_box(texts, hpl)
         if not name:
             raise Refused("REFUSED: can't find the name above HP")
-        if clean_name(name[4]) != name[4].strip():  # pencil read as '/': it's the right end of the box
-            cx = name[0] + name[2] - 0.015
-        else:
-            cx = name[0] + name[2] + 0.037
-        cy = name[1] + name[3] / 2
-        return cx, cy, lambda: (cx + random.uniform(-0.008, 0.008), cy + random.uniform(-0.004, 0.004))
+        # a tap on the name itself opens the rename box too, and it's a far bigger target than the pencil after it,
+        # which the iPhone missed 3 times in a row (/ivc, 2026-12-16; the user's idea). The box may hold the pencil as
+        # a stray '/' at its end: the middle is still on the name
+        return name[0] + name[2] / 2, name[1] + name[3] / 2, lambda: fuzz_box(*name[:4], texts, frac=0.35)
     if T == "SEARCH":
         box = search_box(texts) if screen == "list" else None
         if not box:

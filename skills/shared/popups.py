@@ -31,6 +31,7 @@ WALK_X = (0.5, 0.86)  # the weekly walk reward's round X after CLAIM REWARD (Pix
 RUN_ICON = (0.086, 0.09)  # the running man top left on a catch screen: leave the encounter (Pixel 2026-11-28 png)
 SAVE_TO_X = 0.082  # a share card (Gym Badge Earned!): its round X sits this far under SAVE IMAGE's middle (Pixel 0.848 -> 0.930)
 EGG_TO_X = 0.082  # a friend card with USE LUCKY EGG: its X sits this far under the button's middle (Pixel 0.849 -> 0.931)
+EGG_SETTLED = 0.88  # the egg's middle sits under this once the friend card stops sliding (Pixel 0.849)
 
 
 # ---------- what each box is, and where its tap goes ----------
@@ -107,11 +108,15 @@ def evolve_box(texts):
 def friend_card(texts):
     """'... and you became Lucky Friends! New Bonus Unlocked', with SHARE and SAVE IMAGE under it: only news.
     Its X, because the iPhone has no Back key. 'You and X are now Great Friends! 3 NEW BONUSES UNLOCKED!' (Pixel,
-    2026-11-10) has USE LUCKY EGG over its X instead, which puts the X lower: the X, never the egg"""
+    2026-11-10) has USE LUCKY EGG over its X instead, which puts the X lower: the X, never the egg. The card slides up from the
+    bottom: with the egg still under EGG_SETTLED its X is off the screen, so wait for it (Pixel CyrillJan 2026-12-17:
+    the egg at 0.98 sent a tap under the screen and /pvpc crashed)"""
     j = ui.joined(texts)
     if "FRIENDS" not in j or not ("AND YOU BECAME" in j or "NEW BONUS" in j):
         return None
     egg = ui.label(texts, "USE LUCKY EGG")
+    if egg and ui.center(egg)[1] > EGG_SETTLED:
+        return None
     return (0.5, ui.center(egg)[1] + EGG_TO_X) if egg else FRIEND_CARD_X
 
 

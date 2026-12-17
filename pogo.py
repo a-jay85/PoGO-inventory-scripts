@@ -53,7 +53,7 @@ STEPS = {
     "sizes":       ("cleanup/sizes.py", set(), set()),
     "dbsweep":     ("cleanup/dbsweep.py", set(), set()),
     "dbfill":      ("cleanup/dbfill.py", set(), set()),
-    "famscan":     ("cleanup/famscan.py", {"gym", "list"}, {"list"}),
+    "famscan":     ("cleanup/famscan.py", {"gym", "again", "list"}, {"list"}),
     "tradeable":   ("cleanup/tradeable.py", {"refresh", "dynamax", "read", "plan", "tag", "door"}, {"refresh", "plan"}),  # door: the default
     "leftovers":   ("cleanup/leftovers.py", {"again"}, set()),
     "specieswise": ("cleanup/specieswise.py", {"plan", "GIV", "Transfer", "Reroll"}, {"plan"}),

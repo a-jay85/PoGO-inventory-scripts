@@ -53,15 +53,16 @@ def from_db(q, acct=None, records=None):
 
 
 def mark(q, acct=None, day=None):
-    """the day ../cleanup/famscan.py last scanned search q on this account ('2026-12-16'), None: never. day: set it"""
+    """the day ../cleanup/famscan.py last scanned search q on this account ('2026-12-16', since 2026-12-17 with the
+    time), None or '': never, or to be scanned again. day: set it"""
     return pokedb.meta(f"famscan:{acct or pokedb.account()}:{q}", day)
 
 
 def gym_known(q, acct=None, records=None, day=None):
     """[(nickname, cp)] for a gym species' search ('242'), from the database, its IVs in the names: only once famscan
     read its top 20s (records, day: for a test), however long ago (the user, 2026-12-16). Only the ones seen since
-    that day: an older record may be one that left. One with a leaving tag, or that the scan passed over, isn't there:
-    that only lets more keep. None: read the list on the phone"""
+    then: an older record may be one that left (one that leaves later counts until `famscan again gym`). One with a
+    leaving tag, or that the scan passed over, isn't there: that only lets more keep. None: read the list on the phone"""
     day = day or mark(q, acct)
     if not day:
         return None

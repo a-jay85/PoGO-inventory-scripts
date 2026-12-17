@@ -1098,6 +1098,7 @@ Scans the families nobody scanned yet: their best ones get opened, and the Poké
 - `counted(who)`: what who's raidteam counts walked to the end -> {(dex number, shadow?, regions)}
 - `families()`: every family search /ivc could need, gym lists left out -> {search: (its spots, strong?)}
 - `unscanned(who)`: -> [(search, its spots; None: a gym species)], the gym defenders first, then the strong lines, then the weak
+- `gym_again(who)`: again gym: every gym defender, scanned or not, the oldest scan first (never: before those)
 - `scan_gym(dex)`: the top 20 by CP of one gym species, then its best by IV
 - `open_search(q)`: type q -> base.look()'s answer for its results
 - `tell(what, n)`
@@ -1622,7 +1623,7 @@ Less scrolling for /ivc (the user, 2026-12-16): is a family's search worth typin
 - `pool_of(q)`: '111,112&!shadow' -> 'plain', '...&shadow' -> 'shadow', anything else (gym, Dynamax) -> None: read in full
 - `all_from_db(records)`: the records the database is sure still hold a spot -> {search: [(nickname, cp)]}: a favorite (it can't be transferred) or one of 98%+ (it never is), its name says its …
 - `from_db(q, acct=None, records=None)`: all_from_db for one search
-- `mark(q, acct=None, day=None)`: the day ../cleanup/famscan.py last scanned search q on this account ('2026-12-16'), None: never
+- `mark(q, acct=None, day=None)`: the day ../cleanup/famscan.py last scanned search q on this account ('2026-12-16', since 2026-12-17 with the time), None or '': never, or to be scanned again
 - `gym_known(q, acct=None, records=None, day=None)`: [(nickname, cp)] for a gym species' search ('242'), from the database, its IVs in the names: only once famscan read its top 20s (records, day: for a test), however long …
 - `one_each(tiles, shadow)`: tiles without a second read of one ('98 ADBS V' and '98 AD BS*', same IV and CP)
 - `no_spot(m, results, ivc)`: m is out on the tiles known so far, so more tiles can't put it back in

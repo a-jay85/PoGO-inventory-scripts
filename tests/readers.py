@@ -634,6 +634,9 @@ def chips_page(*extra):
 DETAILS = {  # ui.detail_info's CP: the top of a detail page (made-up numbers)
     "plain": [box(.4, .08, "CP2709"), box(.4, .51, "151 / 151 HP")],
     "small c": [box(.4, .08, "cP1426"), box(.4, .51, "151 / 151 HP")],
+    "a shiny's sparkle in front": [box(.4, .08, "*CP1234"), box(.4, .51, "151 / 151 HP")],
+    "a shiny's sparkle after, maybe a lost digit": [box(.4, .08, "CP573*"), box(.4, .51, "151 / 151 HP")],
+    "battery is no CP": [box(.8, .06, "P 0100%"), box(.4, .51, "151 / 151 HP")],
     "lucky sparkles hide the C": [box(.4, .08, "P2709"), box(.4, .51, "151 / 151 HP")],
     "P low on the page is no CP": [box(.4, .6, "P2709"), box(.4, .51, "151 / 151 HP")],
     "P at the side is no CP": [box(.05, .08, "P2709"), box(.4, .51, "151 / 151 HP")],
@@ -754,6 +757,7 @@ def answers():
     out["pages.which"] = {k: answer(page, ts) for k, ts in PAGES.items()}
     out["pages.trade_request"] = {k: answer(pages.trade_request, ts) for k, ts in REQUESTS.items()}
     out["ui.detail_info cp"] = {k: answer(lambda ts: ui.detail_info(ts)["cp"], ts) for k, ts in DETAILS.items()}
+    out["ui.star_by_cp"] = {k: answer(ui.star_by_cp, ts) for k, ts in DETAILS.items()}
     out["tagsheet.tag_chips"] = {k: answer(tagsheet.tag_chips, ts) for k, ts in CHIPS.items()}
     out["mega.form_of"] = {n: answer(mega.form_of, n) for n in NICKS}
     out["trade.km"] = {s: answer(lambda s: trade.km(SimpleNamespace(texts=[box(.4, .56, s)])), s) for s in DISTANCES}

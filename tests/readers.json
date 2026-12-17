@@ -10810,6 +10810,9 @@
  "ui.detail_info cp": {
   "P at the side is no CP": null,
   "P low on the page is no CP": null,
+  "a shiny's sparkle after, maybe a lost digit": null,
+  "a shiny's sparkle in front": 1234,
+  "battery is no CP": null,
   "lucky sparkles hide the C": 2709,
   "no CP": null,
   "plain": 2709,
@@ -10920,6 +10923,35 @@
   "the (x) after a real *": "&!lucky&!favorite&!3*&!4*",
   "the (x) read as ' (x', iPhone 2026-12-16": "tamax&113,143,202,242,289,977&",
   "the (x) read as ' *', iPhone 2026-12-16": "tamax&113,143,202,242,289,977&"
+ },
+ "ui.star_by_cp": {
+  "P at the side is no CP": [
+   0.895,
+   0.094
+  ],
+  "P low on the page is no CP": null,
+  "a shiny's sparkle after, maybe a lost digit": [
+   0.895,
+   0.094
+  ],
+  "a shiny's sparkle in front": [
+   0.895,
+   0.094
+  ],
+  "battery is no CP": null,
+  "lucky sparkles hide the C": [
+   0.895,
+   0.094
+  ],
+  "no CP": null,
+  "plain": [
+   0.895,
+   0.094
+  ],
+  "small c": [
+   0.895,
+   0.094
+  ]
  },
  "ui.tiles": {
   "a favorite's star after the CP, from the Pixel 2026-11-20": [

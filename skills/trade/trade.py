@@ -517,8 +517,10 @@ confirm_label = pages.confirm_label
 
 
 def friend_name(p):
-    """the name at the top left of a friend page"""
-    top = [t for t in p.texts if t[1] < 0.16 and t[0] < 0.2 and re.fullmatch(r"[A-Za-z0-9]{3,}", t[4].strip())]
+    """the name at the top left of a friend page. It starts under the phone's clock (as /gift's name_line does): read
+    without its ':' the clock was the first hit, so '622' at 18:22 closed HashTagAJay's page 11 times in a row
+    (Pixel 2026-12-16). The clock ends by 0.065 on both phones, the name starts at 0.09 or lower"""
+    top = [t for t in p.texts if 0.07 < t[1] < 0.16 and t[0] < 0.2 and re.fullmatch(r"[A-Za-z0-9]{3,}", t[4].strip())]
     return top[0][4].strip() if top else None
 
 
@@ -584,8 +586,8 @@ def to_friend(p, ours=False):
         elif s == "friend":
             name = friend_name(p)
             if p.friend and not (name and same_name(name, p.friend)):
-                # the page can still be sliding in (a gift's X just closed): junk reads at its top left ('TROS',
-                # 'NROT'; Pixel 2026-12-11, HashTagAJay's page closed 6 times in a row). Look again before closing it
+                # junk read for the name ('TROS', 'NROT'; Pixel 2026-12-11, HashTagAJay's page closed 6 times in a
+                # row) closes the right page: look again before closing it
                 name = base.settle(lambda: friend_name(p) if p.look() == "friend" else None,
                                    lambda n: bool(n and same_name(n, p.friend)), timeout=3)
             if name and p.friend and same_name(name, p.friend):

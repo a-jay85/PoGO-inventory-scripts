@@ -15,7 +15,7 @@ The gym defenders come first, then the strong lines, then the weak ones. A famil
 walked it, when a run of this script did, or when the database already has enough sure keepers to fill its spots.
 
 - A gym defender: the top 20 by CP, and every 3* and better one (2* too, with fewer than 20 of those). Then /ivc and
-  the door take its list from the database for rivals.GYM_DAYS days, with no scroll (rivals.gym_known).
+  the door take its list from the database from then on, with no scroll (rivals.gym_known).
 - Any other family: the list sorted by Name, where the IV names come first. Only as many as the family has spots are
   opened (a weak line 1 per final, a strong one 5 or 6), and only the ones the database doesn't know.
 Log in runs/<time>-famscan/.

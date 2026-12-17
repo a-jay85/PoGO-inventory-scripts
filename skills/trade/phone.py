@@ -6,6 +6,7 @@ ui.py and android.py keep one phone's state in module globals, so each phone get
 
 Reads one JSON request a line on stdin, answers one JSON line on stdout:
   {"op": "look"}                    -> {"path", "bounds", "texts": [[x, y, w, h, text], ...]}
+  {"op": "count"}                   the picker's 'Q (7)' count off a new 3x look -> {"n": number or None}
   {"op": "tap", "fx", "fy"}         a tap at window fractions (iPhone: iPhone Mirroring brought forward first)
   {"op": "type", "text"}            {"op": "key", "name"}
                                     these three -> {"stale": "..."} if the screen changed during a pause: nothing was
@@ -109,6 +110,8 @@ def main():
                 popups.HANDS_OFF.add("trade box")
             if op == "look":
                 out = look()
+            elif op == "count":
+                out = {"n": search.count_read(ui.ocr(ui.sharp()))[0]}
             elif op == "tap":
                 out = stale_guard(tap, req["fx"], req["fy"])
             elif op == "type":

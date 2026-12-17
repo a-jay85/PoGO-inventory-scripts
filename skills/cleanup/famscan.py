@@ -116,17 +116,26 @@ def tell(what, n):
     log(f"  {what}: {n['seen']} looked at, {n['known']} known already, {n['filled']} appraised, {n['passed']} passed")
 
 
-def top_unknown(tiles, shadow, spots, records):
-    """the family's best by IV name, as many as it has spots, the ones the database has IVs for left out"""
+def top_unknown(tiles, q, spots, records):
+    """the family's best by IV name, as many as it has spots, the ones the database has IVs for left out (a record of
+    the family with the same IV and CP: the tile's marks read differently each time, '98 ATK DEF V')"""
+    dexes, (shadow, _) = parts(q)
     ranked = sorted(sort.pool_values(tiles, shadow), reverse=True)[:spots]
-    have = {(sort.alnum(r["nickname"] or "").lower(), r["cp"]) for r in records if r["atk"] is not None}
-    return [(n, c) for _, n, c in ranked if (sort.alnum(n).lower(), c) not in have]
+    have = Counter((r["atk"] + r["def"] + r["sta"], r["cp"]) for r in records if r["atk"] is not None
+                   and sort.SPECIES.get(r["species"] or "", {}).get("dex") in dexes)
+    out = []
+    for v, n, c in ranked:
+        if have[(v, c)]:
+            have[(v, c)] -= 1
+        else:
+            out.append((n, c))
+    return out
 
 
 def scan_family(q, spots):
     """the family's top IVs: read off the names, and the ones the database doesn't know opened"""
     tiles, _ = search.run_search(q, iv_only=True, edit=True)
-    todo = top_unknown(tiles, parts(q)[1][0], spots, pokedb.find())
+    todo = top_unknown(tiles, q, spots, pokedb.find())
     log(f"  {q}: {len(tiles)} read, {len(todo)} of its top {spots} to open")
     if not todo:
         return

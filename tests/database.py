@@ -208,6 +208,49 @@ pokedb.set_account(None)
 check("no account no write", pokedb.counts_seen("ABRA", candy=5), None)
 pokedb.set_account("Alice")
 
+# famscan again gym: one that left by hand earlier the same day stops counting, one still there stays
+reset()
+sys.path.insert(0, os.path.join(ROOT, "skills", "ivc"))
+import famscan, rivals, rules  # noqa: E402
+GONE, STAYS = (2000, 300, 46.8, 1.5), (2100, 310, 47.1, 1.6)
+for w in (GONE, STAYS):
+    pokedb.seen(w, "Blissey", [], shadow=False, species="BLISSEY_NORMAL", ivs=(10, 15, 15))
+today = datetime.date.today().isoformat()
+pokedb.connect().execute("UPDATE pokemon SET last_seen=?", (today + " 00:00:00",))
+for d in rules.GYM_DEX:
+    rivals.mark(str(d), "Alice", "2026-12-16")
+rivals.mark("242", "Alice", "2026-12-15")
+cps = lambda: sorted(cp for _, cp in rivals.gym_known("242", "Alice") or ())
+check("gym scan counts both", cps(), [2000, 2100])
+check("oldest gym scan first", famscan.gym_again("Alice")[0], ("242", None))
+famscan.home.start = famscan.search.to_search_list = lambda: None
+famscan.home.trainer = lambda: "Alice"
+famscan.search.sort_recent = lambda texts: None
+famscan.ui.capture = lambda: (None, None)
+famscan.log = lambda msg: None
+during = []
+
+
+def fake_scan(q, fail=False):
+    during.append((q, rivals.gym_known(q, "Alice")))
+    if fail:
+        raise KeyboardInterrupt
+    pokedb.seen(STAYS, "Blissey", [])
+
+
+famscan.scan_gym = lambda q: fake_scan(q, fail=True)
+try:
+    famscan.script("again", 1)
+except KeyboardInterrupt:
+    pass
+check("stopped partway: not trusted", rivals.gym_known("242", "Alice"), None)
+check("stopped partway: famscan gym does it", ("242", None) in famscan.unscanned("Alice"), True)
+famscan.scan_gym = fake_scan
+famscan.script("again", 1)
+check("only the limit's one, not trusted while read", during, [("242", None)] * 2)
+check("the one that left is out", cps(), [2100])
+check("the others' scans stay", rivals.mark("143", "Alice"), "2026-12-16")
+
 # two processes writing at once: no "database is locked"
 reset()
 child = """

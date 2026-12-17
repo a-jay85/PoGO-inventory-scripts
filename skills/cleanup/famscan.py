@@ -5,10 +5,14 @@ learns their IVs. Nothing is tagged or changed in the game. (The user, 2026-12-1
 
   POGO_PHONE=android python3 famscan.py [gym] [--limit N]    the Pixel
   python3 famscan.py [gym] [--limit N]                       the iPhone, through iPhone Mirroring
+  POGO_PHONE=android python3 famscan.py again gym [--limit N]   the gym defenders once more, scanned before or not
   python3 famscan.py list                                    what each account still has to scan, with no phone
-  pogo.py famscan [gym|list] [--limit N]                     the same, through the front door
+  pogo.py famscan [gym|again gym|list] [--limit N]           the same, through the front door
 
 gym: only the gym defenders (rules.GYM_DEX: Chansey, Snorlax, Blissey, Wobbuffet, Slaking, Dondozo).
+again gym: after a big cleanup by hand. The database can't know which ones left, so their old scan still counts them.
+This forgets that scan and reads the lists again, the oldest scan first: only the ones seen this time count. Stopped
+partway: `famscan gym` does what's left (`again gym` would start over).
 --limit N: at most N families. Every finished family is saved at once, so the next run goes on with the rest.
 
 The gym defenders come first, then the strong lines, then the weak ones. A family is done when a raidteam count
@@ -87,6 +91,11 @@ def unscanned(who):
     known = rivals.all_from_db(records)
     rest = [x for x in rest if len(known.get(x[0], ())) < x[1]]
     return gym + [(q, n) for q, n, strong in sorted(rest, key=lambda x: not x[2])]
+
+
+def gym_again(who):
+    """again gym: every gym defender, scanned or not, the oldest scan first (never: before those)"""
+    return [(q, None) for q in sorted(map(str, rules.GYM_DEX), key=lambda q: rivals.mark(q, who) or "")]
 
 
 def scan_gym(dex):
@@ -192,14 +201,22 @@ def script(only, limit):
     home.start()
     who = home.trainer()
     search.to_search_list()
-    todo = [x for x in unscanned(who) if only != "gym" or x[1] is None]
-    log(f"{who}: {len(todo)} families not scanned yet")
+    if only == "again":
+        todo = gym_again(who)[:limit]
+        for q, _ in todo:  # (until its new scan is done, /ivc and the door read its list on the phone)
+            rivals.mark(q, who, "")
+        log(f"{who}: {len(todo)} gym defenders to scan again")
+    else:
+        todo = [x for x in unscanned(who) if only != "gym" or x[1] is None]
+        log(f"{who}: {len(todo)} families not scanned yet")
     todo, by_name, done = todo[:limit], False, 0
     if any(n is not None for _, n in todo):
         todo = drop_empty(todo, who)
     try:
         for q, spots in todo:
-            day = time.strftime("%Y-%m-%d")  # (before the scan: gym_known trusts what was seen from then on)
+            # before the scan, to the second: gym_known trusts what was seen from then on, and one seen earlier today
+            # may have left since
+            day = time.strftime("%Y-%m-%d %H:%M:%S")
             log(f"{q} ({done + 1} of {len(todo)})")
             if spots is None:
                 scan_gym(q)
@@ -234,7 +251,9 @@ def show():
 
 if __name__ == "__main__":
     a = sys.argv[1:]
-    word = a.pop(0) if a and a[0] in ("gym", "list") else None
+    word = a.pop(0) if a and a[0] in ("gym", "again", "list") else None
+    if word == "again" and (not a or a.pop(0) != "gym"):  # (only a gym scan goes stale: the rest count sure keepers)
+        sys.exit(__doc__)
     if a and not (len(a) == 2 and a[0] == "--limit" and a[1].isdigit()):
         sys.exit(__doc__)
     if word == "list":

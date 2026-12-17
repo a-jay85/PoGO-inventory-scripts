@@ -237,6 +237,7 @@ OK_WARNINGS = ("MAX MOVE LEVELS WILL BE RESET", "MEGA LEVEL WILL BE RESET")  # (
 X_BUTTON = (0.5, 0.935)  # the round X at the bottom middle (gift, result, friend page, picker)
 SORT_BUTTON = (0.838, 0.937)
 TAPS = 9  # how many times to tap LOCAL TRADE before stopping: 5 s, then 10 s apart (~85 s in all)
+HALF_MADE = ("warning", "confirm")  # a pick is made: right after LOCAL TRADE, a trade left from before
 IN_TRADE = ("picker", "lobby", "sortmenu")
 AFTER_PAUSE = ("friend", "friends", "lobby")  # where a trade's result screen leaves the iPhone when it showed under a pause
 
@@ -270,6 +271,11 @@ class SpecialPair(Stop):
     def __init__(self, msg, skip, pair=()):  # pair: the two picks' names
         super().__init__(msg)
         self.skip, self.pair = skip, pair
+
+
+class Rejoined(Expired):
+    """LOCAL TRADE took a phone back into a trade left half-made, not a new one. Nothing confirmed: main() backs both
+    out of it, and the round starts over"""
 
 
 class SpecialCost(Stop):
@@ -711,6 +717,24 @@ def to_friend(p, ours=False):
     raise Stop(f"{p.name}: couldn't get to " + (f"{p.friend}'s friend page" if p.friend else "the friend list"))
 
 
+def in_trade(p, *more, timeout=20):
+    """wait for the open trade's screens (or one of more). A run stopped mid-trade leaves the trade open on the server,
+    and LOCAL TRADE goes back into it, on its warning or confirm screen: Rejoined when it's ours (own_leftover).
+    Every wait after a LOCAL TRADE tap goes through here (2026-11-26 Pixel, 2026-12-16 iPhone: tap_local's own wait
+    didn't know the confirm screen, and stopped the run before open_trade's check)"""
+    wanted = (*more, *IN_TRADE)
+    s = p.wait(*wanted, *HALF_MADE, timeout=timeout)
+    if s not in HALF_MADE:
+        return s
+    if own_leftover(p) or base.settle(lambda: p.look() in HALF_MADE and own_leftover(p), bool, timeout=4):
+        p.keep("rejoined")
+        raise Rejoined(f"{p.name}: LOCAL TRADE went back into a trade left half-made ({p.screen})")
+    if p.screen in HALF_MADE:
+        p.keep("midtrade")
+        raise Stop(f"{p.name}: in the middle of a trade ({p.screen}): finish or back out of it by hand: {p.summary()}")
+    return p.screen if p.screen in wanted else p.wait(*wanted, timeout=timeout)
+
+
 def tap_local(p):
     """LOCAL TRADE on this phone, as soon as it's on the friend page. Done once the phone has left the page. Too soon
     after the last trade, the game keeps it on the page with a message: tap again"""
@@ -718,7 +742,7 @@ def tap_local(p):
     for attempt in range(TAPS + 1):
         # (always a new look first: a LOCAL tap on the very look that first showed the page, right after the result
         # screen's X, often didn't take, and then no tap took for ~30 s. Old runs: 69 taps a look later, none lost)
-        s = p.wait("friend", "waiting", *IN_TRADE, "expired", "range", timeout=8)  # (a banner can cover it for a moment)
+        s = in_trade(p, "friend", "waiting", "expired", "range", timeout=8)  # (a banner can cover it for a moment)
         if s == "range":
             p.expired()  # the round starts over: its to_friend taps the OK
         if s == "expired":  # the box from an old trade can come up late, on the friend page
@@ -786,14 +810,10 @@ def open_trade(phones):
     """LOCAL TRADE on both. The first one waits ("Waiting for ... to be available") until the second one taps too"""
     both(tap_local, *[(p,) for p in phones])
     try:
-        both(lambda p: p.wait("picker", "lobby", "sortmenu", timeout=20), *[(p,) for p in phones])
+        both(in_trade, *[(p,) for p in phones])
     except Stop as e:
         if isinstance(e, Expired):
             raise
-        # 2026-11-21 02:02: a run stopped (Ctrl-C) mid-trade, and LOCAL TRADE took the iPhone back into that half-made
-        # trade, on its confirm screen. Nothing is confirmed here: the next round backs both out of it (fresh)
-        if any(p.screen in ("warning", "confirm") and own_leftover(p) for p in phones):
-            raise Expired(f"LOCAL TRADE went back into a trade left half-made: {e}")
         if not any([p.look() in ("waiting", "expired") for p in phones]):
             raise
         # the server never joined the two: one waits for the other, or has "Trading service unavailable" up
@@ -1404,6 +1424,8 @@ def trade_once(ios, android, specials, fresh=False, rehearse=False):
     if fresh:
         both(lambda p: to_friend(p, ours=True), *[(p,) for p in phones])
         open_trade(phones)
+        if specials.pop("rejoined", None):  # the half-made trade is gone: LOCAL TRADE opened a new one on both
+            base.proof("rejoined", all([p.look() == "picker" for p in phones]), "/".join(p.screen for p in phones))
     else:
         screens = both(lambda p: p.look(), *[(p,) for p in phones])  # (each look takes a while: at once)
         for _ in range(6):
@@ -1623,7 +1645,7 @@ def solo_join(p, name):
     p.friend = name
     to_friend(p)  # (a missed row tap: it searches the list for them)
     tap_local(p)
-    s = p.wait("picker", "lobby", "sortmenu", "waiting", timeout=20)
+    s = in_trade(p, "waiting")
     if s == "waiting":  # we asked them, so they gave up before we joined: wait a while for them to tap too
         log(f"{p.name}: waiting for {name} to join")
         try:
@@ -1869,6 +1891,8 @@ def main():
                     down = time.time()
                 if isinstance(e, Lost):
                     reconnect(phones)
+                if isinstance(e, Rejoined):
+                    specials["rejoined"] = True
                 fresh = True
                 continue
             expired, fresh = 0, False

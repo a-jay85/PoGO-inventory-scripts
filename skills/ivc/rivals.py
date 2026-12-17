@@ -9,7 +9,7 @@ the spots, the rest of the list can't change the answer:
 
 A weak line needs 1 better one, so its list ends at the first screen most of the time. Who keeps and who goes stays
 the same: run.py reads a list in full when its Pokémon could still get a spot. Nothing here taps."""
-import json, re, time
+import json, re
 from collections import Counter, defaultdict
 
 import sort
@@ -19,8 +19,6 @@ from search import looks_same
 STAND_IN = sort.ALWAYS - 1  # the best IV sum a new one could still push out (ALWAYS and up keeps anyway)
 LEAVING = ("IVC", "GIV", "REROLL", "NOPE", "EVO", "OLD", "LUCKYDEX", "SPECIAL", "2XL", "GUARANTEEDLUCKY", "CLEANTRADES",
            "TRANSFER", "FALLEN", "RT", "REMOTETRADE")  # tags (as pokedb holds them) of one on its way out, or not judged yet
-
-GYM_DAYS = 60  # a gym species' scan stands in for its list this long
 
 
 def pool_of(q):
@@ -61,11 +59,11 @@ def mark(q, acct=None, day=None):
 
 def gym_known(q, acct=None, records=None, day=None):
     """[(nickname, cp)] for a gym species' search ('242'), from the database, its IVs in the names: only once famscan
-    read its top 20s (records, day: for a test), at most GYM_DAYS ago. Only the ones seen since that day: an older
-    record may be one that left. One with a leaving tag, or that the scan passed over, isn't there: that only lets
-    more keep. None: read the list on the phone"""
+    read its top 20s (records, day: for a test), however long ago (the user, 2026-12-16). Only the ones seen since
+    that day: an older record may be one that left. One with a leaving tag, or that the scan passed over, isn't there:
+    that only lets more keep. None: read the list on the phone"""
     day = day or mark(q, acct)
-    if not day or time.time() - time.mktime(time.strptime(day, "%Y-%m-%d")) > GYM_DAYS * 86400:
+    if not day:
         return None
     rows = []
     for r in pokedb.find(acct) if records is None else records:

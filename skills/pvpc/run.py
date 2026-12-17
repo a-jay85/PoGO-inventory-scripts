@@ -7,7 +7,10 @@
                                                                  isn't a keeper gets its final tag right there
                                                                  (../shared/door.py), or stays as it is and goes on
                                                                  ../shared/runs/not-sure.json. A Pvp-named one an
-                                                                 older run left in PvpC is judged again too
+                                                                 older run left in PvpC is judged again too.
+                                                                 On the giver's account (CyrillJan, no PvP) a keeper
+                                                                 is top 20 in a league its form is viable in
+                                                                 (pvp.keeper_slots). The rest go to the door
   python3 run.py fallen <run dir> [--limit N]   which older Pvp Pokémon the new names pushed out,
                                                                  in one pass per line: each line's search typed once,
                                                                  the beaten ones opened from that list and renamed (a
@@ -45,7 +48,7 @@ import functools, json, os, re, sys, time
 from collections import Counter
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", "shared"))
-import ui, pvp, base, search, fallen, session, door
+import ui, pvp, base, search, fallen, session, door, rules
 from base import GYM, Lost, Skip, Stop, appraisal_species, appraise, back_to_list, candy, detail_name, \
     do_rename, exact_ivs, front, go, high_iv, is_shadow, is_tag, keep_capture, load, log, new_run_dir, \
     open_appraisal, open_checked, open_tile, opened_right, recover, same_name, save, set_star, set_tags, slots_of, \
@@ -53,6 +56,7 @@ from base import GYM, Lost, Skip, Stop, appraisal_species, appraise, back_to_lis
 
 DOOR = None  # door.Door for this run
 
+PVP_NAMED = re.compile(r"P\S?p ?[LGU]")  # a detail page's name that starts like a Pvp one
 NAME_OK = re.compile(r"Pvp ?[LGU][A-Za-z0-9 +]*")
 
 
@@ -112,6 +116,30 @@ def new_slots(sp, cp, hp, ivs, raws, name):
     return [[a, f, r] for (a, f), r in slots.items()]
 
 
+def name_and_slots(sp, shadow, cp, hp, ivs, raws):
+    """-> (its Pvp name or NOPE, its slots or None: new_slots). On the giver's account only what passes its higher bar
+    (pvp.keeper_slots) is named, from the exact IVs: no sure IVs or form is a Skip, never a name from the lower bar"""
+    if DOOR.account != rules.GIVER:
+        name = decide_forms(sp, cp, hp, ivs, raws)
+        return name, new_slots(sp, cp, hp, ivs, raws, name)
+    try:
+        sure = exact_ivs(sp, cp, hp, ivs, raws)
+        slots, form = slots_of(sp, cp, hp, sure)
+    except Skip:
+        if decide_forms(sp, cp, hp, ivs, raws) == "NOPE":  # no IVs it could have make any top 100
+            return "NOPE", None
+        raise
+    first, good = pvp.root(form), pvp.keeper_slots(slots, DOOR.account, shadow)
+    if not good:
+        log(f"  under {DOOR.account}'s bar (top {pvp.GIVER_TOP}, viable): "
+            f"{', '.join(pvp.slot_text(sl, r, first) for sl, r in slots.items()) or 'no top 100 at all'}")
+        return "NOPE", None
+    name, notes = pvp.make_name(form, sure, slots=good)
+    if any("confirm with user" in x for x in notes):
+        raise Skip(f"branching family, letter needs a human: {name} {notes}")
+    return name, [[a, f, r] for (a, f), r in good.items()] if pvp.slots_name(first, good) == name else None
+
+
 def keep():
     """a PvP keeper, done: star on, PvpC off (like /ivc's Keep). PvpC is only the to-do pile"""
     set_star(True)
@@ -126,7 +154,7 @@ def finish_keepers(limit):
         if not (n.lower().startswith("pvp") or re.match(r"P\S{0,2}p(?=[ LGU+]|$)", n)):
             return False  # still to do: /pvpc's main walk names it
         info, _, _ = open_checked(i, n, c)  # (a row's names run together '... •...': one of them is fine)
-        if not re.match(r"P\S?p ?[LGU]", info["name"] or ""):
+        if not PVP_NAMED.match(info["name"] or ""):
             raise Skip(f"not a Pvp name on detail: {info['name']!r}")
         if not any(is_tag(t, "PvpC") for t in info["tags"]):
             raise Skip(f"no PvpC tag on detail: {info['tags']}")
@@ -159,22 +187,24 @@ def process(i, tile_name, tile_cp):
         raise Skip("costume or not / its Evolve button didn't read: can't tell what it can rank as")
     pvp.OWN_ONLY = set(sp) if dead else set()
     try:
-        name = decide_forms(sp, cp, info["hp"], ivs, raws)
-        slots = new_slots(sp, cp, info["hp"], ivs, raws, name)
+        name, slots = name_and_slots(sp, shadow, cp, info["hp"], ivs, raws)
     finally:
         pvp.OWN_ONLY = set()
     if dead:
         log(f"  costume, can't evolve: ranked as {'/'.join(sp)} only")
     go("dialog", "detail")
+    old = bool(PVP_NAMED.match(info["name"] or ""))  # an older run kept it: its star and name go if it's tagged now
     if name == "NOPE" and high_iv(ivs, raws)[0]:  # bad for PvP but 98%+: /ivc names it instead
         set_tags(on=["IVC"], off=["PvpC"])
         name = "->IVC"
     elif name == "NOPE":
-        name = DOOR.judge(info, texts, sp, ivs, (tile_name, tile_cp), size=base.extras(texts)[2], raws=raws)
+        name = DOOR.judge(info, texts, sp, ivs, (tile_name, tile_cp), size=base.extras(texts)[2], raws=raws,
+                          clear=old, unstar=old)
         name = door.UNSURE if name == door.UNSURE else "NOPE"
     elif (who := beaten(info, sp, shadow, slots, cp, ivs, raws, tile_name, tile_cp)):
         log(f"  {name} is beaten everywhere: {who}. Not renamed")
-        name = DOOR.judge(info, texts, sp, ivs, (tile_name, tile_cp), size=base.extras(texts)[2], raws=raws)
+        name = DOOR.judge(info, texts, sp, ivs, (tile_name, tile_cp), size=base.extras(texts)[2], raws=raws,
+                          clear=old, unstar=old)
         name = door.UNSURE if name == door.UNSURE else "NOPE"
     else:
         do_rename(name)
@@ -453,6 +483,7 @@ def appraise_slots(pool, n, c, known=None, gate=None):
         slots, s = slots_of(sp, cp, info["hp"], ivs)
     finally:
         pvp.OWN_ONLY = set()
+    slots = pvp.keeper_slots(slots, gate.account if gate else None, shadow)
     add_truth(pool, n, c, slots)
     return slots, f"{pvp.display(s)} {'/'.join(map(str, ivs))}"
 

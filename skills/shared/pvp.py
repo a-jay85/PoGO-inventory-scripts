@@ -14,7 +14,7 @@ evolutions, and PvP ranks and nicknames.
 """
 import json, math, os, re, sys, unicodedata
 from functools import lru_cache
-import gamedata
+import gamedata, rules
 
 HERE = os.path.dirname(os.path.realpath(__file__))
 MAX_LEVEL = 50
@@ -28,6 +28,7 @@ CP_ROOM = 100  # a form plays a league only if 15/15/15 at level 50 tops the cap
 
 
 VIABLE_TOP = 100  # a form is viable in a league if it's in PvPoke's top this many there
+GIVER_TOP = 20  # the giver (CyrillJan) doesn't play PvP: only its really good ones are keepers (keeper_slots)
 
 
 if len(sys.argv) > 1 and sys.argv[1] == "update":
@@ -119,6 +120,14 @@ def viable(species, league, shadow=False, top=VIABLE_TOP):
     """species (its shadow, if shadow and PvPoke ranks one) is in PvPoke's top in that league"""
     ids = meta(league)[:top]
     return (f"{species}_SHADOW" if shadow and f"{species}_SHADOW" in meta(league) else species) in ids
+
+
+def keeper_slots(slots, account, shadow=False):
+    """the {(league, form): rank} slots worth a Pvp name on this account. The giver keeps only a rank in GIVER_TOP, in a
+    league where that form is viable (the user, 2026-10-27). Any other account keeps every one"""
+    if account != rules.GIVER:
+        return slots
+    return {(t, f): r for (t, f), r in slots.items() if r <= GIVER_TOP and viable(f, t, shadow)}
 
 
 # Tyrogue evolves by its highest IV: Attack -> Hitmonlee, Defense -> Hitmonchan, HP -> Hitmontop.
@@ -343,9 +352,10 @@ def eevee_name(ranks):
             return n, [f"left out {', '.join(text(*h) for h in hits[k:])}"] if k < len(hits) else []
 
 
-def make_name(species, ivs, level=None):
-    """Returns (name or None, notes). level: see all_ranks"""
-    ranks = all_ranks(species, ivs, level)
+def make_name(species, ivs, level=None, slots=None):
+    """Returns (name or None, notes). level: see all_ranks. slots: name only these {(league, form): rank}
+    (keeper_slots)"""
+    ranks = all_ranks(species, ivs, level) if slots is None else [(t, r, s) for (t, s), r in slots.items()]
     if species == "EEVEE_NORMAL":
         return eevee_name(ranks)
     notes = []
@@ -717,6 +727,13 @@ def test():
                (len(tops("TYROGUE_NORMAL")), 3), (make_name("TYROGUE_NORMAL", (0, 5, 15)), ("Pvp G40", [])),
                (any("confirm" in x for x in make_name("TYROGUE_NORMAL", (11, 14, 14))[1]), True),
                (any("confirm" in x for x in make_name("TYROGUE_NORMAL", (0, 13, 13))[1]), True)]  # best as a Hitmon
+    # the giver's bar: top 20 in a league the form is viable in. Two made-up ones, with the rankings' own best and worst
+    best, weak = meta("G")[0].removesuffix("_SHADOW"), next(s for s in PLAIN if not viable(s, "G") and not viable(s, "G", True))
+    sl = {("G", best): GIVER_TOP, ("U", best): GIVER_TOP + 1, ("G", weak): 1}
+    is_shadow_best = is_shadow(meta("G")[0])
+    checks += [(keeper_slots(sl, rules.GIVER, is_shadow_best), {("G", best): GIVER_TOP}), (keeper_slots(sl, rules.TAKER), sl),
+               (keeper_slots({}, rules.GIVER), {}), (make_name(best, (0, 15, 15), slots={}), (None, [])),
+               (make_name("AMAURA_NORMAL", (14, 14, 15), slots=iv_slots("AMAURA_NORMAL", (14, 14, 15)))[0], "Pvp Gm38")]
     for i, (got, want) in enumerate(checks):
         if got != want:
             bad += 1

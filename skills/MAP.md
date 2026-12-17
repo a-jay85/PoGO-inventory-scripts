@@ -604,6 +604,7 @@ The game master (PokeMiners', built by gamedata.py, ids are its form names like 
 - `rank(species, ivs, cap)`
 - `meta(league)`: PvPoke's overall ranking for a league (L G U), best first, as of the last update
 - `viable(species, league, shadow=False, top=VIABLE_TOP)`: species (its shadow, if shadow and PvPoke ranks one) is in PvPoke's top in that league
+- `keeper_slots(slots, account, shadow=False)`: the {(league, form): rank} slots worth a Pvp name on this account
 - `is_shadow(sid)`: a shadow's id: its form's, plus _SHADOW (BULBASAUR_NORMAL_SHADOW)
 - `is_mega(sid)`: a Mega's or a Primal's id: its form's, plus the game's word (CHARIZARD_NORMAL_MEGA_X, KYOGRE_NORMAL_PRIMAL)
 - `plain(sid)`: one entry per real Pokémon: no shadow / mega / primal duplicates
@@ -630,7 +631,7 @@ The game master (PokeMiners', built by gamedata.py, ids are its form names like 
 - `form_letter(form, top)`
 - `fits(ps, plus)`: ps = list of league texts; the name with the fewest spaces dropped that fits, or None
 - `eevee_name(ranks)`: every top-100 (league, form), best rank first whatever the league; ties go L, G, U. As many as fit, written in league order; if some don't fit, the last one that fit …
-- `make_name(species, ivs, level=None)`: Returns (name or None, notes)
+- `make_name(species, ivs, level=None, slots=None)`: Returns (name or None, notes)
 - `base_name(sid)`
 - `region(sid)`: the region term of a regional form, or None
 - `search(sid, pool)`: the in-game search for one species form in one pool
@@ -1805,6 +1806,7 @@ Unattended /pvpc: works through the PvpC-tagged list in iPhone Mirroring with no
 - `decide(species, cp, hp, ivs, raws)`
 - `decide_forms(sp, cp, hp, ivs, raws)`: several forms left (Pumpkaboo sizes have different stats): keep the ones CP and HP fit
 - `new_slots(sp, cp, hp, ivs, raws, name)`: [[league, form, rank]] for every top-100 slot, so the fallen-out step knows the ones its name has no room for
+- `name_and_slots(sp, shadow, cp, hp, ivs, raws)`: -> (its Pvp name or NOPE, its slots or None: new_slots)
 - `keep()`: a PvP keeper, done: star on, PvpC off (like /ivc's Keep)
 - `finish_keepers(limit)`: the PvpC list's Pvp-named ones (kept by runs from before keep()): star on, PvpC off
 - `process(i, tile_name, tile_cp)`

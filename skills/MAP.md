@@ -766,9 +766,9 @@ In-game searches and list walking, shared by /ivc and /pvpc's fallen-out step
 - `sort_recent(bounds)`: sorted Recent, newest first -> (path, texts, bounds)
 - `sort_by_name(bounds)`: sorted by Name, at the top of the list (sorting by what it's sorted by already wouldn't move it: so HP first)
 - `to_top(bounds)`: back to the top of the list, the search still in the bar: the slider, else sort by HP then Name
-- `run_search(q, iv_only=False, edit=False)`: type one search, read every tile
+- `run_search(q, iv_only=False, edit=False, enough=None)`: type one search, read every tile
 - `swipe_opened(texts)`: after a swipe down the list: did it land as a tap and open a Pokémon? Then backs out to the list
-- `read_results(q, path, texts, bounds, iv_only=False, resorted=False)`: read every tile of the results on screen (any search: typed, or a saved one)
+- `read_results(q, path, texts, bounds, iv_only=False, resorted=False, enough=None)`: read every tile of the results on screen (any search: typed, or a saved one)
 - `looks_same(a, b)`: '98 AD BS*' and '98 ADBS V': one name OCR'd two ways
 
 ## skills/shared/session.py
@@ -1596,6 +1596,15 @@ IV% nickname maker for the /ivc skill
 - `to_top()`
 - `main(limit, dry)`
 
+## skills/ivc/rivals.py
+Less scrolling for /ivc (the user, 2026-12-16): is a family's search worth typing, or reading to its end?
+
+- `pool_of(q)`: '111,112&!shadow' -> 'plain', '...&shadow' -> 'shadow', anything else (gym, Dynamax) -> None: read in full
+- `from_db(q, acct=None, records=None)`: [(nickname, cp)] the database is sure still hold a spot in search q: a favorite (it can't be transferred) or one of 98%+ (it never is), its name says its IVs, and no tag …
+- `one_each(tiles, shadow)`: tiles without a second read of one ('98 ADBS V' and '98 AD BS*', same IV and CP)
+- `no_spot(m, results, ivc)`: m is out on the tiles known so far, so more tiles can't put it back in
+- `settled(q, tiles, members, done, ivc)`: no more of search q can change what happens to these members
+
 ## skills/ivc/run.py
 Unattended /ivc: keep the best IVC Pokémon (favorite + untick IVC)
 
@@ -1615,8 +1624,10 @@ Unattended /ivc: keep the best IVC Pokémon (favorite + untick IVC)
 - `scan(limit=10 ** 9, only=None)`: read the IVC Pokémon of every dex chunk (only: just these chunks)
 - `unrenamed(n, c, in_range)`: an IVC one still named after its species: the name tells the species, the flag searches tell shadow, lucky and Dynamax
 - `flag_unrenamed(found, a, b)`: the unrenamed ones of chunk a-b: which are shadow, lucky or Dynamax (a search each, over just their dex numbers)
-- `read_search(q, iv_only)`
+- `read_search(q, iv_only, enough=None)`
 - `home(m, read=None)`: the family search this member shows in: its own pool's (shadow or not), else the first one it needs
+- `cuts()`: search -> "db" (never typed: the database's better ones were enough) or "read" (read until its tiles were)
+- `cut_check(m, verdict, why)`: a KEEP for a spot on a list that wasn't read to its end: someone better may be further down
 - `pools(members=None, rereads=True)`: type the searches these members need (default: every scanned one) that the run hasn't typed yet
 - `closer(q, iv_only, got, want)`: read q again: the read nearer the game's count wins
 - `reread(members, done, wants)`: a search read short or long only matters when it could flip a KEEP or DOOR (plan would LEAVE it)

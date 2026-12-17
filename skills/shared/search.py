@@ -1460,12 +1460,12 @@ def to_top(bounds):
     return got
 
 
-def run_search(q, iv_only=False, edit=False):
+def run_search(q, iv_only=False, edit=False, enough=None):
     """type one search, read every tile. -> [(name, cp)], duplicates counted by the most seen on one screen.
     iv_only: the list is sorted by name, so IV names ('96 HA') come first: stop at the plain names. The count
-    can't be checked then, so want comes back None. edit: see start_search"""
+    can't be checked then, so want comes back None. edit: see start_search. enough: see read_results"""
     path, texts, bounds = start_search(q, edit=edit)
-    return read_results(q, path, texts, bounds, iv_only)
+    return read_results(q, path, texts, bounds, iv_only, enough=enough)
 
 
 MAX_OPENED = 3  # one list read's swipes that opened a Pokémon, backed out of: more is a Stop
@@ -1492,9 +1492,11 @@ def swipe_opened(texts):
     return True
 
 
-def read_results(q, path, texts, bounds, iv_only=False, resorted=False):
+def read_results(q, path, texts, bounds, iv_only=False, resorted=False, enough=None):
     """read every tile of the results on screen (any search: typed, or a saved one). q: for the log. -> as run_search
-    resorted: this list was just sorted by Name, because it looked like it wasn't"""
+    resorted: this list was just sorted by Name, because it looked like it wasn't
+    enough(tiles): asked after each screen with every tile read so far. True: the rest can't change what the caller
+    wants to know, so it stops there (want comes back None: the count can't be checked)"""
     if leave_multiselect(texts, bounds):
         path, bounds = ui.capture()
         texts = ui.ocr(path)
@@ -1539,12 +1541,19 @@ def read_results(q, path, texts, bounds, iv_only=False, resorted=False):
                 if not resorted:  # (reading it all took 4 minutes for 156 Pikachu, and lost twins on different screens)
                     log(f"  {q}: the list isn't sorted by Name (IV names after plain ones): sorting it")
                     path, texts, bounds = sort_by_name(bounds)
-                    return read_results(q, path, texts, bounds, iv_only, resorted=True)
+                    return read_results(q, path, texts, bounds, iv_only, resorted=True, enough=enough)
                 log(f"  {q}: still IV names after plain ones, sorted by Name: reading all of it")
                 iv_only = False
             else:
                 if want is not None and sum(most.values()) < want:
                     want = None
+                break
+        if enough and (want is None or sum(most.values()) < want):
+            sure, looks = most.copy(), sightings.copy()  # (a half-hidden name isn't a second Pokémon)
+            merge_cutoffs(sure, looks, together)
+            if enough([k for k, v in sure.items() for _ in range(v)]):
+                log(f"  {q}: {sum(sure.values())} of {want or '?'} read, the rest can't change anything: stopped")
+                want = None
                 break
         if want is None and len(now) < 9:  # under three rows: everything is on screen
             break

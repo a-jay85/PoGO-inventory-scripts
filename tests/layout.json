@@ -1167,6 +1167,22 @@
    "skills/pvpc/runs/<time>/read.json"
   ]
  },
+ "skills/ivc/rivals.py": {
+  "copies": {},
+  "names": [
+   "Counter",
+   "LEAVING",
+   "STAND_IN",
+   "defaultdict",
+   "from_db",
+   "looks_same",
+   "no_spot",
+   "one_each",
+   "pool_of",
+   "settled"
+  ],
+  "runs": []
+ },
  "skills/ivc/run.py": {
   "copies": {},
   "names": [
@@ -1175,6 +1191,7 @@
    "CHUNK",
    "CHUNKS",
    "COUNTED",
+   "CUT",
    "Counter",
    "DOORS",
    "FALLEN_RANK",
@@ -1204,6 +1221,8 @@
    "chunks_for",
    "closer",
    "could_be_dead",
+   "cut_check",
+   "cuts",
    "dead_keep",
    "dedupe",
    "dex_of",
@@ -1285,6 +1304,7 @@
    "skills/ivc/runs/<time>/bubbles.json",
    "skills/ivc/runs/<time>/chunks.json",
    "skills/ivc/runs/<time>/counts.json",
+   "skills/ivc/runs/<time>/cut.json",
    "skills/ivc/runs/<time>/fallen-groups.json",
    "skills/ivc/runs/<time>/fallen.json",
    "skills/ivc/runs/<time>/fallen.txt",

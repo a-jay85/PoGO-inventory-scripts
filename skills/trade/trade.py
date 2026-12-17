@@ -71,7 +71,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "shared"))
 import ui
 import base
 from base import Stop, log
-from search import amp, amp_as_8, bar_y, dex_list, dex_outside, result_count
+from search import amp, amp_as_8, bar_y, count_read, dex_list, dex_outside
 from home import main_menu, map_or_blank, profile as me_tab
 from session import TROUBLE
 import home, popups, pages, rules, pokedb, pvp
@@ -316,7 +316,7 @@ class Phone:
         self.ran = None  # the search this run last put on. A long one left from before can look like another in the bar
 
     def call(self, **req):
-        if req["op"] != "look":
+        if req["op"] not in ("look", "count"):
             self.fresh = False
         self.proc.stdin.write(json.dumps(req) + "\n")
         self.proc.stdin.flush()
@@ -828,8 +828,15 @@ def bar(p):
 
 
 def results(p):
-    """the picker's 'Q (7)' count, or None (the shared reader: Q read as 9, (0) as (O))"""
-    return result_count(p.texts)
+    """the picker's 'Q (7)' count, or None (the shared reader: Q read as 9, (0) as (O)). A count that shows but won't
+    read is read again at 3x by the phone's own process, never by this one (search.result_count did it here): that
+    took a picture of the iPhone for the Pixel's count too, took the iPhone's own clicks for the user's and paused,
+    and left two helpers cutting off each other's iPhone captures, 30 s a look to the run's end (2026-12-16)"""
+    n, garbled = count_read(p.texts)
+    if n is None and garbled:
+        n = p.call(op="count")["n"]
+        base.proof("count-own-phone", n is not None, f"{p.name}: {n}")
+    return n
 
 
 def same_l(s):

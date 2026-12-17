@@ -261,7 +261,7 @@ NAMED = {
 }
 COUNTERS = {
     "search.result_count": lambda ts: search.result_count(ts, sharp=False),
-    "trade.results": lambda ts: trade.results(SimpleNamespace(texts=ts)),
+    "trade.results": lambda ts: trade.results(SimpleNamespace(texts=ts, name="", call=lambda **req: {"n": None})),
 }
 DIALOGS = {
     "ui.nickname_field": lambda ts: ui.nickname_field(ts)[4],

@@ -804,9 +804,12 @@ def trainer(fast=True, close=True):
             try:
                 base.back_to_list()
             except base.Lost:  # a hatched Pokémon's page nobody saw hatch: its X went to the map, which is
-                if look()[0] not in ("map", "mainmenu"):  # where this is headed anyway (Pixel 2026-11-28)
+                screen, texts = look()[:2]
+                # where this is headed anyway (Pixel 2026-11-28). A stopped trade's page closes to the friend list,
+                # whose ME tab is tapped next (iPhone 2026-12-16: /trade stopped on it at its start)
+                if screen not in ("map", "mainmenu") and not ui.profile_tabs(texts):
                     raise
-                log("  that Pokémon's page closed to the map (a hatched egg's)")
+                log("  that page closed to the map or the friend list (a hatched egg's, or a stopped trade's)")
         elif screen == "list" and not ui.full_list(texts):
             base.to_tags_tab()  # a tag's list: its X isn't the Pokémon screen's (stuck 12 looks, 2026-11-02)
         elif screen in ("list", "tag-tab"):

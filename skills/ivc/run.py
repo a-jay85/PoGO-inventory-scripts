@@ -42,7 +42,7 @@ import names as ivcrun
 import xxs
 base.RUN_DIR = os.path.join(HERE, "runs", time.strftime("%Y%m%d-%H%M%S"))  # (new_run_dir picks the real one)
 import sort
-import search, fallen, session, door
+import search, fallen, session, door, rivals
 from search import to_search_list, start_search, run_search, result_count, looks_same
 
 TAG = "IVC"
@@ -343,8 +343,8 @@ def flag_unrenamed(found, a, b):
 SHOWN = {"q": None}  # the search in the bar now: a family's last search is the list its Pokémon get tagged on
 
 
-def read_search(q, iv_only):
-    got, want = run_search(q, iv_only, edit=True)
+def read_search(q, iv_only, enough=None):
+    got, want = run_search(q, iv_only, edit=True, enough=enough)
     SHOWN["q"] = q
     return got, want
 
@@ -361,6 +361,28 @@ def home(m, read=None):
     # never turned up, 2026-11-03): the lists read know
     holds = lambda q: any(c == m["cp"] and sort.clean_name(n) == sort.clean_name(m["tile"]) for n, c in read.get(q, []))
     return first if holds(first) else next((q for q in qs if holds(q)), first)
+
+
+CUT = {"dir": None, "by": {}}  # this run's searches not read to their end (cut.json): search -> "db" | "read"
+
+
+def cuts():
+    """search -> "db" (never typed: the database's better ones were enough), "gym" (never typed:
+    famscan's top 20s from the database) or "read" (read until its tiles were)"""
+    if CUT["dir"] != base.RUN_DIR:
+        has = os.path.exists(os.path.join(base.RUN_DIR, "cut.json"))
+        CUT.update(dir=base.RUN_DIR, by=load("cut.json") if has else {})
+    return CUT["by"]
+
+
+def cut_check(m, verdict, why):
+    """a KEEP for a spot on a list that wasn't read to its end: someone better may be further down. (rivals.settled
+    ends a list only when no one gets a spot, so this is one judged again as something else, like a shadow.) A DOOR
+    stays a DOOR: more tiles only push it further down"""
+    cut = [q for q in sort.searches_for(m) if q in cuts()]
+    if verdict != "KEEP" or not cut or not re.search(r"\bspot\b", why[0] if why else "") or why[0].startswith("gym"):
+        return verdict, why
+    return "LEAVE", [f"would be KEEP, but {', '.join(cut)} wasn't read to its end"] + why
 
 
 def pools(members=None, rereads=True):
@@ -381,11 +403,37 @@ def pools(members=None, rereads=True):
     if SHOWN["q"] is None:  # the first search of this run: may be on a tag's list or a Pokémon
         front()
         to_search_list()
+    cut, ivc = cuts(), {(sort.clean_name(m["tile"]), m["cp"]) for m in load("scan.json")}
     for q in queries:
-        if q in done:
+        short = []  # the last answer of enough: True when a read stopped on it
+
+        def enough(tiles):
+            short[:] = [rivals.settled(q, [tuple(t) for t in tiles], members, done, ivc)]
+            return short[0]
+        if q in done and (q not in cut or cut[q] == "gym" or enough(done[q])):
             continue
+        if sort.is_gym(q) and (known := rivals.gym_known(q)):
+            log(f"  {q}: the top 20s famscan read on {rivals.mark(q)} ({len(known)} known): not typed")
+            done[q], wants[q], cut[q] = known, None, "gym"
+            save("cut.json", cut)
+            save("pools.json", done)
+            save("counts.json", wants)
+            continue
+        again = cut.pop(q, None)  # cut short for other members, and these ones could still get a spot: all of it now
+        if again:
+            log(f"  {q}: not read to its end before, and it matters now: reading it")
+            del done[q]
+        known = [] if again else rivals.from_db(q)
+        if known and enough(known):
+            log(f"  {q}: the database's {len(known)} better ones fill its spots: not typed")
+            done[q], wants[q], cut[q] = known, None, "db"
+            save("cut.json", cut)
+            save("pools.json", done)
+            save("counts.json", wants)
+            continue
+        short.clear()
         iv_only = not sort.is_gym(q)  # gym searches need every CP
-        got, want = read_search(q, iv_only)
+        got, want = read_search(q, iv_only, None if again else enough)
         if not got and want is None:  # no tiles and no count: the search didn't run
             got, want = read_search(q, iv_only)
             if not got and want is None:
@@ -396,6 +444,9 @@ def pools(members=None, rereads=True):
         if want is not None and len(got) != want:
             got, want = closer(q, iv_only, got, want)  # read it once more and keep the closer one
         done[q], wants[q] = got, want
+        if short == [True]:
+            cut[q] = "read"
+        save("cut.json", cut)
         save("pools.json", done)
         save("counts.json", wants)
         log(f"  {q}: {len(done[q])} tiles, {sum(sort.parse_name(n).iv is not None for n, _ in done[q])} with an IV")
@@ -551,7 +602,7 @@ def plan(quiet=False):
             m = with_team(m)
             verdict, why = sort.decide(m, results)
             verdict, why = recheck(m, results, wants, verdict, why)
-            verdict, why = twin_check(m, results, verdict, why)
+            verdict, why = cut_check(m, *twin_check(m, results, verdict, why))
             verdict, why = unrenamed_check(m, scanned, verdict, why)
         counts[verdict] += 1
         out.append(dict(m, verdict=verdict, why=why))
@@ -613,7 +664,7 @@ def judge(m, results, wants):
     m = with_team(m)
     verdict, why = sort.decide(m, results)
     verdict, why = recheck(m, results, wants, verdict, why)
-    return twin_check(m, results, verdict, why)
+    return cut_check(m, *twin_check(m, results, verdict, why))
 
 
 def in_pool(results, sid, pool, n, c):
@@ -633,6 +684,8 @@ def fallen_candidates(scanned, results, wants):
     bubbles = search.BUBBLES | {tuple(b) for b in saved}
     for q, tiles in results.items():
         if not (q.endswith("&shadow") or q.endswith("&!shadow")) or q not in which:
+            continue
+        if cuts().get(q) == "db":  # (not tiles of this run: the database's names)
             continue
         shadow = q.endswith("&shadow")
         for n, c in tiles:

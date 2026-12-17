@@ -54,6 +54,7 @@ Before writing a helper, grep `skills/MAP.md` (every function, its arguments and
 - `skills/cleanup/cleantrades.py`: Clean Trades: open each already-traded Pokémon in the shortcut and judge it: keep it, or tag it for where it goes
 - `skills/cleanup/dbfill.py`: Fills the Pokémon database (../shared/pokedb.py) with the IVs of one search's Pokémon: the ones it doesn't know yet get opened and appraised
 - `skills/cleanup/dbsweep.py`: Deletes from the Pokémon database (../shared/pokedb.py) the ones a bulk tagger tagged Transfer without opening them (savedsearch.tag_pile)
+- `skills/cleanup/famscan.py`: Scans the families nobody scanned yet: their best ones get opened, and the Pokémon database (../shared/pokedb.py) learns their IVs
 - `skills/cleanup/leftovers.py`: Tag HashTagAJay's Leftovers saved search by what a trade to another account is worth (CyrillJan, or the user's wife's account, which is further behind: good for any …
 - `skills/cleanup/savedsearches.py`: Read the saved searches off the phone and check they hold the terms in rules.SAVED. It only reads: it tags nothing
 - `skills/cleanup/sizes.py`: An XXL Pokémon, traded or not, is kept: favorite on, its trade, Transfer and IVC tags off (it has value in showcases, the user 2026-11-04)
@@ -85,6 +86,7 @@ Before writing a helper, grep `skills/MAP.md` (every function, its arguments and
 ## skills/ivc
 - `skills/ivc/ivc.py`: IV% nickname maker for the /ivc skill
 - `skills/ivc/names.py`: /ivc's names pass (run.py names, and the end of every sort): works through the IVC-tagged list with no Claude
+- `skills/ivc/rivals.py`: Less scrolling for /ivc (the user, 2026-12-16): is a family's search worth typing, or reading to its end?
 - `skills/ivc/run.py`: Unattended /ivc: keep the best IVC Pokémon (favorite + untick IVC)
 - `skills/ivc/sort.py`: Rules for /ivc: which IVC Pokémon to keep (favorite + untag) and which to send to the door (its final tag)
 - `skills/ivc/xxs.py`: /ivc's rules for an xxs one in #IVC that isn't a top IV copy (the user, 2026-11-27)

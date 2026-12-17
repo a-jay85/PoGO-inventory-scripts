@@ -31,6 +31,7 @@
    "dbsweep": "cleanup/dbsweep.py",
    "dex": "dex/dex.py",
    "evo": "evo/evo.py",
+   "famscan": "cleanup/famscan.py",
    "gift": "gift/gift.py",
    "goplus": "goplus/goplus.py",
    "gymdefend": "gymfeed/gymdefend.py",
@@ -97,9 +98,11 @@
    "any_form",
    "details",
    "dialog_cp",
+   "fill_list",
    "fill_one",
    "fits",
    "known",
+   "learn",
    "log",
    "script",
    "species"
@@ -122,6 +125,37 @@
   ],
   "runs": [
    "skills/cleanup/runs"
+  ]
+ },
+ "skills/cleanup/famscan.py": {
+  "copies": {},
+  "names": [
+   "COUNTS",
+   "Counter",
+   "Enough",
+   "GROUP",
+   "HERE",
+   "PLAIN",
+   "REGIONAL",
+   "Skip",
+   "counted",
+   "drop_empty",
+   "families",
+   "log",
+   "maybe_empty",
+   "open_search",
+   "parts",
+   "scan_family",
+   "scan_gym",
+   "script",
+   "show",
+   "tell",
+   "top_unknown",
+   "unscanned"
+  ],
+  "runs": [
+   "skills/cleanup/runs",
+   "skills/roster/runs/*-raidteam/copies.json"
   ]
  },
  "skills/cleanup/leftovers.py": {
@@ -1167,6 +1201,26 @@
    "skills/pvpc/runs/<time>/read.json"
   ]
  },
+ "skills/ivc/rivals.py": {
+  "copies": {},
+  "names": [
+   "Counter",
+   "GYM_DAYS",
+   "LEAVING",
+   "STAND_IN",
+   "all_from_db",
+   "defaultdict",
+   "from_db",
+   "gym_known",
+   "looks_same",
+   "mark",
+   "no_spot",
+   "one_each",
+   "pool_of",
+   "settled"
+  ],
+  "runs": []
+ },
  "skills/ivc/run.py": {
   "copies": {},
   "names": [
@@ -1175,6 +1229,7 @@
    "CHUNK",
    "CHUNKS",
    "COUNTED",
+   "CUT",
    "Counter",
    "DOORS",
    "FALLEN_RANK",
@@ -1204,6 +1259,8 @@
    "chunks_for",
    "closer",
    "could_be_dead",
+   "cut_check",
+   "cuts",
    "dead_keep",
    "dedupe",
    "dex_of",
@@ -1285,6 +1342,7 @@
    "skills/ivc/runs/<time>/bubbles.json",
    "skills/ivc/runs/<time>/chunks.json",
    "skills/ivc/runs/<time>/counts.json",
+   "skills/ivc/runs/<time>/cut.json",
    "skills/ivc/runs/<time>/fallen-groups.json",
    "skills/ivc/runs/<time>/fallen.json",
    "skills/ivc/runs/<time>/fallen.txt",

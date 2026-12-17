@@ -112,16 +112,10 @@ def dialog_cp(info, sp):
     return cp
 
 
-def script(query, limit):
-    home.start()  # opens the phone (iPhone Mirroring or the Pixel) and takes its lock, as every script does
-    who = home.trainer()
-    search.to_search_list()  # (trainer() can end on the map)
-    texts = search.start_search(query)[1]
-    if not ui.tiles(texts):
-        log(f"no Pokémon in {query}")
-        return
+def fill_list(limit, first=None):
+    """walk the list on screen from its tile 1: each Pokémon the database doesn't know yet is appraised, at most limit.
+    first: look at only that many. Ends back on the list. -> {"seen", "known", "filled", "passed"} counts"""
     n = {"seen": 0, "known": 0, "filled": 0, "passed": 0}
-    t_start = time.time()
 
     def read():
         def steady():
@@ -138,19 +132,39 @@ def script(query, limit):
         n["seen"] += 1
         if known(info):
             n["known"] += 1
-            continue
-        if n["filled"] >= limit:
+        elif n["filled"] >= limit:
             log(f"--limit {limit} reached")
             break
-        t0 = time.time()
-        try:
-            ivs = fill_one(info, texts)
-            n["filled"] += 1
-            log(f"  {info['name']} CP{info['cp']}: {'/'.join(map(str, ivs))}  ({time.time() - t0:.1f}s)")
-        except Skip as e:
-            n["passed"] += 1
-            log(f"  {info['name']} CP{info['cp']}: passed ({e})")
+        else:
+            n["filled" if learn(info, texts) else "passed"] += 1
+        if first and n["seen"] >= first:
+            break
     base.back_to_list()
+    return n
+
+
+def learn(info, texts):
+    """fill_one on the open page, timed and logged -> did its IVs read"""
+    t0 = time.time()
+    try:
+        ivs = fill_one(info, texts)
+    except Skip as e:
+        log(f"  {info['name']} CP{info['cp']}: passed ({e})")
+        return False
+    log(f"  {info['name']} CP{info['cp']}: {'/'.join(map(str, ivs))}  ({time.time() - t0:.1f}s)")
+    return True
+
+
+def script(query, limit):
+    home.start()  # opens the phone (iPhone Mirroring or the Pixel) and takes its lock, as every script does
+    who = home.trainer()
+    search.to_search_list()  # (trainer() can end on the map)
+    texts = search.start_search(query)[1]
+    if not ui.tiles(texts):
+        log(f"no Pokémon in {query}")
+        return
+    t_start = time.time()
+    n = fill_list(limit)
     log(f"{who}, {query}: {n['seen']} looked at, {n['known']} known already, {n['filled']} appraised, "
         f"{n['passed']} passed, {time.time() - t_start:.0f}s")
 

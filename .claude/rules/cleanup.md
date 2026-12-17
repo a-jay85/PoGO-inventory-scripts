@@ -13,7 +13,7 @@ paths:
 - Transfer, XLX and PvP door opens can't be replaced by bulk searches: level isn't searchable, and high-attack PvP ones often get kept.
 - `savedsearches.py` can't see past the first page of favorites. 0-100km and 100+km are past it, so they aren't in `rules.SAVED`.
 - `cleantrades.py` judges first (the user, 2026-12-15: it front-loaded every edge case, 4 minutes of searches and 0 of 61 opened): the door opens every Clean Trades one, with no costume, raid or gym search before it. Gym species (Snorlax...) wait for a second walk, which reads their lists only if there are any. Bulk tags (xxs, PvpC1, PvpC2, IV Check) go last. Don't put a search back in front.
-- A gym one's top 20 is settled by, in turn: the IV names on the list, the database's IVs for tiles still on the list (`sort.name_known`), then the game's own count of 3*+ ones (`Door.count_stars`). The database alone can't rule one out: it knew 9 of 48 Blissey (2026-12-15). `pogo.py dbfill --search 242` reads the rest.
+- A gym one's top 20 is settled by, in turn: the IV names on the list, the database's IVs for tiles still on the list (`sort.name_known`), then the game's own count of 3*+ ones (`Door.count_stars`). The database alone can't rule one out: it knew 9 of 48 Blissey (2026-12-15). `pogo.py famscan gym` reads what's missing of every gym species' top 20s, and then the database does stand in for the list (`rivals.gym_known`).
 - Before a tagging script runs on a phone, tell the user what its first steps touch. They expect cleantrades to act on Clean Trades only.
 - Never run on the iPhone yet: multi-select and swipe; the sizes.py sweep on HashTagAJay.
 

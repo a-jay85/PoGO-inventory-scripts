@@ -184,13 +184,13 @@ class Door:
         Then tag only names the pile (the not-sure list): it isn't a tag to take off. rank_gym: read the lists a gym
         defender's top 20 needs (the caller doesn't know it). ask: only these of "costume", "raid" and "gym" are searched
         (None: all). A Pokémon whose answer needs one left out comes back LATER, and needs says which"""
-        global vd, powerup, tagsheet, taps, sort
+        global vd, powerup, tagsheet, taps, sort, rivals
         run_dir = base.RUN_DIR  # (kept in case an import moves it)
         import verdict as vd
         import powerup  # the power-up cost -> levels, and power-ups to the next Candy XL tier
         import tagsheet  # the tag chips, the caught date at the bottom of the page
         import taps  # purify
-        import sort  # /ivc's gym rule
+        import rivals, sort  # /ivc's gym rule, and the gym lists famscan read
         base.RUN_DIR = run_dir
         self.ask, self.needs = ask, set()
         self.tag, self.other = tag, "IVC" if tag.upper() == "PVPC" else "PvpC"
@@ -270,6 +270,11 @@ class Door:
             log(f"door: gym species in it, by the tile names and the database: {sorted(dexes)}")
         for dex in GYM_DEX:
             if (self.account, dex) not in GYM_TILES and (dex in dexes if dexes is not None else find(str(dex))[1]):
+                known = rivals.gym_known(str(dex), self.account)
+                if known:  # (../cleanup/famscan.py read its top 20s: no scroll)
+                    log(f"door: gym list {dex}: {len(known)} from the database, not read on the phone")
+                    GYM_TILES[self.account, dex] = known
+                    continue
                 got, want = search.run_search(str(dex))
                 log(f"door: gym list {dex}: {len(got)} read, the game says {want}")
                 if want is not None and len(got) == want:  # (else: those come out not sure)

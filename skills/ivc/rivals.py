@@ -9,7 +9,7 @@ the spots, the rest of the list can't change the answer:
 
 A weak line needs 1 better one, so its list ends at the first screen most of the time. Who keeps and who goes stays
 the same: run.py reads a list in full when its Pokémon could still get a spot. Nothing here taps."""
-import json, re
+import json, re, time
 from collections import Counter, defaultdict
 
 import sort
@@ -20,6 +20,8 @@ STAND_IN = sort.ALWAYS - 1  # the best IV sum a new one could still push out (AL
 LEAVING = ("IVC", "GIV", "REROLL", "NOPE", "EVO", "OLD", "LUCKYDEX", "SPECIAL", "2XL", "GUARANTEEDLUCKY", "CLEANTRADES",
            "TRANSFER", "FALLEN", "RT", "REMOTETRADE")  # tags (as pokedb holds them) of one on its way out, or not judged yet
 
+GYM_DAYS = 60  # a gym species' scan stands in for its list this long
+
 
 def pool_of(q):
     """'111,112&!shadow' -> 'plain', '...&shadow' -> 'shadow', anything else (gym, Dynamax) -> None: read in full.
@@ -27,27 +29,51 @@ def pool_of(q):
     return "plain" if q.endswith("&!shadow") else "shadow" if q.endswith("&shadow") else None
 
 
-def from_db(q, acct=None, records=None):
-    """[(nickname, cp)] the database is sure still hold a spot in search q: a favorite (it can't be transferred) or
-    one of 98%+ (it never is), its name says its IVs, and no tag says it's leaving. One evolved since has an old
-    record under its old species: of each exact IVs, only as many as one species has"""
-    pool = pool_of(q)
-    if not pool:
-        return []
-    by = defaultdict(lambda: defaultdict(dict))
-    for r in pokedb.find(acct) or [] if records is None else records:
+def all_from_db(records):
+    """the records the database is sure still hold a spot -> {search: [(nickname, cp)]}: a favorite (it can't be
+    transferred) or one of 98%+ (it never is), its name says its IVs, and no tag says it's leaving. One evolved since
+    has an old record under its old species: of each exact IVs, only as many as one species has"""
+    by = defaultdict(lambda: defaultdict(lambda: defaultdict(dict)))
+    for r in records:
         sid, name, ivs = r["species"], r["nickname"] or "", (r["atk"], r["def"], r["sta"])
         if None in ivs or sid not in sort.SPECIES or not r["cp"] or not (sum(ivs) >= sort.ALWAYS or r["star"]):
             continue
-        flags, tags = json.loads(r["flags"] or "{}"), json.loads(r["tags"] or "[]")
-        if flags.get("shadow") is not (pool == "shadow") or {re.sub(r"\s", "", t.upper()) for t in tags} & set(LEAVING):
+        shadow, tags = json.loads(r["flags"] or "{}").get("shadow"), json.loads(r["tags"] or "[]")
+        if shadow is None or {re.sub(r"\s", "", t.upper()) for t in tags} & set(LEAVING):
             continue
-        if sort.parse_name(name).pvp or sort.value(name, pool == "shadow") != sum(ivs):
+        if sort.parse_name(name).pvp or sort.value(name, shadow) != sum(ivs):
             continue
-        if [x for x, _, ss in sort.groups(sid, pool) if sid in ss] != [q]:  # (two: it needs a gender, not known here)
-            continue
-        by[ivs][sid][(r["kg"], r["m"])] = (name, r["cp"])
-    return [t for species in by.values() for t in max(species.values(), key=len).values()]
+        qs = [x for x, _, ss in sort.groups(sid, "shadow" if shadow else "plain") if sid in ss]
+        if len(qs) == 1:  # (two: it needs a gender, not known here)
+            by[qs[0]][ivs][sid][(r["kg"], r["m"])] = (name, r["cp"])
+    return {q: [t for species in ivs.values() for t in max(species.values(), key=len).values()] for q, ivs in by.items()}
+
+
+def from_db(q, acct=None, records=None):
+    """all_from_db for one search"""
+    return all_from_db(pokedb.find(acct) if records is None else records).get(q, []) if pool_of(q) else []
+
+
+def mark(q, acct=None, day=None):
+    """the day ../cleanup/famscan.py last scanned search q on this account ('2026-12-16'), None: never. day: set it"""
+    return pokedb.meta(f"famscan:{acct or pokedb.account()}:{q}", day)
+
+
+def gym_known(q, acct=None, records=None, day=None):
+    """[(nickname, cp)] for a gym species' search ('242'), from the database, its IVs in the names: only once famscan
+    read its top 20s (records, day: for a test), at most GYM_DAYS ago. Only the ones seen since that day: an older
+    record may be one that left. One with a leaving tag, or that the scan passed over, isn't there: that only lets
+    more keep. None: read the list on the phone"""
+    day = day or mark(q, acct)
+    if not day or time.time() - time.mktime(time.strptime(day, "%Y-%m-%d")) > GYM_DAYS * 86400:
+        return None
+    rows = []
+    for r in pokedb.find(acct) if records is None else records:
+        tags = {re.sub(r"\s", "", t.upper()) for t in json.loads(r["tags"] or "[]")}
+        if sort.SPECIES.get(r["species"] or "", {}).get("dex") == int(q) and r["cp"] and r["last_seen"] >= day \
+                and not tags & set(LEAVING):
+            rows.append(dict(r, flags=json.loads(r["flags"] or "{}")))
+    return sort.name_known([(r["nickname"] or "", r["cp"]) for r in rows], rows) or None
 
 
 def one_each(tiles, shadow):

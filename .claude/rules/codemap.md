@@ -54,6 +54,7 @@ Before writing a helper, grep `skills/MAP.md` (every function, its arguments and
 - `skills/cleanup/cleantrades.py`: Clean Trades: open each already-traded Pokémon in the shortcut and judge it: keep it, or tag it for where it goes
 - `skills/cleanup/dbfill.py`: Fills the Pokémon database (../shared/pokedb.py) with the IVs of one search's Pokémon: the ones it doesn't know yet get opened and appraised
 - `skills/cleanup/dbsweep.py`: Deletes from the Pokémon database (../shared/pokedb.py) the ones a bulk tagger tagged Transfer without opening them (savedsearch.tag_pile)
+- `skills/cleanup/famscan.py`: Scans the families nobody scanned yet: their best ones get opened, and the Pokémon database (../shared/pokedb.py) learns their IVs
 - `skills/cleanup/leftovers.py`: Tag HashTagAJay's Leftovers saved search by what a trade to another account is worth (CyrillJan, or the user's wife's account, which is further behind: good for any …
 - `skills/cleanup/savedsearches.py`: Read the saved searches off the phone and check they hold the terms in rules.SAVED. It only reads: it tags nothing
 - `skills/cleanup/sizes.py`: An XXL Pokémon, traded or not, is kept: favorite on, its trade, Transfer and IVC tags off (it has value in showcases, the user 2026-11-04)

@@ -44,6 +44,7 @@ POGO_PHONE=android python3 watch.py python3 skills/pvpc/run.py --limit 1
 | `specieswise` | Re-judges the #GIV or #Transfer pile by species alone, opening nothing |
 | `sizes` | Keeps every XXL Pokémon |
 | `dbfill` | Opens one search's Pokémon the database doesn't know yet, and saves their IVs |
+| `famscan` | Opens the best ones of every family not scanned yet (gym defenders first) and saves their IVs. `famscan list` says what's left, `famscan gym` does only the gym defenders |
 | `dbsweep` | Drops bulk-transferred Pokémon from the database |
 | `dex` | Reads a Pokédex page and prints a search of what's missing, for the other account |
 | `luckydex` | Puts HashTagAJay's missing luckies into CyrillJan's Luckydex search |

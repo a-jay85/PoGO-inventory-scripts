@@ -1079,6 +1079,8 @@ Fills the Pokémon database (../shared/pokedb.py) with the IVs of one search's P
 - `fits(sp, cp, hp)`: cp if some form of sp can have it with this HP, else None (a misread)
 - `fill_one(info, texts)`: appraise the open page; the database learns its IVs
 - `dialog_cp(info, sp)`: the CP off the power-up dialog (opened and cancelled), into the database
+- `fill_list(limit, first=None)`: walk the list on screen from its tile 1: each Pokémon the database doesn't know yet is appraised, at most limit
+- `learn(info, texts)`: fill_one on the open page, timed and logged -> did its IVs read
 - `script(query, limit)`
 
 ## skills/cleanup/dbsweep.py
@@ -1087,6 +1089,24 @@ Deletes from the Pokémon database (../shared/pokedb.py) the ones a bulk tagger 
 - `fits(rows, name, cp)`: the records a tile could be: same CP, and the tile's name (cut short on long nicknames) starts the record's
 - `script(limit)`
 - `sweep(who, limit=10 ** 9, only_due=False)`: delete the records of who's #Transfer tiles
+
+## skills/cleanup/famscan.py
+Scans the families nobody scanned yet: their best ones get opened, and the Pokémon database (../shared/pokedb.py) learns their IVs
+
+- `class Enough`: no tile further down is wanted
+- `parts(q)`: a family search -> (its dex numbers, (shadow?, the regions it asks for))
+- `counted(who)`: what who's raidteam counts walked to the end -> {(dex number, shadow?, regions)}
+- `families()`: every family search /ivc could need, gym lists left out -> {search: (its spots, strong?)}
+- `unscanned(who)`: -> [(search, its spots; None: a gym species)], the gym defenders first, then the strong lines, then the weak
+- `scan_gym(dex)`: the top 20 by CP of one gym species, then its best by IV
+- `open_search(q)`: type q -> base.look()'s answer for its results
+- `tell(what, n)`
+- `top_unknown(tiles, shadow, spots, records)`: the family's best by IV name, as many as it has spots, the ones the database has IVs for left out
+- `scan_family(q, spots)`: the family's top IVs: read off the names, and the ones the database doesn't know opened
+- `maybe_empty(todo, who)`: the searches of todo whose family the database never saw on this account: likely none there
+- `drop_empty(todo, who)`: todo without the families this account has none of, found many at a time (tagsheet.group_hits)
+- `script(only, limit)`
+- `show()`: list: what's left on each account, off the Mac alone
 
 ## skills/cleanup/leftovers.py
 Tag HashTagAJay's Leftovers saved search by what a trade to another account is worth (CyrillJan, or the user's wife's account, which is further behind: good for any …
@@ -1600,7 +1620,10 @@ IV% nickname maker for the /ivc skill
 Less scrolling for /ivc (the user, 2026-12-16): is a family's search worth typing, or reading to its end?
 
 - `pool_of(q)`: '111,112&!shadow' -> 'plain', '...&shadow' -> 'shadow', anything else (gym, Dynamax) -> None: read in full
-- `from_db(q, acct=None, records=None)`: [(nickname, cp)] the database is sure still hold a spot in search q: a favorite (it can't be transferred) or one of 98%+ (it never is), its name says its IVs, and no tag …
+- `all_from_db(records)`: the records the database is sure still hold a spot -> {search: [(nickname, cp)]}: a favorite (it can't be transferred) or one of 98%+ (it never is), its name says its …
+- `from_db(q, acct=None, records=None)`: all_from_db for one search
+- `mark(q, acct=None, day=None)`: the day ../cleanup/famscan.py last scanned search q on this account ('2026-12-16'), None: never
+- `gym_known(q, acct=None, records=None, day=None)`: [(nickname, cp)] for a gym species' search ('242'), from the database, its IVs in the names: only once famscan read its top 20s (records, day: for a test), at most …
 - `one_each(tiles, shadow)`: tiles without a second read of one ('98 ADBS V' and '98 AD BS*', same IV and CP)
 - `no_spot(m, results, ivc)`: m is out on the tiles known so far, so more tiles can't put it back in
 - `settled(q, tiles, members, done, ivc)`: no more of search q can change what happens to these members
@@ -1626,7 +1649,7 @@ Unattended /ivc: keep the best IVC Pokémon (favorite + untick IVC)
 - `flag_unrenamed(found, a, b)`: the unrenamed ones of chunk a-b: which are shadow, lucky or Dynamax (a search each, over just their dex numbers)
 - `read_search(q, iv_only, enough=None)`
 - `home(m, read=None)`: the family search this member shows in: its own pool's (shadow or not), else the first one it needs
-- `cuts()`: search -> "db" (never typed: the database's better ones were enough) or "read" (read until its tiles were)
+- `cuts()`: search -> "db" (never typed: the database's better ones were enough), "gym" (never typed: famscan's top 20s from the database) or "read" (read until its tiles were)
 - `cut_check(m, verdict, why)`: a KEEP for a spot on a list that wasn't read to its end: someone better may be further down
 - `pools(members=None, rereads=True)`: type the searches these members need (default: every scanned one) that the run hasn't typed yet
 - `closer(q, iv_only, got, want)`: read q again: the read nearer the game's count wins

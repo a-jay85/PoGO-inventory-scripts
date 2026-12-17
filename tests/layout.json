@@ -31,6 +31,7 @@
    "dbsweep": "cleanup/dbsweep.py",
    "dex": "dex/dex.py",
    "evo": "evo/evo.py",
+   "famscan": "cleanup/famscan.py",
    "gift": "gift/gift.py",
    "goplus": "goplus/goplus.py",
    "gymdefend": "gymfeed/gymdefend.py",
@@ -97,9 +98,11 @@
    "any_form",
    "details",
    "dialog_cp",
+   "fill_list",
    "fill_one",
    "fits",
    "known",
+   "learn",
    "log",
    "script",
    "species"
@@ -122,6 +125,37 @@
   ],
   "runs": [
    "skills/cleanup/runs"
+  ]
+ },
+ "skills/cleanup/famscan.py": {
+  "copies": {},
+  "names": [
+   "COUNTS",
+   "Counter",
+   "Enough",
+   "GROUP",
+   "HERE",
+   "PLAIN",
+   "REGIONAL",
+   "Skip",
+   "counted",
+   "drop_empty",
+   "families",
+   "log",
+   "maybe_empty",
+   "open_search",
+   "parts",
+   "scan_family",
+   "scan_gym",
+   "script",
+   "show",
+   "tell",
+   "top_unknown",
+   "unscanned"
+  ],
+  "runs": [
+   "skills/cleanup/runs",
+   "skills/roster/runs/*-raidteam/copies.json"
   ]
  },
  "skills/cleanup/leftovers.py": {
@@ -1171,11 +1205,15 @@
   "copies": {},
   "names": [
    "Counter",
+   "GYM_DAYS",
    "LEAVING",
    "STAND_IN",
+   "all_from_db",
    "defaultdict",
    "from_db",
+   "gym_known",
    "looks_same",
+   "mark",
    "no_spot",
    "one_each",
    "pool_of",

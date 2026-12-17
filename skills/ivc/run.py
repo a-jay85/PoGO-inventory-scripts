@@ -367,7 +367,8 @@ CUT = {"dir": None, "by": {}}  # this run's searches not read to their end (cut.
 
 
 def cuts():
-    """search -> "db" (never typed: the database's better ones were enough) or "read" (read until its tiles were)"""
+    """search -> "db" (never typed: the database's better ones were enough), "gym" (never typed:
+    famscan's top 20s from the database) or "read" (read until its tiles were)"""
     if CUT["dir"] != base.RUN_DIR:
         has = os.path.exists(os.path.join(base.RUN_DIR, "cut.json"))
         CUT.update(dir=base.RUN_DIR, by=load("cut.json") if has else {})
@@ -409,7 +410,14 @@ def pools(members=None, rereads=True):
         def enough(tiles):
             short[:] = [rivals.settled(q, [tuple(t) for t in tiles], members, done, ivc)]
             return short[0]
-        if q in done and (q not in cut or enough(done[q])):
+        if q in done and (q not in cut or cut[q] == "gym" or enough(done[q])):
+            continue
+        if sort.is_gym(q) and (known := rivals.gym_known(q)):
+            log(f"  {q}: the top 20s famscan read on {rivals.mark(q)} ({len(known)} known): not typed")
+            done[q], wants[q], cut[q] = known, None, "gym"
+            save("cut.json", cut)
+            save("pools.json", done)
+            save("counts.json", wants)
             continue
         again = cut.pop(q, None)  # cut short for other members, and these ones could still get a spot: all of it now
         if again:

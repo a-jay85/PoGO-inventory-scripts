@@ -1969,6 +1969,7 @@ One phone for /trade, run as its own process: trade.py starts one for the iPhone
 - `class NoFriday`: a Friday run's confirm screen shows the regular cost: no Friendship Friday this week
 - `class DayChanged`: midnight or an event's start or end came mid-round: the confirm screen shows the new day's cost (11-27, 00:00:18: a Thursday round's confirm showed Friday's 80)
 - `class SpecialPair`: the confirm screen shows a special trade's cost: nothing traded
+- `class Rejoined`: LOCAL TRADE took a phone back into a trade left half-made, not a new one
 - `class SpecialCost`: check_confirm read a special trade's cost: trade_once works out whose pick it is (SpecialPair)
 - `class DailyLimit`: the game says an account has made its 100 trades today ("Daily trading limit reached", "... has reached the daily trading limit"): trades by hand or with other friends …
 - `class Lost`: iPhone Mirroring lost the iPhone mid-run ("Connection Interrupted"): open Mirroring again, then the round starts over
@@ -2001,6 +2002,7 @@ One phone for /trade, run as its own process: trade.py starts one for the iPhone
 - `own_leftover(p)`: a half-made trade with the other account, at a regular cost: one a stopped run of this script left (2026-11-09: a stop with the iPhone on a detail page left the Pixel on …
 - `stale_search(p)`: the friend list's bar holding a search other than the friend's name (the row under the tabs, with its X): its text line, or None
 - `to_friend(p, ours=False)`: ours: this run's own round failed, so a half-made trade is left too (nothing is ever confirmed on the way out)
+- `in_trade(p, *more, timeout=20)`: wait for the open trade's screens (or one of more)
 - `tap_local(p)`: LOCAL TRADE on this phone, as soon as it's on the friend page
 - `cooldown(p)`: the seconds the "Trade cooldown: 0:xx" box in the middle of the friend page says are left, or None when it isn't there
 - `open_trade(phones)`: LOCAL TRADE on both

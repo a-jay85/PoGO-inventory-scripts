@@ -278,6 +278,34 @@ def layout(W, H, scale=1):
     return hh, pad - min(BOTTOM_PAD * scale, pad)
 
 
+VEIL = 178  # a white page's grey under the game's stuck veil: 30% black over the whole screen
+veiled = False  # the latest picture was grey all over, and shape() brought it back to full brightness
+_veil_said = [False]  # lift_veil has said so (once a run)
+
+
+def lift_veil(im):
+    """the game can leave every page 30% dark till it restarts (white 178, the round buttons' teal (45, 91, 102)).
+    Taps still land under it (X and tiles, 2026-12-16), but every reader that goes by colour fails: 'found 0 close
+    buttons on 'detail'' stopped /pvpc (2026-10-29, 2026-12-12) and /ivc (2026-12-16). -> the picture at full
+    brightness, or as it is. Veiled: a quarter of it that one grey and next to nothing brighter (a box over a dimmed
+    page is bright; of 6,325 kept pngs only veiled ones match). Once seen, the next screens count with less white too
+    (a menu), till something bright shows. /gift's lighter grey (198: the game is busy, taps do nothing) isn't this
+    one, and a dimmed map has its own reader (search.ball_white)"""
+    global veiled
+    W, H = im.size
+    hist = im.crop((0, int(0.08 * H), W, int(0.97 * H))).convert("L").histogram()  # (not the status bar: its white stays)
+    total = sum(hist)
+    grey, bright = sum(hist[VEIL - 6:VEIL + 6]) / total, sum(hist[VEIL + 8:]) / total
+    veiled = bright < 0.003 and (grey > 0.25 or veiled and grey > 0.02)
+    if not veiled:
+        return im
+    if not _veil_said[0]:
+        _veil_said[0] = True
+        print("android: the game left a grey veil over the screen: reading the picture at full brightness",
+              file=sys.stderr)
+    return im.point([min(255, round(v * 255 / VEIL)) for v in range(256)] * 3)
+
+
 def shape(im, scale=1):
     """shrink to WIDTH, then add the strips (top one in the top row's colour, bottom one in the bottom row's), as
     layout() says. Another phone shape is cut first (runs()). scale > 1: the same layout, bigger, for reading small
@@ -300,7 +328,7 @@ def shape(im, scale=1):
     out = Image.new("RGB", (W, IPHONE_H * scale), im.getpixel((W // 2, 0)))
     out.paste(Image.new("RGB", (W, pad - top), bottom), (0, top + hh))
     out.paste(im, (0, top))
-    return out, top
+    return lift_veil(out), top
 
 
 def to_row(W, H, py):

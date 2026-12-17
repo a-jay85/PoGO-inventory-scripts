@@ -74,6 +74,7 @@ Android phone for the /pvpc and /ivc scripts
 - `columns(kind)`: the kind's cuts as columns -> [(x0, x1, a, b)]
 - `runs(h, kind, x=0.5)`: for a phone h rows tall (406 wide): which of its rows go where in the 857 rows, in the column at x (a fraction of the width) -> [(p0, p1, src0)]: picture rows p0..p1 …
 - `layout(W, H, scale=1)`: where a W x H screen's own rows go in a capture -> (their height, the top strip above them)
+- `lift_veil(im)`: the game can leave every page 30% dark till it restarts (white 178, the round buttons' teal (45, 91, 102))
 - `shape(im, scale=1)`: shrink to WIDTH, then add the strips (top one in the top row's colour, bottom one in the bottom row's), as layout() says
 - `to_row(W, H, py)`: a phone pixel row -> its row in a capture (857 rows space, under the top strip), or None where it isn't shown
 - `raw_shot()`: the phone's own screenshot (~0.3 s)

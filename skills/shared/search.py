@@ -295,7 +295,12 @@ def leave_multiselect(texts, bounds):
     return True
 
 
-BAR_Y = 0.183 if ui.ANDROID else 0.200  # the search bar's middle, its (x) and < too. The iPhone's tabs and bar sit lower
+def bar_y(android):
+    """the search bar's middle on that phone (/trade drives both from one process, so it can't use BAR_Y)"""
+    return 0.183 if android else 0.200
+
+
+BAR_Y = bar_y(ui.ANDROID)  # the search bar's middle, its (x) and < too. The iPhone's tabs and bar sit lower
 # than the Pixel's (0.200 to 0.178). With 0.183 on both, a tap on the iPhone's (x) hit the EGGS tab over it or nothing,
 # and the search went out to the map and back (2026-12-15: 2 of 6 taps, 15 s each; 0.180-0.182 missed, 0.183+ didn't)
 BAR_GAP = 0.7  # two taps on the bar closer than this act as a double-tap

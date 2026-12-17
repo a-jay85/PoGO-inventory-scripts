@@ -707,6 +707,7 @@ In-game searches and list walking, shared by /ivc and /pvpc's fallen-out step
 - `undim(path)`: a dimmed map's screenshot brought back to full brightness (a copy next to it), for readers that go by colour (goplus's ball)
 - `off_map()`: a pull-down past the top of the list closes the Pokémon screen
 - `leave_multiselect(texts, bounds)`: a tap read as a long press puts the list in multi-select ('SELECT ALL', X top left), which hides the count
+- `bar_y(android)`: the search bar's middle on that phone (/trade drives both from one process, so it can't use BAR_Y)
 - `whole_count(texts)`: the POKÉMON tab's count of the whole list is up ('7816/7825'): no search holds it
 - `empty_bar(texts)`: after the (x) clears it, the bar shows only the magnifier, or nothing past the < (no 'Search' word)
 - `bare_pill(texts, path)`: an empty bar OCR reads nothing in (not even the magnifier): the POKÉMON count up top, no words in the bar row, and the bar's pale green pill there (iPhone 2026-10-28)

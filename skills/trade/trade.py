@@ -71,7 +71,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "shared"))
 import ui
 import base
 from base import Stop, log
-from search import amp, amp_as_8, dex_list, dex_outside, result_count
+from search import amp, amp_as_8, bar_y, dex_list, dex_outside, result_count
 from home import main_menu, map_or_blank, profile as me_tab
 from session import TROUBLE
 import home, popups, pages, rules, pokedb, pvp
@@ -918,19 +918,22 @@ def shown(p, q):
 
 def type_search(p, q):
     """a search that isn't saved: empty the bar, type it, Return. -> how many it found"""
+    y = bar_y(p.android)  # (0.18 on both tapped the top edge of the iPhone's bar: the panel stayed shut, 2026-12-16)
     for attempt in range(3):
         p.look()
         if not label(p, "FAVORITE"):
-            p.tap(0.5, 0.18)  # the bar: opens the panel
+            p.tap(0.5, y)  # the bar: opens the panel
             time.sleep(1.2)
             p.look()
+            if not p.android:
+                base.proof("iphone-bar", bool(label(p, "FAVORITE")), "the bar's tap opened the panel")
         box = ui.search_box(p.texts)
         if box and ui.search_text(box):
-            p.tap(0.905, 0.183, fuzz=0.004)  # the (x) at the bar's right end: empties it
+            p.tap(0.905, y, fuzz=0.004)  # the (x) at the bar's right end: empties it
             time.sleep(1.3)
             p.look()
             if not label(p, "FAVORITE"):
-                p.tap(0.5, 0.18)  # the (x) closed the panel too: open it again
+                p.tap(0.5, y)  # the (x) closed the panel too: open it again
                 time.sleep(1.2)
                 p.look()
         if not label(p, "FAVORITE"):

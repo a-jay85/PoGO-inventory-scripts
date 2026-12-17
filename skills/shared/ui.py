@@ -850,7 +850,9 @@ def hp_line(texts):
 def detail_info(texts):
     hpl = hp_line(texts)
     hp = int(re.search(r"/\s*(\d+)\s*HP", hpl[4]).group(1))
-    cpt = next((t for t in texts if re.fullmatch(r"CP\s*\d+", t[4].upper().replace(" ", ""))), None)  # "cP1426" (2026-11-13)
+    # "cP1426" (2026-11-13). A sparkle read as a symbol in front ('*CP1026', 2026-12-16) leaves the digits whole; one
+    # after them may be a lost digit, so that CP stays unread
+    cpt = next((t for t in texts if re.fullmatch(r"\W{0,2}CP\d+", t[4].upper().replace(" ", ""))), None)
     if cpt is None:  # a lucky one's sparkles hide the C: 'P2709' (2026-11-18). Only the CP sits up there, mid-screen
         cpt = next((t for t in texts if t[1] < 0.2 and 0.3 < t[0] + t[2] / 2 < 0.7
                     and re.fullmatch(r"P\d{2,4}", t[4].upper().replace(" ", ""))), None)
@@ -1404,7 +1406,9 @@ def evo_ticked(path, texts):
 
 def star_by_cp(texts):
     """favorite star: top right of the detail screen, level with the CP (the camera button sits below it)"""
-    cpt = [t for t in texts if re.fullmatch(r"\S?P\s*\d{2,}", t[4].upper().replace(" ", "")) and t[1] < 0.2]  # the C can misread (S, G, &)
+    # the C can misread (S, G, &). A shiny's sparkle beside the CP can read as a symbol on it: '*CP1026' hid the star
+    # and stopped /ivc (iPhone, 2026-12-16). Only the spot is used here, so a symbol after the digits is fine too
+    cpt = [t for t in texts if re.fullmatch(r"\W{0,2}(\S?P\d{2,}|CP\d{2,}\W)", t[4].upper().replace(" ", "")) and t[1] < 0.2]
     if not cpt:  # 'CP' and the number read as two texts ('CP:', '957'): the number is level with the star
         cpt = [t for t in texts if re.fullmatch(r"\d{2,5}", t[4].strip()) and 0.06 < t[1] < 0.2 and t[0] < 0.75]
     return (0.895, cpt[0][1] + cpt[0][3] / 2 + 0.004) if len(cpt) == 1 else None

@@ -186,6 +186,13 @@ def label(name, lo=0.0, hi=1.0):
     return hits[0] if hits else None
 
 
+def search_button():
+    """the friend list's SEARCH button line, or None. OCR can read its edge as one more letter ('SEARCHI', the same on
+    every look, Pixel 2026-12-18): missed, the tap meant for an empty box opened ADD FRIEND, 23 of 23 times"""
+    hits = find(lambda t: re.fullmatch(r"SEARCH[IL]?", ui.norm(t[4])) is not None and 0.18 <= t[1] <= 0.28)
+    return hits[0] if hits else None
+
+
 def menu_label(name):
     """a sort menu row's label, or None. Its round pick button sits right before it, and OCR can read that as a
     letter glued on ('OCAN RECEIVE A GIFT', 2026-11-07 Pixel: the run crashed on it)"""
@@ -573,7 +580,7 @@ def to_top():
     for _ in range(15):
         if look() != "friends":
             to_list()  # (a drag can land as a tap and open a friend's gift)
-        if search_line() or label("SEARCH", 0.18, 0.28):
+        if search_line() or search_button():
             return
         if shortcut:
             shortcut = False
@@ -609,10 +616,11 @@ def full_box(box, q):
     """the box shows only the start of a search too long for it, so its end can't be read: the read is q's start
     (its last 2 letters may be misread, or sit under the X) and runs to the box's right edge. Pixel, 2026-11-29: about
     41 letters, '...!EGG&gifyo' for '...!EGG&giftable&', to x 0.91. A box that lost its last keys ends short of the
-    edge, so it still fails the end checks"""
+    edge, so it still fails the end checks. '!$' read as '!S' is one letter too many for it ('!?&!S&!WAIT', Pixel
+    2026-12-18: typed right twice, refused twice, and the run stopped)"""
     if not box or box[0] + box[2] < 0.85:
         return False
-    t, w = ui.norm(box[4]).replace(" ", ""), ui.norm(q).replace(" ", "")
+    t, w = ui.norm(re.sub(r"!S(?=&)", "!$", box[4])).replace(" ", ""), ui.norm(q).replace(" ", "")
     return 20 <= len(t) < len(w) and w.startswith(t[:-2])  # (letters only: ui.norm drops the marks)
 
 
@@ -799,7 +807,7 @@ def search(*parts):
             keep_capture("noload")
             log(f"no friends on the list after {LIST_LOAD}s: trying again")
             continue
-        s = label("SEARCH", 0.18, 0.28)
+        s = search_button()
         if s:
             tap_text(s, dy=-0.035)
         else:
@@ -808,6 +816,7 @@ def search(*parts):
         typed = q
         base.type_text(q)
         n = commit_search()
+        base.proof("search-box", n is not None, f"button {s[4] if s else None!r}")
         if n is None:
             keep_capture("nocount")
             log(f"no result count after the search (the box reads {search_line()[4] if search_line() else None!r}): typing it again")

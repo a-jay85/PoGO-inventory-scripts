@@ -110,6 +110,7 @@ NAMES = [  # (read, wanted)
     ("Frien", "Friendly"), ("Ab&c", "Ab8c"), ("Abcd", "Abxy"), (None, "PvpL Medi"),
     ('84 A 0"', "84 A 0*"), ("84|A 0*", "84 A 0*"), ("84 A. 0*", "84 A 0*"), ("Mr Mime", "Mr. Mime"), ("Nidoran ·.", "Nidoran"),
     ("Pvp Gm38 Um9 •Pvp Gn50U26+", "Pvp Gn50U26+"), ("0-100kml", "0-100km"), ("0-100km", "100+km"), ("100+km", "0-100km"), ("100+kml", "100+km"), ("0-100k", "0-100km"),
+    ("Pvp G04", "Pvp Go4"), ("Pvp GO4", "Pvp Go4"), ("Pvp G10", "Pvp G10"), ("Pvp G14", "Pvp Go4"),
 ]
 
 ONE = sorted({g for g, _ in PAIRS} | {q for _, q in PAIRS} | {"PvpC1", "PvpCl", "Clean Trades", "CleanTrades",

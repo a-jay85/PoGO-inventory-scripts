@@ -999,11 +999,14 @@ def green_button(path, box):
 
 def nickname_field(texts):
     """the text box in the Set Nickname dialog (a stand-in box if it's empty). Only texts in the box's left half
-    count: whatever is behind the dialog can show through beside it ('GREAT BALL' over '87 A', 2026-10-23)"""
+    count: whatever is behind the dialog can show through beside it ('GREAT BALL' over '87 A', 2026-10-23). The
+    bottom stops 0.03 above OK: an OK that reads a bit off ('0K') falls back to a stand-in a hair lower than the real
+    button, and the real one then counted as the box, so an emptied box read as full and its tap hit OK (/ivc,
+    Pixel, 2026-12-17). The box sits ~0.09 above OK"""
     top = next(t for t in texts if norm(t[4]).startswith("SET NICKNAME"))
     ok = dialog_ok(texts)
     bottom = ok[1] if ok else top[1] + 0.12
-    inside = [t for t in texts if top[1] < t[1] < bottom and t[0] < 0.5]
+    inside = [t for t in texts if top[1] < t[1] < bottom - 0.03 and t[0] < 0.5]
     if inside:
         return inside[0]
     return (0.2, (top[1] + bottom) / 2, 0.4, 0.02, "")

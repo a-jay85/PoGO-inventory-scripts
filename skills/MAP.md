@@ -1340,6 +1340,7 @@ Evolve every free trade evolution tagged Evo, as fast as the game lets it
 - `joined()`
 - `find(pred)`
 - `label(name, lo=0.0, hi=1.0)`
+- `search_button()`: the friend list's SEARCH button line, or None
 - `menu_label(name)`: a sort menu row's label, or None
 - `send_gift_label()`: the SEND GIFT label's box, or None
 - `send_dy(t)`: how far off the box's middle the words SEND GIFT are: the spot to tap

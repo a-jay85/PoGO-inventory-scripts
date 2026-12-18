@@ -913,6 +913,13 @@
   "!?&!$&!WAIT&!OPEN&interactable&!EGG&m›\t!?&!$&!WAIT&!OPEN&interactable&!EGG&mo": true,
   "!?&!$&!WAIT&!OPEN&interactable&!EGG›\t!?&!$&!WAIT&!OPEN&interactable&!EGG&mo": false
  },
+ "gift.full_box": {
+  "giftable&!?&!$&!WAIT&!OPEN&interactable&!FG\tgiftable&!?&!$&!WAIT&!OPEN&interactable&!EGG&": true,
+  "giftable&!?&!S&!OPEN&interactable&!EGG\tgiftable&!?&!$&!WAIT&!OPEN&interactable&!EGG&": false,
+  "giftable&!?&!S&!WAIT&!OPEN&interactable&!FG\tgiftable&!?&!$&!WAIT&!OPEN&interactable&!EGG&": true,
+  "giftable&!?&!WAIT&!OPEN&interactable&!EGG\tgiftable&!?&!$&!WAIT&!OPEN&interactable&!EGG&": false,
+  "table&!?&!S&!WAIT&!OPEN&interactable&!EG&&\tgiftable&!?&!$&!WAIT&!OPEN&interactable&!EGG&": false
+ },
  "gift.leftover": {
   "!?&!$&!WAIT&!OPEN&interactable&!EGG&\tmo": false,
   "!?&!$&!WAIT&!OPEN&interactable&!EGG& X\tmo": false,
@@ -1060,6 +1067,14 @@
   "lyc60\tlycбo": true,
   "lycбo\tlycbo": true,
   "xXS 96\tXXS 96": true
+ },
+ "gift.search_button": {
+  "ADD FRIEND": false,
+  "INVITE": false,
+  "SEARCH": true,
+  "SEARCHI": true,
+  "SEARCHING": false,
+  "Search": true
  },
  "gift.short_count": {
   "0 of 1": false,

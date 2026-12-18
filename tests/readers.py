@@ -198,6 +198,11 @@ BOX_ENDS = [  # the friend search box's read, and the search typed (gift.ends_qu
     ("!?&!$&!WAIT&!OPEN&interactable&!EGG&mol", "!?&!$&!WAIT&!OPEN&interactable&!EGG&mo"),  # 2026-11-07
     ("!?&!$&!WAIT&!OPEN&interactable&!EGG&c›", "!?&!$&!WAIT&!OPEN&interactable&!EGG&mo"),  # a wrong zone, X on its end
 ]
+BOX_FULL = [(g, "giftable&!?&!$&!WAIT&!OPEN&interactable&!EGG&") for g in (  # a Pixel box shows only a long search's start
+    "giftable&!?&!$&!WAIT&!OPEN&interactable&!FG", "giftable&!?&!S&!WAIT&!OPEN&interactable&!FG",  # '$' read as S, 2026-12-18
+    "giftable&!?&!WAIT&!OPEN&interactable&!EGG", "giftable&!?&!S&!OPEN&interactable&!EGG",  # no !WAIT
+    "table&!?&!S&!WAIT&!OPEN&interactable&!EG&&")]
+BUTTONS = ["SEARCH", "SEARCHI", "Search", "SEARCHING", "ADD FRIEND", "INVITE"]  # gift.search_button, SEARCHI 2026-12-18
 BOX_LEFT = [("!?&!$&!WAIT&!OPEN&interactable&!EGG" + end, "!?&!$&!WAIT&!OPEN&interactable&!EGG&", "mo")
             for end in ("&m", "&m/", "&m›", "&mo&", "&ma&", "& X", "&", "&\\", "& \\")]  # "m": a delete not landed, 2026-12-15
 GIFTS = [("Mission Walk", "San Francisco, California,"), ("Mission Walk", "San Francisco, CA, United"), ("Mural", "Chicago, IL, United States"),
@@ -712,6 +717,12 @@ def answers():
     out["gift.page_name, page_nickname"] = {k: answer(friend_top, ts) for k, ts in FRIEND_TOPS.items()}
     out["gift.ends_query"] = {f"{g}\t{q}": answer(lambda g, q: gift.ends_query(gift.box_end(box(.1, .2, g)), q), g, q)
                               for g, q in BOX_ENDS}
+    out["gift.full_box"] = {f"{g}\t{q}": answer(lambda g, q: gift.full_box((.079, .207, .828, .025, g), q), g, q)
+                            for g, q in BOX_FULL}
+    gift.texts = []
+    for b in BUTTONS:
+        gift.texts = [box(.55, .227, b)]
+        out.setdefault("gift.search_button", {})[b] = answer(lambda: bool(gift.search_button()))
     out["gift.leftover"] = {f"{t}\t{old}": answer(lambda t, q, old: gift.leftover(gift.box_end(box(.1, .2, t)), q, old), t, q, old)
                             for t, q, old in BOX_LEFT}
     out["gift.short_count"] = {f"{n} of {left}": answer(gift.short_count, n, left)

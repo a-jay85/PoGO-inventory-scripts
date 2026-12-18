@@ -1425,7 +1425,9 @@ def set_star(on):
 def same_name(got, want):
     """OCR mangles the v in Pvp (Pyp, PУp, PvP): be loose on the first three letters only"""
     got, want = (got or "").strip(), want.strip()
-    ell = lambda s: re.sub(r"[1I|]", "l", s[3:]).lower()  # Leafeon's l in Eevee names can read as 1 or I
+    # Leafeon's l in Eevee names can read as 1 or I. A form letter o can read as 0 ('Pvp Go4' read 'Pvp G04' in the
+    # pale box after the first OK tap, Pixel 2026-12-17): a rank never starts with 0, so the two can't be mixed up
+    ell = lambda s: re.sub(r"0", "o", re.sub(r"[1I|]", "l", s[3:])).lower()
     return (len(got) == len(want) and ell(got) == ell(want)
             and re.fullmatch(r"P\S?p", got[:3], re.I) is not None)
 

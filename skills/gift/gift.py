@@ -709,12 +709,11 @@ def commit_search():
             return 0 if n == EMPTY else n
     ok = None
     if ui.ANDROID:  # (the input strip's OK shows 0.6-0.8 s after the last key, 2026-11-29)
-        ok = base.settle(lambda: (look(), find(lambda t: ui.norm(t[4]) == "OK" and t[0] > 0.75
-                                              and 0.5 < t[1] < 0.65))[1], bool, 1.0)
+        ok = strip_ok()
     else:
         time.sleep(0.5)
     if ok:
-        tap_text(ok[0])  # Android: the input strip's OK commits (Back would throw the text away)
+        tap_text(ok)  # Android: the input strip's OK commits (Back would throw the text away)
     else:
         base.key("return")
     # (Pixel: the keyboard is down 0.45-0.5 s after OK, and the count read then was already the new one, in full
@@ -1669,6 +1668,14 @@ def new_nickname(tag, old):
     return s if len(s) <= NICK_MAX else (tag + old)[:NICK_MAX]
 
 
+def strip_ok():
+    """Android: the OK of the keyboard's own text strip, looked for until it reads (it shows 0.6-0.8 s after the last
+    key), or None. Not the dialog's OK, which sits in the middle"""
+    ok = base.settle(lambda: (look(), find(lambda t: ui.norm(t[4]) == "OK" and t[0] > 0.75
+                                          and 0.5 < t[1] < 0.65))[1], bool, 1.0)
+    return ok[0] if ok else None
+
+
 def cancel_nickname():
     if not label("CANCEL"):
         if ui.ANDROID:
@@ -1685,6 +1692,7 @@ def rename(tag, old, listed, new=None):
     """listed: the nickname as the friend list showed it. The box opens empty, so the old nickname is typed back
     from what was read: both reads must agree, or a misread would wipe the user's zone tag. new: the nickname to give
     (the open pass takes a tag off), else old with tag put on"""
+    import home
     if re.sub(r"\s", "", old) != re.sub(r"\s", "", listed):  # (the list's OCR drops spaces: 'WAITLocal')
         log(f"  the nickname reads {old!r} on the page, {listed!r} in the list: tag it {tag} by hand")
         return False
@@ -1710,13 +1718,16 @@ def rename(tag, old, listed, new=None):
     base.key("delete")
     base.type_text(new)
     time.sleep(0.6)
-    look()
     if ui.ANDROID:
-        ok = find(lambda t: ui.norm(t[4]) == "OK" and t[0] > 0.75)
+        ok = strip_ok()  # (looked for once, it went unread and the keyboard kept the dialog's OK and CANCEL hidden:
+        # the run stopped on "no OK on the nickname box", Pixel 2026-12-18)
         if ok:
-            tap_text(ok[0])  # the input strip's OK: back to the dialog with the text kept
-            time.sleep(1)
-            look()
+            tap_text(ok)  # back to the dialog with the text kept
+        elif home.keyboard_up():  # still unread: Return commits too, as commit_search does
+            log("  the input strip's OK didn't read: Return instead")
+            base.key("return")
+        time.sleep(1)
+    look()
     field = [t for t in texts if 0.42 < t[1] < 0.5 and "NICKNAME" not in ui.up(t)]
     got = field[0][4].strip() if field else ""
     if re.sub(r"\s", "", got).lower() != re.sub(r"\s", "", new).lower():
@@ -1726,6 +1737,7 @@ def rename(tag, old, listed, new=None):
         return False
     ok = label("OK", 0.5, 0.6)
     cancel = label("CANCEL", 0.55, 0.7)
+    base.proof("nick-ok", bool(cancel), got)  # (the keyboard is down, the box has its text: OK can be tapped)
     if not ok and cancel:  # OCR misses the OK (white on green) on the Android: it sits 0.073 above CANCEL
         ok = (cancel[0], cancel[1] - 0.073, cancel[2], cancel[3], "OK")
     if not ok:

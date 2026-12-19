@@ -142,6 +142,7 @@ COUNTS = {
 
 TITLE, CANCEL = (0.3842, 0.382, 0.2315, 0.0157, "Set Nickname"), (0.4235, 0.611, 0.153, 0.0185, "CANCEL")
 OK = (0.468, 0.5416, 0.064, 0.0157, "OK")
+STRIP_OK = (0.852, 0.578, 0.064, 0.0157, "OK")  # the Pixel keyboard's own OK, at the right edge of its text strip
 RENAMES = {  # the Set Nickname dialog's OCR boxes, from run captures
     "OK read": [TITLE, (0.1625, 0.4493, 0.1726, 0.0228, "Pvp U87"), OK, CANCEL],
     "OK not read": [TITLE, (0.1625, 0.4493, 0.1726, 0.0228, "Pvp U87"), CANCEL],  # Ralts 2026-10-25
@@ -149,6 +150,9 @@ RENAMES = {  # the Set Nickname dialog's OCR boxes, from run captures
     "item behind it": [TITLE, (0.6798, 0.4112, 0.1823, 0.0135, "GREAT BALL"),
                        (0.1576, 0.4494, 0.0985, 0.018, "87 A"), (0.798, 0.4899, 0.069, 0.0112, "GIFT"), OK, CANCEL],
     "no CANCEL either": [TITLE, (0.1625, 0.4493, 0.1726, 0.0228, "Pvp U87")],
+    "empty, the keyboard strip's OK first": [TITLE, STRIP_OK, OK],  # Pixel 2026-12-19
+    "empty, the keyboard strip's OK, the dialog's misread": [TITLE, (0.468, 0.5393, 0.064, 0.018, "0K"), STRIP_OK],
+    "empty, only the keyboard strip's OK": [TITLE, STRIP_OK],
 }
 
 SHEETS = {  # the Mega level page and the Mega Evolve box, from the Pixel 2026-10-26 (rows as OCR read them)

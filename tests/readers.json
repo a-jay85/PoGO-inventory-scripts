@@ -10745,6 +10745,9 @@
   "OK not read": 0.541,
   "OK read": 0.5416,
   "empty, OK not read": 0.541,
+  "empty, only the keyboard strip's OK": null,
+  "empty, the keyboard strip's OK first": 0.5416,
+  "empty, the keyboard strip's OK, the dialog's misread": null,
   "item behind it": 0.5416,
   "no CANCEL either": null
  },
@@ -10766,6 +10769,9 @@
   "OK not read": "Pvp U87",
   "OK read": "Pvp U87",
   "empty, OK not read": "",
+  "empty, only the keyboard strip's OK": "",
+  "empty, the keyboard strip's OK first": "",
+  "empty, the keyboard strip's OK, the dialog's misread": "",
   "item behind it": "87 A",
   "no CANCEL either": "Pvp U87"
  },

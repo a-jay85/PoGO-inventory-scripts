@@ -1423,6 +1423,7 @@ Evolve every free trade evolution tagged Evo, as fast as the game lets it
 - `send_gift()`: from the friend page: picker -> one of our two gifts -> SEND. Raises OutOfGifts when neither is there
 - `is_tagged(tag, nick)`: the nickname already reads new_nickname(tag, ...) of itself: renaming it would change nothing
 - `new_nickname(tag, old)`
+- `strip_ok()`: Android: the OK of the keyboard's own text strip, looked for until it reads (it shows 0.6-0.8 s after the last key), or None
 - `cancel_nickname()`
 - `rename(tag, old, listed, new=None)`: listed: the nickname as the friend list showed it
 - `grey_check(t)`: tap a grey SEND GIFT anyway

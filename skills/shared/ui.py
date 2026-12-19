@@ -932,8 +932,11 @@ OK_ABOVE_CANCEL = 0.07  # the dialog's OK sits this far above CANCEL (0.069-0.07
 
 def dialog_ok(texts):
     """the Set Nickname dialog's OK box. Its white text on the light green button often doesn't OCR at all (Ralts
-    2026-10-25, Meowth 2026-10-20): then a stand-in box where it always sits, above CANCEL. None: no CANCEL either"""
-    ok = [t for t in texts if norm(t[4]) == "OK"]
+    2026-10-25, Meowth 2026-10-20): then a stand-in box where it always sits, above CANCEL. None: no CANCEL either.
+    Only an OK in the dialog's middle: the Pixel keyboard's strip has its own at the right edge (x 0.85), lower down.
+    With the dialog's misread, that one put it inside nickname_field's box: an emptied box read as full, and the next
+    tap on the box closed the dialog (/ivc, Pixel, 2026-12-19)"""
+    ok = [t for t in texts if norm(t[4]) == "OK" and abs(center(t)[0] - 0.5) < 0.15]
     if ok:
         return ok[0]
     cancel = label(texts, "CANCEL")

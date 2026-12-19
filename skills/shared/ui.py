@@ -1557,6 +1557,10 @@ def locate(T, path, texts, screen, aspect):
     if screen not in CONFIRM_SCREENS[T]:
         raise Refused(f"REFUSED: {T} only allowed on {CONFIRM_SCREENS[T]}, screen is '{screen}'")
     hits = [t for t in texts if is_label(t[4], T)]
+    if ANDROID and screen == "rename" and T == "OK" and not hits and label(texts, "CANCEL") is None:
+        # the keyboard is up (it hides CANCEL, so no stand-in below) and neither OK read at 1x, in 8 looks in a row
+        # (/ivc, Pixel, 2026-12-19). The same picture at 2x reads both
+        hits = [t for t in ocr_2x(path) if is_label(t[4], T)]
     if ANDROID and screen == "rename" and T == "OK" and len(hits) == 2:
         # Android's keyboard brings its own text bar with an OK: that one keeps the typed text and hides the
         # keyboard (Back would throw the text away). The next OK tap then hits the dialog's own button.

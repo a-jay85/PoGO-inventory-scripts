@@ -109,6 +109,7 @@ NAMES = [  # (read, wanted)
     ("", ""), ("", "96"), ("lyc60", "lycбo"), ("lycбo", "lycbo"), ("Fr1endly", "Friendly"), ("Frlendly", "Friendly"),
     ("Frien", "Friendly"), ("Ab&c", "Ab8c"), ("Abcd", "Abxy"), (None, "PvpL Medi"),
     ('84 A 0"', "84 A 0*"), ("84|A 0*", "84 A 0*"), ("84 A. 0*", "84 A 0*"), ("Mr Mime", "Mr. Mime"), ("Nidoran ·.", "Nidoran"),
+    ("Nidoran f", "Nidoran +"), ("Nidoran 7", "Nidoran 9"), ("Nidoran f", "Nidorina"),
     ("Pvp Gm38 Um9 •Pvp Gn50U26+", "Pvp Gn50U26+"), ("0-100kml", "0-100km"), ("0-100km", "100+km"), ("100+km", "0-100km"), ("100+kml", "100+km"), ("0-100k", "0-100km"),
     ("Pvp G04", "Pvp Go4"), ("Pvp GO4", "Pvp Go4"), ("Pvp G10", "Pvp G10"), ("Pvp G14", "Pvp Go4"),
 ]

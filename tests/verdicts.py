@@ -259,6 +259,13 @@ CASES = {
     "C team line, under 360 XL: GIV": plain(sids=["BAGON_NORMAL"], candy_xl=100, xl=100, candy=None),
     "C team line, XL count not read: unsure": plain(sids=["BAGON_NORMAL"], candy_xl=360, xl=None),
     "C team line, 100s not counted: unsure": plain(sids=["TRAPINCH_NORMAL"], candy_xl=1000, xl=1000),
+    # a weak line wants 360 Candy XL on CyrillJan only with a 100 of it (the user, 2026-12-20: tradeable.xl_lines)
+    "C weak raid line, no 100, under 360 XL: no 2XL": (plain(sids=["RHYDON_NORMAL"], candy_xl=0),
+                                                         {**TABLES[TAKER], "no_2xl": {"RHYDON_NORMAL"}}),
+    "C weak line with a 100, under 360 XL: GIV (2XL in the season)": (plain(sids=["PIDGEY_NORMAL"], candy_xl=0),
+                                                                  {**TABLES[TAKER], "team_line": {"PIDGEY_NORMAL"}}),
+    "C weak hole, HashTagAJay under 348 Candy: GIV": (plain(sids=["PIDGEY_NORMAL"]), {**TABLES[TAKER], "why": {
+        "PIDGEY_NORMAL": ("GIV", "★100% hole of a weak line: HashTagAJay has under 348 Candy of it")}}),
     "H team line, 5 100s, 1000 XL: GIV": plain(account=TAKER, sids=["BAGON_NORMAL"], candy_xl=1000, xl=1000),
     "H team line, 5 100s, 1900 XL: Transfer": plain(account=TAKER, sids=["BAGON_NORMAL"], candy_xl=1900, xl=1900),
     "H team line, 100s not counted: unsure": plain(account=TAKER, sids=["TRAPINCH_NORMAL"], candy_xl=1000, xl=1000),

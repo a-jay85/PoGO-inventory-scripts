@@ -127,6 +127,16 @@ def fuller(path, texts):
     return more_numbers(texts, ui.ocr_2x(path))
 
 
+def strips(path):
+    """the grid's text read two rows at a time, in strips that overlap by half. The reader can skip a number on the
+    whole screen at 1x, 2x and 3x alike (0164, ★100% page, Pixel 2026-12-20); in a strip it read it"""
+    out = []
+    for i in range(6):
+        y = HEADER_SMALL + 0.1 * i
+        out += ui.under_gps_banner(path, 0, y, 1, y + 0.2)
+    return out
+
+
 def band(texts):
     """the part of the grid nothing covers -> (top, bottom). The region header grows at the top and bottom of the
     grid, and the chips sit over the bottom rows."""
@@ -364,6 +374,11 @@ def walk_grid():
             # (it adds to what's read: alone, it lost 480 and 482 that the first read had, Lucky page 2026-11-22)
             texts = more_numbers(texts, ui.ocr(sharp))
             got, rows = read_grid(path, texts, seen)
+            if left := holes():
+                texts = more_numbers(texts, strips(path))
+                got, rows = read_grid(path, texts, seen)
+                base.proof("strips", not holes())
+                log(f"  {left} still unread: read in strips" + (f", {holes()} not found" if holes() else ", found"))
             if holes():
                 keep_capture("holes")
                 raise Stop(f"can't read {holes()} on this screen")

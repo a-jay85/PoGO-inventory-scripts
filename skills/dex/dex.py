@@ -435,7 +435,12 @@ def walk_grid():
             log(f"  {new[0]:4}-{new[-1]:4}: missing {[n for n in new if got[n]] or 'none'}")
         top = max(got)
         still = still + 1 if top == last_max else 0
-        if still >= 2:
+        # a higher number under the chips: there's more list, and the swipes didn't move it (857 read last with 859 and
+        # 861 below, two lost swipes, ★100% page, Pixel 2026-12-20). 6 in a row: the list can't go further
+        more = [n for n, _ in near(texts) if n > top]
+        if still >= 2 and more:
+            log(f"  the list didn't move, {more} still below: swiping again")
+        if still >= (6 if more else 2):
             log(f"spread: busiest missing tile {edge[0]:.1f}, plainest caught one {edge[1]:.1f} (sure at {SURE_PIC} and {SURE_PLAIN})")
             return seen
         last_max = top

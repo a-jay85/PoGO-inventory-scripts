@@ -85,6 +85,7 @@ Android phone for the /pvpc and /ivc scripts
 - `capture(path)`
 - `recut(kind, path)`: ui.ocr, once it knows the screen's kind: the next looks get cut for it
 - `game_in_front()`: Pokémon GO is the app in front
+- `game_running()`: Pokémon GO is running, in front or behind another app (it has a process)
 - `ready(force=False)`: phone plugged in and awake, Pokémon GO in front
 - `to_px(x, y, strict=True, kind=None)`: Mac points (made from the latest capture's bounds) -> phone pixels
 - `own_px(fx, fy, strict=True, kind=None)`: a spot measured as a fraction of the Pixel's own screen (fx of its width, fy of its height) -> this phone's pixel

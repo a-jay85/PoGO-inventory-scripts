@@ -492,6 +492,11 @@ def game_in_front():
     return PKG in shell(RESUMED)
 
 
+def game_running():
+    """Pokémon GO is running, in front or behind another app (it has a process)"""
+    return bool(shell(f"pidof {PKG}").strip())
+
+
 def ready(force=False):
     """phone plugged in and awake, Pokémon GO in front. Raises NotReady."""
     global _checked

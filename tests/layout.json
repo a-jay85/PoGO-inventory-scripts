@@ -1931,6 +1931,7 @@
    "dim",
    "drag",
    "game_in_front",
+   "game_running",
    "gps_back",
    "gps_lend",
    "gps_off",

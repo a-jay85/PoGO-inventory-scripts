@@ -432,6 +432,8 @@ def start(storage=True):
 def reach(storage):
     """start()'s walk to the screens it wants, from wherever the phone is"""
     session.ready()  # iPhone Mirroring open and connected, or the Pixel awake and unlocked
+    if ui.ANDROID and ui.android.game_running():  # already loaded: location off before it's in front
+        session.gps_off()
     opened = android_launch() if ui.ANDROID else False
     if ui.ANDROID:
         try:

@@ -806,6 +806,7 @@ A run's phone from start to end
 - `in_use_check()`: a run Claude starts (CLAUDECODE set) stops before its first tap while you're using the Pixel: unlocked and touched by hand in the last minute
 - `needs_gps()`
 - `gps_off()`: the Pixel's location off for the rest of the run, unless this script needs it
+- `gps_back()`: the Pixel's location on again if a run turned it off and left it off (a pogo.py chain: POGO_GPS_HOLD keeps it off between steps, so the other phone on the same account …
 - `game_in_front()`
 - `gps_blip()`: the game's solid 'Failed to detect location
 - `unbanner(solid=True)`: the last look had the GPS banner over what it needs (solid: only the solid 'Failed to detect location' one): take it off with location on for a moment (gps_blip), at …

@@ -3212,6 +3212,7 @@
    "fit",
    "flag",
    "game_in_front",
+   "gps_back",
    "gps_blip",
    "gps_off",
    "health",

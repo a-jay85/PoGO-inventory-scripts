@@ -274,6 +274,15 @@ def steps(cands, plays=PLAYS):
     return {int((plays[math.floor(lv)] - lv) * 2) if math.floor(lv) in plays else None for _, _, lv in cands}
 
 
+def dust_now(texts):
+    """the Stardust owned, or None while the page still draws after a power-up: look again. (Its Pass read as 'no power-up'
+    on ones just powered up, then lost their page: 9 in one run, Pixel 2026-12-18)"""
+    try:
+        return owned(texts)[0]
+    except Pass:
+        return None
+
+
 def power_up(info, texts, levels=None, known=None):
     """1-2 power-ups (up to 4 for a lucky one) if this one sits right under an XL tier (PLAYS, LUCKY_PLAYS, SHADOW_PLAYS). -> power-ups made. Raise Pass to leave it.
     Its level comes from the dialog: + adds a power-up, and each total (CP after, Stardust) rules levels out.
@@ -367,7 +376,7 @@ def power_up(info, texts, levels=None, known=None):
         if screen == "detail" and (got := ui.detail_info(t2)["cp"]) == after:
             last_cp = after
             return n
-        if screen == "detail" and got is None and ui.gps_banner() and owned(t2)[0] == have_dust - total:
+        if screen == "detail" and got is None and ui.gps_banner() and dust_now(t2) == have_dust - total:
             # the red 'Failed to detect location. (12)' banner sits on the CP and stays: the Stardust fell by just
             # this power-up's cost instead (iPhone 2026-11-23, leftovers stopped 30 s on a Charmander already CP518)
             log(f"  the GPS banner hides the CP: the Stardust fell by {total:,}, so it's CP{after}")

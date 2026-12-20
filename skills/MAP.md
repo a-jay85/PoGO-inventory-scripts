@@ -589,6 +589,7 @@ Powering one Pokémon up: its level from the page and the dialog, and the cheap 
 - `fits(c, rows)`: does this (species, IVs, level) give every dialog row (n power-ups, CP after, total dust)?
 - `is_lucky(texts)`
 - `steps(cands, plays=PLAYS)`: power-ups each possible level needs to reach its XL tier (None: not a play)
+- `dust_now(texts)`: the Stardust owned, or None while the page still draws after a power-up: look again
 - `power_up(info, texts, levels=None, known=None)`: 1-2 power-ups (up to 4 for a lucky one) if this one sits right under an XL tier (PLAYS, LUCKY_PLAYS, SHADOW_PLAYS)
 
 ## skills/shared/pvp.py

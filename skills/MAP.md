@@ -989,6 +989,7 @@ Screen reader + tap planner for every script, and the readers under the red GPS 
 - `nickname_field(texts)`: the text box in the Set Nickname dialog (a stand-in box if it's empty)
 - `ticked_tags(path, texts)`: tag rows in the TAG dialog, and whether each has the green tick on the right
 - `letters(s)`: 'Flabébé' -> 'flabebe', 'Type: Null' -> 'typenull', 'Mime Jr.' -> 'mimejr'
+- `is_nidoran(name)`: 'Nidoran' and whatever its small ♀ or ♂ read as: 'Nidoran f', 'Nidoran 7', 'NIDORAN ?', 'Nidoran +'
 - `names_species(name, species)`: a dialog's species name ('MACHOP', 'RAICHU') is one of these speciesIds' (forms too: RAICHU_ALOLA)
 - `loose_match(name, texts, gm)`: no exact name match
 - `species_for(name, texts)`

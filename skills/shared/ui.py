@@ -1038,11 +1038,19 @@ def letters(s):
     return re.sub(r"[^a-z]", "", unicodedata.normalize("NFKD", s).lower())
 
 
+def is_nidoran(name):
+    """'Nidoran' and whatever its small ♀ or ♂ read as: 'Nidoran f', 'Nidoran 7', 'NIDORAN ?', 'Nidoran +'. The sign reads
+    another way on each screen, so it never tells one Nidoran from the other (the CP does)"""
+    return re.fullmatch(r"nidoran\W*\w?", (name or "").strip(), re.I) is not None
+
+
 def names_species(name, species):
     """a dialog's species name ('MACHOP', 'RAICHU') is one of these speciesIds' (forms too: RAICHU_ALOLA). For a page
     whose big name OCR misreads: Machop's reads 'doyew' (upside down) on the Pixel, run after run (2026-11-20 to 23)"""
     import pvp  # (here, not at the top: a script whose first argument is 'update' would run pvp.py's update)
     gm = pvp.SPECIES
+    if is_nidoran(name):  # (the game master spells them 'Nidoran Female' and 'Nidoran Male')
+        return any(s in ("NIDORAN_FEMALE_NORMAL", "NIDORAN_MALE_NORMAL") for s in species or ())
     return bool(letters(name or "")) and any(
         s in gm and letters(gm[s]["speciesName"].split(" (")[0]) == letters(name) for s in species or ())
 
@@ -1087,7 +1095,7 @@ def species_for(name, texts):
         base = p["speciesName"].split(" (")[0]
         if base.lower() == (name or "").lower():
             cands.append(p)
-    if not cands and re.fullmatch(r"nidoran\W*\w?", (name or "").strip(), re.I):  # its ♂/♀ reads as '7' etc:
+    if not cands and is_nidoran(name):
         cands = [p for p in gm["pokemon"] if p["speciesId"] in ("NIDORAN_FEMALE_NORMAL", "NIDORAN_MALE_NORMAL")]  # CP picks one
     if not cands and name:
         cands = loose_match(name, texts, gm)

@@ -1575,7 +1575,8 @@ def remember_counts(texts, xl=None):
 def short(s):
     """for comparing two reads of a name: OCR adds or drops spaces and dots, reads O as 0 ('84 A 0*' is '84 AO*')
     and * as \" ('84 A 0\"')"""
-    # (a tile's ♀ can read as '·': 'Nidoran ·' against the page's 'Nidoran 7', 2026-11-02)
+    if ui.is_nidoran(s):  # (a tile's ♀ read '+', the page's 'f': skipped run after run, 2026-11-02 to 12-19)
+        return "nidoran"
     s = re.sub(r"[.…\s]+", "", s or "").replace("\"", "*").replace("0", "o")
     return re.sub(r"[·•]+$", "", s).lower()
 

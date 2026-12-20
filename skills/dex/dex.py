@@ -248,6 +248,8 @@ def where(path, texts):
         return "dex-search"
     if len(numbers(texts)) >= GRID_MIN and any(t[4].strip() in REGION_NAMES for t in texts):
         return "grid"  # OCR missed the REGIONS label, over a tile's picture (★100% page, Pixel 2026-12-20)
+    if {"INFO", "BATTLE"} <= {t[4].strip().upper() for t in texts} and "SEEN" in j:
+        return "entry"  # one species' own page
     if "POK" in j and "KANTO" in j and caught_total(path, texts) is not None:
         return "regions"
     return home.where(path, texts)
@@ -282,7 +284,7 @@ def to_regions():
         screen, texts, path, bounds = look()
         if screen == "regions":
             return texts, bounds
-        if screen in ("grid", "dex-search", "list", "tag-tab"):
+        if screen in ("grid", "entry", "dex-search", "list", "tag-tab"):
             ui.android.key("back")
             time.sleep(1.5)
         elif screen in home.OPEN:
@@ -343,11 +345,17 @@ def pick_page(label):
 
 def walk_grid():
     """from KANTO's grid at the top, scroll to the end -> {n: missing}"""
-    seen, last_max, still, backs = {}, None, 0, 0
+    seen, last_max, still, backs, opened = {}, None, 0, 0, 0
     room = {}  # n -> how far from the band's edge it was when read: a read nearer the middle is surer
     edge = [0.0, 999.0]  # busiest missing tile, plainest caught one: how close the spread alone came to a wrong call
     for i in range(MAX_SCREENS):
-        screen, texts, path, bounds = base.settle(look, lambda r: r[0] == "grid", 3)  # one odd read: look again
+        screen, texts, path, bounds = base.settle(look, lambda r: r[0] in ("grid", "entry"), 3)  # an odd read: again
+        if screen == "entry" and opened < 3:  # the swipe landed as a tap on a tile (Pinsir's page, Pixel 2026-12-20)
+            opened += 1
+            log("  a swipe opened a species' page: back to the grid")
+            ui.android.key("back")
+            screen, texts, path, bounds = base.settle(look, lambda r: r[0] == "grid", 5)
+            base.proof("entry-back", screen == "grid")
         if screen != "grid":
             keep_capture("grid")
             raise Stop(f"not on the Pokédex grid any more ({screen})")

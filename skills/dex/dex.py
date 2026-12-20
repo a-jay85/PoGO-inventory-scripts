@@ -250,7 +250,7 @@ def where(path, texts):
         return "grid"  # OCR missed the REGIONS label, over a tile's picture (★100% page, Pixel 2026-12-20)
     if {"INFO", "BATTLE"} <= {t[4].strip().upper() for t in texts} and "SEEN" in j:
         return "entry"  # one species' own page
-    if "POK" in j and "KANTO" in j and caught_total(path, texts) is not None:
+    if ("POK" in j or ui.gps_banner()) and "KANTO" in j and caught_total(path, texts) is not None:
         return "regions"
     return home.where(path, texts)
 
@@ -320,7 +320,8 @@ def pick_page(label):
     """tap the page's chip (swiping the chip row until it shows) -> the page's Caught total"""
     swipes = [(0.85, 0.15)] * 3 + [(0.15, 0.85)] * 6  # toward the end of the row first, then back
     for i in range(len(swipes) + 1):
-        screen, texts, path, bounds = look()
+        # (the GPS banner slides in over the POKÉDEX title: where() goes without it then, ★100% page, Pixel 2026-12-20)
+        screen, texts, path, bounds = base.settle(look, lambda r: r[0] == "regions", 5)
         if screen != "regions":
             raise Stop(f"left the Pokédex's region list ({screen})")
         t = chip(texts, label)

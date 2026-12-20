@@ -1257,9 +1257,12 @@ Each account's Transfer saved searches: the Pokémon in its pile (HashTagAJay's 
 /dex: read one Pokédex page and print a storage search of the Pokémon missing from it, for another account to paste
 
 - `numbers(texts)`: the 4-digit Pokédex numbers on screen -> [(n, text box)]
+- `region_title(t)`: a region's name over its tiles, also with a stray mark on it ("'ALOLA", ★100% page, Pixel 2026-12-20)
+- `chips(texts)`: the text boxes of the chip row over the grid's bottom rows
 - `near(texts)`: numbers(texts) without misreads: one screen holds about 30 numbers in a row (0560 read as 0990 among 547-569, Lucky page 2026-11-22)
 - `more_numbers(texts, more)`: texts, plus the numbers in more that texts don't have
 - `fuller(path, texts)`: texts, plus the numbers a 2x read finds that these miss
+- `strips(path)`: the grid's text read two rows at a time, in strips that overlap by half
 - `band(texts)`: the part of the grid nothing covers -> (top, bottom)
 - `hidden(t, top, bottom)`: a number's box under the header or the chips (top, bottom from band): the next screen has it whole
 - `spread(im, t, top)`: how busy the tile is just above its number: a picture, or plain tile

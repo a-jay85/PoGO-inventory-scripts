@@ -78,7 +78,21 @@ def numbers(texts):
     return out
 
 
+GRID_MIN = 8  # this many dex numbers and a region's title or a chip: the grid, with no REGIONS button read
 FAR = 40  # further than this from a screen's middle number is a misread
+
+
+def region_title(t):
+    """a region's name over its tiles, also with a stray mark on it ("'ALOLA", ★100% page, Pixel 2026-12-20)"""
+    return re.sub(r"[^A-Z]", "", t[4].upper()) in REGION_NAMES
+
+
+CHIP_WORDS = r"SHINY|LUCKY|XXL|XXS|SHADOW|PURIFIED|100%|POK"
+
+
+def chips(texts):
+    """the text boxes of the chip row over the grid's bottom rows"""
+    return [t for t in texts if t[1] > 0.78 and re.search(CHIP_WORDS, t[4].upper())]
 
 
 def near(texts):
@@ -126,13 +140,21 @@ def fuller(path, texts):
     return more_numbers(texts, ui.ocr_2x(path))
 
 
+def strips(path):
+    """the grid's text read two rows at a time, in strips that overlap by half. The reader can skip a number on the
+    whole screen at 1x, 2x and 3x alike (0164, ★100% page, Pixel 2026-12-20); in a strip it read it"""
+    out = []
+    for i in range(6):
+        y = HEADER_SMALL + 0.1 * i
+        out += ui.under_gps_banner(path, 0, y, 1, y + 0.2)
+    return out
+
+
 def band(texts):
     """the part of the grid nothing covers -> (top, bottom). The region header grows at the top and bottom of the
     grid, and the chips sit over the bottom rows."""
     top = HEADER_BIG if "RECENTLY" in ui.joined(texts) else HEADER_SMALL
-    chips = [t[1] for t in texts if t[1] > 0.78 and re.search(r"SHINY|LUCKY|XXL|XXS|SHADOW|PURIFIED|100%|POK",
-                                                              t[4].upper())]
-    return top, (min(chips) if chips else CHIP_Y) - 0.025
+    return top, min([t[1] for t in chips(texts)], default=CHIP_Y) - 0.025
 
 
 def hidden(t, top, bottom):
@@ -161,7 +183,7 @@ def read_grid(path, texts, known=None):
     top, bottom = band(texts)
     # a title half under the header counts: ALOLA at 0.126-0.146 with the header ending at 0.13. Only a region's
     # name: the header's own count can read as CLIO there (2026-11-11)
-    title_boxes = [t for t in texts if top < t[1] + t[3] and t[1] < bottom and t[4].strip() in REGION_NAMES]
+    title_boxes = [t for t in texts if top < t[1] + t[3] and t[1] < bottom and region_title(t)]
     tiles = []
     for n, t in near(texts):
         if hidden(t, top, bottom):
@@ -235,7 +257,11 @@ def where(path, texts):
         return "grid"
     if "FILTER BY" in j:
         return "dex-search"
-    if "POK" in j and "KANTO" in j and caught_total(path, texts) is not None:
+    if len(near(texts)) >= GRID_MIN and (any(map(region_title, texts)) or chips(texts)):
+        return "grid"  # OCR missed the REGIONS label, over a tile's picture (★100% page, Pixel 2026-12-20)
+    if {"INFO", "BATTLE"} <= {t[4].strip().upper() for t in texts} and "SEEN" in j:
+        return "entry"  # one species' own page
+    if ("POK" in j or ui.gps_banner()) and "KANTO" in j and caught_total(path, texts) is not None:
         return "regions"
     return home.where(path, texts)
 
@@ -269,7 +295,7 @@ def to_regions():
         screen, texts, path, bounds = look()
         if screen == "regions":
             return texts, bounds
-        if screen in ("grid", "dex-search", "list", "tag-tab"):
+        if screen in ("grid", "entry", "dex-search", "list", "tag-tab"):
             ui.android.key("back")
             time.sleep(1.5)
         elif screen in home.OPEN:
@@ -305,7 +331,8 @@ def pick_page(label):
     """tap the page's chip (swiping the chip row until it shows) -> the page's Caught total"""
     swipes = [(0.85, 0.15)] * 3 + [(0.15, 0.85)] * 6  # toward the end of the row first, then back
     for i in range(len(swipes) + 1):
-        screen, texts, path, bounds = look()
+        # (the GPS banner slides in over the POKÉDEX title: where() goes without it then, ★100% page, Pixel 2026-12-20)
+        screen, texts, path, bounds = base.settle(look, lambda r: r[0] == "regions", 5)
         if screen != "regions":
             raise Stop(f"left the Pokédex's region list ({screen})")
         t = chip(texts, label)
@@ -330,11 +357,17 @@ def pick_page(label):
 
 def walk_grid():
     """from KANTO's grid at the top, scroll to the end -> {n: missing}"""
-    seen, last_max, still, backs = {}, None, 0, 0
+    seen, last_max, still, backs, opened = {}, None, 0, 0, 0
     room = {}  # n -> how far from the band's edge it was when read: a read nearer the middle is surer
     edge = [0.0, 999.0]  # busiest missing tile, plainest caught one: how close the spread alone came to a wrong call
     for i in range(MAX_SCREENS):
-        screen, texts, path, bounds = base.settle(look, lambda r: r[0] == "grid", 3)  # one odd read: look again
+        screen, texts, path, bounds = base.settle(look, lambda r: r[0] in ("grid", "entry"), 3)  # an odd read: again
+        if screen == "entry" and opened < 3:  # the swipe landed as a tap on a tile (Pinsir's page, Pixel 2026-12-20)
+            opened += 1
+            log("  a swipe opened a species' page: back to the grid")
+            ui.android.key("back")
+            screen, texts, path, bounds = base.settle(look, lambda r: r[0] == "grid", 5)
+            base.proof("entry-back", screen == "grid")
         if screen != "grid":
             keep_capture("grid")
             raise Stop(f"not on the Pokédex grid any more ({screen})")
@@ -361,6 +394,11 @@ def walk_grid():
             # (it adds to what's read: alone, it lost 480 and 482 that the first read had, Lucky page 2026-11-22)
             texts = more_numbers(texts, ui.ocr(sharp))
             got, rows = read_grid(path, texts, seen)
+            if left := holes():
+                texts = more_numbers(texts, strips(path))
+                got, rows = read_grid(path, texts, seen)
+                base.proof("strips", not holes())
+                log(f"  {left} still unread: read in strips" + (f", {holes()} not found" if holes() else ", found"))
             if holes():
                 keep_capture("holes")
                 raise Stop(f"can't read {holes()} on this screen")
@@ -408,7 +446,12 @@ def walk_grid():
             log(f"  {new[0]:4}-{new[-1]:4}: missing {[n for n in new if got[n]] or 'none'}")
         top = max(got)
         still = still + 1 if top == last_max else 0
-        if still >= 2:
+        # a higher number under the chips: there's more list, and the swipes didn't move it (857 read last with 859 and
+        # 861 below, two lost swipes, ★100% page, Pixel 2026-12-20). 6 in a row: the list can't go further
+        more = [n for n, _ in near(texts) if n > top]
+        if still >= 2 and more:
+            log(f"  the list didn't move, {more} still below: swiping again")
+        if still >= (6 if more else 2):
             log(f"spread: busiest missing tile {edge[0]:.1f}, plainest caught one {edge[1]:.1f} (sure at {SURE_PIC} and {SURE_PLAIN})")
             return seen
         last_max = top

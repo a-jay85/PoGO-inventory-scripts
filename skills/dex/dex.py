@@ -78,8 +78,21 @@ def numbers(texts):
     return out
 
 
-GRID_MIN = 8  # this many dex numbers and a region's title: the grid, with no REGIONS button read
+GRID_MIN = 8  # this many dex numbers and a region's title or a chip: the grid, with no REGIONS button read
 FAR = 40  # further than this from a screen's middle number is a misread
+
+
+def region_title(t):
+    """a region's name over its tiles, also with a stray mark on it ("'ALOLA", ★100% page, Pixel 2026-12-20)"""
+    return re.sub(r"[^A-Z]", "", t[4].upper()) in REGION_NAMES
+
+
+CHIP_WORDS = r"SHINY|LUCKY|XXL|XXS|SHADOW|PURIFIED|100%|POK"
+
+
+def chips(texts):
+    """the text boxes of the chip row over the grid's bottom rows"""
+    return [t for t in texts if t[1] > 0.78 and re.search(CHIP_WORDS, t[4].upper())]
 
 
 def near(texts):
@@ -141,9 +154,7 @@ def band(texts):
     """the part of the grid nothing covers -> (top, bottom). The region header grows at the top and bottom of the
     grid, and the chips sit over the bottom rows."""
     top = HEADER_BIG if "RECENTLY" in ui.joined(texts) else HEADER_SMALL
-    chips = [t[1] for t in texts if t[1] > 0.78 and re.search(r"SHINY|LUCKY|XXL|XXS|SHADOW|PURIFIED|100%|POK",
-                                                              t[4].upper())]
-    return top, (min(chips) if chips else CHIP_Y) - 0.025
+    return top, min([t[1] for t in chips(texts)], default=CHIP_Y) - 0.025
 
 
 def hidden(t, top, bottom):
@@ -172,7 +183,7 @@ def read_grid(path, texts, known=None):
     top, bottom = band(texts)
     # a title half under the header counts: ALOLA at 0.126-0.146 with the header ending at 0.13. Only a region's
     # name: the header's own count can read as CLIO there (2026-11-11)
-    title_boxes = [t for t in texts if top < t[1] + t[3] and t[1] < bottom and t[4].strip() in REGION_NAMES]
+    title_boxes = [t for t in texts if top < t[1] + t[3] and t[1] < bottom and region_title(t)]
     tiles = []
     for n, t in near(texts):
         if hidden(t, top, bottom):
@@ -246,7 +257,7 @@ def where(path, texts):
         return "grid"
     if "FILTER BY" in j:
         return "dex-search"
-    if len(numbers(texts)) >= GRID_MIN and any(t[4].strip() in REGION_NAMES for t in texts):
+    if len(near(texts)) >= GRID_MIN and (any(map(region_title, texts)) or chips(texts)):
         return "grid"  # OCR missed the REGIONS label, over a tile's picture (★100% page, Pixel 2026-12-20)
     if {"INFO", "BATTLE"} <= {t[4].strip().upper() for t in texts} and "SEEN" in j:
         return "entry"  # one species' own page

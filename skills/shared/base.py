@@ -1868,10 +1868,20 @@ def open_tag(name):
     """on the Tags tab, scroll down until the tag's row is clear of the bottom buttons, then open it.
     Down first: pulling down at the top of the Tags tab closes the whole Pokémon screen."""
     want = name.upper()
+    dragged, opened = False, 0
     for up in (False, True, False):  # the tab can be left scrolled past the tag: then back up, as far as its top row.
         prev, still = None, 0        # From there down once more: every drag of the first go down may have been lost
         for _ in range(40):
-            _, texts, _, bounds = wait_for("tag-tab")
+            screen, texts, _, bounds = wait_for("tag-tab", *(("list",) if dragged else ()))
+            if screen == "list":  # the drag landed as a tap on a tag's row and opened its list (Reroll's instead of
+                opened += 1       # PvpC's, Pixel 2026-12-19): its X, then look for the tag again
+                if opened > 3:
+                    raise Stop(f"looking for the {name} tag: {opened} drags opened another tag's list")
+                log("  the drag opened a tag's list: back to the Tags tab")
+                to_tags_tab()
+                proof("drag-opened-tag", look()[0] == "tag-tab")
+                dragged, prev, still = False, None, 0
+                continue
             rows = [t for t in texts if ui.norm(t[4]) == want]
             if len(rows) == 1 and 0.15 < rows[0][1] < 0.78:
                 go(name, "list")
@@ -1884,6 +1894,7 @@ def open_tag(name):
                 break  # bottom (or top) reached
             prev = seen
             scroll(bounds, "drag", up=up)
+            dragged = True
     keep_capture("tag")
     raise Stop(f"couldn't find the {name} tag on the Tags tab (scrolled to the bottom)")
 

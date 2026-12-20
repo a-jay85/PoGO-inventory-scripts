@@ -78,6 +78,7 @@ def numbers(texts):
     return out
 
 
+GRID_MIN = 8  # this many dex numbers and a region's title: the grid, with no REGIONS button read
 FAR = 40  # further than this from a screen's middle number is a misread
 
 
@@ -235,6 +236,8 @@ def where(path, texts):
         return "grid"
     if "FILTER BY" in j:
         return "dex-search"
+    if len(numbers(texts)) >= GRID_MIN and any(t[4].strip() in REGION_NAMES for t in texts):
+        return "grid"  # OCR missed the REGIONS label, over a tile's picture (★100% page, Pixel 2026-12-20)
     if "POK" in j and "KANTO" in j and caught_total(path, texts) is not None:
         return "regions"
     return home.where(path, texts)

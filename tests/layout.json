@@ -356,6 +356,7 @@
    "bulk_searches",
    "bulk_tag",
    "can_dynamax",
+   "candy_dexes",
    "cmd_door",
    "cmd_dynamax",
    "cmd_plan",
@@ -364,6 +365,7 @@
    "cmd_tag",
    "cmd_team100",
    "count_team100",
+   "cyrill_100s",
    "cyrill_has_100",
    "cyrill_potentials",
    "cyrill_short_searches",
@@ -411,6 +413,7 @@
    "trade_xl",
    "wait_for",
    "walk",
+   "xl_lines",
    "xl_tag"
   ],
   "runs": [

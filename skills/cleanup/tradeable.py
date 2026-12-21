@@ -72,6 +72,8 @@ CyrillJan for the rest.
 
 read (HashTagAJay): which families have a lucky one and under 348 candy, and which have 360+ Candy XL. Group searches
 ('lucky&1-151&countcandy0-347'), halved until each hit is one family. -> runs/<time>-read/read.json
+Also, signed in as HashTagAJay: every family under 348 candy (low_candy). As CyrillJan: every family he has a 100 of
+(has_100). A weak line's ★100% hole and its 360 Candy XL on CyrillJan go by these (xl_lines, the user 2026-12-20).
 tag makes its searches itself, each run, from the newest lucky and ★100% /dex runs of HashTagAJay, roster.json,
 read.json and pvp-giv (no plan step; `plan` only shows them). A rerun within 12 hours skips the ones already done.
 tag (CyrillJan): the saved search 'Tradeable' + each tag search (bulk_searches, in verdict.py's order: GuaranteedLucky,
@@ -367,6 +369,13 @@ def cmd_read(resume=None):
     xl = [h for c in chunks for h in tagsheet.group_hits(c, "", f"countcandyxl{XL_CAP}-", n, seen)]
     log(f"{XL_CAP}+ Candy XL: {xl}")
     out = {"trainer": who, "lucky_low_candy": lucky, "xl_full": xl}
+    seen = [0, 0]
+    if who == TAKER:  # (any family, lucky or not: a weak line's ★100% hole is GIV only under it, weak_hole)
+        out["low_candy"] = [h for c in chunks for h in tagsheet.group_hits(c, "", f"countcandy0-{LUCKY_CANDY - 1}", n, seen)]
+        log(f"under {LUCKY_CANDY} candy: {out['low_candy']}")
+    else:  # (a weak line wants XL_CAP Candy XL on CyrillJan only with a 100 of the family: xl_lines)
+        out["has_100"] = [h for c in chunks for h in tagsheet.group_hits(c, "", "4*&!shadow", n, seen)]
+        log(f"a 100 (not a shadow): {out['has_100']}")
     base.write_json(os.path.join(base.RUN_DIR, "read.json"), out, indent=1)
 
 
@@ -491,6 +500,9 @@ def cyrill_species(m):
         raise NoData(f"no {', '.join(lacking)} for {TAKER} yet")
     roster = json.load(open(roster_f))
     read = json.load(open(read_f))
+    giver_f = newest_for(os.path.join("*-read", "read.json"), GIVER)
+    c100 = cyrill_100s(m, giver_f)
+    taker_low = candy_dexes(m, read["low_candy"]) if "low_candy" in read else None
     pvp_giv = json.load(open(pvp_f))
 
     ok = [s for s in m.by if m.tradeable(s) and not m.special(s)]
@@ -530,9 +542,15 @@ def cyrill_species(m):
     hund = dex.hundred_useful(set(hund_missing), hund_owned, m.by, m.parent)
     beats = pvp_beats(m, ok, pvp_giv, json.load(open(roll_f)))
     low ={m.root(s) for s in m.by if m.dex(s) in read["lucky_low_candy"]}
+    weak = {s for s in m.by if s not in strong_lines(m)}
+    known = c100 is not None and taker_low is not None
     for s in ok:  # (all were GIV till 2026-11-23: HashTagAJay needs them, so Reroll. GIV is now what CyrillJan
-        if s in hund:  # needs the trade's candy for: verdict.cyrill_short. The user)
+        if s in hund and not (known and s in weak):  # needs the trade's candy for: verdict.cyrill_short. The user)
             why.setdefault(s, ("Reroll", "★100% hole"))
+        elif s in hund and m.dex(s) not in c100 and m.dex(s) in taker_low:  # (a weak line's ★100% hole is no
+            # Reroll: the user, 2026-12-20. With a 100 of it on CyrillJan: 2XL for his Candy XL (xl_lines). Without:
+            # GIV only while HashTagAJay is under LUCKY_CANDY Candy of it, else the next rules: Transfer)
+            why.setdefault(s, ("GIV", f"★100% hole of a weak line: {TAKER} has under {LUCKY_CANDY} Candy of it"))
         elif m.root(s) in low:
             why.setdefault(s, ("Reroll", f"lucky family under {LUCKY_CANDY} candy"))
         elif s in REROLL_FOR_TAKER:
@@ -542,10 +560,11 @@ def cyrill_species(m):
     evolved = evolved_giv(m, ok, why, json.load(open(hard_f)))
     team_xl, team_f = team_xl_need(m, ok, GIVER)
     return {"why": why, "lucky": lucky, "evolved": evolved, "dmax": dmax_need(m, ok, TAKER), "dmax_top": dmax_tops(TAKER), "team_xl": team_xl,
-            "team_line": team_lines(m),
+            "team_line": xl_lines(m, team_lines(m), c100, weak),
+            "no_2xl": set() if c100 is None else {s for s in weak if m.dex(s) not in c100},
             "xl_full": {m.dex(x) for s in m.by if m.dex(s) in read["xl_full"] for x in m.family(s)},
             "from": {"lucky": lucky_run, "100": hund_run, "roster": roster_f, "read": read_f, "pvp": pvp_f,
-                     "evolved": hard_f, "team100": team_f}}
+                     "evolved": hard_f, "team100": team_f, "giver_read": giver_f}}
 
 
 LEAGUE_NAME = {1500: "Great", 2500: "Ultra", 10000: "Master"}
@@ -623,7 +642,7 @@ def build_plan(m):
     plan = {"taker": TAKER, "xlx_level": XLX_FOR[TAKER], "from": sp["from"],
             "tags": {t: queries(m, [s for s, (w, _) in why.items() if w == t], lucky if t == "Luckydex" else None,
                                 room=len(BULK) + 10) for t in TAGS},
-            "2xl": queries(m, sorted(s for s in pve(m)[0] if s in m.by), room=len(BULK) + len(UNDER_360_XL) + 20),
+            "2xl": queries(m, sorted(s for s in pve(m)[0] if s in m.by and s not in sp["no_2xl"]), room=len(BULK) + len(UNDER_360_XL) + 20),
             "dmax_reroll": queries(m, sorted(sp["dmax_top"]), room=len(BULK) + len(DYNAMAX) + 10),
             "giv_evolved": queries(m, evolved, room=len(BULK_REST) + 10),
             "taker_xl_full": sorted(sp["xl_full"])}
@@ -868,6 +887,32 @@ def team_lines(m):
             if e["copy"] < len(copies):
                 on |= set(copies[e["copy"]]["species"])
     return {s for x in on if x in m.by for s in m.family(x) if m.tradeable(s) and not m.special(s)}
+
+
+def cyrill_100s(m, read_f):
+    """-> every dex of each family CyrillJan has a 100 of (not a shadow: his newest read.json's has_100, a 4* count),
+    or None when no read.json of his has that count yet (then the old rules stand: xl_lines, cyrill_species)"""
+    if not read_f or "has_100" not in (got := json.load(open(read_f))):
+        return None
+    return candy_dexes(m, got["has_100"])
+
+
+def candy_dexes(m, dexes):
+    """-> every dex sharing Candy with one of dexes. The Candy decides, not m.family: Kleavor, Archaludon and Shedinja
+    share theirs with Scyther, Duraludon and Nincada, but the group tests (families_by_dex) count them apart"""
+    fams = {pvp.candy_family(x) for s in m.by if m.dex(s) in dexes for x in m.family(s)}
+    return {m.dex(s) for s in m.by if pvp.candy_family(s) in fams}
+
+
+def xl_lines(m, team, c100, weak):
+    """-> the tradeable species that want XL_CAP Candy XL on CyrillJan (verdict.cyrill_short, cyrill_short_searches):
+    a strong line (not in weak: strong_lines) on a team (team_lines), and any weak line CyrillJan has a 100 of (c100).
+    A weak line without a 100 wants none: free the storage, a trade pays no sure Candy XL this season (the user,
+    2026-12-20). team None (no raid team count) stays None. c100 None (not counted): team, as before"""
+    if team is None or c100 is None:
+        return team
+    return {s for s in team if s not in weak} | {s for s in weak if m.dex(s) in c100 and m.tradeable(s)
+                                                 and not m.special(s)}
 
 
 TEAM100 = os.path.join("*", "team100.json")  # (a team100 run, or a specieswise run that counted first)

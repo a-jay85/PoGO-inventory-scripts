@@ -1209,6 +1209,9 @@ Tag CyrillJan's Tradeable saved search by what a trade to HashTagAJay is worth, 
 - `team_picks(m)`: -> {sid: [bosses]}: the #1 non-mega picks of Team Future and Team Ideal (roster.ideal_firsts, megas=False) that trade
 - `team_families(m)`: -> every species of a family with a species on Team Future or Team Ideal (roster.ideal_firsts, its megas too)
 - `team_lines(m)`: -> the tradeable species of every family with a species on Team Future or Team Ideal (roster.ideal_firsts, its megas too) or on one of CyrillJan's Team Availables or …
+- `cyrill_100s(m, read_f)`: -> every dex of each family CyrillJan has a 100 of (not a shadow: his newest read.json's has_100, a 4* count), or None when no read.json of his has that count yet (then …
+- `candy_dexes(m, dexes)`: -> every dex sharing Candy with one of dexes
+- `xl_lines(m, team, c100, weak)`: -> the tradeable species that want XL_CAP Candy XL on CyrillJan (verdict.cyrill_short, cyrill_short_searches): a strong line (not in weak: strong_lines) on a team …
 - `team_xl_need(m, ok, who)`: -> ({sid: [Candy XL who wants, the pick, its 100s] or None}, the team100.json read or None)
 - `cmd_team100()`: either account signed in: count_team100
 - `count_team100(who)`: the 4* count of each team_picks pick with the stages that evolve into it, shadow or not (queries' form terms) -> {pick: 100s}, also in <run folder>/team100.json

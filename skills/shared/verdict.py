@@ -201,6 +201,7 @@ def tables(to):
                        "no_dmax": set(sp.get("no_dmax", ())), "xl_full": sp["xl_full"], "dmax": sp.get("dmax", {}),
                        "dmax_top": sp.get("dmax_top", {}),
                        "team_xl": sp.get("team_xl", {}), "team_line": sp.get("team_line"),
+                       "no_2xl": set(sp.get("no_2xl", ())),
                        "cyrill_xl": sp.get("cyrill_xl", {}), "cyrill_team_xl": sp.get("cyrill_team_xl", {}),
                        "from": sp["from"],
                        "raid": set(tr.pve(m)[0]),  # in DialgaDex's top PVE_TOP vs some boss, or evolves into one
@@ -487,7 +488,8 @@ def cyrill_short(f, t, today=None):
     """CyrillJan's pile (untraded: a traded one never gets here): GIV while CyrillJan has under LUCKY_CANDY Candy of
     the family, or under XL_CAP Candy XL of a team line (t['team_line']: a species of the family on Team Future, Team
     Ideal or one of CyrillJan's Team Availables or Potentials, tradeable.team_lines; the user, 2026-11-23: no trade for
-    any other line's XL). The trade pays the sender 2-4 Candy and a Candy XL, a transfer 1 Candy
+    any other line's XL). A weak line (not tradeable.strong_lines) counts only with a 100 of it on CyrillJan, team or
+    not (tradeable.xl_lines; the user, 2026-12-20). The trade pays the sender 2-4 Candy and a Candy XL, a transfer 1 Candy
     (rules.TRADE_SENDER_CANDY; the user, 2026-11-23). A Team Future/Ideal #1 pick's line wants XL_CAP for each 100
     CyrillJan has of it, up to TEAM_SLOTS (t['team_xl']: tradeable.team_xl_need; the user, 2026-11-23). In
     rules.NO_TRADE_XL's season a regular trade pays no Candy XL: the Candy first (GIV), then the XL ones get 2XL (the
@@ -593,7 +595,7 @@ def team_regional(f, t, sid, today=None):
 def two_xl(f, t, sid):
     """2XL (a Friendship Friday trade: a sure 2 Candy XL) when this account has under XL_CAP Candy XL of the family.
     The same rule costume or not (the user, 2026-11-02). On CyrillJan only a raid attacker's line gets it: those need
-    XL for their top levels. A Dynamax one gets no 2XL of its own (the user, 2026-11-28): a PokéChespin first place
+    XL for their top levels. A weak one of those (t['no_2xl']) only with a 100 of it on CyrillJan (the user, 2026-12-20). A Dynamax one gets no 2XL of its own (the user, 2026-11-28): a PokéChespin first place
     got Reroll before this, and the rest are judged like any other.
     Never an xxs one (an XXL one never gets here). -> Verdict, or None for the next rule"""
     raid = t["raid_self"] if dead_end(f, sid) else t["raid"]

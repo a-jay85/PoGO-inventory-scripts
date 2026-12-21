@@ -1388,6 +1388,30 @@
   null,
   "a Team Future/Ideal pick's line: its 100s not counted (tradeable.py team100)"
  ],
+ "C weak raid line, no 100, under 360 XL: no 2XL": [
+  "tag",
+  [
+   "Transfer"
+  ],
+  null,
+  "no rule wants it"
+ ],
+ "C weak line with a 100, under 360 XL: GIV (2XL in the season)": [
+  "tag",
+  [
+   "GIV"
+  ],
+  null,
+  "CyrillJan has under 360 Candy XL of a team line: the trade's XL"
+ ],
+ "C weak hole, HashTagAJay under 348 Candy: GIV": [
+  "tag",
+  [
+   "GIV"
+  ],
+  null,
+  "★100% hole of a weak line: HashTagAJay has under 348 Candy of it"
+ ],
  "H team line, 5 100s, 1000 XL: GIV": [
   "tag",
   [

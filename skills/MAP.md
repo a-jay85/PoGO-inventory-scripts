@@ -2099,7 +2099,8 @@ One phone for /trade, run as its own process: trade.py starts one for the iPhone
 - `finish(phones, again)`: each phone on its own: wait out the animation, note its result screen showed, close it, and (again: another trade comes next) tap LOCAL TRADE right away
 - `restart(phones)`: force-close and open the game on both, then wait until each is past the loading screens (trade.py restart)
 - `reload(p)`: force-close and open the game on this phone, then wait until it's past the loading screens
-- `loaded(p)`
+- `load_step(p)`: one step out of a box or an egg hatching as the game loads (phone.py's step)
+- `loaded(p)`: wait until the game is past its loading screens
 - `reconnect(phones)`: iPhone Mirroring lost the iPhone: open it again, with the game up
 - `cmd_look(phones)`
 - `solo_piles(p)`: what the script's phone offers, best first: its own piles, the species it needs candy of (under 2,500) first

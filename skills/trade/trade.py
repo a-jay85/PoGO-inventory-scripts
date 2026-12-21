@@ -1576,11 +1576,29 @@ def reload(p):
     log(f"{p.name}: the game is back after {time.time() - t0:.0f} s")
 
 
+LOAD_STEPS = 30  # loaded(): steps out of boxes and hatches before it only waits
+
+
+def load_step(p):
+    """one step out of a box or an egg hatching as the game loads (phone.py's step). -> True if it took one"""
+    hatch = any(t[4].strip() == "Oh?" for t in p.texts)
+    stepped = p.call(op="step", texts=[list(t) for t in p.texts])["stepped"]
+    if hatch and os.environ.get("POGO_PROVE") == "load-hatch":
+        p.look()
+        base.proof("load-hatch", not any(t[4].strip() == "Oh?" for t in p.texts), p.summary())
+    return stepped
+
+
 def loaded(p):
+    """wait until the game is past its loading screens. A box as it loads (event news: DISMISS) or an egg hatching gets
+    its way out: on 2026-12-20 the Pixel came back on an egg's 'Oh?', which waits for a tap, and the run stopped"""
     end = time.time() + 120
+    steps = 0  # each one gives the game 30 s more, LOAD_STEPS at most (several eggs, a box that won't close)
     time.sleep(3)  # (the old game can still be on screen for a moment)
     while p.look() in ("unknown", "blank"):  # loading screens and their tips
-        if p.call(op="popup", texts=[list(t) for t in p.texts])["closed"]:  # a box as it loads (event news: DISMISS)
+        if steps < LOAD_STEPS and load_step(p):
+            steps += 1
+            end = max(end, time.time() + 30)
             continue
         if time.time() > end:
             p.keep("restart")

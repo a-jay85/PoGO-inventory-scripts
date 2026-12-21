@@ -687,6 +687,7 @@ The search list's saved searches: read their labels, run one, add to it, type a 
 - `panel_up()`
 - `bar_end(bounds=None, taps=2)`: tap the filled bar until the panel opens (the iPhone drops a bar tap now and then, and a tap while the list still loads does nothing), then put the cursor at its end
 - `append(suffix, bounds=None, before=None)`: tap the filled bar, type suffix at the end, Return
+- `append_all(pieces, before)`: the Pixel: append() for many pieces at once, the bar opened once and Return pressed once, after the last (each piece's end is still read back before the next one goes in)
 - `o_as_0(s)`: the iPhone reads a 0 in the bar as an O ('#Rero||&O*,1*,2*&', 2026-12-09): an o made a 0, on both sides of a check
 - `long_search(q)`: search_exact for a search too long to read back from the bar (it shows ~30 characters): type a head short enough to read back whole, then append the rest a few '&' terms …
 - `tag_pile(name, tag, suffix=None, off=(), query=None)`: tag everything in a shortcut's search + suffix (default: the ones that don't have the tag yet), and take the off tags away from them
@@ -850,6 +851,7 @@ Shared reads and taps: a search typed until the bar reads back exactly, who's on
 - `count_exact(q, edit=False, live=False)`: type q and make sure the bar holds exactly q: a lost '!' would turn '!galar' into 'galar'
 - `counter(cache, done=None, edit=False, live=False)`: -> n(q): one search's count, kept in cache
 - `group_hits(fams, prefix, count, n, seen)`: group test (/cleanup read, /dex ★100%): fams [(key, its dex numbers)] -> the keys where prefix&<their dexes>&count finds something
+- `hits_again(fams, prefix, count, n, last, flip=None, size=20)`: group_hits over all of fams, size at a time, with the last pass's hits (last: keys) as a first guess -> the keys
 - `who(texts)`: name, CP, HP, weight, height: twins with the same name and CP still differ in weight and height
 - `tag_chips(texts)`: the tags under the name: between the HP line and the weight row (they can wrap onto two lines)
 - `tag_chips_sure(texts, known)`: tag_chips, but a chip that isn't one of the known tag names gets the chips read again from a fresh look, 3x bigger (Android): the plain read gave GIV as GIVI, GIN or GI …

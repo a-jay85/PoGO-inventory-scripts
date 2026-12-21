@@ -175,25 +175,59 @@ def counter(cache, done=None, edit=False, live=False):
 def group_hits(fams, prefix, count, n, seen):
     """group test (/cleanup read, /dex ★100%): fams [(key, its dex numbers)] -> the keys where
     prefix&<their dexes>&count finds something. Halves each group with hits, or tests each family alone once hits
-    turn out common. n(query) -> result count. seen: [hits, families settled] so far in this pass, updated"""
-    hits, todo = [], [fams]
-    while todo:
-        g = todo.pop(0)
-        dexes = ",".join(search.dex_ranges({d for _, ds in g for d in ds}))
-        n_ = n(f"{prefix}{dexes}&{count}")
-        log(f"  {len(g)} families {g[0][0]}-{g[-1][0]}: {n_}")
-        if not n_:
+    turn out common. n(query) -> result count. seen: [hits, families settled] so far in this pass, updated.
+    When no two families share a dex number, the parts' counts add up to the group's: once the parts so far hold them
+    all, the rest are 0 with no search, and the last part's count is what's left"""
+    adds_up = len({d for _, ds in fams for d in ds}) == sum(len(set(ds)) for _, ds in fams)
+    hits = []
+
+    def test(g, known=None):
+        """-> g's count (known: worked out, not searched. A lone family's is still searched, so one misread count
+        can't make a hit)"""
+        n_ = known
+        if known is None or known and len(g) == 1:
+            dexes = ",".join(search.dex_ranges({d for _, ds in g for d in ds}))
+            n_ = n(f"{prefix}{dexes}&{count}")
+            log(f"  {len(g)} families {g[0][0]}-{g[-1][0]}: {n_}")
+        if not n_ or len(g) == 1:
+            seen[0] += bool(n_)
             seen[1] += len(g)
-            continue
-        if len(g) == 1:
-            hits.append(g[0][0])
-            seen[0] += 1
-            seen[1] += 1
-        elif len(g) <= 3 or (seen[0] + 1) / (seen[1] + 10) > 0.2:  # hits are common: halving costs more than one each
-            todo += [[f] for f in g]
+            if n_:
+                hits.append(g[0][0])
+            return n_
+        if len(g) <= 3 or (seen[0] + 1) / (seen[1] + 10) > 0.2:  # hits are common: halving costs more than one each
+            parts = [[f] for f in g]
         else:
-            todo += [g[:len(g) // 2], g[len(g) // 2:]]
+            parts = [g[:len(g) // 2], g[len(g) // 2:]]
+        left = n_ if adds_up else None
+        for i, part in enumerate(parts):
+            if left == 0:
+                seen[1] += len(part)
+                continue
+            got = test(part, left if left is not None and i == len(parts) - 1 else None)
+            if left is not None:
+                left -= got
+                if left < 0:  # (a count was misread: no more working out in this group)
+                    log(f"  {g[0][0]}-{g[-1][0]}: the parts hold more than {n_}: searching each")
+                    left = None
+        return n_
+
+    if fams:
+        test(fams)
     return sorted(hits)
+
+
+def hits_again(fams, prefix, count, n, last, flip=None, size=20):
+    """group_hits over all of fams, size at a time, with the last pass's hits (last: keys) as a first guess -> the keys.
+    The ones that weren't hits are tested apart from the ones that were, so most groups come back 0 at once. flip: the
+    opposite count term ('countcandyxl0-359' for 'countcandyxl360-'), for a count a whole family shares: a last hit
+    stays one unless flip finds some of it. No flip: a last hit stays one unsearched (a 100: it never leaves)"""
+    def passes(some, term):
+        seen = [0, 0]
+        return [h for i in range(0, len(some), size) for h in group_hits(some[i:i + size], prefix, term, n, seen)]
+    was = [f for f in fams if f[0] in last]
+    lost = set(passes(was, flip)) if flip else set()
+    return sorted([k for k, _ in was if k not in lost] + passes([f for f in fams if f[0] not in last], count))
 
 
 def _search_exact(q, Q, gap_ok, edit, live):

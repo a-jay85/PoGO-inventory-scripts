@@ -28,6 +28,7 @@ MANAGE_X = (0.5, 0.906)  # the round X that closes the Manage Favorite Search bo
 FRIEND_CARD_X = (0.5, 0.918)  # its round X, in the same spot on both phones: higher than X_BUTTON, which grazes its edge
 SAFETY_TO_OK = 0.08  # the safety warning: its OK this far under 'playing Pokémon GO.' (iPhone 0.645 -> 0.723)
 WALK_X = (0.5, 0.86)  # the weekly walk reward's round X after CLAIM REWARD (Pixel 2026-11-16: where the button was)
+PARTY_START = (0.5, 0.898)  # the party challenge picker's START (Pixel 2026-12-20 png)
 RUN_ICON = (0.086, 0.09)  # the running man top left on a catch screen: leave the encounter (Pixel 2026-11-28 png)
 SAVE_TO_X = 0.082  # a share card (Gym Badge Earned!): its round X sits this far under SAVE IMAGE's middle (Pixel 0.848 -> 0.930)
 EGG_TO_X = 0.082  # a friend card with USE LUCKY EGG: its X sits this far under the button's middle (Pixel 0.849 -> 0.931)
@@ -171,11 +172,23 @@ def walk_reward(texts):
 
 def party_pick(texts):
     """'Choose a Party Challenge' (the party's leader picks one): Back does nothing, and its countdown on START ran
-    out without closing it (Pixel, 2026-11-07). The user's rule: START. OCR glues the countdown on: '58  START'"""
+    out without closing it (Pixel, 2026-11-07). START is grey and does nothing until a challenge is picked (Pixel
+    2026-12-20: 6 taps on it, /trade stopped). The user's rule: START. So the top challenge first, then clear() taps
+    START (party_start). -> the top challenge's spot"""
     if "CHOOSE A PARTY CHALLENGE" not in ui.joined(texts):
         return None
-    hit = next((t for t in texts if re.fullmatch(r"[\d\s]*START", ui.up(t))), None)
-    return ui.center(hit) if hit else None
+    head = max((t[1] for t in texts if "EARN A REWARD" in ui.up(t) or "CHOOSE A PARTY" in ui.up(t)), default=None)
+    cards = [t for t in texts if head and head + 0.04 < t[1] < 0.8 and re.search(r"[A-Za-z]{3}", t[4])]
+    return (0.5, ui.center(min(cards, key=lambda t: t[1]))[1]) if cards else None
+
+
+def party_start(texts):
+    """the challenge picker's START. OCR glues its countdown on ('58  START') and can misread it: any text that ends
+    in START, else its fixed spot. -> its spot, or None when the picker isn't up"""
+    if "CHOOSE A PARTY CHALLENGE" not in ui.joined(texts):
+        return None
+    hit = next((t for t in texts if t[1] > 0.8 and ui.up(t).strip().endswith("START")), None)
+    return (0.5, ui.center(hit)[1]) if hit else PARTY_START
 
 
 def party_rejoin(texts):
@@ -330,7 +343,7 @@ BOXES = (
     ("challenge", challenge, "a Weekly Challenge box is up: {}", 1.5),
     ("party done", party_done, "a finished Party Challenge is up: tapping CLAIM REWARD", 2.5),
     ("walk reward", walk_reward, "Adventure Sync's weekly reward is up: CLAIM REWARD, then its X", 2.5),
-    ("party pick", party_pick, "the party's challenge picker is up: tapping START", 2.5),
+    ("party pick", party_pick, "the party's challenge picker is up: its top challenge, then START", 1.0),
     ("party rejoin", party_rejoin, "'Continue Party Play?' is up: tapping REJOIN PARTY", 2.5),
     ("party leave", party_leave, "'leave your party?' is up: tapping NO", 1.5),
     ("party ended", party_ended, "the party has ended: tapping OK", 1.5),
@@ -401,6 +414,12 @@ def clear(texts, bounds):
     base.log(f"  {say}")
     base.click(fx, fy, bounds, fuzz=0.004)
     time.sleep(wait)
+    if name == "party pick":  # its START only works once a challenge is picked
+        _, texts, _, bounds = base.look()
+        start = party_start(texts)
+        if start:
+            base.click(*start, bounds, fuzz=0.004)
+            time.sleep(2.5)
     if os.environ.get("POGO_PROVE") == "box-closed":  # (a fresh look only in a --prove run for it)
         left = which(base.look()[1])
         base.proof("box-closed", not left or left[0] != name, name)

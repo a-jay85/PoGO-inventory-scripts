@@ -546,6 +546,7 @@ Boxes the game pops up over any screen, by itself or left over from another scri
 - `party_done(texts)`: a finished Party Challenge over the map (2026-11-04): Back does nothing there, and it comes back each time the map does, so CLAIM REWARD
 - `walk_reward(texts)`: Adventure Sync's weekly reward on Monday ('You walked 390.9 km last week!', Pixel HashTagAJay, 2026-11-16: the account switch's egg check and /leftovers stopped on it): …
 - `party_pick(texts)`: 'Choose a Party Challenge' (the party's leader picks one): Back does nothing, and its countdown on START ran out without closing it (Pixel, 2026-11-07)
+- `party_start(texts)`: the challenge picker's START. OCR glues its countdown on ('58 START') and can misread it: any text that ends in START, else its fixed spot
 - `party_rejoin(texts)`: 'Continue Party Play?' after signing in (Pixel, 2026-11-14: CyrillJan, after the switch from HashTagAJay): REJOIN PARTY or LEAVE PARTY, and Back opens 'leave your party?'
 - `party_leave(texts)`: 'Are you sure you want to leave your party? If you leave, your party will disband.' (what Back on 'Continue Party Play?' opens): NO, which goes back to that box
 - `party_ended(texts)`: 'The party has ended' (a party lasts 3 hours): OK

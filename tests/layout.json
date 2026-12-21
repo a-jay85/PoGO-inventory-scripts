@@ -2442,6 +2442,8 @@
    "by_storage",
    "clipped_names",
    "close_profile",
+   "closed_to_eggs",
+   "egg_kms",
    "forget_storage",
    "hatch_timer_on",
    "hatched_at",

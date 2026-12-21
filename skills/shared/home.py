@@ -384,6 +384,23 @@ def hatch_timer_on():
         log(f"  couldn't turn the hatch timer on: {e}")
 
 
+def egg_kms(texts):
+    """an egg's 'walked / km' reads ('0 / 5 km'): the Eggs tab, or an egg's own page"""
+    return bool(re.search(r"\b\d+(\.\d+)?\s*/\s*\d+\s*km\b", " ".join(t[4] for t in texts)))
+
+
+def closed_to_eggs(texts):
+    """a Pokémon's page just closed, and the Eggs tab is under it, not the list: an egg had hatched and nobody saw its
+    'Oh?' (Pixel 2026-12-20: a gift banner was up, the page passed for a trade's result, and /trade stopped waiting
+    for the list). Notes the hatch, so the walk's next look leaves the eggs (through_hatch). -> True if so"""
+    if not egg_kms(texts):
+        return False
+    log("  that page closed to the Eggs tab: an egg had hatched")
+    hatched_at[0] = time.time()
+    hatch_timer_on()
+    return True
+
+
 def through_hatch(texts, bounds, hatched):
     """one step through an egg hatching (on the way to the map): its 'Oh?' gets a tap, the screens after it (its
     Pokémon's page, the eggs) an X. hatched: when the last 'Oh?' was seen (0: never). -> the new hatched time when a
@@ -395,8 +412,7 @@ def through_hatch(texts, bounds, hatched):
         search.click(0.5 + random.uniform(-0.02, 0.02), 0.6 + random.uniform(-0.02, 0.02), bounds)
         time.sleep(2.0)
         return hatched
-    if time.time() < hatched + HATCH_SCREENS or re.search(r"\b\d+(\.\d+)?\s*/\s*\d+\s*km\b",
-                                                          " ".join(t[4] for t in texts)):
+    if time.time() < hatched + HATCH_SCREENS or egg_kms(texts):
         log(f"  after the hatch: closing {ui.summary(texts, 60)}")
         base.tap_x(bounds)
         time.sleep(2.0)
@@ -461,8 +477,11 @@ def reach(storage):
                 continue
             except Stop as e:  # not a storage Pokémon after all (a trade's result screen): out the other way
                 log(f"  couldn't close the Pokémon the usual way: {e}")
-                if isinstance(e, base.Lost) and look()[0] in ("map", "mainmenu"):
-                    continue  # its X went to the map (a hatched egg's page, Pixel 2026-11-28): the map's way in next
+                if isinstance(e, base.Lost):
+                    now, under = look()[:2]
+                    if now in ("map", "mainmenu") or closed_to_eggs(under):
+                        continue  # its X went to the map (a hatched egg's page, Pixel 2026-11-28) or the Eggs tab:
+                        # that screen's way in next
                 if ui.ANDROID and not restarted:  # its X took no tap at all: a stuck game, a restart fixes it
                     restarted = True
                     android_restart()
@@ -807,6 +826,8 @@ def trainer(fast=True, close=True):
                 screen, texts = look()[:2]
                 # where this is headed anyway (Pixel 2026-11-28). A stopped trade's page closes to the friend list,
                 # whose ME tab is tapped next (iPhone 2026-12-16: /trade stopped on it at its start)
+                if closed_to_eggs(texts):
+                    continue
                 if screen not in ("map", "mainmenu") and not ui.profile_tabs(texts):
                     raise
                 log("  that page closed to the map or the friend list (a hatched egg's, or a stopped trade's)")

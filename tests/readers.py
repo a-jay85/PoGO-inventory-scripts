@@ -473,7 +473,8 @@ POPUPS = {
     "party pick, countdown glued on (Pixel, 2026-11-07)": [
         box(.3, .11, "PARTY CHALLENGE"), box(.1, .19, "Choose a Party Challenge and complete it with"),
         box(.2, .21, "your party to earn a reward!"), box(.2, .31, "Make 25 Nice Throws"), box(.3, .90, "58  START")],
-    "party pick, countdown done": texts((0.19, "Choose a Party Challenge and complete it with"), (0.90, "START")),
+    "party pick, countdown done": texts((0.19, "Choose a Party Challenge and complete it with"), (0.31, "Walk 3 km"),
+                                        (0.90, "START")),
     "party rejoin, Pixel after an account switch (2026-11-14)": texts(
         (0.04, "6:41"), (0.40, "Continue Party Play?"), (0.45, "You can rejoin your party and continue your"),
         (0.48, "Party Challenge."), (0.60, "REJOIN PARTY"), (0.68, "LEAVE PARTY")),

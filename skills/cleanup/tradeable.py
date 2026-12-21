@@ -361,20 +361,22 @@ def cmd_read(resume=None):
                          edit=True, live=True)  # (like roster: edit the last search's end, count with the keyboard up)
     m = Model()
     fams = families_by_dex(m)
-    chunks = [fams[i:i + 20] for i in range(0, len(fams), 20)]  # 20 families: a short search, and fewer splits
-    seen = [0, 0]
-    lucky = [h for c in chunks for h in tagsheet.group_hits(c, "lucky&", f"countcandy0-{LUCKY_CANDY - 1}", n, seen)]
+    last_f = newest_for(os.path.join("*-read", "read.json"), who)  # (its answers are this read's first guess)
+    last = json.load(open(last_f)) if last_f else {}
+
+    def hits(key, prefix, count, flip=None):
+        return tagsheet.hits_again(fams, prefix, count, n, set(last.get(key, ())), flip)
+    under, over = f"countcandy0-{LUCKY_CANDY - 1}", f"countcandy{LUCKY_CANDY}-"
+    lucky = hits("lucky_low_candy", "lucky&", under, over)
     log(f"lucky, under {LUCKY_CANDY} candy: {lucky}")
-    seen = [0, 0]
-    xl = [h for c in chunks for h in tagsheet.group_hits(c, "", f"countcandyxl{XL_CAP}-", n, seen)]
+    xl = hits("xl_full", "", f"countcandyxl{XL_CAP}-", f"countcandyxl0-{XL_CAP - 1}")
     log(f"{XL_CAP}+ Candy XL: {xl}")
     out = {"trainer": who, "lucky_low_candy": lucky, "xl_full": xl}
-    seen = [0, 0]
     if who == TAKER:  # (any family, lucky or not: a weak line's ★100% hole is GIV only under it, weak_hole)
-        out["low_candy"] = [h for c in chunks for h in tagsheet.group_hits(c, "", f"countcandy0-{LUCKY_CANDY - 1}", n, seen)]
+        out["low_candy"] = hits("low_candy", "", under, over)
         log(f"under {LUCKY_CANDY} candy: {out['low_candy']}")
     else:  # (a weak line wants XL_CAP Candy XL on CyrillJan only with a 100 of the family: xl_lines)
-        out["has_100"] = [h for c in chunks for h in tagsheet.group_hits(c, "", "4*&!shadow", n, seen)]
+        out["has_100"] = hits("has_100", "", "4*&!shadow")  # (rules.ALWAYS_KEEP: a 100 never leaves)
         log(f"a 100 (not a shadow): {out['has_100']}")
     base.write_json(os.path.join(base.RUN_DIR, "read.json"), out, indent=1)
 

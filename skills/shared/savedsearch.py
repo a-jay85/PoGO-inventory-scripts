@@ -239,6 +239,32 @@ def append(suffix, bounds=None, before=None):
     return False
 
 
+def append_all(pieces, before):
+    """the Pixel: append() for many pieces at once, the bar opened once and Return pressed once, after the last (each
+    piece's end is still read back before the next one goes in). False if one didn't land (the bar is emptied)"""
+    search.LAST["q"] = None
+    bounds = look()[3]
+    if not bar_end(bounds):
+        return False
+    for piece in pieces:
+        piece = search.amp(piece[1:] if before.endswith("&") and piece.startswith("&") else piece)
+        want = same_l(piece)[-24:]  # (a longer end doesn't fit in the bar)
+        base.type_text(piece)
+        looks = iter(range(100))
+
+        def landed():
+            texts = ui.ocr(ui.android.sharp() if next(looks) % 2 else ui.capture()[0])
+            return any(same_l(ui.search_text(t)).endswith((want, want[:-1])) for t in texts)
+        if not base.settle(landed, bool, timeout=5):
+            keep_capture("append")
+            log(f"the bar doesn't end with {piece!r}")
+            search.close_panel(bounds)
+            return False
+        before += piece
+    base.key("return")
+    return search.unblank(piece, bounds)
+
+
 def o_as_0(s):
     """the iPhone reads a 0 in the bar as an O ('#Rero||&O*,1*,2*&', 2026-12-09): an o made a 0, on both sides of a check"""
     return s.replace("o", "0")
@@ -267,6 +293,19 @@ def long_search(q):
         search_exact(head)
         n = results()
         done = search.amp(head)  # (as typed)
+        if ui.ANDROID and not again and n and left:  # all the pieces, one Return
+            pieces = []
+            while left:
+                pieces.append(left.pop(0))
+                while left and len(pieces[-1] + left[0]) <= PIECE_MAX:
+                    pieces[-1] += left.pop(0)
+            if not append_all(pieces, done):
+                log("  typing the whole search again, a piece at a time")
+                continue
+            n2 = results()
+            if n2 > n:
+                raise Stop(f"adding {''.join(pieces)!r} showed {n2}, more than {n}: it didn't land as an AND")
+            n = n2
         while left and n:  # (0 stays 0: an AND only narrows it)
             piece = left.pop(0)
             while left and len(piece + left[0]) <= PIECE_MAX:

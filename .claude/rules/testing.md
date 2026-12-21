@@ -61,4 +61,6 @@ Rules:
 
 `python3 tests/hundred.py` checks `dex.hundred_useful` (which forms a new 100% copy would help) on a made-up evolution tree. Run it after any change to it. It must say "all hundred cases right".
 
+`python3 tests/counts.py` checks `tagsheet.group_hits` and `hits_again` (which families a count search finds) on made-up storages. Run it after any change to them. It must say "all counts right".
+
 `skills/cleanup/savedsearches.py` reads the saved searches off the Pixel and checks they hold the terms in `rules.SAVED`. Run it after changing one on the phone.

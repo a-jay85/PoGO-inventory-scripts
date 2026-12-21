@@ -186,6 +186,7 @@ def open_sheet(texts, bounds):
     base.click(fx, fy, bounds)
     got, texts, bounds = base.steady(sheet_key)
     if got is None:
+        base.tap_missed("mega badge")
         keep_capture("nosheet")
         raise Pass("the Mega level page didn't open (or never held still)")
     return sheet(texts), texts, bounds
@@ -262,6 +263,8 @@ def close_sheet(done=("detail",)):
         screen = base.settle(lambda: look()[0], lambda s: s in done, 5)  # (15 looks 0.15 s apart)
         if screen in done:
             return screen
+        if not ui.ANDROID:  # (there it's the Back key)
+            base.tap_missed("mega sheet X")
     keep_capture("closesheet")
     raise Stop("couldn't get from the Mega level page back to the Pokémon")
 
@@ -411,6 +414,7 @@ def finish(before=None):
         if not tapped and s and s["button"] and "want to Mega" not in j:  # back on the level page: YES didn't take
             back_since = back_since or time.time()
             if time.time() - back_since > 5:
+                base.tap_missed("mega YES")
                 keep_capture("noyes")
                 raise Pass("the YES tap didn't take: no Mega Evolution")
             continue

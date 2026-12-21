@@ -23,6 +23,8 @@ A speed win found in one script goes to every script that does the same step, in
 
 A read that says something isn't there (no name, a grey icon, no X, 0 results, no date) may be a screen still loading. Look again with `base.settle(read, ok, timeout)` or `base.wait_for` before acting on it. Never tap or type to make it show up: the blank-search nudge did that and turned a real 0 into 1182 (#293).
 
+Code that finds a tap did nothing calls `base.tap_missed("<what>")` right there, before it taps again (`/trade`: `p.missed("<what>")`). It saves the looks from right before and after that tap in the run folder (`<time>-missed-<what>-*.png`). Read those first when a tap was missed. `<what>` is the same each time, with no Pokémon or friend names.
+
 ## The phone backlog
 
 Something that needs a look on a phone but can't be done now (the phone is busy, the user is using it, a run left a Pokémon unsure) goes in the phone backlog: GitHub Issues in the private repo `a-jay85/PoGO-inventory-scripts-backlog`, through `backlog.py` (repo root). Search before filing. When both phones are free, `python3 backlog.py ready` says so and lists what's waiting. `.claude/skills/backlog/SKILL.md` has how to file and work it.

@@ -107,6 +107,7 @@ The shared tapper: screen reading, taps, timing, run folders and logging, and th
 - `mark_interrupts()`: a SIGINT to any process of a pogo.py step (kill -INT, watch.py --prove, a test) writes heal's marker file, then acts as always (KeyboardInterrupt, so session.main's …
 - `proof(name, ok, detail='')`: a fix's phone test, from inside the fix: right after the action, the code reads the screen and says whether the action did its job (the X tap cleared the box, the tag …
 - `keep_capture(tag)`: copy the latest window capture into the run folder
+- `tap_missed(what)`: the last tap did nothing: save what the phone showed right before it and in the seconds after it (the looks ui.keep_look kept) in the run folder, as …
 - `new_run_dir(runs, d=None, suffix='')`: a new run folder in runs, named by the time (and suffix), or d if given
 - `trainer_of(run)`: the account a run folder was: its trainer.txt (dex writes one), else the first "signed in: X" in its log.txt (home.trainer logs it), else None
 - `newest(folder, pattern)`: the newest file matching folder/pattern (dated names sort by date), or None
@@ -927,6 +928,10 @@ Screen reader + tap planner for every script, and the readers under the red GPS 
 - `class Moving`: screen still animating: try again in a moment
 - `remember(path, texts, bounds)`: keep a look so plan() can count it as its first one (no tap since, so it's still the screen)
 - `tap_ms()`: how long a tap holds
+- `shot(i)`: a copy of the latest look, in a temp file of its own -> its path
+- `new_tap(kind)`: a tap or swipe is about to go: the pictures of the one before it are done with
+- `keep_look()`: a look was just taken: keep a copy if it's one of the first after a tap
+- `by_adb(cmd, kind='click')`: a tap or swipe sent straight to adb, for the few that don't go through sh: its pictures are kept the same way
 - `sh(*a)`
 - `signed_name(path)`: the name the linker signed a binary with ('helper'), or None
 - `ensure_helper()`: build the helper if it's missing or older than helper.swift
@@ -936,6 +941,7 @@ Screen reader + tap planner for every script, and the readers under the red GPS 
 - `near_len(got, q)`: the iPhone's 3x look costs a capture and a big OCR: only worth it when the read is q less a symbol or two (a much shorter read is keys still landing, or a long search …
 - `sharp()`: a new look 3x bigger, for small symbols ('!', '&') -> its path
 - `capture(paced=True)`: a screenshot -> (path, window bounds)
+- `take(paced)`: capture()'s screenshot itself
 - `band(y0, y1)`: rows y0..y1 of the screen, 406 wide, for a loop that watches one part of it over and over
 - `ask_helper(line)`: one line to the kept-running helper (started again if it went away) -> its answer's lines, or None
 - `ocr_lines(path)`: the helper's OCR lines for a png
@@ -2034,6 +2040,7 @@ One phone for /trade, run as its own process: trade.py starts one for the iPhone
   - `look(self)`
   - `now(self)`: the screen: the last look's, when nothing was sent to the phone since
   - `tap(self, fx, fy, fuzz=0.008)`
+  - `missed(self, what)`: this phone's last tap did nothing: its process saves the pictures around it (base.tap_missed)
   - `tap_text(self, t, dy=0.0)`
   - `type(self, text)`
   - `key(self, name)`

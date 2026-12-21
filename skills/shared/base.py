@@ -107,6 +107,37 @@ def keep_capture(tag):
         return dst
 
 
+MISSED_KEPT = 10  # missed taps of one kind a run keeps the pictures of (up to 8 each, ~0.3 MB a picture)
+missed_taps = {}  # what -> how many of its taps were missed this run
+
+
+def tap_missed(what):
+    """the last tap did nothing: save what the phone showed right before it and in the seconds after it (the looks
+    ui.keep_look kept) in the run folder, as 232305-missed-local-1-before.png, -2-0.4s.png ... Call it where a script
+    finds a tap missed, before anything taps again. what: the tap's name, the same each time (no Pokémon or friend
+    names: each name keeps MISSED_KEPT). A 2nd call for the same tap does nothing. It never taps, looks or raises"""
+    shots, at = ui.tap_shots, ui.tap_at
+    ui.tap_shots, ui.tap_at = [], None
+    if not at or not shots:
+        return
+    missed_taps[what] = missed_taps.get(what, 0) + 1
+    if missed_taps[what] > MISSED_KEPT:
+        return
+    name = f"{time.strftime('%H%M%S')}-missed-{re.sub(r'[^A-Za-z0-9]+', '_', what)}"
+    try:
+        if os.path.exists(ui.CAP) and (now := os.path.getmtime(ui.CAP)) - at > 0.05 + max(
+                (float(w[:-1]) for w, _ in shots if w != "before"), default=0):
+            shots = shots + [(f"{now - at:.1f}s", ui.CAP)]  # the look that found it missed
+        os.makedirs(RUN_DIR, exist_ok=True)
+        for i, (when, path) in enumerate(shots, 1):
+            shutil.copy(path, os.path.join(RUN_DIR, f"{name}-{i}-{when}.png"))
+    except OSError as e:
+        log(f"  couldn't save the missed tap's pictures: {e}")
+        return
+    log(f"  missed tap ({what}): {len(shots)} pictures in {name}-*.png")
+    proof("missed-shots", shots[0][0] == "before" and len(shots) > 1, what)
+
+
 def new_run_dir(runs, d=None, suffix=""):
     """a new run folder in runs, named by the time (and suffix), or d if given"""
     global RUN_DIR
@@ -370,7 +401,8 @@ def wait_for(*screens, timeout=10, capture=True, look=None, poll=None, catch=Tru
     when it gives up. detail: the error has the last screen's text even when it's a known screen"""
     see = look or globals()["look"]
     pause = poll_gap(0.12) if poll is None else poll
-    end, last, nudges, cards, held = time.time() + timeout, "?", 0, 0, None
+    began = time.time()
+    end, last, nudges, cards, held = began + timeout, "?", 0, 0, None
     banner, page = False, None
     while True:
         try:
@@ -442,6 +474,8 @@ def wait_for(*screens, timeout=10, capture=True, look=None, poll=None, catch=Tru
             break
         time.sleep(pause)
     if capture:
+        if ui.tap_at and began - 5 < ui.tap_at <= began:  # the wait was for this tap's screen
+            tap_missed("wait for " + " or ".join(screens))
         keep_capture("stuck")
     raise Lost(f"wanted {screens}, screen is {last}")
 
@@ -766,6 +800,7 @@ def go(target, *screens):
                 path, bounds = ui.capture()
                 if search.leave_multiselect(ui.ocr(path), bounds):
                     continue
+            tap_missed(re.sub(r"\W*\d+", "", str(target)))
             log(f"  tap {target} didn't land, again")
     return wait_for(*screens)
 
@@ -1283,7 +1318,7 @@ def cancel_tags():
             wait_for("detail", "list", timeout=4, capture=False)
             return
         except Stop:
-            pass
+            tap_missed("tag sheet X")
     raise Stop("couldn't leave the tag sheet by its X")
 
 
@@ -1315,6 +1350,8 @@ def set_tick(T, v, name, ticks):
                 back = True
                 continue
             ticks = settle(tick_tags, lambda t: t.get(T) is v, timeout=wait)
+            if ticks.get(T) is not v:
+                tap_missed("tag row")
             if back:
                 proof("tag-row-back", ticks.get(T) is v, T)
     return ticks
@@ -1416,6 +1453,7 @@ def set_star(on):
                 tap("star")
             if settle(read, lambda f: f is on, timeout=8 if ui.ANDROID else 3) is on:  # a sharp() look takes ~2s
                 break
+            tap_missed("star")
     else:
         keep_capture("star")
         raise Stop(f"tapped the star twice but it still looks {'empty' if on else 'filled'}")
@@ -1442,6 +1480,7 @@ def clear_name(ok=lambda g: bool(g) and not re.match(r"P\S?p ?[LGU]|\d", g)):
         time.sleep(short_wait(0.3))
         for attempt in range(2):
             if attempt:  # the field's tap can miss the keyboard, so no key lands: tap it again, as do_rename does
+                tap_missed("name field")
                 tap("field")  # (iPhone /ivc, 2026-11-26: '93 all' stayed through both tries)
                 time.sleep(0.5)
             key("a", cmd=True)
@@ -1474,7 +1513,7 @@ def field_text():
 
 def leave_rename(button, name=None, same=same_name):
     """after typing, the first tap only ends editing: tap again until the dialog closes"""
-    for _ in range(3):
+    for attempt in range(3):
         got = field_text() if name is not None else None
         if name is not None and not same(got, name):
             keep_capture("rename")
@@ -1484,7 +1523,8 @@ def leave_rename(button, name=None, same=same_name):
             wait_for("detail", timeout=3, capture=False)
             return
         except Stop:
-            pass
+            if attempt:
+                tap_missed(f"rename {button}")
     raise Stop(f"{button} didn't close the nickname dialog")
 
 
@@ -1497,6 +1537,7 @@ def do_rename(name, same=same_name):
         time.sleep(short_wait(0.25))  # field taking focus
         for attempt in range(2):
             if attempt:  # the field's tap can miss the keyboard: the box stays up with no keys, and nothing types
+                tap_missed("name field")
                 tap("field")  # (iPhone /ivc, 2026-11-10: 'Grookey' stayed through both tries)
                 time.sleep(0.5)
             key("a", cmd=True)
@@ -1743,7 +1784,7 @@ def drag(fx, fy, tx, ty, bounds, ms=None, settle=0.7, android_settle=None, bring
     ms = random.randint(400, 600) if ms is None else ms
     if fling and ui.ANDROID:  # a plain adb swipe: android.drag pauses before it lifts, and that kills the glide
         (a, b), (c, d) = ui.android.own_px(fx, fy, strict=False), ui.android.own_px(tx, ty, strict=False)
-        ui.android.shell(f"input swipe {a} {b} {c} {d} {int(ms)}")  # (fx..ty as the Pixel's own screen fractions)
+        ui.by_adb(f"input swipe {a} {b} {c} {d} {int(ms)}", "drag")  # (fx..ty as the Pixel's own screen fractions)
         ui._seen = ui._older = None  # (it doesn't go through ui.sh, which forgets the old looks)
     else:
         ui.sh(ui.HELPER, "drag", f"{x1:.1f}", f"{y1:.1f}", f"{x2:.1f}", f"{y2:.1f}", str(ms),

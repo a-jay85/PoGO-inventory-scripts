@@ -11,6 +11,7 @@ Reads one JSON request a line on stdin, answers one JSON line on stdout:
   {"op": "type", "text"}            {"op": "key", "name"}
                                     these three -> {"stale": "..."} if the screen changed during a pause: nothing was
                                     sent, look again
+  {"op": "missed", "what"}          the last tap did nothing: save the pictures around it (base.tap_missed)
   {"op": "search", "q"}             type q into the open search panel's bar -> {"ok"}: the bar reads q
   {"op": "who"}                     -> {"who"}: the trainer signed in, off the profile (ends on its ME tab)
   {"op": "switch", "to"}            Pixel only: sign in as that trainer (account.switch) -> {"who"}
@@ -115,6 +116,8 @@ def main():
                 out = {"n": search.count_read(ui.ocr(ui.sharp()))[0]}
             elif op == "tap":
                 out = stale_guard(tap, req["fx"], req["fy"])
+            elif op == "missed":
+                base.tap_missed(f"{req['what']} {NAME}")
             elif op == "type":
                 out = stale_guard(base.type_text, req["text"])
             elif op == "key":

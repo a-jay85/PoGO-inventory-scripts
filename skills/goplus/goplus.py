@@ -225,6 +225,7 @@ def connect():
             return took
         if now:
             tries += 1
+            base.tap_missed("ball")
         else:  # the tap opened something (a banner's page, the gym under the ball): back to the map, and look again
             home.to_map()
             now = find()

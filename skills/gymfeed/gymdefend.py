@@ -252,6 +252,7 @@ def back_out(bounds):
         if s == "berrymenu":
             base.click(*g.OFF_MENU, bounds, counted=False)
         elif s == "feed":
+            base.tap_missed("gym X")
             base.click(*base.X_BUTTON, bounds, counted=False)
             log("  X again")
         else:

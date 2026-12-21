@@ -106,6 +106,7 @@ def to_eggs():
     """from the map to the Eggs tab: home.start() to the Pokémon list (a hatch on the way is tapped through), then
     the EGGS tab"""
     home.start()
+    tapped = False
     for _ in range(4):
         screen, texts, path, bounds = look()
         if eggs_tab(texts):
@@ -119,6 +120,9 @@ def to_eggs():
             continue
         if not tab:
             break
+        if tapped:
+            base.tap_missed("EGGS tab")
+        tapped = True
         base.tap_box(tab, bounds, dy=ui.TAB_DY, rest=1.5)  # (under its word, as every tab tap)
     keep_capture("eggs")
     raise Stop("couldn't open the Eggs tab")
@@ -143,6 +147,8 @@ def incubate(egg, bounds):
     _, texts, _, bounds = base.settle(look, lambda g: ui.label(g[1], "INCUBATE"), timeout=6)
     button = ui.label(texts, "INCUBATE")
     if not button:
+        if eggs_tab(texts):  # the list is still there: its page never opened
+            base.tap_missed("egg")
         log(f"  no INCUBATE on its page: {ui.summary(texts, 80)}")
         leave_to_eggs()
         return False
@@ -150,6 +156,8 @@ def incubate(egg, bounds):
     uses = lambda ts: [x for x in ts if USE_RE.fullmatch(x[4].strip())]  # not 'Use an Incubator to hatch...'
     _, texts, _, bounds = base.settle(look, lambda g: ui.label(g[1], "INCUBATORS") and uses(g[1]), timeout=6)
     if not ui.label(texts, "INCUBATORS"):
+        if ui.label(texts, "INCUBATE"):  # (still on the egg's page)
+            base.tap_missed("INCUBATE")
         keep_capture("picker")
         log(f"  the incubator picker didn't open: {ui.summary(texts, 80)}")
         leave_to_eggs()
@@ -178,6 +186,8 @@ def leave_to_eggs(wait=3):
         screen, texts, path, bounds = base.settle(look, lambda g: eggs_tab(g[1]), timeout=wait if i == 0 else 1)
         if eggs_tab(texts):
             return
+        if i > 1:  # (the picker, then the egg's page: two X's are normal)
+            base.tap_missed("egg page X")
         base.tap_x(bounds, rest=1.5)
     if not eggs_tab(look()[1]):
         keep_capture("eggs")

@@ -40,6 +40,7 @@ def wait_box():
     time.sleep(SETTLE)
     got, texts, bounds = base.steady(box_key, tries=30, gap=0.05)
     if got is None:
+        base.tap_missed("EVOLVE")
         keep_capture("nobox")
         raise Stop("no 'want to evolve' box after EVOLVE")
     return texts, bounds

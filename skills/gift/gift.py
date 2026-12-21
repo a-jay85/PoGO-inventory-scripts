@@ -355,6 +355,8 @@ def tap_into(t, *screens, dy=0.0, timeout=8, on="friends", x=None):
                 if s in screens:
                     return s
             same = find(lambda u: clean(u[4]) == clean(t[4]) and abs(u[0] - t[0]) < 0.02 and abs(u[1] - t[1]) < 0.01)
+            if s == on and same:
+                base.tap_missed(f"a tap on the {on} screen")
             if attempt == 2 or s != on or not same:
                 raise
             log(f"  tap on {t[4].strip()!r} didn't land: again")
@@ -408,6 +410,8 @@ def close_popup(*screens, timeout=6, also=()):
             s = look()
             if s in screens:
                 return s
+            if s in ("giftpopup", "luckytrade", *also):
+                base.tap_missed(f"{s} X")
             if attempt == 2 or s not in ("giftpopup", "luckytrade", *also):
                 raise
             log(f"  the {s} popup's X didn't land: again")
@@ -466,6 +470,8 @@ def to_list():
             time.sleep(POLL)  # the last tap hasn't shown yet: look again, don't tap twice
             continue
         unknown = unknown + 1 if s == "unknown" else 0
+        if s == acted[0] and s != "unknown":
+            base.tap_missed(f"leaving {s}")
         acted = (s, time.time())
         if s == "profile" and find(lambda u: "SENT YOU A GIFT" in ui.up(u) or "DAYS AGO" in ui.up(u)):
             drag(0.35, 0.8, 350)  # the friend list, scrolled down past its search box: back up to it
@@ -550,6 +556,7 @@ def set_sort():
         tap_text(t)
         time.sleep(1.2)
         if wait("friends", "sortmenu", timeout=6 * LAG) == "sortmenu":
+            base.tap_missed("sort row")
             log("the sort menu is still open: picking again")
             continue  # (a lagging tap missed)
         way = arrow()
@@ -801,6 +808,7 @@ def search(*parts):
                 tap(*CLEAR_SEARCH, fuzz=0.004)  # not 25 s of list_loaded first)
                 if base.proof("clear-x", base.settle(cleared, bool, 1.5)):
                     break
+                base.tap_missed("clear search X")
                 log("  the search is still in the box after its X: tapping the X again")
         if not list_loaded():
             keep_capture("noload")
@@ -1300,6 +1308,8 @@ def meter():
         except Stop:
             if look() != "friend":
                 close()
+            else:
+                base.tap_missed("hearts")
     else:
         keep_capture("meter")
         raise base.Lost(f"the friendship screen didn't open: {summary()}")  # (no gift yet: back to the list, as above)
@@ -1470,6 +1480,7 @@ def send_gift():
             if not opened:
                 if classify() == "picker" and same_list(here, (layout(), " ".join(
                         u[4] for u in sorted(texts, key=lambda u: u[1]) if u[1] > 0.2))):
+                    base.tap_missed("gift card")
                     keep_capture("missed_card")
                     if retaps >= 2:
                         raise base.Lost(f"3 taps on {title!r} didn't open it")
@@ -1482,6 +1493,7 @@ def send_gift():
                 except base.Lost:
                     if retaps >= 2 or classify() != "picker":
                         raise
+                    base.tap_missed("gift card")
                     retaps += 1  # (the list was likely still moving: the tap missed)
                     keep_capture("missed_card")
                     log(f"  the tap on {title!r} (y {y:.3f}) didn't open it: looking again")
@@ -1579,6 +1591,8 @@ def send_gift():
                 untouched = s == "preview" and again and preview_ok(title)[0] and abs(again[1] - send[1]) <= 0.01 \
                     and sum(abs(a - b) for u, v in zip(button, send_button(again))
                             for a, b in zip(u, v)) / (3 * len(button)) <= 20
+                if untouched:
+                    base.tap_missed("SEND")
                 if tries or not untouched:
                     break
                 retapped = True
@@ -2562,6 +2576,7 @@ def opened(name, nick, t0):
             log(f"  LUCKY: {summary()}")
         if s == "giftpopup" and not st["retapped"] and time.time() - w0 > 3 * LAG:
             st["retapped"] = True  # (the box still there: the OPEN tap didn't land)
+            base.tap_missed("OPEN")
             log("  the gift box is still there: OPEN again")
             o = open_button()
             tap_text(o) if o else tap(0.44, 0.85, fuzz=0.004)
@@ -2690,6 +2705,7 @@ def to_map():
             except base.Lost:
                 s = look()
                 if s != "map":
+                    base.tap_missed("profile X")
                     log(f"  still on {s} after the profile's X: again")
                     if s not in ("friends", "profile", "social"):
                         to_list()

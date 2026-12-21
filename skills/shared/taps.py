@@ -55,7 +55,7 @@ def swipe_next(bounds):
     if ui.ANDROID:  # a quick plain swipe: android.drag's pause before lifting kills the fling
         x1, y1 = ui.android.own_px(random.uniform(0.85, 0.89), y, False, "detail")
         x2, y2 = ui.android.own_px(random.uniform(0.08, 0.12), y + random.uniform(-0.01, 0.01), False, "detail")
-        ui.android.shell(f"input swipe {x1} {y1} {x2} {y2} {random.randint(130, 175)}")
+        ui.by_adb(f"input swipe {x1} {y1} {x2} {y2} {random.randint(130, 175)}", "drag")
     else:
         x1, y1 = base.to_points(0.85, y, bounds)
         x2, y2 = base.to_points(0.12, y, bounds)
@@ -112,7 +112,7 @@ def tap_next(bounds):
         base.click(*NEXT_AT_IOS, bounds or look()[3])
     else:
         # (the detail page's cut: its row is top-pinned there, and on /gift's friend page, which taps it too)
-        ui.android.shell("input tap {} {}".format(*ui.android.own_px(*NEXT_AT, kind="detail")))
+        ui.by_adb("input tap {} {}".format(*ui.android.own_px(*NEXT_AT, kind="detail")))
     base.ui._seen = base.ui._older = None
 
 
@@ -255,6 +255,7 @@ def select_all(button, n, poll=0.15):
         if sel:
             break
     else:
+        base.tap_missed("long press")
         keep_capture("multiselect")
         raise Stop("long press didn't start multi-select")
     press(sel[0], bounds)
@@ -266,6 +267,9 @@ def select_all(button, n, poll=0.15):
         got = int(re.search(r"\d+", btn[4]).group()) if btn else None
         if got == n:
             break
+    else:
+        if n != 1 and got in (None, 1):  # still only the tile the long press picked
+            base.tap_missed("SELECT ALL")
     return btn, got, texts, bounds
 
 
@@ -405,6 +409,7 @@ def purify(info, species=None):
                        else None)  # (YES only: OCR can miss the pale NO)
     got, texts, bounds = base.steady(spot, tries=25, gap=base.poll_gap(0.12))
     if got is None:
+        base.tap_missed("PURIFY")
         keep_capture("nopurifydialog")
         raise Stop("no purify YES/NO after tapping PURIFY")
     ask, yes = ask_of(texts), exact(texts, "YES")

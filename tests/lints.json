@@ -6,7 +6,7 @@
  "none": [],
  "raw": {
   "skills/shared/account.py swipe_up": 1,
-  "skills/shared/account.py thumb": 2,
+  "skills/shared/account.py thumb": 1,
   "skills/shared/session.py unlock": 1
  },
  "thin": [

@@ -53,6 +53,10 @@ _seen = None  # (when, path copy, texts, bounds, screen): the latest look, until
 _older = None  # the look before _seen
 TILE_PICK = None  # (capture copy, tile) the last "tile N" was planned on: its icons, for the door
 LOOK_PERIOD = 0.35  # iPhone: looks with no tap between them come this far apart, as they did when a look itself took that
+TAP_SHOTS, TAP_SHOT_GAP = 6, 0.4  # looks kept after each tap, at least this many seconds apart (base.tap_missed)
+tap_at = None  # when the last tap ended. None: none yet, a swipe came since, or base.tap_missed took its pictures
+tap_shots = []  # (when, picture): the look before the last tap ("before") and the first ones after it ("0.4s")
+captured = False  # this process took a look: CAP is its own picture, not an older run's
 last_look = None  # when the last look began. None: a tap came since, so the next look goes straight away
 
 
@@ -71,20 +75,62 @@ def tap_ms():
     return random.randint(25, 45) if ANDROID else random.randint(20, 30)  # (Android 50-100 till 2026-11-29)
 
 
+def shot(i):
+    """a copy of the latest look, in a temp file of its own -> its path"""
+    dst = f"{os.path.splitext(CAP)[0]}_tap{i}.png"
+    shutil.copyfile(CAP, dst)
+    return dst
+
+
+def new_tap(kind):
+    """a tap or swipe is about to go: the pictures of the one before it are done with. A tap keeps the look it was
+    aimed on. Typing and keys leave the last tap's pictures alone"""
+    global tap_at, tap_shots
+    if kind in ("click", "drag", "scroll"):
+        tap_at, tap_shots = None, [("before", shot(0))] if kind == "click" and captured else []
+
+
+def keep_look():
+    """a look was just taken: keep a copy if it's one of the first after a tap. Only a file copy (~1 ms), never a
+    screenshot of its own, so taps and looks go as fast as before"""
+    global captured
+    captured = True
+    after = [float(w[:-1]) for w, _ in tap_shots if w != "before"]
+    if tap_at and len(after) < TAP_SHOTS:
+        since = time.time() - tap_at
+        if not after or since - after[-1] >= TAP_SHOT_GAP:
+            tap_shots.append((f"{since:.1f}s", shot(len(after) + 1)))
+
+
+def by_adb(cmd, kind="click"):
+    """a tap or swipe sent straight to adb, for the few that don't go through sh: its pictures are kept the same way"""
+    global tap_at
+    new_tap(kind)
+    android.shell(cmd)
+    if kind == "click":
+        tap_at = time.time()
+
+
 def sh(*a):
-    global _seen, _older, last_input, last_look
+    global tap_at, _seen, _older, last_input, last_look
     tapping = a[:1] == (HELPER,) and len(a) > 1 and a[1] in TAPS
     if tapping and gate:
         gate(True)
     if tapping:
         _seen = _older = last_look = None
+        new_tap(a[1])
     if ANDROID and a[:1] == (HELPER,) and len(a) > 1 and a[1] in android.ACTIONS:
-        return android.act(*a[1:])
+        out = android.act(*a[1:])
+        if a[1] == "click":
+            tap_at = time.time()
+        return out
     if a[:1] == (HELPER,) and not os.path.exists(HELPER):  # a new worktree has none yet
         ensure_helper()
     out = subprocess.run(a, capture_output=True, text=True, check=True).stdout
     if tapping:
         last_input = time.time()
+        if a[1] == "click":
+            tap_at = last_input
     return out
 
 
@@ -196,6 +242,13 @@ def sharp():
 def capture(paced=True):
     """a screenshot -> (path, window bounds). paced=False (iPhone): no LOOK_PERIOD wait, for a loop that watches
     for one thing to show and keeps its own pace"""
+    got = take(paced)
+    keep_look()
+    return got
+
+
+def take(paced):
+    """capture()'s screenshot itself"""
     if ANDROID:
         ensure_helper()
         try:

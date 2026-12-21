@@ -502,7 +502,7 @@ def cyrill_species(m):
     read = json.load(open(read_f))
     giver_f = newest_for(os.path.join("*-read", "read.json"), GIVER)
     c100 = cyrill_100s(m, giver_f)
-    taker_low = ({m.root(s) for s in m.by if m.dex(s) in read["low_candy"]} if "low_candy" in read else None)
+    taker_low = candy_dexes(m, read["low_candy"]) if "low_candy" in read else None
     pvp_giv = json.load(open(pvp_f))
 
     ok = [s for s in m.by if m.tradeable(s) and not m.special(s)]
@@ -547,7 +547,7 @@ def cyrill_species(m):
     for s in ok:  # (all were GIV till 2026-11-23: HashTagAJay needs them, so Reroll. GIV is now what CyrillJan
         if s in hund and not (known and s in weak):  # needs the trade's candy for: verdict.cyrill_short. The user)
             why.setdefault(s, ("Reroll", "★100% hole"))
-        elif s in hund and m.dex(s) not in c100 and m.root(s) in taker_low:  # (a weak line's ★100% hole is no
+        elif s in hund and m.dex(s) not in c100 and m.dex(s) in taker_low:  # (a weak line's ★100% hole is no
             # Reroll: the user, 2026-12-20. With a 100 of it on CyrillJan: 2XL for his Candy XL (xl_lines). Without:
             # GIV only while HashTagAJay is under LUCKY_CANDY Candy of it, else the next rules: Transfer)
             why.setdefault(s, ("GIV", f"★100% hole of a weak line: {TAKER} has under {LUCKY_CANDY} Candy of it"))
@@ -894,7 +894,14 @@ def cyrill_100s(m, read_f):
     or None when no read.json of his has that count yet (then the old rules stand: xl_lines, cyrill_species)"""
     if not read_f or "has_100" not in (got := json.load(open(read_f))):
         return None
-    return {m.dex(x) for s in m.by if m.dex(s) in got["has_100"] for x in m.family(s)}
+    return candy_dexes(m, got["has_100"])
+
+
+def candy_dexes(m, dexes):
+    """-> every dex sharing Candy with one of dexes. The Candy decides, not m.family: Kleavor, Archaludon and Shedinja
+    share theirs with Scyther, Duraludon and Nincada, but the group tests (families_by_dex) count them apart"""
+    fams = {pvp.candy_family(x) for s in m.by if m.dex(s) in dexes for x in m.family(s)}
+    return {m.dex(s) for s in m.by if pvp.candy_family(s) in fams}
 
 
 def xl_lines(m, team, c100, weak):

@@ -759,6 +759,7 @@ def into_gym():
             return "gym"
         except base.Lost:
             _, texts, _, bounds = look()
+            base.tap_missed("gym")
     keep_capture("nogym")
     return "shut"  # a raid whose words came and went, most likely: the next run tries again
 
@@ -781,6 +782,7 @@ def tap_to(spot, bounds, want, then):
             screen, _, _, bounds = look()
             if screen != then:
                 break
+            base.tap_missed(f"{then} to {want}")
     return base.wait_for(want, look=look, timeout=3)
 
 
@@ -1004,6 +1006,7 @@ def open_at(cx, cy, bounds, seen, drops=TAP_DROPS, fuzz=None):
     for drop in drops:
         base.click(cx, cy + drop, bounds, fuzz=fuzz or (0.01 if drops is TAP_DROPS else 0.004))  # a heart's is tight
         if not wait_feed():
+            base.tap_missed("gym Pokemon")
             log(f"    tap {cx:.2f},{cy + drop:.2f}: nothing opened")
             continue
         hits.append((cx, cy + drop))

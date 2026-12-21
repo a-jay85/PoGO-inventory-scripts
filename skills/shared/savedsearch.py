@@ -143,6 +143,7 @@ def run_shortcut(name, suffix=""):
             time.sleep(1.0)
             continue
         if ui.search_panel(texts):  # 3 s on, the panel is still up: the tap never landed (Pixel, the first search after
+            base.tap_missed("saved search")
             log(f"{name}: the shortcut tap didn't take: again")  # the sign-in check, 2026-11-06 and 2026-11-12)
             continue  # panel() looks again before the next tap: a late tap that ran the search gets cleared first
         got = results(texts)
@@ -184,6 +185,7 @@ def bar_end(bounds=None, taps=2):
         search.click(0.45, search.BAR_Y, bounds, gap=search.BAR_GAP)
         if base.settle(panel_up, bool, timeout=3):
             break
+        base.tap_missed("search bar")
         if tap < taps - 1:
             log("  the tap on the search bar didn't open it: tapping it again")
     else:

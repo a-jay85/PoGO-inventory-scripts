@@ -343,6 +343,7 @@ def open_panel(bounds):
         got, texts = panel_text()
         if ui.search_panel(texts):
             return not got
+    base.tap_missed("search bar")
     return False
 
 
@@ -425,6 +426,8 @@ def pokemon_tab():
                 return "panel"
             if ui.classify(texts) == "list":
                 return "list"
+        if ui.classify(texts) == "tag-tab":
+            base.tap_missed("POKEMON tab")
     return None
 
 
@@ -735,6 +738,8 @@ def type_into_panel(q, bounds, check=None):
         if ui.ANDROID:  # adb's input text never loses keys or a shift
             time.sleep(0.4)
         elif not bar_ready():
+            if attempt:
+                base.tap_missed("search bar")
             log("  the bar isn't taking keys: tapping it")
             continue
         type_text(q)
@@ -756,6 +761,7 @@ def type_into_panel(q, bounds, check=None):
             if got and not (short and (late or q.lower().startswith(re.sub(r"\s", "", got).lower()))):
                 break
             if not got and not late:
+                base.tap_missed("search bar")
                 log("  nothing showed in the search bar after typing: again")
                 break  # nothing landed: tap and type again
         if got:
@@ -839,6 +845,7 @@ def reopen_and_nudge(q, bounds):
                     return True
                 leave_panel(panel_text()[1], bounds)
                 return False
+        base.tap_missed("search bar")
     log("  the tap on the search bar didn't open it")
     return False
 
@@ -1228,6 +1235,7 @@ def start_search(q, check=None, edit=False, nudges=2, live=False):
                 time.sleep(1.0)  # the panel comes up
             bounds, up = base.settle(panel_look, lambda v: v[1], timeout=3)  # it can come up late: one look missed
             if not up:  # it in a tag's list, and the next try tapped a bar that wasn't there (iPhone 2026-11-30)
+                base.tap_missed("search bar")
                 log("search panel didn't open")
                 continue
             if not type_into_panel(q, bounds, check):
@@ -1265,7 +1273,7 @@ def start_search(q, check=None, edit=False, nudges=2, live=False):
             raise Stop(f"search bar never showed {q!r}")
     shot = SHOT[:] if done is not None and SHOT[1] is done else None  # the look that saw the panel close, if
     # nothing looked since: the tick box is read off it, with no new look (~0.5 s a search, Pixel)
-    for _ in range(3):  # SHOW EVOLUTIONARY LINE would pull in the whole family
+    for attempt in range(3):  # SHOW EVOLUTIONARY LINE would pull in the whole family
         if shot:
             (path, texts, bounds), shot = shot, None
             ticked = ui.evo_ticked(path, texts)
@@ -1279,6 +1287,8 @@ def start_search(q, check=None, edit=False, nudges=2, live=False):
             ticked = ui.evo_ticked(path, texts)
         if not ticked:
             break
+        if attempt:
+            base.tap_missed("evolutionary line tick")
         log("SHOW EVOLUTIONARY LINE is ticked: unticking it")
         tap("EVOLINE")
         time.sleep(1.0)
@@ -1329,6 +1339,8 @@ def sort_by(label, bounds):
             if row and any(sort_row(t, "COMBAT POWER") for t in texts):
                 opened = True
                 break
+        if not opened and not sort_menu(texts) and ui.classify(texts) == "list":
+            base.tap_missed("sort button")
         # iPhone Mirroring drops a tap now and then: still the plain list with no menu at all -> tap it once more
         if opened or attempt or sort_menu(texts) or ui.classify(texts) != "list":
             break
@@ -1351,7 +1363,10 @@ def sort_by(label, bounds):
                 return path, texts, bounds
         # iPhone Mirroring dropped the tap on the row: the whole menu still up, 3 s on (a fade takes under 1 s)
         row = [t for t in texts if sort_row(t, label)]
-        if attempt or not (row and any(sort_row(t, "COMBAT POWER") for t in texts)):
+        up = row and any(sort_row(t, "COMBAT POWER") for t in texts)
+        if up:
+            base.tap_missed("sort row")
+        if attempt or not up:
             break
         log(f"  the tap on {label} didn't take: tapping it again")
     keep_capture("sortmenu")

@@ -291,8 +291,12 @@ def swipe(fx1, fy1, fx2, fy2, bounds):
 def to_regions():
     """from anywhere to the Pokédex's region list"""
     home.start(storage=False)
+    before = None
     for _ in range(15):
         screen, texts, path, bounds = look()
+        if screen == before and screen in ("mainmenu", "map"):
+            base.tap_missed(f"leaving {screen}")
+        before = screen
         if screen == "regions":
             return texts, bounds
         if screen in ("grid", "entry", "dex-search", "list", "tag-tab"):

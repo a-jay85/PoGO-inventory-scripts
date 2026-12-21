@@ -397,6 +397,8 @@ def once_more(hist, name, texts, kind, did):
     """note one more time `name` was left or closed. Raises Stop (with a `kind` capture) when that makes more than
     MAX_AGAIN times in AGAIN_WINDOW seconds: its way out doesn't work. hist: the caller's {name: [times]}"""
     now = time.time()
+    if hist.get(name) and now - hist[name][-1] < 8:  # back so soon: most likely the tap that closes it did nothing
+        base.tap_missed(f"{kind} {name}")
     hist[name] = [t for t in hist.get(name, []) if now - t < AGAIN_WINDOW] + [now]
     if len(hist[name]) > MAX_AGAIN:
         base.keep_capture(kind)

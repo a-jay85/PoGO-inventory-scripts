@@ -112,6 +112,8 @@ def to_general():
         now = mine or screen
         same = same + 1 if now == last else 0
         last = now
+        if same and now in ("settings", "mainmenu", "map"):  # each of these had one tap that leaves it
+            base.tap_missed(f"{now} on the way to General")
         if same >= account.TRIES:
             keep_capture("advsync")
             raise Stop(f"stuck on {now} on the way to Settings > General: {ui.summary(texts, 150)}")
@@ -179,6 +181,7 @@ def turn_on():
                 return screen_of(texts) in ("enable", "enabled") or bool(t and switch(path, t) == "on")
             if base.settle(moved, bool, timeout=5):
                 continue
+            base.tap_missed("Adventure Sync switch")
             keep_capture("advsync")
             raise Stop("tapped the Adventure Sync switch and it's still off, with no box: turn it on by hand")
         log("  Adventure Sync is off: tapping it on")

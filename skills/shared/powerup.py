@@ -355,6 +355,7 @@ def power_up(info, texts, levels=None, known=None):
         ask = [t for t in t2 if "really want to power up" in t[4]]
         if ask and len(no) <= 1:
             if again:
+                base.tap_missed("power up YES")
                 yes = exact(t2, "YES")  # (YES is white on green: OCR mostly misses it. Its pale green NO too, at
                 # times: then YES is under the question's first line. Pixel 2026-11-19, /cleantrades stopped twice)
                 press(yes[0] if len(yes) == 1 else (no[0][0], no[0][1] - 0.078, no[0][2], no[0][3], "YES") if no
@@ -369,6 +370,7 @@ def power_up(info, texts, levels=None, known=None):
                 line = sharp_cp_line()
             same = bool(line) and re.fullmatch(r"CP\s*(\d+)\D+(\d+)", line[4].strip()).groups() == (str(cp), str(after))
             if again and same and len(ok) == 1:
+                base.tap_missed("POWER UP")
                 log(f"  the POWER UP tap didn't take: again")
                 press(ok[0], b2)
                 tapped = time.time()

@@ -86,7 +86,7 @@ def thumb(fx, fy, spread=(0.008, 0.004)):
     x = round((fx + random.gauss(0, spread[0] / 2)) * W)
     y = round((fy + random.gauss(0, spread[1] / 2)) * H)
     dx, dy = random.choice((-1, 1)) * random.randint(1, 6), random.choice((-1, 1)) * random.randint(1, 6)
-    ui.android.shell(f"input swipe {x} {y} {x + dx} {y + dy} {random.randint(45, 120)}")
+    ui.by_adb(f"input swipe {x} {y} {x + dx} {y + dy} {random.randint(45, 120)}")
 
 
 def tap(fx, fy, wait=2.0):
@@ -112,6 +112,7 @@ def swipe_up():
     W, H = ui.android.size()
     x1, y1 = random.uniform(0.4, 0.65), random.uniform(0.72, 0.82)
     x2, y2 = x1 + random.uniform(-0.05, 0.05), random.uniform(0.18, 0.28)
+    ui.new_tap("drag")
     ui.android.drag((round(x1 * W), round(y1 * H)), (round(x2 * W), round(y2 * H)), random.randint(220, 380))
 
 
@@ -127,6 +128,8 @@ def sign_out():
         now = mine or screen
         same = same + 1 if now == last else 0
         last = now
+        if same and now in ("signout", "mainmenu", "map"):  # each of these had one tap that leaves it
+            base.tap_missed(f"{now} on the way to Sign Out")
         if said_yes and mine != "signout":
             # signed out: the game is on its way to RETURNING PLAYER. A frame of it half drawn reads as unknown, and
             # home.start would stop there on "wants you to sign in" (Pixel 2026-11-22): wait, never home.start
@@ -178,6 +181,8 @@ def sign_in(email):
         now = mine or screen
         same = same + 1 if now == last and mine else 0
         last = now
+        if same:
+            base.tap_missed(f"{now} signing in")
         if same >= TRIES:
             keep_capture("signin")
             raise Stop(f"stuck on {now} signing in: {ui.summary(texts, 150)}")

@@ -322,7 +322,7 @@ class Phone:
         self.ran = None  # the search this run last put on. A long one left from before can look like another in the bar
 
     def call(self, **req):
-        if req["op"] not in ("look", "count"):
+        if req["op"] not in ("look", "count", "missed"):
             self.fresh = False
         self.proc.stdin.write(json.dumps(req) + "\n")
         self.proc.stdin.flush()
@@ -375,6 +375,11 @@ class Phone:
         self.trace(f"tap {fx:.3f} {fy:.3f}")
         self.send(op="tap", fx=fx + random.uniform(-fuzz, fuzz), fy=fy + random.uniform(-fuzz / 2, fuzz / 2))
         time.sleep(0.15)
+
+    def missed(self, what):
+        """this phone's last tap did nothing: its process saves the pictures around it (base.tap_missed). Called as
+        soon as that's known, before anything taps again"""
+        self.call(op="missed", what=what)
 
     def tap_text(self, t, dy=0.0):
         x, y, w, h, _ = t
@@ -790,6 +795,8 @@ def tap_local(p):
                 log(f"{p.name}: trade cooldown, {left} s: tapping LOCAL TRADE again once it's over")
                 time.sleep(max(0.0, sent + left + 0.5 - time.time()))
                 break
+        else:  # still on the friend page, and no box that says why
+            p.missed("LOCAL TRADE")
 
 
 def cooldown(p):
@@ -822,8 +829,12 @@ def open_trade(phones):
 
 
 def to_picker(p):
+    before = None
     for _ in range(6):
         s = p.now()
+        if s == before and s in ("sortmenu", "lobby"):
+            p.missed("RECENT" if s == "sortmenu" else "lobby Pokemon button")
+        before = s
         if s == "picker":
             return
         if s == "sortmenu":
@@ -961,6 +972,8 @@ def type_search(p, q):
             p.tap(0.5, y)  # the bar: opens the panel
             time.sleep(1.2)
             p.look()
+            if not label(p, "FAVORITE"):
+                p.missed("search bar")
             if not p.android:
                 base.proof("iphone-bar", bool(label(p, "FAVORITE")), "the bar's tap opened the panel")
         box = ui.search_box(p.texts)
@@ -973,6 +986,7 @@ def type_search(p, q):
                 time.sleep(1.2)
                 p.look()
         if not label(p, "FAVORITE"):
+            p.missed("search bar")
             log(f"{p.name}: the search panel didn't open: again")
             continue
         if not p.call(op="search", q=q)["ok"]:
@@ -1057,12 +1071,15 @@ def sort_recent(p):
             if recent and p.find(lambda t: ui.norm(t[4]).startswith("COMBAT POWER")):
                 break
         else:
+            p.missed("sort button")
             raise Stop(f"{p.name}: the sort menu didn't open: {p.summary()}")
         p.tap_text(recent)
         for _ in range(12):
             time.sleep(0.3)
             if p.look() == "picker" and not p.find(lambda t: ui.norm(t[4]).startswith("COMBAT POWER")):
                 break
+        else:
+            p.missed("RECENT")
         for _ in range(4):  # no arrow read: the menu can still be fading out. Look again before tapping again
             time.sleep(0.5)
             p.look()
@@ -1110,6 +1127,8 @@ def choose(p, i=0):
         except Expired:
             raise
         except Stop:
+            if p.screen == "picker":
+                p.missed("tile")
             if attempt == 2 or p.screen != "picker":
                 raise
             log(f"{p.name}: the tile tap didn't open it: again")
@@ -1132,6 +1151,8 @@ def choose(p, i=0):
                 break
             time.sleep(0.4)
             s = p.look()
+        if nxt and s == "select":
+            p.missed("NEXT")
         if s == "warning":
             warning(p)
             s = p.wait("confirm", "lobby", timeout=8)
@@ -1340,6 +1361,8 @@ def confirm(p):
             t = confirm_label(p.texts) if p.screen == "confirm" else None
             if (not t and p.screen != "confirm") or (t and ui.norm(t[4]) == "CANCEL"):
                 return
+        else:
+            p.missed("CONFIRM")
     raise Stop(f"{p.name}: CONFIRM wouldn't take")
 
 
@@ -1547,6 +1570,8 @@ def finish(phones, again):
                     time.sleep(0.3)
                     if p.look() != "result":
                         break
+                else:
+                    p.missed("result X")
                 if p.screen != "result":
                     break
             if again:
@@ -1736,6 +1761,7 @@ def solo_once(p, specials, rehearse=False):
         p.tap(*X_BUTTON)
         if base.settle(p.look, lambda s: s != "result", timeout=2) != "result":
             break
+        p.missed("result X")
     return name, got, d, candy
 
 

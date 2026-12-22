@@ -1,7 +1,7 @@
 ---
 name: backlog
 description: "The phone backlog: things to check, verify or fix on a phone that can't be done now live as GitHub Issues in the private repo a-jay85/PoGO-inventory-scripts-backlog. Use when a run leaves something that needs a look on a phone, when filing, searching or closing one, and when both phones are free to work it (/backlog)."
-last_verified: 2026-12-03
+last_verified: 2026-12-21
 ---
 
 # Phone backlog
@@ -39,6 +39,7 @@ Pokémon unsure (a read that failed, a by-hand call, a list that ended early).
 When both phones are free, or the user says to:
 
 1. `python3 backlog.py ready`. Exit 1 means a phone is busy or out of reach: say which, and stop.
+   When only a locked Mac is in the way, it lists the Pixel's issues (exit 0): work those, and leave the iPhone's.
 2. For each open issue, oldest first, read it and do what it says. Everything goes through the usual rules (CLAUDE.md):
    - verify: look with `peek.py` or the script's own read, then close with what was seen:
      `backlog.py close <n> "<what the phone showed, the run folder>"`.

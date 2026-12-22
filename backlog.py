@@ -18,7 +18,10 @@ phone-test, merge), by-hand (the user's own call, like a special trade: Claude r
 
 ready: a phone is free when no run holds its lock (skills/shared/locks.py) and
 no skills/ script is running; the Pixel must also show in adb devices. The iPhone's Mirroring isn't opened to check
-(it connects when a run starts). Exit 0 when both are free, 1 when not (and what's using each).
+(it connects when a run starts), but a locked Mac counts: Mirroring can't come up then (the 5am runs of 2026-12-03 and
+2026-12-12 were told "free" and stopped). The Pixel needs no unlocked Mac, so with only that in the way its own issues
+are listed. Exit 0 when there are phones to work (both, or the Pixel alone because the Mac is locked), 1 when not (and
+what's using each).
 Phone scripts never call this: Claude files issues after reading a run, so a phone run never waits on the network.
 heal.py does, once a step has ended and its heal ended in "stop" (a by-hand issue).
 """
@@ -37,6 +40,7 @@ ORIGIN = re.compile(r"^(https://github\.com/a-jay85/PoGO-inventory-scripts/pull/
                     r"|\S*(/runs/|/tmp/pogo-watch/|/tmp/pogo-heal/)\S+)")
 FILE_LINE = re.compile(r"[\w./-]+\.\w+:\d+")
 BODY_MIN = 101
+LOCKED = "the Mac is locked (iPhone Mirroring can't open)"
 
 
 def gh(*args, capture=True):
@@ -75,6 +79,12 @@ def show(found):
         print("none")
 
 
+def mac_locked():
+    """-> True while the Mac's screen is locked (iPhone Mirroring can't open then)"""
+    out = subprocess.run(["ioreg", "-n", "Root", "-d1", "-a"], capture_output=True, text=True).stdout
+    return bool(re.search(r"<key>IOConsoleLocked</key>\s*<true/>", out))
+
+
 def phone_busy():
     """-> {phone: why it's busy, or None}"""
     ps = subprocess.run(["pgrep", "-fl", r"skills/.*\.py"], capture_output=True, text=True).stdout
@@ -87,6 +97,8 @@ def phone_busy():
     for p in busy:
         if not busy[p] and running:
             busy[p] = f"a script is running: {running[0]}"
+    if not busy["iphone"] and mac_locked():
+        busy["iphone"] = LOCKED
     return busy
 
 
@@ -125,6 +137,10 @@ def main(a):
         busy = phone_busy()
         for p, why in busy.items():
             print(f"{p}: {'busy: ' + why if why else 'free'}")
+        if busy == {"pixel": None, "iphone": LOCKED}:
+            print("only the Pixel can be used: its issues")
+            show(issues(label="pixel"))
+            return 0
         if any(busy.values()):
             print("not both free: the backlog waits")
             return 1

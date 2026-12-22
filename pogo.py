@@ -15,6 +15,7 @@ made in this chain (pvpc, then `pvpc fallen last`).
 Every step runs as its own python3 process, so each one starts clean: its own run folder, its own
 state. The phone stays unlocked (iPhone Mirroring stays open) between steps and is closed once at
 the end, the same way a single script closes it. POGO_KEEP_OPEN=1 leaves it open at the end too.
+The Pixel's location stays off between steps (POGO_GPS_HOLD) and goes back on once at the end.
 Under POGO_PHONE=both, a Pixel-only step (PIXEL: goplus, hatch, evo, account, advsync) runs on the
 Pixel. The Mac stays awake for the whole chain (caffeinate, started by pogo.py and by every script
 that takes a phone), so no caffeinate is needed in front.
@@ -199,6 +200,8 @@ def main(argv):
     keep_open = os.environ.get("POGO_KEEP_OPEN", "") not in ("", "0")
     chain = len(steps) > 1
     env = dict(os.environ, POGO_KEEP_OPEN="1") if chain else dict(os.environ)  # each step leaves the phone up
+    if chain:  # and the Pixel's location off: a few seconds on between steps bumped the other phone on the account
+        env["POGO_GPS_HOLD"] = "1"
     last, code, touched = {}, 0, False
     try:
         failed = json.loads(os.environ.pop(FAILED, "") or "[]")  # [name, code] of bad steps before a heal's restart
@@ -248,6 +251,9 @@ def main(argv):
                 if i < len(steps):
                     say(f"step {i} ({name}) ended with exit code {code}: going on with the rest")
     finally:
+        if chain and touched and "android" in phones(steps):  # location back on once, even with POGO_KEEP_OPEN
+            gps_env = dict(os.environ, POGO_PHONE="android")
+            subprocess.run([sys.executable, os.path.join(SKILLS, "shared", "session.py"), "gps"], env=gps_env)
         if chain and touched and not keep_open:
             close(phones(steps))
     if failed and chain:

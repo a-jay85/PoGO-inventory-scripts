@@ -85,6 +85,7 @@ Android phone for the /pvpc and /ivc scripts
 - `capture(path)`
 - `recut(kind, path)`: ui.ocr, once it knows the screen's kind: the next looks get cut for it
 - `game_in_front()`: Pokémon GO is the app in front
+- `game_running()`: Pokémon GO is running, in front or behind another app (it has a process)
 - `ready(force=False)`: phone plugged in and awake, Pokémon GO in front
 - `to_px(x, y, strict=True, kind=None)`: Mac points (made from the latest capture's bounds) -> phone pixels
 - `own_px(fx, fy, strict=True, kind=None)`: a spot measured as a fraction of the Pixel's own screen (fx of its width, fy of its height) -> this phone's pixel
@@ -805,6 +806,7 @@ A run's phone from start to end
 - `in_use_check()`: a run Claude starts (CLAUDECODE set) stops before its first tap while you're using the Pixel: unlocked and touched by hand in the last minute
 - `needs_gps()`
 - `gps_off()`: the Pixel's location off for the rest of the run, unless this script needs it
+- `gps_back()`: the Pixel's location on again if a run turned it off and left it off (a pogo.py chain: POGO_GPS_HOLD keeps it off between steps, so the other phone on the same account …
 - `game_in_front()`
 - `gps_blip()`: the game's solid 'Failed to detect location
 - `unbanner(solid=True)`: the last look had the GPS banner over what it needs (solid: only the solid 'Failed to detect location' one): take it off with location on for a moment (gps_blip), at …

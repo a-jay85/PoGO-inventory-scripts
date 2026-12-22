@@ -11,8 +11,9 @@
   phone's 'on, MB free, load, battery' line at its start and at its end, with the battery used and a row in
   BATTERY_LOG (to see the battery use over time when it's unplugged).
   close() goes to the home screen (the game to the back), then locks the phone.
-  Location: once the game is up, home.start() turns the Pixel's location off for the run (gps_off), and close()
-  turns it on again. Scripts that need it (NEEDS_GPS: gyms, catching, trades and the distance100- search) keep it
+  Location: once the game is up (before it comes to the front, if it was already running), home.start() turns the
+  Pixel's location off for the run (gps_off), and close() turns it on again (in a pogo.py chain, once at the
+  chain's end: POGO_GPS_HOLD, `session.py gps`). Scripts that need it (NEEDS_GPS: gyms, catching, trades and the distance100- search) keep it
   on, and turn it on again if a killed run left it off. If you left it off, they turn it on for the run and off
   again at the end (android.gps_lend). POGO_GPS=1 keeps it on for any script.
 - main(body) runs a script's body: STOPPED / interrupted / CRASHED lines and exit codes 1 / 130 / 2, the run folder
@@ -21,6 +22,7 @@
 
   POGO_PHONE=android python3 session.py open     wake and unlock the Pixel (iPhone: open iPhone Mirroring)
   POGO_PHONE=android python3 session.py close    lock the Pixel (iPhone: quit iPhone Mirroring)
+  POGO_PHONE=android python3 session.py gps      the Pixel's location on again if a run left it off
   python3 session.py busy    what's using each phone now, one short line each (touches no phone)
 """
 import fcntl, os, re, signal, subprocess, sys, threading, time, traceback
@@ -391,15 +393,33 @@ def needs_gps():
 
 def gps_off():
     """the Pixel's location off for the rest of the run, unless this script needs it. home.start() calls it once
-    the game is up: the game wants a fix while it loads"""
+    the game is up: the game wants a fix while it loads. home.reach() calls it before the game comes to the front
+    when the game is already running (loaded): the game never gets a fix this run, so a second phone signed into the
+    same account keeps its own (the user, 2026-12-20). Behind another app, the game shows no 'No location access'
+    box yet: android.ready() closes the one it brings when it comes to the front"""
     if not ui.ANDROID or needs_gps():
         return
     try:
+        front = game_in_front()
         if ui.android.gps_off():
-            log("turned the phone's location off for the run")
-            close_location_box()
+            log("turned the phone's location off for the run" + ("" if front else " (before the game came to the front)"))
+            if front:
+                close_location_box()
     except Exception as e:  # (never in the way of the run)
         log(f"couldn't turn the phone's location off: {type(e).__name__}: {e}")
+
+
+def gps_back():
+    """the Pixel's location on again if a run turned it off and left it off (a pogo.py chain: POGO_GPS_HOLD keeps
+    it off between steps, so the other phone on the same account isn't bumped by a few seconds of location on;
+    the user, 2026-12-20). pogo.py runs `session.py gps` once at the chain's end"""
+    if not ui.ANDROID:
+        return
+    if who := claim():
+        log(f"location left as it is: {who} is using the Pixel")
+        return
+    if ui.android.adb("get-state").strip() == "device" and ui.android.gps_back():
+        log("turned the phone's location on again")
 
 
 def game_in_front():
@@ -485,7 +505,7 @@ def tidy_up():
     """close()'s steps"""
     if ui.ANDROID and held and ui.android.restore():
         log("put the phone's brightness back")
-    if ui.ANDROID and held and ui.android.gps_back():
+    if ui.ANDROID and held and not flag("POGO_GPS_HOLD") and ui.android.gps_back():
         log("turned the phone's location on again")
     if ui.ANDROID and held and ui.android.gps_return():
         log("turned the phone's location off again (it was off before the run)")
@@ -556,10 +576,10 @@ if __name__ == "__main__":
     a = sys.argv[1:]
     if a == ["busy"]:
         sys.exit(print(busy()))
-    if a not in (["open"], ["close"]):
+    if a not in (["open"], ["close"], ["gps"]):
         sys.exit(__doc__)
     base.RUN_DIR = "/tmp/pogo_session"
     try:
-        ready() if a == ["open"] else close()
+        gps_back() if a == ["gps"] else ready() if a == ["open"] else close()
     except Stop as e:
         sys.exit(f"STOPPED: {e}")

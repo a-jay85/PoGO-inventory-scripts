@@ -177,7 +177,7 @@ texts, path, bounds = [], None, None
 
 
 def words():
-    return {ui.norm(t[4]) for t in texts}
+    return ui.Words(texts)
 
 
 def joined():
@@ -189,8 +189,7 @@ def find(pred):
 
 
 def label(name, lo=0.0, hi=1.0):
-    hits = find(lambda t: ui.norm(t[4]) == name and lo <= t[1] <= hi)
-    return hits[0] if hits else None
+    return ui.label(find(lambda t: lo <= t[1] <= hi), name)
 
 
 def search_button():
@@ -247,7 +246,7 @@ def classify():
                        ("trainercode", pages.trainer_code)):
         if test(texts):
             return name  # (pages.py has each one, so every script can leave it the way this one does)
-    if "SET NICKNAME" in j and w & {"OK", "CANCEL"}:
+    if "SET NICKNAME" in j and ui.has_word(texts, "OK", "CANCEL"):
         return "nickname"
     if pages.gift_list_scrolled(texts):
         return "picker"
@@ -264,21 +263,21 @@ def classify():
         return {"ME": "profile", "FRIENDS": "friends", "SOCIAL": "social"}[tab]
     if ("FRIENDS" in w or "FRIENDS" in ui.tab_words(texts)) and ("ME" in w or "SOCIAL" in w):  # ('RIENDS' on the
         # iPhone, 2026-11-28: its ME tab read as unknown, the game got reopened, then a stop)
-        if "TOTAL ACTIVITY" in j or "START DATE" in j or w & {"SCRAPBOOK", "JOURNAL", "GYM BADGES", "RECENTLY VISITED"}:
+        if "TOTAL ACTIVITY" in j or "START DATE" in j or ui.has_word(texts, "SCRAPBOOK", "JOURNAL", "GYM BADGES", "RECENTLY VISITED"):
             # the ME tab: its trainer name sits where the search box would be. Scrolled down it still shows
             # the friend search's '(34)' under FRIENDS, and 'Start Date:' in the box's spot (2026-10-28)
             return "profile"
-        if w & {"ADD FRIEND", "INVITE", "TRAINER NICKNAME"} or search_line() or count() is not None:
+        if ui.has_word(texts, "ADD FRIEND", "INVITE", "TRAINER NICKNAME") or search_line() or count() is not None:
             return "friends"
         return "profile"
-    if ui.gift_banner(texts) and {"ADD FRIEND", "INVITE"} <= w:  # a friend's banner over the tabs: the row under
+    if ui.gift_banner(texts) and "ADD FRIEND" in w and "INVITE" in w:  # a friend's banner over the tabs: the row under
         return "friends"  # them still tells it (iPhone, 2026-11-19: read as unknown, the game got reopened)
     if ui.gps_banner():  # the red 'GPS signal not found' banner over the tabs (location off for the run): FRIENDS
         # doesn't read, so the rows under the tabs tell the two apart (Pixel, 2026-11-22)
-        if "TOTAL ACTIVITY" in j or w & {"SCRAPBOOK", "JOURNAL", "GYM BADGES"} or {"LEVEL", "BUDDY"} <= w:
+        if "TOTAL ACTIVITY" in j or ui.has_word(texts, "SCRAPBOOK", "JOURNAL", "GYM BADGES") or "LEVEL" in w and "BUDDY" in w:
             return "profile"  # (first: its '& 91 AD' line reads as a search. Its FRIENDS tap falls back to where
             # the tab is, and that goes through the banner)
-        if w & {"ADD FRIEND", "INVITE", "TRAINER NICKNAME"} or search_line() or count() is not None:
+        if ui.has_word(texts, "ADD FRIEND", "INVITE", "TRAINER NICKNAME") or search_line() or count() is not None:
             return "friends"  # (count: the list scrolled past its search box keeps the '(515)' under FRIENDS. With
             # no count check it read as unknown after every scroll, Back, search again, and 6 stopped the run, Pixel 2026-11-23)
         if trainer_tabs() and rows():
@@ -444,13 +443,13 @@ def count():
 
 def search_line():
     """the search box's text, when it's on screen (it scrolls away with the list)"""
-    if any(0.18 < t[1] < 0.26 and ui.norm(t[4]) in ("ADD FRIEND", "INVITE") for t in texts):
+    if any(0.18 < t[1] < 0.26 and ui.is_word(t[4], "ADD FRIEND", "INVITE") for t in texts):
         return None  # the button row: no search on, and under the picture sits the trainer's name or OFFLINE
     clear_x = any(0.18 < t[1] < 0.26 and t[0] > 0.75 and t[4].strip() in ("X", "x", "×") for t in texts)
     tail = lambda t: len(t[4].strip()) >= 2 and typed.lower().rstrip("&").endswith(t[4].strip().lower().rstrip("&"))
     for t in texts:
         if 0.18 < t[1] < 0.26 and t[0] < 0.25 and ui.norm(t[4]) not in ("ADD FRIEND", "SEARCH", "INVITE", "OFFLINE") \
-                and (re.search(r"[&!:?$]", t[4]) or ui.norm(t[4]) == "TRAINER NICKNAME" or clear_x or tail(t)):
+                and (re.search(r"[&!:?$]", t[4]) or ui.is_word(t[4], "TRAINER NICKNAME") or clear_x or tail(t)):
             return t  # (a search has '&' '!' ':', or the X that clears it. At the list's bottom a friend's row sits here: a tap opens its gift)
     return None
 
@@ -462,7 +461,7 @@ REOPEN_LOAD = 45  # seconds the game gets to load after home.unstick reopened it
 def search_gone():
     """the friend list's button row under the picture (ADD FRIEND, INVITE) shows only with no search on. Passing
     through the map wipes the search (2026-11-03: a friend-row tap opened a raid): the whole list shows, unfiltered"""
-    return any(0.18 < t[1] < 0.26 and ui.norm(t[4]) in ("ADD FRIEND", "INVITE") for t in texts)
+    return any(0.18 < t[1] < 0.26 and ui.is_word(t[4], "ADD FRIEND", "INVITE") for t in texts)
 
 
 def to_list():
@@ -810,7 +809,7 @@ def search(*parts):
             # (an empty box and no friends: a stopped search can leave this. They never load until the X: 2026-11-05)
             # (the search gone: the ADD FRIEND row back (search_line None) or an empty 'Trainer Nickname' box. It was a
             # fixed 1.0 s rest. list_loaded then waits for the friends)
-            cleared = lambda: (look(), not (b := search_line()) or ui.norm(b[4]) == "TRAINER NICKNAME")[1]
+            cleared = lambda: (look(), not (b := search_line()) or ui.is_word(b[4], "TRAINER NICKNAME"))[1]
             for _ in range(2):  # (a fresh look still shows the search: the X tap missed or was dropped, so once more,
                 tap(*CLEAR_SEARCH, fuzz=0.004)  # not 25 s of list_loaded first)
                 if base.proof("clear-x", base.settle(cleared, bool, 1.5)):
@@ -885,7 +884,7 @@ def swap_zone(base_q, old, new):
         return None  # the box holds something else
     to_top()
     box = search_line()
-    if not box or ui.norm(box[4]) == "TRAINER NICKNAME":
+    if not box or ui.is_word(box[4], "TRAINER NICKNAME"):
         return None
     tap_text(box)  # the cursor lands at the end (as for the ghost-rows space in search())
     box_tapped()

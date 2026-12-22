@@ -94,7 +94,7 @@ def badge_spot(texts):
     b = badge(texts)
     if b:
         return b[0] - 0.07, b[1] + b[3] / 2
-    w = [t for t in texts if ui.norm(t[4]) in ("WEIGHT", "HEIGHT") or "WEIGHT" in ui.norm(t[4])]
+    w = [t for t in texts if ui.is_word(t[4], "WEIGHT", "HEIGHT") or "WEIGHT" in ui.norm(t[4])]
     s = [t for t in texts if "STARDUST" in ui.norm(t[4])]
     if not w or not s:
         raise Pass("can't find the WEIGHT and STARDUST rows around the Mega badge")
@@ -112,7 +112,7 @@ def sheet(texts):
         return None
     more = re.search(r"Mega Evolve .{1,30}? (\d+) more times?", j)
     level = re.search(r"\b(Super Max|Max|High|Base) Level\b", j.replace("Mega Level", ""))
-    btn = [t for t in texts if ui.norm(t[4]) == "MEGA EVOLVE" and t[1] > 0.4]
+    btn = [t for t in texts if ui.is_word(t[4], "MEGA EVOLVE") and t[1] > 0.4]
     cost = None
     if btn:
         nums = [re.sub(r"[^\d]", "", t[4]) for t in row_of(texts, btn[0])]

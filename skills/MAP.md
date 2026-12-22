@@ -976,7 +976,10 @@ Screen reader + tap planner for every script, and the readers under the red GPS 
 - `norm(s)`: upper case, letters and spaces only
 - `count_text(s)`: a count under its icon: '144', or with the icon read as a glyph before it ('• 144', '§ 12,789,117')
 - `alnum(s)`: lower-case letters and digits only, None as '': one name OCR'd two ways ('98 ADC*X ^' / '98 AD C* X'), 'Farfetch'd' as 'farfetchd'
-- `label(texts, word)`: the text box that reads exactly word, or None
+- `is_word(s, *words)`: OCR text s says one of words (a misread allowed: see _is_word)
+- `has_word(texts, *words)`: some box on the screen says one of words (is_word)
+- `class Words`: the screen's boxes as norm'd words, for 'X in words' checks: 'in' allows what is_word allows ('CANCE1' is in it as CANCEL)
+- `label(texts, word)`: the text box that says word, or None
 - `center(t)`: a text box's middle
 - `is_label(s, label)`: OCR sometimes tacks a stray letter onto a bar label (Duskull's read 'Attack l'), or glues the cursor on ('Defensel')
 - `tab(texts, word)`: the storage's tab word at the top (TAGS, POKMON, EGGS), or None

@@ -23,6 +23,8 @@ A speed win found in one script goes to every script that does the same step, in
 
 A read that says something isn't there (no name, a grey icon, no X, 0 results, no date) may be a screen still loading. Look again with `base.settle(read, ok, timeout)` or `base.wait_for` before acting on it. Never tap or type to make it show up: the blank-search nudge did that and turned a real 0 into 1182 (#293).
 
+Check a button or label word with `ui.is_word(t[4], "CANCEL")`, `ui.has_word`, `ui.label` or `pages.words`, never `ui.norm(t[4]) == "CANCEL"`. They allow the misreads seen so far: a lookalike or digit for a letter, an icon glued on, one letter off in a long word. A stop on a new misread of a button word gets a case in `tests/readers.py`'s `WORDS` and a fix in `ui._is_word`, not a one-spelling patch in the script. Searches, counts, numbers and tag names stay exact.
+
 Code that finds a tap did nothing calls `base.tap_missed("<what>")` right there, before it taps again (`/trade`: `p.missed("<what>")`). It saves the looks from right before and after that tap in the run folder (`<time>-missed-<what>-*.png`). Read those first when a tap was missed. `<what>` is the same each time, with no Pokémon or friend names.
 
 ## The phone backlog

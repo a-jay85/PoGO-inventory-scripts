@@ -258,7 +258,7 @@ def off_map():
         path, bounds = ui.capture()
         texts = ui.ocr(path)
         if ui.main_menu(texts):
-            t = next(t for t in texts if ui.norm(t[4]).replace("É", "") == "POKMON")
+            t = next(t for t in texts if ui.is_word(t[4], "POKMON"))
             fx, fy = t[0] + t[2] / 2, t[1] + 0.055  # the round button under the label
         elif len(ui.below_banners(texts)) <= 16 and pokeball(path):  # the map (an event's raid and Rocket timers add to its text: 11 seen)
             fx, fy = 0.5, 0.928
@@ -286,7 +286,7 @@ def leave_multiselect(texts, bounds):
     # 'TAG (1)' and 'TRANSFER (1)' at the bottom, X top left. A search that finds the whole storage has no SELECT
     # ALL, so they're the only sign. A tap at the bottom middle (the list's round X) then lands on TRANSFER
     picked = any(t[1] > 0.7 and re.fullmatch(r"(?:TAG|TRANSFER)\s*\(\d[\d,]*\)\W?", t[4].strip().upper()) for t in texts)
-    if not picked and not any(t[1] < 0.15 and ui.norm(t[4]) == "SELECT ALL" for t in texts):
+    if not picked and not any(t[1] < 0.15 and ui.is_word(t[4], "SELECT ALL") for t in texts):
         return False
     x = next((t for t in texts if t[1] < 0.15 and t[4].strip() in ("X", "x", "×")), None)
     log("the list went into multi-select: leaving it")
@@ -840,7 +840,7 @@ def reopen_and_nudge(q, bounds):
         for _ in range(10):
             time.sleep(POLL)
             got, texts = panel_text()
-            if ui.search_panel(texts) or "FAVORITE" in {ui.norm(t[4]) for t in texts}:  # (FAVORITE: the trade picker's panel)
+            if ui.search_panel(texts) or "FAVORITE" in ui.Words(texts):  # (FAVORITE: the trade picker's panel)
                 if got and nudge_bar(q or got):
                     return True
                 leave_panel(panel_text()[1], bounds)
@@ -916,7 +916,7 @@ def top_row(path, texts):
     Only on the first screen, so a row that scrolled up under the bar isn't counted twice."""
     cps = ui.tile_cps(texts)
     first_cp = min((c[1] for c in cps), default=1.0)
-    head = max((t[1] + t[3] for t in texts if t[1] < 0.35 and (ui.norm(t[4]) == "SHOW EVOLUTIONARY LINE" or ui.search_box([t]))), default=0.2)
+    head = max((t[1] + t[3] for t in texts if t[1] < 0.35 and (ui.is_word(t[4], "SHOW EVOLUTIONARY LINE") or ui.search_box([t]))), default=0.2)
     im = Image.open(path).convert("RGB")
     out = []
     for t in texts:
@@ -1395,7 +1395,7 @@ def find_slider(path):
 
 def at_top(texts):
     """the first row of CPs sits right under SHOW EVOLUTIONARY LINE only at the top of the list (0.020 on the Pixel)"""
-    head = max((t[1] + t[3] for t in texts if t[1] < 0.35 and ui.norm(t[4]) == "SHOW EVOLUTIONARY LINE"), default=None)
+    head = max((t[1] + t[3] for t in texts if t[1] < 0.35 and ui.is_word(t[4], "SHOW EVOLUTIONARY LINE")), default=None)
     cps = [t[1] for t in texts if re.fullmatch(r"CP\s*\d+", t[4].upper().replace(" ", ""))]
     return head is not None and bool(cps) and 0.01 < min(cps) - head < 0.03
 

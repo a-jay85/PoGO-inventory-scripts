@@ -41,7 +41,7 @@ def panel():
             time.sleep(search.POLL)
             path, bounds = ui.capture()
             texts = ui.ocr(path)
-            fav = any(ui.norm(t[4]) == "FAVORITE" for t in texts)
+            fav = any(ui.is_word(t[4], "FAVORITE") for t in texts)
             if less := ui.see_less(texts):  # left on its Recent page: back to the shortcuts
                 search.click(*ui.center(less), bounds)
                 continue
@@ -60,8 +60,8 @@ def panel():
 def labels(texts):
     """shortcut labels on the panel -> {key: (top line's box, count under it or None)}. A label can wrap ('Clean' /
     'Trades'), and the count sits under the last line"""
-    fav = next(t[1] for t in texts if ui.norm(t[4]) == "FAVORITE")
-    rec = min([t[1] for t in texts if ui.norm(t[4]) == "RECOMMENDED"] or [1.0])
+    fav = next(t[1] for t in texts if ui.is_word(t[4], "FAVORITE"))
+    rec = min([t[1] for t in texts if ui.is_word(t[4], "RECOMMENDED")] or [1.0])
     boxes = sorted((t for t in texts if fav + 0.03 < t[1] < rec), key=lambda t: t[1])
     mid = lambda t: t[0] + t[2] / 2
     under = lambda t, u: 0.005 < u[1] - t[1] < 0.04 and abs(mid(t) - mid(u)) < 0.05
@@ -371,7 +371,7 @@ def tag_pile(name, tag, suffix=None, off=(), query=None):
     texts, _, bounds = still_sheet()
     if tag == TRANSFER:  # never opened, so their records stay: dbsweep.py deletes them (cleantrades.py runs it next)
         pokedb.sweep_due(due=True)
-    press(next(t for t in texts if ui.norm(t[4]) == "DONE"), bounds)
+    press(next(t for t in texts if ui.is_word(t[4], "DONE")), bounds)
     wait_for("list", timeout=8)
     rest = results() and find()  # the list may drop them on its own: then no need to type the search again
     if rest:
@@ -383,7 +383,7 @@ def tag_pile(name, tag, suffix=None, off=(), query=None):
 def close_sheet(texts, bounds):
     """leave the tag sheet unsaved by the round X under DONE (the iPhone has no CANCEL either, 2026-11-20), then
     multi-select"""
-    d = next(t for t in texts if ui.norm(t[4]) == "DONE")
+    d = next(t for t in texts if ui.is_word(t[4], "DONE"))
     press((d[0] + d[2] / 2 - 0.03, d[1] + 0.075, 0.06, 0.03, ""), bounds)
     _, texts, _, bounds = wait_for("list")
     search.leave_multiselect(texts, bounds)

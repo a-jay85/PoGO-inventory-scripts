@@ -679,6 +679,22 @@ CANDY_ROWS = {  # the detail page's candy rows, at the Pixel's heights (a Dratin
 }
 
 
+# ui.is_word: a button or label word read with the misreads seen in runs, and near words it must not take
+WORDS = [("QSearch", "SEARCH"), ("Q SEARCH", "SEARCH"), ("9 Search", "SEARCH"), ("SEND GIFTI", "SEND GIFT"),
+         ("CANCE1", "CANCEL"), ("CANCFL", "CANCEL"), ("0K", "OK"), ("LET'S GO!", "LETS GO"), ("LETSGO", "LETS GO"),
+         ("DISMSS", "DISMISS"), ("CLA|M REWARD", "CLAIM REWARD"), ("Transfer.", "TRANSFER"), ("STARDUST", "STARDUST"),
+         ("STARDUST 1234", "STARDUST"), ("CANCEL 2", "CANCEL"), ("СANCEL", "CANCEL"), ("GYM BADGE", "GYM BADGES"),
+         ("OKI", "OK"), ("NOT", "NO"), ("NO", "NOT NOW"), ("CANDY XL", "CANDY"), ("CANDY", "CANDY XL"),
+         ("WEIGHT", "HEIGHT"), ("HEIGHT", "WEIGHT"), ("REWARDS", "CLAIM REWARD"), ("SENT", "SEND"), ("XXL", "XL"),
+         ("CONFIRM", "CANCEL"), ("TRANSFER POKEMON", "TRANSFER"), ("POWER UP", "POWER UPS"), ("MEGA", "MEGA EVOLVE"),
+         ("", "OK"), ("12", "OK"), ("10K", "OK"), ("100K", "OK"), ("OK!", "OK"), ("TRADED", "TRADE"),
+         ("FAVORITES", "FAVORITE"), ("CLOSED", "CLOSE"), ("RESEARCH", "SEARCH"), ("MEIGHT", "HEIGHT"),
+         ("MEIGHT", "WEIGHT"), ("HEIGHTI", "HEIGHT"), ("EGGSI", "EGGS"), ("POWER OP", "POWER UP"),
+         ("CLAIM REWAR", "CLAIM REWARD"), ("ADD FRIENDI", "ADD FRIEND"), ("STARDOST", "STARDUST"),
+         ("CLAIM REWARDS!", "CLAIM REWARD"), ("CLAIM REWARD", "CLAIM REWARDS"), ("WATER", "LATER"),
+         ("Q 4,5,6&favorite", "FAVORITE"), ("1 POKÉMONI", "POKMON"), ("GYMS & BAIDS", "GYMS RAIDS")]
+
+
 def answers():
     out = {}
     out["pagefacts.mega_energy"] = {k: answer(pagefacts.mega_energy, ts) for k, ts in CANDY_ROWS.items()}
@@ -708,6 +724,7 @@ def answers():
                            for k, v in TOP_HITS.items()}
     out["home.clipped_names"] = {k: home.clipped_names([(0, 0.1, 0, 0, t) for t in v], 0.3) for k, v in NAME_READS.items()}
     out["base.same_pokemon"] = {k: answer(base.same_pokemon, *v) for k, v in SAME.items()}
+    out["ui.is_word"] = {f"{g}\t{w}": answer(ui.is_word, g, w) for g, w in WORDS}
     out["ui.classify"] = {k: answer(ui.classify, ts) for k, ts in SCREENS.items()}
     out["ui.search_text"] = {k: answer(ui.search_text, t) for k, t in BARS.items()}
     out["search.bar_read line"] = {k: answer(search.bar_read, ts) for k, ts in BAR_LINES.items()}

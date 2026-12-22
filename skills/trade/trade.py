@@ -488,7 +488,7 @@ def sort_accounts(ios, android):
 
 def classify(texts, path):
     raw = [ui.up(t) for t in texts]
-    words = {ui.norm(t[4]) for t in texts}
+    words = ui.Words(texts)
     joined = " ".join(raw)
     if any(w in joined for w in TROUBLE):
         return "mirroring"  # iPhone Mirroring's own screen: it can't reach the iPhone (never on the Pixel)
@@ -541,8 +541,7 @@ def same_name(a, b):
 
 
 def label(p, name):
-    hits = p.find(lambda t: ui.norm(t[4]) == name)
-    return hits[0] if hits else None
+    return ui.label(p.texts, name)
 
 
 # ---------- getting to the friend page ----------
@@ -658,7 +657,7 @@ def to_friend(p, ours=False):
                         p.tap(0.87, bar[0][1] + bar[0][3] / 2)
                     log(f"{p.name}: the search for {p.friend} came up empty: cleared it")
                     empty = 0
-            elif s == "profile" and (box := p.find(lambda t: ui.norm(t[4]) == "TRAINER NICKNAME")):
+            elif s == "profile" and (box := p.find(lambda t: ui.is_word(t[4], "TRAINER NICKNAME"))):
                 # the friend search open and empty, its list hidden: on the FRIENDS tab already, so a FRIENDS tap
                 # does nothing (iPhone, after a trade left half-made: 45 taps in 90 s, 2026-11-18). Type in it
                 p.tap_text(box[0])
@@ -701,7 +700,7 @@ def to_friend(p, ours=False):
             p.tap_text(label(p, "NO") or label(p, "YES"))  # (YES only leads to the confirm screen, the next look backs out)
         elif ours and s == "confirm":
             t = confirm_label(p.texts)
-            if t and ui.norm(t[4]) == "CANCEL":
+            if t and ui.is_word(t[4], "CANCEL"):
                 p.tap_text(t)  # takes back a CONFIRM that landed
             else:
                 # the exit door, top left: leave the trade. (Change Pokémon went back to the list, and the list's X
@@ -1074,7 +1073,7 @@ def sort_recent(p):
         for _ in range(10):
             time.sleep(0.3)
             p.look()
-            recent = next((t for t in p.texts if ui.norm(t[4]) == "RECENT" and t[1] > 0.3), None)
+            recent = next((t for t in p.texts if ui.is_word(t[4], "RECENT") and t[1] > 0.3), None)
             if recent and p.find(lambda t: ui.norm(t[4]).startswith("COMBAT POWER")):
                 break
         else:
@@ -1357,7 +1356,7 @@ def confirm(p):
                             timeout=2)
         if not t:
             return  # the trade animation has started
-        if ui.norm(t[4]) == "CANCEL":
+        if ui.is_word(t[4], "CANCEL"):
             return
         if attempt:
             log(f"{p.name}: CONFIRM didn't land, again")
@@ -1368,7 +1367,7 @@ def confirm(p):
             if look_past_lobby(p) == "detail":
                 break
             t = confirm_label(p.texts) if p.screen == "confirm" else None
-            if (not t and p.screen != "confirm") or (t and ui.norm(t[4]) == "CANCEL"):
+            if (not t and p.screen != "confirm") or (t and ui.is_word(t[4], "CANCEL")):
                 return
         else:
             p.missed("CONFIRM")

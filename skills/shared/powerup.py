@@ -86,7 +86,7 @@ def nickname_species(info, texts):
 
 def page_cost(texts):
     """the Stardust next to POWER UP on the detail page, or None if it can't be read"""
-    btn = [t for t in texts if ui.norm(t[4]) == "POWER UP" and t[0] < 0.4 and t[1] > 0.6]
+    btn = [t for t in texts if ui.is_word(t[4], "POWER UP") and t[0] < 0.4 and t[1] > 0.6]
     if len(btn) != 1:
         return None
     got = [int(re.sub(r"\D", "", m.group(1))) for t in texts if abs(t[1] - btn[0][1]) < 0.02 and 0.4 < t[0] < 0.7
@@ -100,7 +100,7 @@ def page_cost(texts):
 
 def page_candy(texts):
     """the Candy next to the Stardust on the detail page's POWER UP row, or None if it can't be read (it often can't)"""
-    btn = [t for t in texts if ui.norm(t[4]) == "POWER UP" and t[0] < 0.4 and t[1] > 0.6]
+    btn = [t for t in texts if ui.is_word(t[4], "POWER UP") and t[0] < 0.4 and t[1] > 0.6]
     got = [int(t[4].strip()) for t in texts if btn and abs(t[1] - btn[0][1]) < 0.02 and t[0] > 0.68
            and re.fullmatch(r"\d{1,2}", t[4].strip())]
     return got[0] if len(got) == 1 else None
@@ -171,7 +171,7 @@ def read_dialog(cp, after=None, can_be=None):
         _, texts, _, bounds = look()
         head = next((t for t in texts if re.match(r"POWER UP\s*:", t[4].strip(), re.I)), None)
         line = next((t for t in texts if re.fullmatch(r"CP\s*(\d+)\D+(\d+)", t[4].strip())), None)
-        ok = [t for t in texts if ui.norm(t[4]) == "POWER UP" and t[1] > 0.75]
+        ok = [t for t in texts if ui.is_word(t[4], "POWER UP") and t[1] > 0.75]
         no = exact(texts, "CANCEL")
         if head and not line and len(ok) == 1 and len(no) == 1:
             line = sharp_cp_line()
@@ -364,7 +364,7 @@ def power_up(info, texts, levels=None, known=None):
             continue
         head = any(re.match(r"POWER UP\s*:", t[4].strip(), re.I) for t in t2)
         if head:  # still the power-up box: retap POWER UP only while it shows this same power-up
-            ok = [t for t in t2 if ui.norm(t[4]) == "POWER UP" and t[1] > 0.75]
+            ok = [t for t in t2 if ui.is_word(t[4], "POWER UP") and t[1] > 0.75]
             line = next((t for t in t2 if re.fullmatch(r"CP\s*(\d+)\D+(\d+)", t[4].strip())), None)
             if again and not line and len(ok) == 1:
                 line = sharp_cp_line()

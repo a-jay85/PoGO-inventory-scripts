@@ -34,7 +34,7 @@ left = {}  # page name -> the times it was left lately
 
 
 def words(texts):
-    return {ui.norm(t[4]) for t in texts}
+    return ui.Words(texts)
 
 
 # ---------- /trade's screens ----------
@@ -52,7 +52,7 @@ def trade_warning(texts):
 def confirm_label(texts):
     """the trade's CONFIRM button (CANCEL once tapped), left of the middle"""
     for t in texts:
-        if t[0] < 0.3 and 0.45 < t[1] < 0.6 and ui.norm(t[4]) in ("CONFIRM", "CANCEL"):
+        if t[0] < 0.3 and 0.45 < t[1] < 0.6 and ui.is_word(t[4], "CONFIRM", "CANCEL"):
             return t
     return None
 
@@ -237,7 +237,8 @@ def trade_request(texts):
 
 def friend_meter(texts):
     """a friend's friendship meter (a tap on their hearts)"""
-    return "BONUS" in words(texts) or "MORE FRIENDSHIP POINT" in ui.joined(texts) or bool(ribbon(texts))
+    # (BONUS exact: a Pokémon page's Mega text can read 'bonu')
+    return any(ui.norm(t[4]) == "BONUS" for t in texts) or "MORE FRIENDSHIP POINT" in ui.joined(texts) or bool(ribbon(texts))
 
 
 # ---------- /gymfeed's screens ----------
@@ -257,7 +258,7 @@ def gym_badgelist(texts):
     badges' names in 3 columns, 3 rows or more, in lowercase (a Pokémon's page has 3 columns of capitals: WEIGHT,
     STARDUST), and no CP label (a storage list's). The run's location off left a Pixel there after gymfeed, and
     home.start pressed Back 12 times on it (2026-11-30)"""
-    if any(ui.norm(t[4]) == "GYM BADGES" and t[1] < 0.15 for t in texts):
+    if any(ui.is_word(t[4], "GYM BADGES") and t[1] < 0.15 for t in texts):
         return True
     if not ui.gps_banner() or any(re.search(r"\bC[PR]\s*\d", t[4]) for t in texts):
         return False
@@ -307,7 +308,7 @@ def power_dialog(texts):
     Pokémon (iPhone 2026-11-25: /ivc crashed on it, the next start stopped there). Its owner is powerup.py"""
     return any(re.match(r"POWER UP\s*:", t[4].strip(), re.I) for t in texts) \
         and any(re.fullmatch(r"CP\s*\d+\D+\d+", t[4].strip()) for t in texts) \
-        and any(ui.norm(t[4]) == "CANCEL" for t in texts)
+        and any(ui.is_word(t[4], "CANCEL") for t in texts)
 
 
 # ---------- the ways out ----------
@@ -344,12 +345,12 @@ def confirm_out(texts):
     """takes back a CONFIRM that landed (CANCEL), else the exit door. (Change Pokémon went back to the list, and the
     list's X back to this screen while the pick stood: the two went round for minutes)"""
     t = confirm_label(texts)
-    return ui.center(t) if t and ui.norm(t[4]) == "CANCEL" else EXIT_DOOR
+    return ui.center(t) if t and ui.is_word(t[4], "CANCEL") else EXIT_DOOR
 
 
 def cancel(texts):
     """the CANCEL button (never POWER UP)"""
-    t = next((t for t in texts if ui.norm(t[4]) == "CANCEL"), None)
+    t = next((t for t in texts if ui.is_word(t[4], "CANCEL")), None)
     return ui.center(t) if t else None
 
 

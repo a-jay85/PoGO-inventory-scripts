@@ -67,7 +67,7 @@ def view(want):
     for _ in range(8):
         time.sleep(0.6)
         texts, bounds = read()
-        if any(ui.norm(t[4]) == "MANAGE FAVORITE SEARCH" for t in texts):
+        if any(ui.is_word(t[4], "MANAGE FAVORITE SEARCH") for t in texts):
             base.tap_x(bounds)  # closes the Manage Favorite Search box
             continue
         if TOO_MANY in savedsearch.key(ui.joined(texts)):  # 12 already. Its banner blurs the labels under it: wait it out
@@ -131,7 +131,7 @@ def manage(name, action):
         texts, bounds = read()
         # the first letter can misread on a live capture ('Kename', CyrillJan 2026-12-14): Rename and Remove differ after it
         row = next((t for t in texts if ui.norm(t[4])[1:] == action.upper()[1:] and t[1] > 0.6), None)
-        return row if row and any(ui.norm(t[4]) == "MANAGE FAVORITE SEARCH" for t in texts) else None, bounds
+        return row if row and any(ui.is_word(t[4], "MANAGE FAVORITE SEARCH") for t in texts) else None, bounds
 
     # the box can take 4 s+ to open: a Pixel just booted (CyrillJan 2026-12-14, right after a save filled slot 12)
     row, bounds = base.settle(opened, lambda v: v[0], timeout=8, gap=0.5)
@@ -196,7 +196,7 @@ def rename(name, to):
 def save_recent(q, n):
     """the newest Recent search must be q (its start, its count): hold it, and it's a favorite"""
     texts, bounds = view("recent")
-    rec = next(t[1] for t in texts if header(texts) and ui.norm(t[4]) == "RECENT")
+    rec = next(t[1] for t in texts if header(texts) and ui.is_word(t[4], "RECENT"))
     row = sorted((t for t in texts if rec + 0.08 < t[1] < rec + 0.16 and not re.fullmatch(r"[\d,]+", t[4].strip())),
                  key=lambda t: t[0])
     first = row[0][4].split()[0] if row else ""
@@ -237,7 +237,7 @@ def run_saved(name):
         search.click(lab[0], lab[1] - BUTTON_UP, bounds)
         time.sleep(1.0)
         texts, bounds = read()
-        if any(ui.norm(t[4]) == "MANAGE FAVORITE SEARCH" for t in texts):  # the tap was a long press
+        if any(ui.is_word(t[4], "MANAGE FAVORITE SEARCH") for t in texts):  # the tap was a long press
             continue
         return savedsearch.results(texts)
     keep_capture("shortcut")

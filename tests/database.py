@@ -166,6 +166,21 @@ check("7 kept", kept, [f"pokemon-202601{d:02d}.db" for d in range(3, 10)])
 check("backup opens", sqlite3.connect(os.path.join(folder, kept[-1])).execute(
     "SELECT value FROM meta WHERE key='schema_version'").fetchone()[0], str(pokedb.SCHEMA))
 
+# the copy off this Mac: what's missing goes, the newest 7 stay, nothing goes with the Drive app closed
+conf, cloud = os.path.join(TMP, "offsite-folder"), os.path.join(TMP, "GoogleDrive-me", "My Drive")
+check("offsite off", pokedb.offsite(folder, conf), None)
+open(conf, "w").write(os.path.join(TMP, "GoogleDrive-*", "My Drive", "PoGO") + "\n")
+check("offsite: no such folder", pokedb.offsite(folder, conf, lambda: True)[:7], "failed:")
+os.makedirs(os.path.join(cloud, "PoGO"))
+open(os.path.join(cloud, "PoGO", "pokemon-20251231.db"), "w").write("old")
+open(os.path.join(cloud, "PoGO", "mine.txt"), "w").write("not ours")
+check("offsite: Drive closed", "isn't running" in pokedb.offsite(folder, conf, lambda: False), True)
+check("offsite: nothing sent", len(os.listdir(os.path.join(cloud, "PoGO"))), 2)
+check("offsite", pokedb.offsite(folder, conf, lambda: True), "ok: 7 sent, the newest is pokemon-20260109.db")
+check("offsite: 7 kept, others left alone", sorted(os.listdir(os.path.join(cloud, "PoGO"))), sorted(kept + ["mine.txt"]))
+check("offsite again", pokedb.offsite(folder, conf, lambda: True)[:7], "ok: 0 s")
+check("offsite remembered", open(os.path.join(folder, "offsite.txt")).read()[:3], "ok:")
+
 # dbsweep: which records a #Transfer tile could be
 sys.path.insert(0, os.path.join(ROOT, "skills", "cleanup"))
 from dbsweep import fits  # noqa: E402

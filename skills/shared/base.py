@@ -393,6 +393,11 @@ def close_size_record(texts, path, bounds):
     return True
 
 
+OF_A_POKEMON = {"detail", "menu", "tags", "appraisal", "rename"}  # screens that come up on or over an open Pokémon's page
+SCROLLED_DUST = 0.4  # a detail page's STARDUST sits at 0.72. Its HP line is 0.23 above: off the top, STARDUST is above
+# 0.3 (0.12-0.25 on the kept scrolled pages, both phones). Lower than this, the page isn't scrolled and a drag closes it
+
+
 def wait_for(*screens, timeout=10, capture=True, look=None, poll=None, catch=True, detail=False):
     """poll until one of the screens shows up. Brief unknown screens (animations) are fine. It always looks at least
     once, and once more after the time is up, then raises Lost.
@@ -403,7 +408,7 @@ def wait_for(*screens, timeout=10, capture=True, look=None, poll=None, catch=Tru
     pause = poll_gap(0.12) if poll is None else poll
     began = time.time()
     end, last, nudges, cards, held = began + timeout, "?", 0, 0, None
-    banner, page = False, None
+    banner, page, no_hp = False, None, False
     while True:
         try:
             screen, texts, path, bounds = see()
@@ -422,6 +427,8 @@ def wait_for(*screens, timeout=10, capture=True, look=None, poll=None, catch=Tru
                 end = max(end, time.time() + 3)  # the solid GPS banner hid the screen's top: it's off, look again
                 continue
             if screen in screens:
+                if no_hp:
+                    proof("no-hp", True, screen)
                 return screen, texts, path, bounds
             # a box over the screen (an 'evolve?' box from a late tap, a friend card, a trade's late 'expired'):
             # popups.py closes it, and the wait goes on
@@ -434,6 +441,15 @@ def wait_for(*screens, timeout=10, capture=True, look=None, poll=None, catch=Tru
             # pages.py's way out, and the wait goes on. Only once two looks name the same page, so a screen still
             # loading isn't backed out of. (/gift waited out a trade's 'Waiting for ...' and stopped, Pixel 2026-11-30)
             known = pages.which(texts) if screen == "unknown" else None
+            if known and known[0] == "trade: result" and OF_A_POKEMON & set(screens):
+                # the page of the Pokémon this run has open, its HP line unread for a moment (the tag sheet or the
+                # appraisal fading out over it): it reads like a trade's new Pokémon, and that one's X closed it (ivc
+                # stopped on Ho-Oh, Pixel 2026-12-21; cleanup lost a tile 3 times, 12-08 to 12-10). Only looked at again
+                known = None
+                if not no_hp:
+                    no_hp = True
+                    log("  the Pokémon's page with no HP line read: looking again")
+                    keep_capture("no_hp")
             if known and known[1] and page == known[0]:
                 page = None
                 pages.step_out(texts, bounds)
@@ -458,7 +474,7 @@ def wait_for(*screens, timeout=10, capture=True, look=None, poll=None, catch=Tru
                     raise Stop(str(e))
                 end = max(end, time.time() + 3)
                 continue
-            if scrolled and words == held:
+            if scrolled and words == held and any(ui.norm(t[4]) == "STARDUST" and t[1] < SCROLLED_DUST for t in texts):
                 nudges += 1  # a detail page left scrolled down (the HP line is off the top): pull it back up
                 log("  the detail page looks scrolled down: pulling it back up")
                 held = None

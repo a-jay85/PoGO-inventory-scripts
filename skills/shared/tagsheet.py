@@ -415,6 +415,21 @@ def caught(texts):
 
 # ---------- the tag sheet ----------
 
+# (with the misreads of TAG and POKÉMON the kept pngs have: 'TAB 1 POKÉMON', 'FAC 1 POREMON'. Not a glued 'TAB 3POKEMON':
+# that was a 1, with the page's CP317 still fading out behind it)
+SHEET_COUNT = re.compile(r"\b(?:(?:TA|A)?G|[TF]A[BC](?=\s*\d+\s))\s*(\d+)\s*PO[KR]")
+
+
+def sheet_count(texts, path=None):
+    """how many Pokémon the tag sheet's title says ('TAG 1 POKÉMON'), or None if it can't be read. The red GPS banner
+    can hide the title's start: 'G 1 POKÉMON' stopped /leftovers (Pixel 2026-12-21). The G has to show, so a number
+    cut short by the banner never counts. With path, a title that's all under the banner is read from under it"""
+    m = SHEET_COUNT.search(" ".join(t[4] for t in texts if t[1] < 0.15).upper())  # (ui.norm drops digits)
+    if not m and path and ui.gps_banner():
+        m = SHEET_COUNT.search(" ".join(t[4] for t in ui.under_gps_banner(path, 0.1, 0.06, 0.9, 0.16)).upper())
+    return int(m.group(1)) if m else None
+
+
 def still_sheet():
     def ys(texts):
         return [(t[4], round(t[1], 2)) for t in texts]  # (boxes jitter a little between reads of a still screen)

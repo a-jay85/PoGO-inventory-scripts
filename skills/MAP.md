@@ -866,6 +866,7 @@ Shared reads and taps: a search typed until the bar reads back exactly, who's on
 - `cancel_power_up(texts, bounds)`: a drag of the detail page landed as a tap on POWER UP and its dialog is open: tap CANCEL, so nothing is spent (Slakoth, Pixel 2026-12-10: 12 looks at the dialog, then a …
 - `back_to_top(me, bounds, seen=None)`: drag down until the CP shows
 - `caught(texts)`
+- `sheet_count(texts, path=None)`: how many Pokémon the tag sheet's title says ('TAG 1 POKÉMON'), or None if it can't be read
 - `still_sheet()`
 
 ## skills/shared/taps.py

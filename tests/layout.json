@@ -3043,6 +3043,7 @@
    "search_exact",
    "select_all",
    "settled_tiles",
+   "sheet_count",
    "still_sheet",
    "tag_pile",
    "wait_for"
@@ -3297,6 +3298,7 @@
    "IOS_PAGE_SETTLE",
    "PAGE_DRAG_MS",
    "PAGE_SETTLE",
+   "SHEET_COUNT",
    "Stop",
    "WEIGHT_AT_TOP",
    "_for",
@@ -3322,6 +3324,7 @@
    "same_at_top",
    "scrolled_bottom",
    "search_exact",
+   "sheet_count",
    "still_sheet",
    "strict",
    "tag_chips",

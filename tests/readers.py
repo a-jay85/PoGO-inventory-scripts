@@ -422,6 +422,13 @@ AT_TOP = {  # tagsheet.same_at_top: the first read, then a later one, with a CP 
     "other HP, CP not read": (_ME, ("Castform", None, 95, "0.84kg", "0.31m")),
     "HP misread (2026-12-02)": (("Tinkatink", 346, 37, "11.71kg", "0.46m"), ("Tinkatink", 346, 77, "11.71kg", "0.46m")),
 }
+SHEET_TITLES = {  # tagsheet.sheet_count: the tag sheet's top line, a number of Pokémon or None
+    "whole": ["9:46", "TAG 1 POKÉMON"], "many": ["9:46", "TAG 118 POKÉMON"], "in pieces": ["TAG", "12", "POKEMON"],
+    "GPS banner over its start (2026-12-21)": ["9:46 P", "0 100%", "G 1 POKÉMON"], "AG": ["AG 2 POKEMON"],
+    "no G: the number may be cut": ["1 POKÉMON"], "another word's G": ["BUG 1 POKÉMON"], "no title": ["9:46", "100%"],
+    "misread": ["TAB 1 POKÉMON"], "misread more": ["FAC 1 POREMON"], "glued": ["TAG 1POREMON"], "no number": ["TAER POKÉMON"],
+    "a CP fading out behind it": ["TAB 3POKEMON"],
+}
 TOP_HITS = {  # home.top_hit: the row under Spotlight's Top Hit heading (iPhone)
     "game": "Pokémon GO", "one letter misread (2026-12-02)": "PAKMON GO", "two letters misread (2026-12-03)": "PAKMAN GO",
     "two letters, no GO": "PAKMAN", "another app ending GO": "Tango",
@@ -695,6 +702,8 @@ def answers():
     out["search.grid_tiles"] = {k: answer(places, v) for k, v in GRIDS.items()}
     out["pagefacts.caught_read"] = {k: answer(pagefacts.caught_read, v) for k, v in CAUGHT_READ.items()}
     out["tagsheet.same_at_top"] = {k: answer(tagsheet.same_at_top, *v) for k, v in AT_TOP.items()}
+    out["tagsheet.sheet_count"] = {k: answer(tagsheet.sheet_count, [(0.1 + i * 0.2, 0.08, 0.15, 0.02, t) for i, t in
+                                                                    enumerate(v)]) for k, v in SHEET_TITLES.items()}
     out["home.top_hit"] = {k: home.top_hit([(0.1, 0.2, 0.2, 0.02, "Top Hit"), (0.1, 0.25, 0.3, 0.02, v)])
                            for k, v in TOP_HITS.items()}
     out["home.clipped_names"] = {k: home.clipped_names([(0, 0.1, 0, 0, t) for t in v], 0.3) for k, v in NAME_READS.items()}

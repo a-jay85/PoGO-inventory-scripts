@@ -5392,6 +5392,21 @@
   "weight and height covered": false,
   "weight covered": true
  },
+ "tagsheet.sheet_count": {
+  "AG": 2,
+  "GPS banner over its start (2026-12-21)": 1,
+  "a CP fading out behind it": null,
+  "another word's G": null,
+  "glued": 1,
+  "in pieces": 12,
+  "many": 118,
+  "misread": 1,
+  "misread more": 1,
+  "no G: the number may be cut": null,
+  "no number": null,
+  "no title": null,
+  "whole": 1
+ },
  "tagsheet.tag_chips": {
   "Fighting icon read as O": [
    "IVC"

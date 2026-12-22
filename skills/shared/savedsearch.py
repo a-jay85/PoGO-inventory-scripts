@@ -10,7 +10,7 @@ import base
 from base import Stop, log, keep_capture, look, wait_for
 import search
 from taps import press, select_all, settled_tiles
-from tagsheet import still_sheet, search_exact
+from tagsheet import still_sheet, search_exact, sheet_count
 from rules import CLEAN, TRANSFER
 import pokedb
 
@@ -348,8 +348,9 @@ def tag_pile(name, tag, suffix=None, off=(), query=None):
     press(btn, bounds)
     wait_for("tags")
     texts, path, bounds = still_sheet()
-    head = " ".join(t[4] for t in texts if t[1] < 0.15)
-    if not re.search(rf"TAG\s*{n}\s*POK", head.upper()):  # (ui.norm drops digits)
+    if sheet_count(texts, path) != n:
+        head = " ".join(t[4] for t in texts if t[1] < 0.15)
+        keep_capture("sheet")
         close_sheet(texts, bounds)
         raise Stop(f"the tag sheet says {head!r}, wanted {n}")
     def give_up(why):

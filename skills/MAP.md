@@ -511,6 +511,8 @@ A memory of each account's Pokémon, built from what the scripts already read
 - `path()`
 - `connect()`: the open file (WAL, so two runs can write at once), made and backed up on first use
 - `backup(c, folder=BACKUPS, today=None)`: the day's copy, if there isn't one yet, and only the newest KEEP_BACKUPS kept
+- `offsite(folder=BACKUPS, conf=OFFSITE, drive_up=_drive_up)`: copy the backups the off-this-Mac folder doesn't have, keep its newest KEEP_BACKUPS. -> 'ok: ...' or 'failed: ...' (kept in the backup folder's offsite.txt, for …
+- `send_offsite(folder=BACKUPS, conf=OFFSITE)`: offsite() in a process of its own, so a slow synced folder never holds a run up
 - `set_account(name, sure=True)`: home.trainer() (sure) or the storage limit (not sure: a trainer() read later wins)
 - `account()`
 - `matches(c, acct, who)`: the records this read could be: same weight and height to the hundredth, then CP and HP by same_pokemon

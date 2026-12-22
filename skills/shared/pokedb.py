@@ -22,16 +22,21 @@ the sweep due (sweep_due), and cleantrades.py runs it right after its Transfer t
 
 The file: ~/.config/pogo/pokemon.db (SQLite), one for both accounts, never in the repo. POGO_DB=off turns it off,
 POGO_DB=/path/x.db uses another file (tests). A copy goes to ~/claude-plans/_backups/pokemon-db/ once a day (7 kept).
+Those sit on the same disk. With a folder named in ~/.config/pogo/offsite-folder (one line, a * is fine, like
+~/Library/CloudStorage/GoogleDrive-*/My Drive/PoGO backups), each day's copy goes there too, so it's off this Mac:
+
+  python3 skills/shared/pokedb.py offsite          send the copies that folder doesn't have yet, and say how it went
 
 Which record a read is (plan 2026-11-12): weight + height + CP + HP, by base.same_pokemon's rule (each value read on
 both sides must agree, an unread one doesn't block). Species and IVs are filled in when an appraisal reads them; a
 disagreeing one is a misread, the newest steady read wins. Two records fit one read: nothing is written.
 """
-import datetime, glob, json, os, sqlite3, sys, time
+import datetime, filecmp, glob, json, os, shutil, sqlite3, subprocess, sys, time
 
 DEFAULT = os.path.expanduser("~/.config/pogo/pokemon.db")
 BACKUPS = os.path.expanduser("~/claude-plans/_backups/pokemon-db")
 KEEP_BACKUPS = 7
+OFFSITE = os.path.expanduser("~/.config/pogo/offsite-folder")  # one line: a synced folder (no file: off)
 SCHEMA = 1
 TRANSFER = "TRANSFER"  # rules.TRANSFER as ui.norm reads the chip
 
@@ -109,7 +114,8 @@ def connect():
     c.execute("INSERT OR IGNORE INTO meta VALUES ('schema_version', ?)", (str(SCHEMA),))
     _conn[0] = c
     if p == DEFAULT:
-        backup(c)
+        if backup(c):
+            send_offsite()
     return c
 
 
@@ -130,6 +136,66 @@ def backup(c, folder=BACKUPS, today=None):
     for old in sorted(glob.glob(os.path.join(folder, "pokemon-*.db")))[:-KEEP_BACKUPS]:
         os.remove(old)
     return dest
+
+
+def _drive_up():
+    """the Google Drive app runs: without it a copy put in its folder never leaves this Mac (2026-12-21: its folder
+    was still there, last changed in 2025, with no app running)"""
+    return subprocess.run(["pgrep", "-x", "Google Drive"], capture_output=True).returncode == 0
+
+
+def offsite(folder=BACKUPS, conf=OFFSITE, drive_up=_drive_up):
+    """copy the backups the off-this-Mac folder doesn't have, keep its newest KEEP_BACKUPS. -> 'ok: ...' or
+    'failed: ...' (kept in the backup folder's offsite.txt, for send_offsite to say the next day), None when it's off"""
+    if not os.path.exists(conf):
+        return None
+    try:
+        said = "ok: " + _copy_offsite(folder, conf, drive_up)
+    except Exception as e:
+        said = f"failed: {e}"
+    with open(os.path.join(folder, "offsite.txt"), "w") as f:
+        f.write(said)
+    return said
+
+
+def _copy_offsite(folder, conf, drive_up):
+    with open(conf) as f:
+        want = os.path.expanduser(f.read().strip())
+    parents = glob.glob(os.path.dirname(want)) if want else []
+    if len(parents) != 1:
+        raise RuntimeError(f"{conf} names a folder in {len(parents)} places, not 1")
+    if "GoogleDrive" in parents[0] and not drive_up():
+        raise RuntimeError("the Google Drive app isn't running: open it and sign in")
+    there = os.path.join(parents[0], os.path.basename(want))
+    os.makedirs(there, exist_ok=True)
+    mine = sorted(glob.glob(os.path.join(folder, "pokemon-*.db")))
+    sent = 0
+    for src in mine:
+        dest = os.path.join(there, os.path.basename(src))
+        if os.path.exists(dest):
+            continue
+        shutil.copyfile(src, dest + ".tmp")
+        if not filecmp.cmp(src, dest + ".tmp", shallow=False):
+            raise RuntimeError(f"the copy of {os.path.basename(src)} came out different")
+        os.replace(dest + ".tmp", dest)
+        sent += 1
+    for old in sorted(glob.glob(os.path.join(there, "pokemon-*.db")))[:-KEEP_BACKUPS]:
+        os.remove(old)
+    return f"{sent} sent, the newest is {os.path.basename(mine[-1]) if mine else 'none'}"
+
+
+def send_offsite(folder=BACKUPS, conf=OFFSITE):
+    """offsite() in a process of its own, so a slow synced folder never holds a run up. If the last one failed, say so"""
+    if not os.path.exists(conf):
+        return
+    try:
+        with open(os.path.join(folder, "offsite.txt")) as f:
+            if (last := f.read()).startswith("failed"):
+                _log(f"the last copy off this Mac {last}")
+    except OSError:
+        pass  # (the first one)
+    subprocess.Popen([sys.executable, os.path.abspath(__file__), "offsite"], stdin=subprocess.DEVNULL,
+                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
 
 
 # ---------- the account ----------
@@ -505,6 +571,10 @@ def stats(c):
 
 if __name__ == "__main__":
     args = sys.argv[1:]
+    if args == ["offsite"]:  # (before connect: that may start one of these itself)
+        said = offsite()
+        print(said or f"off: no {OFFSITE}")
+        sys.exit(1 if said and said.startswith("failed") else 0)
     c = connect()
     if c is None:
         sys.exit("POGO_DB is off")

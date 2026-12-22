@@ -26,6 +26,11 @@ Before each gift the friendship screen is checked. When the next heart is the 3r
 Friends bar: 1 point to go -> no gift, nickname "WAIT <old>"; 2 points -> gift, nickname "SENT <old>".
 On an account in GIFT_WAIT (HashTagAJay: it needs no level-up XP) the tags are the same, but every friend gets a gift,
 tagged WAIT or not.
+A WAIT or SENT friend who is no longer close to a level-up loses the tag, and keeps the rest of the nickname (the user,
+2026-12-21). Each run, before it sends or opens, searches TAGGED (the other searches leave WAIT friends out) and reads
+the friend list's small hearts: one clearly still close is left alone, any other has their page opened, and its hearts
+decide. A friend whose tag came off is then sent to and opened like anyone else. Hearts that don't read, or a level
+below WATCH_FROM (the script never tags those), keep the tag.
 Only gifts from San Francisco are sent (the city line under the title), or from anywhere in California on an account in
 CALIFORNIA. Never one with "lion", "tree" or "rock" in its title, and never with a sticker. When a phone has none left it stops; the other phone carries on. At the end the iPhone quits iPhone Mirroring and the Pixel locks.
 Log and captures go in runs/<time>-<phone>/.
@@ -54,7 +59,7 @@ matters less than the minutes its searches take. The rest itself is still search
 
 Opening (the user, 2026-11-25): a run that's done sending at 23:00 or later opens the gifts friends sent me, till
 midnight. Search "!OPEN&!WAIT&interactable&" (OPEN: CyrillJan's hand-made XP batch, opened by hand. WAIT: wait to open,
-literally: the user opens those by hand, so the script never opens one, the user 2026-12-07), the list sorted GIFT
+literally: the script never opens one while the tag is on, the user 2026-12-07), the list sorted GIFT
 (gifts to me first, so the first row with no "sent you a Gift!" ends a search). No time zones (the user, 2026-11-25:
 a gift's opening day doesn't follow the sender's zone). The searches go in this order:
 not lucky with a remote trade (a new Lucky Friend), lucky Forever, lucky Best (they'll want a Lucky Trade once a remote
@@ -67,7 +72,7 @@ no tag, is opened with one tap on the list and OPEN. Only one too close to call 
 shows only from the list's tap: tap, X, their page, back, tap again, OPEN.
 It stops at midnight, at a full item bag, or at the game's daily limit. --limit N: at most N opened too.
 """
-import argparse, difflib, json, os, random, re, subprocess, sys, time
+import argparse, difflib, json, os, random, re, subprocess, sys, time, unicodedata
 from PIL import Image
 
 HERE = os.path.dirname(os.path.realpath(__file__))
@@ -96,6 +101,8 @@ OPENS = "!OPEN&!WAIT&interactable&"  # the open pass: gifts to me from friends n
 # hand-made XP batch tag (opened by hand). WAIT means wait to open: never opened by a script (the user, 2026-12-07).
 # ?, $, SENT and EGG friends are in: their gifts get opened when not close
 OPEN_FROM = 23  # the hour (local) from which a run opens gifts after sending them, till midnight
+TAGGED = "WAIT,SENT&friendlevel2-5"  # check_tags' search. (friendlevel: only levels that are watched, WATCH_FROM. It also
+# makes the box long enough for blank_list to know a 0)
 HELD = re.compile(r"^(WAIT|SENT|EGG)\s*")  # nickname tags of a friend close to leveling up: their gift waits
 LUCKY = [  # the open pass's searches, in the user's order (2026-11-25, lucky ones moved up 2026-12-09).
     ("not lucky, remote trade", "!lucky&remotetrade"),  # (lucky and remote trade: left out, the user's call)
@@ -960,8 +967,8 @@ def rows():
                           or o[0] > 0.6 and -0.01 < o[1] - t[1] < 0.05 and re.fullmatch(r"\d{1,3}:\d{2}:\d{2}", o[4].strip())
                           for o in texts)
     return [{"name": clean(t[4]), "nick": nick, "t": t, "badged": badged(im, t[1]), "trade": trade(t),
-             "gift": (g := sent_me_gift(t)), "hearts": list_hearts(im, t) if g and t[1] < 0.8 else None}
-            for t, nick in out if t[1] > 0.26]  # (hearts: for the open pass, whose rows lie above 0.8)
+             "gift": (g := sent_me_gift(t)), "hearts": list_hearts(im, t) if (g or HELD.match(nick)) and t[1] < 0.8 else None}
+            for t, nick in out if t[1] > 0.26]  # (hearts: for the open pass and check_tags, whose rows lie above 0.8)
 
 
 def sent_me_gift(t):
@@ -1269,6 +1276,14 @@ def list_sure(row, level):
 def poll_until(ok, timeout):
     """look until ok() -> True, or False once timeout seconds have passed (base.settle: a look every 0.1 s)"""
     return bool(base.settle(lambda: (look(), ok())[1], bool, timeout))
+
+
+def leveled_up():
+    """on a friend's page: its hearts say they're clearly far from a watched level-up, so a WAIT or SENT tag is out of
+    date. Any doubt is False (hearts unread, or two looks that differ)"""
+    hf, _, _ = base.steady(lambda _: heart_fill() if classify() == "friend" else None, tries=6,
+                           look=lambda: (look(), texts, path, bounds))
+    return bool(hf) and hf[0] >= WATCH_FROM and hf[1] < HEART_NEAR[hf[0]]
 
 
 hearts_kept = 0  # captures kept of a friend page whose hearts didn't read (a few a run, to see why)
@@ -2439,11 +2454,67 @@ def box_from(*names):
 
 def untag(nick, listed):
     """take the WAIT / SENT / EGG tag off a friend who leveled up -> True when the nickname changed"""
-    new = HELD.sub("", nick).strip()
-    if not new:
-        log(f"  {nick!r} is only its tag: take it off by hand")  # (an empty box's OK: not tried)
-        return False
+    # (an accent the script can't have typed is OCR's: 'WAITSouth Kơ' for 'WAITSouth Ko', iPhone 2026-12-21)
+    plain = lambda x: "".join(c for c in unicodedata.normalize("NFKD", x) if not unicodedata.combining(c))
+    nick, listed = plain(nick), plain(listed)
+    new = HELD.sub("", nick).strip()  # ("": the nickname was only its tag, and an empty box's OK takes it off)
     return rename(HELD.match(nick).group(1), nick, listed, new=new)
+
+
+def still_close(row):
+    """the friend list's small hearts say this tagged row is still about to level up: no need for their page"""
+    h = row["hearts"]
+    return bool(h) and h[0] >= WATCH_FROM and h[1] >= HEART_NEAR[h[0]] - LIST_NEAR
+
+
+def check_tag(row, done):
+    """a row of TAGGED: take the WAIT or SENT off when they're no longer close to a level-up (leveled_up) -> as walk's
+    act: "skip" (left, their page not opened), "done" (the tag came off), None (left), "missed" or "raid" """
+    if not re.match(r"WAIT|SENT", row["nick"]):
+        return "skip"  # (a trainer whose own name starts so)
+    if still_close(row):
+        log(f"  {row['name']} ({row['nick']}): {row['hearts'][0]} hearts + {row['hearts'][1]:.0%}: still close, tag kept")
+        return "skip"
+    s = tap_into(row["t"], "friend", "giftpopup", "luckytrade", "raid", dy=ROW_DY, x=ROW_X)
+    if s == "raid":
+        keep_capture("raid")
+        log(f"  tapping {row['name']!r} opened a raid: left it")
+        return "raid"
+    if s in ("giftpopup", "luckytrade"):
+        close_popup("friend")
+    listed = row["nick"]
+    row, name = whose_page(row, done)
+    if not name:
+        return "missed"
+    nick, _ = page_nickname()
+    if never_gift(name, nick) or not re.match(r"WAIT|SENT", nick):
+        log(f"{name} ({nick}): left alone")
+        return None
+    if not leveled_up():
+        log(f"{name} ({nick}): their page's hearts read {heart_fill()}: tag kept")
+        return None
+    hf = heart_fill()
+    log(f"{name} ({nick}): {f'{hf[0]} hearts + {hf[1]:.0%}' if hf else 'hearts read'}: no level-up close, taking the tag off")
+    return "done" if untag(nick, listed) else None
+
+
+def check_tags():
+    """before a run sends or opens: take WAIT and SENT off the friends no longer close to a level-up (the user,
+    2026-12-21). The send and open searches leave WAIT friends out, so this is the one place that sees them all"""
+    t0, off, done = time.time(), 0, set()
+
+    def act(row):
+        nonlocal off
+        got = check_tag(row, done)
+        off += got == "done"
+        return got
+
+    to_list()
+    n = search(TAGGED, "")
+    if n:
+        walk(TAGGED, "", n, act, done, set(), lambda r: r["t"][1] < 0.8 and not never_gift(r["name"], r["nick"]),
+             lambda r: False, "")
+    log(f"WAIT and SENT tags: ({n}) checked, {off} taken off ({time.time() - t0:.0f}s)")
 
 
 def held(name, nick, listed):
@@ -2675,6 +2746,8 @@ def script(limit, cmd="run"):
         s = home.start(storage=False)
     session.gps_off()  # (home.start does it too, but a run that starts on the friend list skips home.start)
     log(f"Pokémon GO up, on {s}")
+    if not WALK:
+        check_tags()
     if cmd == "run":
         try:
             sent, why = run_searches(limit)

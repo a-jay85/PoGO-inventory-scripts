@@ -1096,6 +1096,8 @@ def sort_recent(p):
         if way == "down":
             log(f"{p.name}: sorted Recent, newest first")
             return
+        if way is None:
+            p.keep("sort-unread")
         log(f"{p.name}: sort arrow reads {way}: RECENT again")
     p.keep("sort")
     raise Stop(f"{p.name}: couldn't get the list sorted Recent, newest first")

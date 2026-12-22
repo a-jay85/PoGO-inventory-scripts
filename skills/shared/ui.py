@@ -14,7 +14,7 @@ Claude doesn't need screenshots, and hands back fuzzed tap spots in screenshot c
 
 With POGO_PHONE=android the screen comes from the phone's own screenshots and taps go through adb (see android.py).
 """
-import json, os, random, re, shutil, subprocess, sys, tempfile, threading, time, unicodedata
+import functools, json, os, random, re, shutil, subprocess, sys, tempfile, threading, time, unicodedata
 from PIL import Image
 import jsonfile
 
@@ -704,9 +704,92 @@ def alnum(s):
     return re.sub(r"[^a-z0-9]", "", (s or "").lower())
 
 
+AS_LETTER = {"0": "O", "1": "I", "|": "I", "!": "I"}  # in a word, a digit or bar is OCR's: 'CANCE1', '0K', 'CLA|M'
+# words of the game's screens that are one letter apart or one is the other plus a letter or two: a read that says
+# one of them exactly is never the other (WEIGHT is not a misread HEIGHT)
+KNOWN = {"HEIGHT", "WEIGHT", "CANDY", "CANDY XL", "NO", "NOT NOW", "SEND", "SEND GIFT", "OPEN GIFT", "MEGA",
+         "MEGA EVOLVE", "EVOLVE", "TRADE", "REMOTE TRADE", "DEFENDING", "TIME DEFENDING", "FAVORITE", "REWARDS",
+         "CLAIM REWARD", "CLAIM REWARDS", "INCUBATE", "INCUBATORS", "GIFT", "TAGS", "XL", "XXL", "SEARCH", "RESEARCH",
+         "LATER", "WATER"}
+ENDINGS = {"S", "ES", "D", "ED", "R", "ER", "N"}  # a word plus one of these is another word, not a glued icon
+
+
+def _tokens(s):
+    """a button's text as words of bare letters: lookalikes, and digits or bars touching a letter, as letters"""
+    s = s.translate(LOOKALIKE).upper()
+    # (a digit next to another digit is a number: '10K' is not 'OK')
+    s = re.sub(r"(?<=[A-Z])[01|!](?![\d])|(?<![\d])[01|!](?=[A-Z])", lambda m: AS_LETTER[m.group()], s)
+    return [w for w in (re.sub(r"POKE(MON|DEX)", r"POK\1", re.sub(r"[^A-Z]", "", w)) for w in s.split()) if w]
+
+
+def _one_off(a, b):
+    """a and b differ by one letter: one swapped, one extra or one missing"""
+    if abs(len(a) - len(b)) > 1:
+        return False
+    if len(a) == len(b):
+        return sum(x != y for x, y in zip(a, b)) <= 1
+    if len(a) < len(b):
+        a, b = b, a
+    return any(a[:i] + a[i + 1:] == b for i in range(len(a)))
+
+
+def is_word(s, *words):
+    """OCR text s says one of words (a misread allowed: see _is_word)"""
+    return any(norm(s) == w for w in words) or any(_is_word(s, w) for w in words)
+
+
+@functools.lru_cache(maxsize=20000)
+def _is_word(s, word):
+    """a button or label's OCR text s says word (upper case, as norm gives it), allowing the misreads seen so far,
+    so a new spelling of an old misread doesn't stop a run:
+      - Cyrillic or Greek twins, digits or bars for letters ('CANCE1', '0K', 'CLA|M'), spaces lost ('LETSGO')
+      - an icon glued on as up to 2 letters at either end ('QSEARCH', 'SEND GIFTI'), for words of 4+ letters
+      - one letter off ('CANCFL', 'DISMSS'), for words of 5+ letters
+    Short words (OK, NO, XL) must still read exactly: one letter off is another word. A read that is exactly another
+    KNOWN word is that word, and the glued letters can't be a word of their own ('CANDY XL' is not CANDY).
+    Only for fixed button and label words: searches, counts, numbers and tag names must read exactly (#293)."""
+    if norm(s) == word:
+        return True
+    if re.search(r"[&,!|]\s?[\w#@!*]", s) and re.search(r"[\d#@&]", s) and not re.search(r"\s&\s", s):
+        return False  # a typed search ('Q 4,5,6&favorite'), never a button
+    toks = _tokens(s)
+    got, want = "".join(toks), "".join(_tokens(word))
+    if got == want:
+        return True
+    if " ".join(toks) in KNOWN or got in {k.replace(" ", "") for k in KNOWN}:
+        return False
+    if got.startswith(want) and got[len(want):] in ENDINGS:  # another word: TRADED, FAVORITES, CLOSED
+        return False
+    if len(want) >= 4 and 0 < len(got) - len(want) <= 2:
+        lone = {w for w in toks if len(w) >= 2}  # glued letters that OCR read as a word of their own are a word
+        if got.startswith(want) and got[len(want):] not in lone or got.endswith(want) and got[:-len(want)] not in lone \
+                or got[1:-1] == want:
+            return True
+    # one letter off: unless it's as near another KNOWN word ('MEIGHT' is HEIGHT or WEIGHT: it can't tell)
+    return len(want) >= 5 and _one_off(got, want) and not any(
+        k.replace(" ", "") != want and _one_off(got, k.replace(" ", "")) for k in KNOWN)
+
+
+def has_word(texts, *words):
+    """some box on the screen says one of words (is_word)"""
+    return any(is_word(t[4], *words) for t in texts)
+
+
+class Words(set):
+    """the screen's boxes as norm'd words, for 'X in words' checks: 'in' allows what is_word allows ('CANCE1' is
+    in it as CANCEL). Set maths (&, <=) stays exact"""
+
+    def __init__(self, texts):
+        super().__init__(norm(t[4]) for t in texts)
+        self.raw = [t[4] for t in texts]
+
+    def __contains__(self, word):
+        return set.__contains__(self, word) or any(is_word(r, word) for r in self.raw)
+
+
 def label(texts, word):
-    """the text box that reads exactly word, or None"""
-    return next((t for t in texts if norm(t[4]) == word), None)
+    """the text box that says word, or None. A box that reads exactly word wins; else one is_word allows"""
+    return next((t for t in texts if norm(t[4]) == word), None) or next((t for t in texts if is_word(t[4], word)), None)
 
 
 def center(t):
@@ -807,8 +890,8 @@ def cut_kind(texts, kind):
 def classify(texts):
     if profile_page(texts):
         return "unknown"  # never the list: home.start closes the profile, home.unstick leaves Scopely Explore
-    words = [norm(t[4]) for t in texts]
-    if "WEEKLY CHALLENGE" in words:  # its title sits where the list's search bar does: popups.challenge closes it
+    words, says = [norm(t[4]) for t in texts], Words(texts)  # says: with misreads allowed
+    if "WEEKLY CHALLENGE" in says:  # its title sits where the list's search bar does: popups.challenge closes it
         return "unknown"
     if any("SPECIAL TRADES REMAINING" in w for w in words):  # the trade's Pokémon list, left up by /trade: pages.py leaves it
         return "unknown"
@@ -818,9 +901,9 @@ def classify(texts):
     if any(re.match(r"ME LV", w) for w in words) or any(w.startswith("WAITING FOR") for w in words) \
             and any("TRADING" in w for w in words):
         return "unknown"
-    if "TOTAL KM EXPLORED" in words:  # a party's summary: its 'Me & friend' line sits there too. popups.party_summary closes it
+    if "TOTAL KM EXPLORED" in says:  # a party's summary: its 'Me & friend' line sits there too. popups.party_summary closes it
         return "unknown"
-    if "SEARCH" in {w.lstrip("Q ").strip() for w in words} and sum(bool(re.match(r"CP\s*\d", w.upper())) for w in [t[4] for t in texts]) >= 3:
+    if "SEARCH" in says and sum(bool(re.match(r"CP\s*\d", w.upper())) for w in [t[4] for t in texts]) >= 3:
         return "list"
     # a stray cursor can glue on: "Set Nicknamel". A friend's page scrolled down has a '• SET NICKNAME' row too, over
     # REMOVE FRIEND (Pixel 2026-12-03: home.start took it for an open box and stopped on its CANCEL)
@@ -829,8 +912,8 @@ def classify(texts):
         return "rename"
     # (the red GPS banner over a multi-select's sheet leaves only the end of its title: 'G 1 POKEMON', Pixel 2026-11-24)
     # (or all of it: then the tag rows, '• IVC', '• GIV'..., and the Remote Trade row's 'Visible to Forever Friends')
-    if "DONE" in words and (any(SHEET_TITLE.match(w) for w in words)
-                            or "VISIBLE TO FOREVER FRIENDS" in words
+    if "DONE" in says and (any(SHEET_TITLE.match(w) for w in words)
+                            or "VISIBLE TO FOREVER FRIENDS" in says
                             or sum(t[4].lstrip().startswith("•") for t in texts) >= 4):
         return "tags"
     if any(is_label(w, "ATTACK") for w in words) and any(is_label(w, "DEFENSE") for w in words):
@@ -843,9 +926,9 @@ def classify(texts):
         return "detail"
     # a Pokémon defending a gym opens its own screen: no HP line, tags or weight, just its gym record
     # ("Raid in progress!" shows only during a raid, so not that)
-    if "TIME DEFENDED" in words or "VICTORIES" in words and "TREATS" in words:
+    if "TIME DEFENDED" in says or "VICTORIES" in says and "TREATS" in says:
         return "gym"
-    if ("TAGS" in words or "EGGS" in words) and any("HAVE THIS TAG" in w for w in words) \
+    if ("TAGS" in says or "EGGS" in says) and any("HAVE THIS TAG" in w for w in words) \
             or sum("HAVE THIS TAG" in w for w in words) >= 3:  # scrolled: header may be gone
         return "tag-tab"
     # a typed search with few (or no) results: the search bar ("Q 4&shadow") is still on top.

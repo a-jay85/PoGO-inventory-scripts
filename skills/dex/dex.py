@@ -306,7 +306,7 @@ def to_regions():
             base.back_to_list()
         elif screen == "mainmenu":
             log("main menu: opening the Pokédex")
-            tap_text(texts, bounds, lambda t: ui.norm(t[4]).replace("É", "") == "POKDEX", dy=0.055)
+            tap_text(texts, bounds, lambda t: ui.is_word(t[4], "POKDEX"), dy=0.055)
         elif screen == "map":
             log("map: opening the main menu")
             tap_at(0.5, 0.928, bounds)

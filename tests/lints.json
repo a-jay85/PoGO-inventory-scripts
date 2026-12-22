@@ -3,6 +3,9 @@
   "skills/shared/base.py appraise": 1,
   "skills/shared/powerup.py cost_levels": 1
  },
+ "exact": [
+  "skills/shared/pages.py friend_meter: ui.norm(t[4]) == 'BONUS'"
+ ],
  "none": [],
  "raw": {
   "skills/shared/account.py swipe_up": 1,

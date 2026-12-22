@@ -227,7 +227,7 @@ def zoomed_badge(path, texts):
     with Image.open(path) as im:
         w, h = im.size
         crop = im.convert("RGB").crop((int(0.72 * w), int((y - 0.07) * h), w, int((y - 0.01) * h)))
-    if ui.norm(height[0][4]) == "HEIGHT" and sum(n for n, (r, g, b) in crop.getcolors(1 << 16) if abs(r - 140) < 20 and abs(g - 200) < 15 and abs(b - 200) < 15) < 60:
+    if ui.is_word(height[0][4], "HEIGHT") and sum(n for n, (r, g, b) in crop.getcolors(1 << 16) if abs(r - 140) < 20 and abs(g - 200) < 15 and abs(b - 200) < 15) < 60:
         return []  # no teal pill (most pages): skip the extra reads
     gray = crop.convert("L")
     for zoom, invert in ((3, False), (6, True)):  # (a bright background needs the second one)
@@ -460,9 +460,9 @@ def wait_for(*screens, timeout=10, capture=True, look=None, poll=None, catch=Tru
                 banner = True  # a friend's banner hides the screen for a few seconds: give it the time, once
                 end = max(end, time.time() + 8)
             last = screen
-            words = {ui.norm(t[4]) for t in texts}
+            words = ui.Words(texts)
             scrolled = "detail" in screens and screen == "unknown" and "STARDUST" in words and \
-                words & {"WEIGHT", "HEIGHT", "POWER UP"} and nudges < 3
+                ui.has_word(texts, "WEIGHT", "HEIGHT", "POWER UP") and nudges < 3
             if scrolled and words == held and ui.ANDROID and not ui.android.game_in_front():
                 # Android's 'No location access' box over the detail hides the HP line, so it reads as scrolled.
                 # ready()'s Back closes the box; a drag then would land on a page that isn't scrolled and close it
@@ -474,7 +474,7 @@ def wait_for(*screens, timeout=10, capture=True, look=None, poll=None, catch=Tru
                     raise Stop(str(e))
                 end = max(end, time.time() + 3)
                 continue
-            if scrolled and words == held and any(ui.norm(t[4]) == "STARDUST" and t[1] < SCROLLED_DUST for t in texts):
+            if scrolled and words == held and any(ui.is_word(t[4], "STARDUST") and t[1] < SCROLLED_DUST for t in texts):
                 nudges += 1  # a detail page left scrolled down (the HP line is off the top): pull it back up
                 log("  the detail page looks scrolled down: pulling it back up")
                 held = None
@@ -1241,7 +1241,7 @@ def high_iv(ivs=None, raws=None):
             # the appraisal fades out slowly and reads as the detail screen while it does: wait until its bars are gone
             for _ in range(20):
                 _, texts, _, _ = wait_for("detail")
-                if not {"ATTACK", "DEFENSE"} & {ui.norm(t[4]) for t in texts}:
+                if not ui.has_word(texts, "ATTACK", "DEFENSE"):
                     break
                 time.sleep(poll_gap(0.25))
     top =[min(15, max(v, math.floor(r + 0.7))) for v, r in zip(ivs, raws or ivs)]
@@ -1325,7 +1325,7 @@ def cancel_tags():
         screen, texts, _, bounds = look()
         if screen in ("detail", "list"):
             return
-        done = [t for t in texts if ui.norm(t[4]) == "DONE"]
+        done = [t for t in texts if ui.is_word(t[4], "DONE")]
         if screen != "tags" or len(done) != 1:
             break
         d = done[0]
@@ -1700,7 +1700,7 @@ def extras(texts):
     words = [ui.norm(t[4]) for t in texts]
     lucky = any(w.startswith("LUCKY POK") for w in words)
     hp_line = ui.hp_line(texts)
-    dust = [t[1] for t in texts if ui.norm(t[4]) == "STARDUST"]
+    dust = [t[1] for t in texts if ui.is_word(t[4], "STARDUST")]
     bottom = min(dust) if dust else hp_line[1] + 0.2
     # the badge sits over the height on the right; "CANDY XL" is lower down, below STARDUST
     badge = {re.sub(r"[^A-Z]", "", t[4].upper()) for t in texts
@@ -1718,7 +1718,7 @@ def candy(texts):
     one = {re.sub(r"\s+CANDY$", "", ui.norm(t[4])) for t in texts if re.search(r"\S\s+CANDY$", ui.norm(t[4]))}
     if len(one) == 1:
         return one.pop()
-    c = [t for t in texts if ui.norm(t[4]) == "CANDY"]
+    c = [t for t in texts if ui.is_word(t[4], "CANDY")]
     if len(c) != 1:
         return None
     x, y, w, _ = c[0][:4]
@@ -1779,7 +1779,7 @@ def species_from_candy(texts, cp, hp):
 
 def dynamax(texts):
     hp = ui.hp_line(texts)
-    return any(ui.norm(t[4]) in ("DYNAMAX", "GIGANTAMAX") and hp[1] < t[1] < hp[1] + 0.3 for t in texts)
+    return any(ui.is_word(t[4], "DYNAMAX", "GIGANTAMAX") and hp[1] < t[1] < hp[1] + 0.3 for t in texts)
 
 
 LIST_SETTLE = 0.35  # Android: a list or grid holds still this soon after a drag (adb's drag pauses before
@@ -1819,9 +1819,9 @@ def open_tile(i):
         OPENED["tile"] = ui.TILE_PICK  # the list capture and tile it was tapped on (pagefacts.tile_icons)
     except Stop:
         screen, texts, _, bounds = look()
-        words = {ui.norm(t[4]) for t in texts}
+        words = ui.Words(texts)
         kg = [t for t in texts if re.search(r"\d\s*kg$", t[4].strip())]
-        if screen != "unknown" or not {"WEIGHT", "STARDUST"} <= words or len(kg) != 1 \
+        if screen != "unknown" or not ("WEIGHT" in words and "STARDUST" in words) or len(kg) != 1 \
                 or any(re.search(r"\d+\s*/\s*\d+\s*HP", t[4]) for t in texts):
             raise
     else:
@@ -1947,7 +1947,7 @@ def open_tag(name):
             # (one look that didn't change can be a drag the phone lost: at the tab's top that was taken for the
             # bottom, and the pull back up closed the Pokémon screen. ivc, Pixel 2026-12-10)
             still = still + 1 if seen == prev else 0
-            if still >= 2 or up and any(ui.norm(t) == "REMOTE TRADE" for t in seen):  # (Remote Trade: the top row)
+            if still >= 2 or up and any(ui.is_word(t, "REMOTE TRADE") for t in seen):  # (Remote Trade: the top row)
                 break  # bottom (or top) reached
             prev = seen
             scroll(bounds, "drag", up=up)
@@ -1988,7 +1988,7 @@ def to_tags_tab():
             continue
         if search.leave_multiselect(texts, bounds):  # a run cut off mid-swipe can leave the list in multi-select
             continue
-        words = {ui.norm(t[4]) for t in texts}
+        words = ui.Words(texts)
         if ui.full_list(texts):  # unfiltered list: pulling down here would close the Pokémon screen
             go("TAGS", "tag-tab")
             return

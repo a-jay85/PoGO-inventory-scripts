@@ -1438,6 +1438,8 @@ def sort_down(label, bounds):
             way = base.settle(lambda: ui.sort_arrow(ui.capture()[0], right_most=True), lambda w: w, 2)
         if way == "down":
             return got
+        if way is None:
+            keep_capture("sort_unread")
         log(f"  sort arrow reads {way}: {label} again")
     keep_capture("sort")
     raise Stop(f"couldn't get the list sorted by {label}, arrow down")

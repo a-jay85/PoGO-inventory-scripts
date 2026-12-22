@@ -1408,9 +1408,11 @@ def sort_arrow(path, right_most=False):
     if not found or len(found) != 1 and not right_most:
         return None
     _, blob, top, h = max(found)
-    head_up = sum(1 for x, y in blob if y < top + h / 3)
-    head_down = sum(1 for x, y in blob if y >= top + 2 * h / 3)
-    return "up" if head_up > head_down else "down" if head_down > head_up else None
+    # The head's end holds more of the ink, so the middle of the ink sits on its side of the blob's middle. Counting
+    # the top and bottom thirds tied on a blurry down arrow whose darker tip fell under the 120 (iPhone, /trade
+    # 2026-12-22 and /ivc 2026-12-02): None, and the caller's next tap flipped a list that was sorted right
+    off = sum(y - top for x, y in blob) / len(blob) - (h - 1) / 2
+    return "up" if off < 0 else "down" if off > 0 else None
 
 
 def icon_score(path, icon, at, slack=0):

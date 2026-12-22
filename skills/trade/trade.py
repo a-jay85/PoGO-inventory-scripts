@@ -743,8 +743,9 @@ def in_trade(p, *more, timeout=20):
 def tap_local(p):
     """LOCAL TRADE on this phone, as soon as it's on the friend page. Done once the phone has left the page. Too soon
     after the last trade, the game keeps it on the page with a message: tap again"""
-    restarted, reloaded, waited = False, False, False
-    for attempt in range(TAPS + 1):
+    restarted, reloaded, waited, first = False, False, False, 0
+    for i in range(3 * TAPS):
+        attempt = i - first  # taps that did nothing, in a row
         # (always a new look first: a LOCAL tap on the very look that first showed the page, right after the result
         # screen's X, often didn't take, and then no tap took for ~30 s. Old runs: 69 taps a look later, none lost)
         s = in_trade(p, "friend", "waiting", "expired", "range", timeout=8)  # (a banner can cover it for a moment)
@@ -752,6 +753,9 @@ def tap_local(p):
             p.expired()  # the round starts over: its to_friend taps the OK
         if s == "expired":  # the box from an old trade can come up late, on the friend page
             to_friend(p)
+            # the tap that brought the box up took: count from 0 again. (2026-12-21: that tap and the box counted as two
+            # dead taps, and the Pixel's game restarted for nothing, 43 s)
+            first = i + 1
             continue
         if s != "friend":
             return
@@ -799,6 +803,7 @@ def tap_local(p):
                 break
         else:  # still on the friend page, and no box that says why
             p.missed("LOCAL TRADE")
+    raise Stop(f"{p.name}: LOCAL TRADE keeps coming back to the friend page: {p.summary()}")
 
 
 def cooldown(p):

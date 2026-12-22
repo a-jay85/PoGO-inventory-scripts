@@ -1430,6 +1430,7 @@ Evolve every free trade evolution tagged Evo, as fast as the game lets it
 - `list_far(row, level)`: the friend list's small hearts say opening this row's gift can't level them up to a heart that's watched
 - `list_sure(row, level)`: list_far on row, and again on a fresh look that reads the same: hearts still being drawn don't
 - `poll_until(ok, timeout)`: look until ok() -> True, or False once timeout seconds have passed (base.settle: a look every 0.1 s)
+- `leveled_up()`: on a friend's page: its hearts say they're clearly far from a watched level-up, so a WAIT or SENT tag is out of date
 - `meter()`: -> friendship points to the next level when that level is the 3rd, 4th or 5th heart or the Forever bar, else None (a level-up there doesn't matter)
 - `title_block(t, lines, left=False)`: t and the lines under it in the same column (centred in the picker, left-aligned on the preview) -> (title, city), when t starts a gift's title
 - `in_california(city)`: the state is the city line's second part: 'Fremont, CA, United' or 'Fremont, California,' (OCR: 'Califomia')
@@ -1469,6 +1470,9 @@ Evolve every free trade evolution tagged Evo, as fast as the game lets it
 - `open_time()`: late enough to open gifts: from OPEN_FROM till midnight
 - `box_from(*names)`: the gift box showing is from one of names (its sender's name sits under the city, Pixel 2026-11-25: 'alestarSK')
 - `untag(nick, listed)`: take the WAIT / SENT / EGG tag off a friend who leveled up -> True when the nickname changed
+- `still_close(row)`: the friend list's small hearts say this tagged row is still about to level up: no need for their page
+- `check_tag(row, done)`: a row of TAGGED: take the WAIT or SENT off when they're no longer close to a level-up (leveled_up) -> as walk's act: "skip" (left, their page not opened), "done" (the …
+- `check_tags()`: before a run sends or opens: take WAIT and SENT off the friends no longer close to a level-up (the user, 2026-12-21)
 - `held(name, nick, listed)`: a friend whose gift waits: OPEN, or close to leveling up
 - `open_one(row, done, anytime, level=None)`: open the gift row's friend sent me, unless held() -> "opened", None (left on purpose), "missed" or "raid"
 - `take(name, nick, t0, anytime)`: the gift box from name is up and may be opened -> "opened"

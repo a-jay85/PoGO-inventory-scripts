@@ -774,7 +774,9 @@ def tap_local(p):
             continue
         reloaded = False
         since = f", {time.time() - p.landed:.1f} s after its result screen" if p.landed else ""
-        p.tap_text(t, dy=-0.035)  # the round icon above the label
+        # the word itself: game 0.441.2 often ignores a tap on the round picture above it (Pixel, in a Party, 2026-12-21:
+        # the picture took 2 of 6, the word 10 of 10)
+        p.tap_text(t)
         log(f"{p.name}: LOCAL TRADE tapped{since}")
         # a tap that takes leaves the page within ~2-3 s; one that didn't take is tapped again after 5 s, then
         # every 10 s.

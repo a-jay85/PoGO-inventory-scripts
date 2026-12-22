@@ -2265,6 +2265,7 @@ The phone backlog: things to check, verify or fix on a phone that can't be done 
 - `body_problem(body)`: -> the first rule a new issue's body breaks, or None
 - `issues(state='open', label=None, search=None)`
 - `show(found)`
+- `mac_locked()`: -> True while the Mac's screen is locked (iPhone Mirroring can't open then)
 - `phone_busy()`: -> {phone: why it's busy, or None}
 - `main(a)`
 

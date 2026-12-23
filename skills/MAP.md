@@ -1549,6 +1549,7 @@ Feed berries to the Pokémon in the gyms you're defending, from the gym badge li
 - `all_labels()`: the gym view's CP labels from two looks (OCR misses one now and then: the Pokémon bob) -> [(cx, cy)]
 - `is_heart(p)`: a pixel of the pink motivation heart over a gym Pokémon (iPhone, a red gym, 2026-11-23: about 245,95,125)
 - `hearts(path)`: the gym view's pink hearts, one over each Pokémon -> [(cx, the heart's bottom y)], left to right
+- `page_heart(path)`: the big heart on a gym Pokémon's page -> how full it is, 0.0-1.0 (the height of its pink over the heart's), or None: no heart read
 - `berry_colours(path)`: -> (share of warm or green pixels, share of magenta ones) in BERRY_BOX, where the berry floats
 - `berry_up(path)`: a berry floats on this gym Pokémon's page, where BERRY taps: it's hungry (berry_centred)
 - `berry_share(im, box, span=(0.0, 1.0))`: the share of box (capture fractions) in a berry's colours, magenta or warm, on im, which shows the capture's rows span[0]..span[1]
@@ -1585,14 +1586,15 @@ Feed berries to the Pokémon in the gyms you're defending, from the gym badge li
 - `into_gym()`: a badge open -> "gym" once in its gym view
 - `tap_to(spot, bounds, want, then)`: a tap that should bring `want` from the `then` screen, again while `then` stays: the iPhone loses a tap now and then (NANAB in the menu, the berry button: two runs …
 - `menu_tap(spot, bounds)`: a tap in the BERRIES menu that shuts it: a berry, or above it
-- `choose()`: on a gym Pokémon's page: the BERRIES menu, the first FEEDABLE kind with more than its floor picked -> (kind, its count), "full": the berry button is grey and opens no …
+- `choose(kinds=FEEDABLE)`: on a gym Pokémon's page: the BERRIES menu, the first of `kinds` with more than its floor picked -> (kind, its count), "full": the berry button is grey and opens no menu …
 - `moved(screen, texts, me)`: a page that reads as a gym Pokémon's, with another name than me's
 - `badge_over(texts)`: 'BADGE PROGRESS' shows: the gym's badge floats over the name ('EnANTOn', 'Em LANT eort 10', '‹LANT': Oracle Park's badge)
 - `same_chars(a, b, strict=False)`: the same letters and digits in another order: OCR read the nickname '84 H' as 'H ₺8' for 8 s, and its feeding stopped (2026-11-23)
 - `steady_look(me)`: look(), again if the page seems to have changed: the stardust a berry gives floats over the name ('+10', 'Scizor STARGUSTO') and goes in a moment
 - `berry_back(me)`: no berry showing: look for FULL_WAIT s (it's gone while the last one is eaten, and floats in late on a page just opened) -> (a berry floats, the last look: screen, …
 - `uncover(me)`: '+10 STARDUST' or BADGE PROGRESS over the defending time: the page read as the gym view (its CP label) with the berry still up, and 100, Metagross and Snorlax were …
-- `feed(kind, have, left, me)`: on `me`'s page with `kind` picked (`have` in the bag): tap the berry while one floats, the bag keeps more than FEEDABLE[kind] and fewer than `left` are fed -> (berries …
+- `feed(kind, have, left, me)`: on `me`'s page with `kind` picked (`have` in the bag): tap the berry while one floats, the bag keeps more than its floor and fewer than `left` are fed -> (berries fed, …
+- `golden_first(me, left)`: on `me`'s page, its berry up: one Golden Razz if its heart is under GOLDEN_UNDER -> berries fed (0 or 1)
 - `wait_feed(timeout=4)`
 - `feed_here(seen, total, limit)`: on a gym Pokémon's page: feed it if it's new -> berries fed
 - `open_at(cx, cy, bounds, seen, drops=TAP_DROPS, fuzz=None)`: in the gym view: tap a Pokémon at `drops` under its CP label (or heart) until one not seen yet opens -> the drop that opened it, on its page

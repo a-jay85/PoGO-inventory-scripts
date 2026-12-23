@@ -22,8 +22,9 @@ gold. It leaves the timer as it is.
   the Pixel's shield spot isn't measured.
 - If no flick moves (3 tries) or the page goes away, it goes back to the gym view and taps for the rest: each
   Pokémon, right-most first, lower if nothing new opens (a back-row one shows only a bit).
-  On its page it picks a berry from the berry menu (FEEDABLE: Razz, Nanab, Pinap, each down to a floor; never Golden
-  Razz or Silver Pinap), taps the floating berry each time it floats again (2.6-3.6 s after a tap) until it stays gone for 2 s (full for now: the
+  On its page, a heart less than 1/3 full (GOLDEN_UNDER, by the height of its pink) gets one Golden Razz first (the
+  user, 2026-12-22). Then it picks a berry from the berry menu (FEEDABLE: Razz, Nanab, Pinap, each down to a floor;
+  never Silver Pinap), taps the floating berry each time it floats again (2.6-3.6 s after a tap) until it stays gone for 2 s (full for now: the
   game takes 10 per Pokémon per 30 min; a picture is kept), then the round X back to the gym view. No berry to spare: the run ends. It looks again right before each
   tap: a tap with no berry there hits the faint Pokémon behind and jumps to its page. If the page did change, feeding
   stops (a picture is kept) and that one gets its turn later.
@@ -68,9 +69,15 @@ SORT_BUTTON = (0.85, 0.93)  # the badge list's sort button, bottom right; its me
 BERRY = (0.5, 0.80)  # the floating berry on a gym Pokémon's page
 BERRY_MENU = (0.12, 0.90)  # the round berry button at its lower left: opens the BERRIES menu (Pixel, 2026-10-28)
 OFF_MENU = (0.5, 0.30)  # a tap above the BERRIES menu shuts it with nothing picked
-# the berries fed, in this order, and how many of each to leave in the bag. Golden Razz and Silver Pinap: never.
+# the berries fed, in this order, and how many of each to leave in the bag. Silver Pinap: never. Golden Razz: only the
+# one a low heart gets first (GOLDEN).
 # The page opens on Razz for each Pokémon, so the kind is picked from the menu each time
 FEEDABLE = {"RAZZ": 1, "NANAB": 1, "PINAP": 30}
+GOLDEN = {"GOLDEN": 0}  # the kind a low heart gets first, down to its last one
+GOLDEN_UNDER = 1 / 3  # a heart filled less than this (the pink's height) gets one Golden Razz first
+HEART_BOX = (0.3, 0.2, 0.7, 0.6)  # where the big heart sits on a gym Pokémon's page: middle 0.46-0.47 across, top 0.31-
+# 0.46 down, by the Pokémon's height (505 saved pages, both phones, 2026-11 to 12-22: found on 502)
+HEART_W = (40, 75)  # its width at 406 px wide: 53-55
 # how far below its CP label to tap a Pokémon in the gym view. A back-row one shows only a bit between the ones in
 # front: the Dragonite behind a Blissey opened at 0.125, not at 0.08 (2026-10-28)
 TAP_DROPS = (0.08, 0.125, 0.165)  # under a CP label
@@ -223,6 +230,43 @@ def hearts(path):
         if HEART_PX[0] <= len(blob) <= HEART_PX[1]:  # a whole heart is about 410 px, a half-hidden one 240
             out.append((sum(x for x, _ in blob) / len(blob) / w, max(y for _, y in blob) / h))
     return sorted(out)
+
+
+def page_heart(path):
+    """the big heart on a gym Pokémon's page -> how full it is, 0.0-1.0 (the height of its pink over the heart's), or
+    None: no heart read. Its white rim keeps the pink and the black part apart from what's behind; the shape (wide top,
+    a point at the bottom middle) tells it from a pink or black Pokémon"""
+    from PIL import Image
+    im = Image.open(path).convert("RGB")
+    im = im.resize((406, round(406 * im.height / im.width)))
+    w, h = im.size
+    px = im.load()
+
+    def pink(p):
+        r, g, b = p
+        return r > 200 and g < 140 and 70 < b < 175 and r - g > 90 and b > g
+
+    def black(p):  # the empty part, and the blend where it meets the pink
+        r, g, b = p
+        return (max(p) < 75 and max(p) - min(p) < 25) or (r - g > 20 and b > g and g < 110 and r - b > 8)
+
+    x0, y0, x1, y1 = HEART_BOX
+    pts = {(x, y) for y in range(int(y0 * h), int(y1 * h)) for x in range(int(x0 * w), int(x1 * w))
+           if pink(px[x, y]) or black(px[x, y])}
+    found = []
+    for blob in ui.blobs(pts):
+        xs, ys = [x for x, _ in blob], [y for _, y in blob]
+        bw, bh = max(xs) - min(xs) + 1, max(ys) - min(ys) + 1
+        if not HEART_W[0] <= bw <= HEART_W[1] or not 0.7 <= bh / bw <= 1.05 or not 0.55 < len(blob) / (bw * bh) <= 0.8:
+            continue
+        tip = [x for x, y in blob if y >= max(ys) - 2]
+        if max(tip) - min(tip) > 0.35 * bw or abs(sum(tip) / len(tip) - (min(xs) + max(xs)) / 2) > 0.1 * bw:
+            continue
+        rows = {}
+        for x, y in blob:
+            rows.setdefault(y, []).append(pink(px[x, y]))
+        found.append(sum(sum(row) > len(row) / 2 for row in rows.values()) / bh)
+    return found[0] if len(found) == 1 else None
 
 
 def berry_colours(path):
@@ -791,16 +835,16 @@ def menu_tap(spot, bounds):
     return tap_to(spot, bounds, "feed", "berrymenu")
 
 
-def choose():
-    """on a gym Pokémon's page: the BERRIES menu, the first FEEDABLE kind with more than its floor picked
+def choose(kinds=FEEDABLE):
+    """on a gym Pokémon's page: the BERRIES menu, the first of `kinds` with more than its floor picked
     -> (kind, its count), "full": the berry button is grey and opens no menu (a "very happy" Pokémon, iPhone
     2026-11-23: the run stopped on 'wanted berrymenu, screen is feed'), or None: none to spare (the menu shut again,
-    out_of_berries set)"""
+    out_of_berries set if FEEDABLE has none)"""
     global out_of_berries, razz_seen
     # the page opens on Razz. With the bag's Razz known (read in the menu earlier this run, less what was fed since)
     # and a magenta berry floating: no menu, 4.5 s saved per Pokémon. A Golden Razz is yellow
     _, texts, path, bounds = look()
-    if razz_seen is not None and "RAZZ" not in spent and razz_seen > FEEDABLE["RAZZ"] and razz_up(path):
+    if kinds is FEEDABLE and razz_seen is not None and "RAZZ" not in spent and razz_seen > FEEDABLE["RAZZ"] and razz_up(path):
         return "RAZZ", razz_seen
     try:
         tap_to(BERRY_MENU, bounds, "berrymenu", "feed")
@@ -816,14 +860,14 @@ def choose():
     bag = {k: c for k, (c, _) in menu.items()}
     log("    bag: " + ", ".join(f"{k} {c}" for k, c in bag.items()))
     razz_seen = bag.get("RAZZ")
-    for kind, floor in FEEDABLE.items():
+    for kind, floor in kinds.items():
         count, spot = menu.get(kind, (None, None))
         if count is not None and count > floor and kind not in spent:
             menu_tap(spot, bounds)
             time.sleep(0.8)  # the picked berry floats in
             return kind, count
     menu_tap(OFF_MENU, bounds)
-    out_of_berries = True
+    out_of_berries = out_of_berries or kinds is FEEDABLE  # no Golden Razz left: the others still go on
     return None
 
 
@@ -895,10 +939,10 @@ def uncover(me):
 
 def feed(kind, have, left, me):
     """on `me`'s page with `kind` picked (`have` in the bag): tap the berry while one floats, the bag keeps more than
-    FEEDABLE[kind] and fewer than `left` are fed -> (berries fed, why it stopped: "full", "floor", "limit", "stuck",
+    its floor and fewer than `left` are fed -> (berries fed, why it stopped: "full", "floor", "limit", "stuck",
     "moved": another Pokémon's page, or "unread": the page never read as the page again). Each tap on a floating berry counts as one fed"""
     global razz_seen, last_berry
-    floor = FEEDABLE[kind]
+    floor = {**FEEDABLE, **GOLDEN}[kind]
     spare = min(have - floor, left)
     fed, start, why, backs, quick = 0, time.time(), "limit", [], 0
     while True:
@@ -959,6 +1003,34 @@ def feed(kind, have, left, me):
     return fed, why
 
 
+def golden_first(me, left):
+    """on `me`'s page, its berry up: one Golden Razz if its heart is under GOLDEN_UNDER -> berries fed (0 or 1). A low
+    read must come twice in a row; no heart read: no Golden Razz"""
+    read = lambda s: page_heart(s[2]) if s[0] == "feed" else None
+    had = base.settle(lambda: read(look()), lambda f: f is not None, timeout=1.5, gap=0.2)
+    if had is None:
+        keep_capture(f"noheart-{me[0]}")
+        log(f"    {me[0]}'s heart didn't read: no Golden Razz")
+        return 0
+    if had >= GOLDEN_UNDER:
+        return 0
+    again = read(look())
+    if again is None or again >= GOLDEN_UNDER:
+        log(f"    heart read {had:.0%}, then {'nothing' if again is None else f'{again:.0%}'}: no Golden Razz")
+        return 0
+    keep_capture(f"lowheart-{me[0]}")
+    picked = choose(GOLDEN)
+    if not picked or picked == "full":
+        log(f"    heart {had:.0%} full, but " + ("the berry button opens no menu" if picked else "no Golden Razz in the bag"))
+        return 0
+    n, _ = feed(*picked, min(1, left), me)
+    now = base.settle(lambda: read(look()), lambda f: f is not None and f > had, timeout=3, gap=0.3)
+    keep_capture(f"golden-{me[0]}")
+    base.proof("gymfeed-golden", n == 1 and now is not None and now > had)
+    log(f"    heart {had:.0%} full: {n} Golden Razz first, now {'not read' if now is None else f'{now:.0%}'}")
+    return n
+
+
 # ---------- one gym ----------
 
 def wait_feed(timeout=4):
@@ -981,7 +1053,7 @@ def feed_here(seen, total, limit):
         keep_capture(f"full-{me[0]}")
         log(f"  {me[0]} ({me[1]}): full")
         return 0
-    got = 0
+    got = golden_first(me, limit - total)
     while total + got < limit:
         picked = choose()
         if picked == "full":

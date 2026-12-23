@@ -195,7 +195,7 @@ def tables(to):
         except (tr.NoData, SystemExit, OSError) as e:  # (pve() exits with no DialgaDex counters; no runs folder)
             _TABLES[to] = {"to": to, "missing": str(e)}
             return _TABLES[to]
-        _TABLES[to] = {"to": to, "why": sp["why"], "lucky": sp.get("lucky", {}), "evolved": sp["evolved"],
+        _TABLES[to] = {"to": to, "why": sp["why"], "lucky": sp.get("lucky", {}), "evolved": sp["evolved"], "hole": sp.get("hole", {}),
                        "hard": sp.get("hard", {}), "by_hand": set(sp.get("by_hand", ())),
                        "team_regional": set(sp.get("team_regional", ())),
                        "no_dmax": set(sp.get("no_dmax", ())), "xl_full": sp["xl_full"], "dmax": sp.get("dmax", {}),
@@ -465,6 +465,8 @@ def usual(f, t, today=None):
         return v
     if to != TAKER and (v := team_short(f, t, today)):  # (CyrillJan's: in cyrill_short, after its under-XL_CAP one)
         return v
+    if sid in t.get("hole", ()):  # (a weak line's ★100% hole never gets Transfer: the user, 2026-12-22)
+        return tag("GIV", why=t["hole"][sid])
     return transfer(f, sid, "no rule wants it")
 
 

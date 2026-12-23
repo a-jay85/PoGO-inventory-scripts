@@ -264,8 +264,13 @@ CASES = {
                                                          {**TABLES[TAKER], "no_2xl": {"RHYDON_NORMAL"}}),
     "C weak line with a 100, under 360 XL: GIV (2XL in the season)": (plain(sids=["PIDGEY_NORMAL"], candy_xl=0),
                                                                   {**TABLES[TAKER], "team_line": {"PIDGEY_NORMAL"}}),
-    "C weak hole, HashTagAJay under 348 Candy: GIV": (plain(sids=["PIDGEY_NORMAL"]), {**TABLES[TAKER], "why": {
-        "PIDGEY_NORMAL": ("GIV", "★100% hole of a weak line: HashTagAJay has under 348 Candy of it")}}),
+    # a weak line's ★100% hole: GIV, never Transfer (the user, 2026-12-22: tradeable.WEAK_HOLE)
+    "C weak hole, no 100 on CyrillJan: GIV": (plain(sids=["PIDGEY_NORMAL"]), {**TABLES[TAKER], "why": {
+        "PIDGEY_NORMAL": ("GIV", "★100% hole of a weak line: HashTagAJay has no 100 of it")}}),
+    "C weak hole, a 100 on CyrillJan, XL full: GIV": (plain(sids=["PIDGEY_NORMAL"], xl=2000), {**TABLES[TAKER],
+        "hole": {"PIDGEY_NORMAL": "★100% hole of a weak line: HashTagAJay has no 100 of it"}}),
+    "C weak hole, traded: Transfer": (plain(sids=["PIDGEY_NORMAL"], traded=True), {**TABLES[TAKER],
+        "hole": {"PIDGEY_NORMAL": "★100% hole of a weak line: HashTagAJay has no 100 of it"}}),
     "H team line, 5 100s, 1000 XL: GIV": plain(account=TAKER, sids=["BAGON_NORMAL"], candy_xl=1000, xl=1000),
     "H team line, 5 100s, 1900 XL: Transfer": plain(account=TAKER, sids=["BAGON_NORMAL"], candy_xl=1900, xl=1900),
     "H team line, 100s not counted: unsure": plain(account=TAKER, sids=["TRAPINCH_NORMAL"], candy_xl=1000, xl=1000),

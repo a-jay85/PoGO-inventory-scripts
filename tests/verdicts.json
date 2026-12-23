@@ -1404,13 +1404,29 @@
   null,
   "CyrillJan has under 360 Candy XL of a team line: the trade's XL"
  ],
- "C weak hole, HashTagAJay under 348 Candy: GIV": [
+ "C weak hole, no 100 on CyrillJan: GIV": [
   "tag",
   [
    "GIV"
   ],
   null,
-  "★100% hole of a weak line: HashTagAJay has under 348 Candy of it"
+  "★100% hole of a weak line: HashTagAJay has no 100 of it"
+ ],
+ "C weak hole, a 100 on CyrillJan, XL full: GIV": [
+  "tag",
+  [
+   "GIV"
+  ],
+  null,
+  "★100% hole of a weak line: HashTagAJay has no 100 of it"
+ ],
+ "C weak hole, traded: Transfer": [
+  "tag",
+  [
+   "Transfer"
+  ],
+  null,
+  "traded: can't trade again"
  ],
  "H team line, 5 100s, 1000 XL: GIV": [
   "tag",

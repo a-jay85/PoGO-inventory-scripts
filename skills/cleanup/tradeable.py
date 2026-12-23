@@ -72,8 +72,8 @@ CyrillJan for the rest.
 
 read (HashTagAJay): which families have a lucky one and under 348 candy, and which have 360+ Candy XL. Group searches
 ('lucky&1-151&countcandy0-347'), halved until each hit is one family. -> runs/<time>-read/read.json
-Also, signed in as HashTagAJay: every family under 348 candy (low_candy). As CyrillJan: every family he has a 100 of
-(has_100). A weak line's ★100% hole and its 360 Candy XL on CyrillJan go by these (xl_lines, the user 2026-12-20).
+Also, signed in as CyrillJan: every family he has a 100 of (has_100). A weak line's 360 Candy XL on CyrillJan goes by it
+(xl_lines, the user 2026-12-20).
 tag makes its searches itself, each run, from the newest lucky and ★100% /dex runs of HashTagAJay, roster.json,
 read.json and pvp-giv (no plan step; `plan` only shows them). A rerun within 12 hours skips the ones already done.
 tag (CyrillJan): the saved search 'Tradeable' + each tag search (bulk_searches, in verdict.py's order: GuaranteedLucky,
@@ -372,10 +372,7 @@ def cmd_read(resume=None):
     xl = hits("xl_full", "", f"countcandyxl{XL_CAP}-", f"countcandyxl0-{XL_CAP - 1}")
     log(f"{XL_CAP}+ Candy XL: {xl}")
     out = {"trainer": who, "lucky_low_candy": lucky, "xl_full": xl}
-    if who == TAKER:  # (any family, lucky or not: a weak line's ★100% hole is GIV only under it, weak_hole)
-        out["low_candy"] = hits("low_candy", "", under, over)
-        log(f"under {LUCKY_CANDY} candy: {out['low_candy']}")
-    else:  # (a weak line wants XL_CAP Candy XL on CyrillJan only with a 100 of the family: xl_lines)
+    if who == GIVER:  # (a weak line wants XL_CAP Candy XL on CyrillJan only with a 100 of the family: xl_lines)
         out["has_100"] = hits("has_100", "", "4*&!shadow")  # (rules.ALWAYS_KEEP: a 100 never leaves)
         log(f"a 100 (not a shadow): {out['has_100']}")
     base.write_json(os.path.join(base.RUN_DIR, "read.json"), out, indent=1)
@@ -479,6 +476,9 @@ class NoData(Exception):
     """a file the species lists need isn't there yet"""
 
 
+WEAK_HOLE = f"★100% hole of a weak line: {TAKER} has no 100 of it"
+
+
 def cyrill_species(m):
     """CyrillJan's pile, judged for HashTagAJay. Reroll: a strong line (strong_lines, the same rule as HashTagAJay's
     pile), or a new copy would be in HashTagAJay's own top 6 against some raid boss (roster.json: #1 or #2-#6).
@@ -487,7 +487,8 @@ def cyrill_species(m):
     HashTagAJay holds REROLL_ENOUGH 100s of gets no strong-line or raid-attacker Reroll. Either can still get a Reroll
     from the ★100% hole, lucky-family or REROLL_FOR_TAKER rules, or 2XL or GIV (a PvP pick, candy, distance, ...)
     -> {"why": {sid: (tag, why)}, "lucky": {sid: gender term},
-    "evolved": {sid: why}, "xl_full": {dex}, "from": {what: file}}. Shared by plan and ../shared/verdict.py"""
+    "evolved": {sid: why}, "hole": {sid: why} (GIV when no other rule wants it), "xl_full": {dex}, "from": {what: file}}.
+    Shared by plan and ../shared/verdict.py"""
     lucky_missing, lucky_run = dex.latest("lucky", TAKER)  # (an evolve-lucky run counts too)
     hund_missing, hund_run = dex.latest("100", TAKER)
     roster_f = newest_for(os.path.join("..", "..", "roster", "runs", "*", "roster.json"), TAKER, default=TAKER)
@@ -504,7 +505,6 @@ def cyrill_species(m):
     read = json.load(open(read_f))
     giver_f = newest_for(os.path.join("*-read", "read.json"), GIVER)
     c100 = cyrill_100s(m, giver_f)
-    taker_low = candy_dexes(m, read["low_candy"]) if "low_candy" in read else None
     pvp_giv = json.load(open(pvp_f))
 
     ok = [s for s in m.by if m.tradeable(s) and not m.special(s)]
@@ -545,23 +545,24 @@ def cyrill_species(m):
     beats = pvp_beats(m, ok, pvp_giv, json.load(open(roll_f)))
     low ={m.root(s) for s in m.by if m.dex(s) in read["lucky_low_candy"]}
     weak = {s for s in m.by if s not in strong_lines(m)}
-    known = c100 is not None and taker_low is not None
+    hole = {}
     for s in ok:  # (all were GIV till 2026-11-23: HashTagAJay needs them, so Reroll. GIV is now what CyrillJan
-        if s in hund and not (known and s in weak):  # needs the trade's candy for: verdict.cyrill_short. The user)
+        if s in hund and s not in weak:  # needs the trade's candy for: verdict.cyrill_short. The user)
             why.setdefault(s, ("Reroll", "★100% hole"))
-        elif s in hund and m.dex(s) not in c100 and m.dex(s) in taker_low:  # (a weak line's ★100% hole is no
-            # Reroll: the user, 2026-12-20. With a 100 of it on CyrillJan: 2XL for his Candy XL (xl_lines). Without:
-            # GIV only while HashTagAJay is under LUCKY_CANDY Candy of it, else the next rules: Transfer)
-            why.setdefault(s, ("GIV", f"★100% hole of a weak line: {TAKER} has under {LUCKY_CANDY} Candy of it"))
+        elif s in hund and c100 is not None and m.dex(s) not in c100:  # (a weak line's ★100% hole is GIV, never
+            # Reroll and never Transfer: trade it any day but Friday, with no wait for a better one. The user, 2026-12-22)
+            why.setdefault(s, ("GIV", WEAK_HOLE))
         elif m.root(s) in low:
             why.setdefault(s, ("Reroll", f"lucky family under {LUCKY_CANDY} candy"))
         elif s in REROLL_FOR_TAKER:
             why.setdefault(s, ("Reroll", REROLL_FOR_TAKER[s]))
         elif s in beats:  # (a PvP pick: GIV, not Reroll, the user 2026-12-09. After the Rerolls, so one a Reroll
             why.setdefault(s, ("GIV", beats[s]))  # rule wants stays Reroll)
+        if s in hund and s in weak and s not in why:  # (a 100 of it on CyrillJan, or his 100s not counted: 2XL for his
+            hole[s] = WEAK_HOLE  # Candy XL comes first (xl_lines), then GIV: verdict.usual asks it last)
     evolved = evolved_giv(m, ok, why, json.load(open(hard_f)))
     team_xl, team_f = team_xl_need(m, ok, GIVER)
-    return {"why": why, "lucky": lucky, "evolved": evolved, "dmax": dmax_need(m, ok, TAKER), "dmax_top": dmax_tops(TAKER), "team_xl": team_xl,
+    return {"why": why, "hole": hole, "lucky": lucky, "evolved": evolved, "dmax": dmax_need(m, ok, TAKER), "dmax_top": dmax_tops(TAKER), "team_xl": team_xl,
             "team_line": xl_lines(m, team_lines(m), c100, weak),
             "no_2xl": set() if c100 is None else {s for s in weak if m.dex(s) not in c100},
             "xl_full": {m.dex(x) for s in m.by if m.dex(s) in read["xl_full"] for x in m.family(s)},

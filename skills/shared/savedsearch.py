@@ -333,13 +333,14 @@ def long_search(q):
 def tag_pile(name, tag, suffix=None, off=(), query=None):
     """tag everything in a shortcut's search + suffix (default: the ones that don't have the tag yet), and take the
     off tags away from them. query: a typed search instead of the shortcut. tag None: only take the off tags away. The
-    search must leave out the tag itself (or have the off tags): afterwards the same search has to come back empty"""
+    search must leave out the tag itself (or have the off tags): afterwards the same search has to come back empty.
+    -> how many it tagged, None when this account has no such shortcut"""
     if suffix is None:
         suffix = "" if name in UNTAGGED_ONLY else f"&!#{tag}"
     find = (lambda: long_search(query)) if query else (lambda: run_shortcut(name, suffix))
     n = find()
     if not n:
-        return 0
+        return n
     btn, got, texts, bounds = select_all("TAG", n, poll=search.POLL)
     if got != n:
         keep_capture("count")
@@ -378,6 +379,18 @@ def tag_pile(name, tag, suffix=None, off=(), query=None):
         raise Stop(f"{name}: tagged {n} {tag or ''}, but {rest} are still in the search")
     log(f"{name}: tagged {n} {tag or ''}" + "".join(f", took off {t}" for t in off))
     return n
+
+
+def tag_shortcuts(pairs, must=False):
+    """tag_pile for each (saved search, tag). One this account doesn't have is skipped, or stops the run (must)
+    -> {saved search: how many it tagged}"""
+    out = {}
+    for name, tag in pairs:
+        n = tag_pile(name, tag)
+        if n is None and must:
+            raise Stop(f"no {name!r} saved search on this account: can't tell which ones need {tag}")
+        out[name] = n or 0
+    return out
 
 
 def close_sheet(texts, bounds):

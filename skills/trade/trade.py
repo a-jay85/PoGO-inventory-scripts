@@ -35,6 +35,11 @@ most, so it goes where the candy is needed (under 2,500): PLANS, first one with 
 When only 0-100km ones are left on both, they're traded with each other, the species with 2,500+ candy first. Then it stops, and the 100+km ones are kept
 for another day. At most 99 trades a day (one is left for a special trade by hand), counted in .state.json;
 --done N says N were already made today. --limit N: at most N trades this run (default 48).
+When HashTagAJay has no #GIV left to trade (0-100km and 100+km both out) and CyrillJan still has some, HashTagAJay
+offers its Leftovers search instead (rules.LEFTOVERS, the user 2026-12-22), with the same plans. First everything in its
+saved searches PvpC1 and PvpC2 gets the PvpC tag, and Need XLs 2XL (kept for a Friendship Friday): a tag takes it out
+of Leftovers, so none of those is traded away (rules.BEFORE_LEFTOVERS). If that
+tagging fails the run stops and nothing from Leftovers is offered. Not on a Friendship Friday, in an event, or with one phone.
 Fridays are Friendship Fridays: every trade gives 2 Candy XL and double the lucky odds, so a Friday run trades only
 the ones tagged 2XL, on both phones. The rules above stay, with #2xl in place of giv, and each search keeps only
 families its account is short of Candy XL of: under 360, or for a Team Future/Ideal line (its #1 non-mega raid
@@ -209,6 +214,38 @@ def plain_piles(ios=rules.TAKER, android=rules.GIVER):
         return f"the lucky-trade event: {ios}'s {ev[ios]} (iPhone) for {android}'s {ev[android]} (Android)"
     set_piles("giv", ios=ios, android=android)
     return "GIV"
+
+
+def giv_out(p, specials):
+    """has this phone no GIV one left to trade, 0-100km or 100+km? Both phones are in the picker (plan found no pair).
+    A search read empty isn't run again; any other count can be old (a needier search traded its last one)"""
+    left = specials["left"][p.name]
+    for q in (NEAR_A, FAR_A) if p.android else (NEAR_I, FAR_I):
+        if left.get(q) != 0:
+            left[q] = max(0, search_for(p, q) - specials.get("skip", {}).get(f"{p.name}|{q}", 0))
+        if left[q]:
+            return False
+    return True
+
+
+def use_leftovers(phones, specials):
+    """HashTagAJay is out of GIV and the other account isn't: rules.BEFORE_LEFTOVERS get their tags, then its pile is Leftovers.
+    -> True once set up (both phones out of the trade), False when there's nothing to swap for"""
+    taker = next(p for p in phones if p.account == rules.TAKER)
+    giver = next(p for p in phones if p is not taker)
+    if not giv_out(taker, specials) or giv_out(giver, specials):
+        return False
+    log(f"{taker.account} has no GIV left: tagging {', '.join(f'{s} {t}' for s, t in rules.BEFORE_LEFTOVERS)}, then Leftovers")
+    both(lambda p: to_friend(p, ours=True), *[(p,) for p in phones])
+    to_map(taker)
+    n = taker.call(op="tag_shortcuts", pairs=rules.BEFORE_LEFTOVERS)["n"]
+    log(f"{taker.name}: tagged {n}, none left without its tag")
+    taker.ran = None  # the storage typed searches of its own
+    specials["sorted"] = [name for name in specials.get("sorted", []) if name != taker.name]
+    # !traded: one just got in a trade can be a catch of this week, untagged, and it can't be traded again
+    tags = {taker.name: rules.LEFTOVERS + "&!traded", giver.name: "giv"}
+    set_piles(tags["ios"], tags_a=tags["android"], ios=phones[0].account, android=phones[1].account)
+    return True
 
 
 def mode():
@@ -719,6 +756,17 @@ def to_friend(p, ours=False):
         time.sleep(1.5)
     p.keep("lost")
     raise Stop(f"{p.name}: couldn't get to " + (f"{p.friend}'s friend page" if p.friend else "the friend list"))
+
+
+def to_map(p):
+    """from the friend page out to the map: each screen's X"""
+    def step():
+        if p.look() in ("friend", "friends", "profile", "gift", "mainmenu", "storage"):
+            p.tap(*X_BUTTON)
+            time.sleep(1.2)
+        return p.screen
+    if base.settle(step, lambda s: s == "map", timeout=20) != "map":
+        raise Stop(f"{p.name}: couldn't get to the map: {p.summary()}")
 
 
 def in_trade(p, *more, timeout=20):
@@ -1896,7 +1944,7 @@ def main():
         now = RUN_MODE = mode()
         made, n, specials, expired, fresh = made_today(), 0, {}, 0, False
         special = 0
-        rehearsed, in_picker = 0, False
+        rehearsed, in_picker, leftovers = 0, False, False
         log(f"{made} trades made today so far, {PER_DAY} a day; this run: at most {a.limit}")
         while n < a.limit and (not a.rehearse or rehearsed < a.rehearse):
             if mode() != now:
@@ -1950,6 +1998,10 @@ def main():
             expired, fresh = 0, False
             if got == "rehearsed":
                 rehearsed, fresh = rehearsed + 1, True  # the next round backs both out of this one first
+                continue
+            if not got and now == "giv" and not leftovers and use_leftovers(phones, specials):
+                leftovers = True
+                log(f"trading {rules.TAKER}'s Leftovers for {rules.GIVER}'s GIV")
                 continue
             if not got:
                 log(f"no {'2XL ' if friday else ''}pairs left (the 100+km ones are kept for another day): done")

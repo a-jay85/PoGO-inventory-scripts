@@ -15,6 +15,8 @@ Reads one JSON request a line on stdin, answers one JSON line on stdout:
   {"op": "search", "q"}             type q into the open search panel's bar -> {"ok"}: the bar reads q
   {"op": "who"}                     -> {"who"}: the trainer signed in, off the profile (ends on its ME tab)
   {"op": "switch", "to"}            Pixel only: sign in as that trainer (account.switch) -> {"who"}
+  {"op": "tag_shortcuts", "pairs"}  [[saved search, tag], ...]: tag everything in each, from the map -> {"n": {saved
+                                    search: how many}}. An error if one is missing. Ends on the profile's ME tab
   {"op": "restart"}                 force-close Pokémon GO and open it again (doesn't wait for it to load;
                                     Android: waits until it's in front)
   {"op": "start", "run_dir"}        open Pokémon GO if it isn't, and wait until it's loaded -> {"screen"}
@@ -32,7 +34,7 @@ HERE = os.path.dirname(os.path.realpath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "shared"))
 import ui
 import base
-import home, search, session, popups
+import home, search, session, popups, savedsearch
 
 popups.HANDS_OFF.update({"trade box", "manage favorite"})  # trade.py handles these itself (an expired trade: a new round)
 
@@ -95,6 +97,16 @@ def restart():
     home.iphone_open()
 
 
+def tag_shortcuts(pairs):
+    """savedsearch.tag_shortcuts from the map, every search a must. tag_pile checks each search comes back empty after,
+    so a return means none is left untagged"""
+    home.start()
+    search.to_search_list()
+    out = savedsearch.tag_shortcuts(pairs, must=True)
+    home.trainer(fast=False, close=False)  # out of the storage, to a screen trade.py's to_friend knows
+    return out
+
+
 def main():
     proto = sys.stdout
     sys.stdout = sys.stderr  # run.log() prints: keep it off the answer line
@@ -141,6 +153,8 @@ def main():
             elif op == "switch":
                 import account  # (here: only a run whose phones share one account needs it)
                 out = {"who": account.switch(req["to"])}
+            elif op == "tag_shortcuts":
+                out = {"n": tag_shortcuts(req["pairs"])}
             elif op == "ready":
                 ready()
             elif op == "restart":

@@ -698,6 +698,7 @@ The search list's saved searches: read their labels, run one, add to it, type a 
 - `o_as_0(s)`: the iPhone reads a 0 in the bar as an O ('#Rero||&O*,1*,2*&', 2026-12-09): an o made a 0, on both sides of a check
 - `long_search(q)`: search_exact for a search too long to read back from the bar (it shows ~30 characters): type a head short enough to read back whole, then append the rest a few '&' terms …
 - `tag_pile(name, tag, suffix=None, off=(), query=None)`: tag everything in a shortcut's search + suffix (default: the ones that don't have the tag yet), and take the off tags away from them
+- `tag_shortcuts(pairs, must=False)`: tag_pile for each (saved search, tag)
 - `close_sheet(texts, bounds)`: leave the tag sheet unsaved by the round X under DONE (the iPhone has no CANCEL either, 2026-11-20), then multi-select
 
 ## skills/shared/search.py
@@ -2021,6 +2022,7 @@ One phone for /trade, run as its own process: trade.py starts one for the iPhone
 - `stale_guard(act, *args)`: act, unless a pause for the user changed the screen under it
 - `ready()`: the phone ready to be seen
 - `restart()`
+- `tag_shortcuts(pairs)`: savedsearch.tag_shortcuts from the map, every search a must
 - `main()`
 
 ## skills/trade/trade.py
@@ -2032,6 +2034,8 @@ One phone for /trade, run as its own process: trade.py starts one for the iPhone
 - `set_piles(tags, tags_a=None, ios=rules.TAKER, android=rules.GIVER)`: what this run trades: each phone's two piles, typed, favorites and purified ones left out (LEAVE_OUT), and PLANS. tags: the iPhone's pile, tags_a the Android's (None: …
 - `event_now()`: the lucky-trade event on now: {account: its pile}, or None
 - `plain_piles(ios=rules.TAKER, android=rules.GIVER)`: a day with no Friendship Friday: the event's piles while one is on, else GIV on both
+- `giv_out(p, specials)`: has this phone no GIV one left to trade, 0-100km or 100+km? Both phones are in the picker (plan found no pair)
+- `use_leftovers(phones, specials)`: HashTagAJay is out of GIV and the other account isn't: rules.BEFORE_LEFTOVERS get their tags, then its pile is Leftovers
 - `mode()`: what a run may trade now: "friday", "event" or "giv"
 - `friendship_friday()`: a Friday, and no confirm screen read today's regular cost: Niantic skips one now and then (2026-11-13, GO Wild Area week: 100 Stardust on a Friday)
 - `class Expired`: the game canceled the trade before both confirmed: nothing traded, the round can start over
@@ -2074,6 +2078,7 @@ One phone for /trade, run as its own process: trade.py starts one for the iPhone
 - `own_leftover(p)`: a half-made trade with the other account, at a regular cost: one a stopped run of this script left (2026-11-09: a stop with the iPhone on a detail page left the Pixel on …
 - `stale_search(p)`: the friend list's bar holding a search other than the friend's name (the row under the tabs, with its X): its text line, or None
 - `to_friend(p, ours=False)`: ours: this run's own round failed, so a half-made trade is left too (nothing is ever confirmed on the way out)
+- `to_map(p)`: from the friend page out to the map: each screen's X
 - `in_trade(p, *more, timeout=20)`: wait for the open trade's screens (or one of more)
 - `tap_local(p)`: LOCAL TRADE on this phone, as soon as it's on the friend page
 - `cooldown(p)`: the seconds the "Trade cooldown: 0:xx" box in the middle of the friend page says are left, or None when it isn't there

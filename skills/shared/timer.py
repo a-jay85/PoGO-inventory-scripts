@@ -43,6 +43,10 @@ whose time has come.
   move on a charger (the user, 2026-11-22). It stays due and runs the first minute the Pixel is off
   power. The other jobs still run in the meantime. Plugged in between the check and the run:
   hatch.py stops on it, and the timer stays on.
+- An iPhone run is started inside the open tmux (in_tmux). macOS gives the right to control the Mac and take pictures
+  of its windows to the app a run belongs to. A launchd run belongs to Homebrew's python, and lost that right with a
+  Python update (every iPhone run from 2026-12-12 to 12-22 stopped on it). tmux has both (the user, 2026-12-22: tmux,
+  not a new right for all of Python). No tmux open: the iPhone's jobs wait for it. No tmux installed: run as before.
 - Every run it starts has POGO_BY_TIMER=1 in its env (by_timer()), so a script can tell a timed run from one the
   user started by hand: hatch checks Adventure Sync on a hand run only (the user, 2026-12-03).
 - An account switch (account.py) turns hatch and goplus off first: their times were the old
@@ -62,7 +66,7 @@ account's last berry; 30-32 min after the run only when no berry was fed in that
   python3 timer.py uninstall            unload it
   python3 timer.py tick                 what launchd runs each minute
 """
-import fcntl, json, os, random, re, subprocess, sys, time
+import fcntl, json, os, random, re, shlex, shutil, subprocess, sys, tempfile, time
 
 import jsonfile, locks, settings
 
@@ -305,7 +309,34 @@ def blocked(phone):
             return "Pixel not connected over adb"
         if pixel_in_use():
             return "you're using the Pixel"
+    if phone == "iphone" and shutil.which("tmux") and subprocess.run(["tmux", "list-sessions"],
+                                                                     capture_output=True).returncode:
+        return "tmux isn't open (iPhone runs start inside it)"
     return None
+
+
+def in_tmux(cmd, env):
+    """run cmd with just this env as a child of the open tmux server, with no window -> (exit code, its output). The
+    exit code comes from a file: none there means tmux closed before the run ended"""
+    with tempfile.TemporaryDirectory(prefix="pogo-timer-") as d:  # (only this user can read it)
+        run, out, code = (os.path.join(d, n) for n in ("run.sh", "out", "code"))
+        with open(run, "w") as f:  # a file: tmux would expand a # in the command itself
+            f.write(shlex.join(["/usr/bin/env", "-i", *(f"{k}={v}" for k, v in env.items()), *cmd])
+                    + f" > {shlex.quote(out)} 2>&1\necho $? > {shlex.quote(code)}\n")
+        subprocess.run(["tmux", "run-shell", f"/bin/sh {shlex.quote(run)}"], capture_output=True)
+        said = open(out, errors="replace").read() if os.path.exists(out) else ""
+        try:
+            return int(open(code).read()), said
+        except (OSError, ValueError):
+            return 1, said + "\nSTOPPED: tmux closed before the run ended"
+
+
+def run_job(phone, cmd, env):
+    """run a job's command to its end -> (exit code, its output)"""
+    if phone == "iphone" and shutil.which("tmux"):
+        return in_tmux(cmd, env)
+    run = subprocess.run(cmd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    return run.returncode, run.stdout
 
 
 def tick():
@@ -335,31 +366,30 @@ def tick():
         env["POGO_PHONE"] = "android"
     note(f"{name}: start ({phone})")
     started = time.time()
-    run = subprocess.run(["caffeinate", "-imsu", sys.executable, os.path.join(SKILLS, script)], env=env,
-                         stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-    for line in run.stdout.splitlines():
+    code, out = run_job(phone, ["caffeinate", "-imsu", sys.executable, os.path.join(SKILLS, script)], env)
+    for line in out.splitlines():
         if LOG_LINES.search(line):
             note(f"  {line.strip()[:200]}")
-    if run.returncode != 0 and IN_USE.search(run.stdout):
+    if code != 0 and IN_USE.search(out):
         when = later(name, IN_USE_WAIT)
-        return note(f"{name}: end (exit {run.returncode}), you're using the iPhone: next after {when}")
-    if any(UNREACHED.search(line) for line in run.stdout.splitlines()):
-        note(f"{name}: end (exit {run.returncode})")
+        return note(f"{name}: end (exit {code}), you're using the iPhone: next after {when}")
+    if any(UNREACHED.search(line) for line in out.splitlines()):
+        note(f"{name}: end (exit {code})")
         return away_off(phone, f"a {name} run couldn't reach the {'Pixel' if phone == 'android' else 'iPhone'}")
-    if run.returncode != 0 and not BUSY.search(run.stdout):
+    if code != 0 and not BUSY.search(out):
         off(name)
-        stop = next((line.strip() for line in run.stdout.splitlines() if re.search(r"STOPPED|CRASHED", line)), "")
-        text = f"{name} off: its run ended with exit {run.returncode}. Back on: run it once, or timer.py in {name} 0"
-        note(f"{name}: end (exit {run.returncode}), timer off")
+        stop = next((line.strip() for line in out.splitlines() if re.search(r"STOPPED|CRASHED", line)), "")
+        text = f"{name} off: its run ended with exit {code}. Back on: run it once, or timer.py in {name} 0"
+        note(f"{name}: end (exit {code}), timer off")
         note(text)
         notify(f"{text}\n{stop[:120]}" if stop else text)
         return
     left = due()
     if name in left and left[name] <= started:  # it set no next run itself
         when = later(name, random.uniform(*after))
-        note(f"{name}: end (exit {run.returncode}), next after {when}")
+        note(f"{name}: end (exit {code}), next after {when}")
     else:
-        note(f"{name}: end (exit {run.returncode}), " +
+        note(f"{name}: end (exit {code}), " +
              (f"next after {time.strftime('%H:%M', time.localtime(left[name]))}" if name in left else "timer off"))
 
 

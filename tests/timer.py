@@ -27,6 +27,9 @@ def stub(name, body):
 
 
 stub("osascript", "exit 0")
+# a stand-in tmux: open, and its run-shell just runs the command (the calls go to a file)
+TMUX = f'echo "$1" >> {T}/tmux-calls; [ "$1" = run-shell ] && exec /bin/sh -c "$2"; exit 0'
+stub("tmux", TMUX)
 
 
 def pixel(there, idle=60, locked=True, charging=False, awake=True):
@@ -112,6 +115,40 @@ timer.tick()
 check("ios off", "ios" not in timer.due())
 check("pix still on (other phone)", "pix" in timer.due())
 check("the off line", "ios off: a ios run couldn't reach the iPhone" in log())
+
+print("an iPhone run goes through tmux, with its env, output and exit code")
+with open(os.path.join(T, "envy.py"), "w") as f:
+    f.write("import os\nprint('done: by timer', os.environ.get('POGO_BY_TIMER'), os.environ.get('ODD'))\n")
+timer.JOBS["envy"] = (os.path.join(T, "envy.py"), lambda: "iphone", (15, 15))
+os.environ["ODD"] = "a 'b' #{c} $d"
+open(f"{T}/tmux-calls", "w").close()
+fresh(envy=now - 60)
+timer.tick()
+check("ran inside tmux", "run-shell" in open(f"{T}/tmux-calls").read())
+check("its env came through as it was", "done: by timer 1 a 'b' #{c} $d" in log())
+check("ended fine, due in 15 min", "envy: end (exit 0)" in log()
+      and abs(timer.due().get("envy", 0) - (time.time() + 15 * 60)) < 30)
+open(f"{T}/tmux-calls", "w").close()
+fresh(pix=now - 60)
+timer.tick()
+check("a Pixel run doesn't use tmux", "pix: end (exit 0)" in log() and not open(f"{T}/tmux-calls").read())
+
+print("tmux not open: the iPhone's job waits, the Pixel's runs")
+stub("tmux", "exit 1")
+fresh(envy=now - 90, pix=now - 60)
+timer.tick()
+check("envy didn't run, still due", "envy: start" not in log() and timer.due().get("envy", 0) <= time.time())
+check("pix ran", "pix: end (exit 0)" in log())
+fresh(envy=now - 90)
+timer.tick()
+check("the skip is in the log", "skipped: tmux isn't open" in log())
+
+print("tmux closes mid-run: a stop, its timer off")
+stub("tmux", '[ "$1" = run-shell ] && exit 1; exit 0')
+fresh(envy=now - 60)
+timer.tick()
+check("envy off, and why", "envy" not in timer.due() and "STOPPED: tmux closed" in log())
+stub("tmux", TMUX)
 
 print("a Pixel run that ends fine: next run as before")
 fresh(pix=now - 60)

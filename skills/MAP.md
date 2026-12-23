@@ -924,6 +924,8 @@ One local timer for the scripts that run by themselves (gymfeed, hatch, goplus)
 - `notify(text)`
 - `away_off(phone, why)`: every timer on this phone off, with one log line and a notice that say how to turn them back on
 - `blocked(phone)`: -> why a job on this phone can't run this minute, or None
+- `in_tmux(cmd, env)`: run cmd with just this env as a child of the open tmux server, with no window -> (exit code, its output)
+- `run_job(phone, cmd, env)`: run a job's command to its end -> (exit code, its output)
 - `tick()`
 - `install()`: ProcessType Interactive: without it launchd slows a job's short sleeps about 3x (20 sleeps of 6 ms: 450 ms, not 145)
 - `uninstall()`

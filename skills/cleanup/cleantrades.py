@@ -49,13 +49,13 @@ from base import Stop, log, go, look, wait_for
 import search, session, home, pokedb
 import powerup
 from taps import Pass, details
-from savedsearch import tag_pile, long_search
+from savedsearch import tag_pile, tag_shortcuts, long_search
 from powerup import Unsure, power_up
-from rules import CLEAN, TRANSFER, EVO, TRADE_EVOS, EVO_FOR, UNDER_360_XL, BULK_GUARD, GYM_DEX
+from rules import CLEAN, TRANSFER, EVO, TRADE_EVOS, EVO_FOR, UNDER_360_XL, BULK_GUARD, GYM_DEX, PVPC_SHORTCUTS
 import dbsweep
 
 
-TAGGING = [("PvpC1", "PvpC"), ("PvpC2", "PvpC"), ("IV Check", "IVC")]
+TAGGING = [*PVPC_SHORTCUTS, ("IV Check", "IVC")]
 LOOK = False  # --look: transfer's walk, only reading (set below when run as a script)
 NOT_XXS = "&!xxs"  # (these get IVC in bulk)
 
@@ -138,8 +138,7 @@ def script(a):
         power_walk(limit, f"#{TRANSFER}")
         return
     if "evo" in a:  # a PvpC/IVC one tagged Evo first would drop out of its shortcut (!#)
-        for name, tag in TAGGING:
-            tag_pile(name, tag)
+        tag_shortcuts(TAGGING)
         tag_pile(CLEAN, EVO, f"{BULK_GUARD}&{TRADE_EVOS}")
         return
     if "pvpfirst" in a:
@@ -164,8 +163,7 @@ def clean(limit, who):
         got += tradeable.door_walk(only, left, who, CLEAN, gone=tradeable.out_of_pile, ask=tuple(needs))
     log(f"{CLEAN}, through the door: {dict(got)}")
     tag_pile(CLEAN, "IVC", "&xxs")  # for the user to go through on their own (the user, 2026-11-24)
-    for name, tag in TAGGING:
-        tag_pile(name, tag)
+    tag_shortcuts(TAGGING)
     dbsweep.sweep(who, only_due=True)  # (due from a bulk Transfer tag a stopped run left)
 
 

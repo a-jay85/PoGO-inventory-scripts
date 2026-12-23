@@ -9,6 +9,7 @@ paths:
 - A dead Pixel LOCAL TRADE spell means the game was left running for hours. Restart the game. Tap timing was ruled out.
 - A plain `adb shell input tap` on the lobby exit door does nothing. `base.click` works.
 - HashTagAJay's 2XL pile is small, which limits Friday trades.
+- HashTagAJay out of GIV on a day that isn't a Friendship Friday: it offers its Leftovers (the user, 2026-12-22). PvpC1 and PvpC2 get tagged PvpC first and Need XLs 2XL (`rules.BEFORE_LEFTOVERS`), or those could be traded. The search is typed from `rules.LEFTOVERS`, a copy of the saved one: if the user edits the shortcut, change the copy. One-phone mode doesn't do this: whoever asks could be anyone.
 - Open: the iPhone near-needy search read (8), then (0), with no trade between. Cause unknown.
 - Never seen live: the cooldown-box reader, the out-of-range retry loop, the back-out after a failure, a long Mac-pause trade expiry, and one-phone mode's 5-empty ending, friend-gave-up, wrong cost and iPhone.
 - Whose account each phone is on: read on the ME tab only (`home.trainer`). The name under the top left picture on the friend list isn't always ours: on 2026-11-30 23:20 both phones read the other one's there, then each searched for itself. A search for a trainer's name that finds nobody means that phone is on that account (the user, 2026-11-30).

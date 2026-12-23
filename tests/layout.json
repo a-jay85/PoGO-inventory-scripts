@@ -64,6 +64,7 @@
    "HERE",
    "LOOK",
    "NOT_XXS",
+   "PVPC_SHORTCUTS",
    "Pass",
    "Stop",
    "TAGGING",
@@ -82,6 +83,7 @@
    "power_walk",
    "script",
    "tag_pile",
+   "tag_shortcuts",
    "wait_for"
   ],
   "runs": [
@@ -2950,6 +2952,7 @@
   "names": [
    "ALWAYS_KEEP",
    "BABIES",
+   "BEFORE_LEFTOVERS",
    "BULK_GUARD",
    "BY_HAND",
    "CLEAN",
@@ -2967,6 +2970,7 @@
    "HARD_CANDY",
    "HARD_EGGS",
    "HARD_TO_FARM",
+   "LEFTOVERS",
    "LUCKY_CANDY",
    "LUCKY_YEAR",
    "LUCKY_YEARS",
@@ -2984,6 +2988,7 @@
    "OLD_AGE",
    "OLD_XLX",
    "PVE_TOP",
+   "PVPC_SHORTCUTS",
    "PVP_FLOOR",
    "RAID_OFF",
    "REGIONAL",
@@ -3053,6 +3058,7 @@
    "sheet_count",
    "still_sheet",
    "tag_pile",
+   "tag_shortcuts",
    "wait_for"
   ],
   "runs": []
@@ -3726,6 +3732,7 @@
    "ready",
    "restart",
    "stale_guard",
+   "tag_shortcuts",
    "tap"
   ],
   "runs": []
@@ -3812,6 +3819,7 @@
    "finish",
    "friend_name",
    "friendship_friday",
+   "giv_out",
    "in_bar",
    "in_trade",
    "km",
@@ -3866,10 +3874,12 @@
    "tap_local",
    "tile",
    "to_friend",
+   "to_map",
    "to_picker",
    "today",
    "trade_once",
    "type_search",
+   "use_leftovers",
    "warning",
    "whole_other",
    "xl_bars"

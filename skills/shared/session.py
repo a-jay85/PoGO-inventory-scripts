@@ -10,6 +10,7 @@
   restarted (about a minute). POGO_NO_RESTART=1 only says so; POGO_RESTART=1 restarts it anyway. Every run logs the
   phone's 'on, MB free, load, battery' line at its start and at its end, with the battery used and a row in
   BATTERY_LOG (to see the battery use over time when it's unplugged).
+  Not charging: Battery Saver goes on at the run's start, and stays on. An unplug mid-run: adbwifi.py's job does it.
   close() goes to the home screen (the game to the back), then locks the phone.
   Location: once the game is up (before it comes to the front, if it was already running), home.start() turns the
   Pixel's location off for the run (gps_off), and close() turns it on again (in a pogo.py chain, once at the
@@ -28,6 +29,7 @@
 import fcntl, os, re, signal, subprocess, sys, threading, time, traceback
 
 HERE = os.path.dirname(os.path.realpath(__file__))
+import adbwifi
 import ui
 import base
 import locks
@@ -363,6 +365,8 @@ def ready():
             restart_if_worn()
         unlock()
         ui.android.dim()  # USB or Wi-Fi
+        if not opened and adbwifi.battery_saver(os.environ.get("ANDROID_SERIAL", ""), always=True):
+            log("turned the phone's Battery Saver on (it isn't charging)")
         if not opened and needs_gps() and ui.android.gps_back():
             log("turned the phone's location on again (an earlier run left it off)")
         if not opened and needs_gps() and ui.android.gps_lend():

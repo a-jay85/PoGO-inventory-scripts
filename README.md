@@ -68,7 +68,7 @@ POGO_PHONE=android python3 watch.py python3 skills/pvpc/run.py --limit 1
 - `skills/shared/SEARCH.md`: every in-game search term, and its known bugs.
 - `skills/shared/pokedb.py`: a SQLite memory of every Pokémon the scripts have read (IVs, CP, nickname, candy). The file is `~/.config/pogo/pokemon.db`, outside the repo.
 - `skills/shared/timer.py`: one launchd timer that runs `gymfeed`, `hatch` and `goplus` on their own. `python3 skills/shared/timer.py install` turns it on.
-- `skills/shared/adbwifi.py`: keeps the Pixel reachable over Wi-Fi when it's unplugged. `python3 skills/shared/adbwifi.py install` turns it on.
+- `skills/shared/adbwifi.py`: keeps the Pixel reachable over Wi-Fi when it's unplugged, and turns its Battery Saver on then. `python3 skills/shared/adbwifi.py install` turns it on.
 - `skills/MAP.md` and `.claude/rules/codemap.md`: maps of every file and function, written by `python3 codemap.py`.
 - `merge_gate.py`: checks a PR before it merges (tests, phone run, notes in the body).
 - `wt_cleanup.py`: removes worktrees whose PR merged.

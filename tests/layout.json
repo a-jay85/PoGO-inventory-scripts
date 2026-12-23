@@ -1847,6 +1847,7 @@
   "names": [
    "ADDR_FILE",
    "BRIGHT_FILE",
+   "CHARGED_FILE",
    "LABEL",
    "LOG",
    "MAIN",
@@ -1854,11 +1855,13 @@
    "PORT",
    "Path",
    "adb",
+   "battery_saver",
    "busy",
    "connect",
    "devices",
    "install",
    "saved",
+   "saver_tick",
    "say",
    "tick",
    "uninstall"

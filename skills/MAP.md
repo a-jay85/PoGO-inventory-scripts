@@ -30,7 +30,9 @@ The Pixel over Wi-Fi, so the scripts reach it unplugged
 - `saved()`
 - `busy()`: a script holds the phone lock (locks.holder)
 - `connect()`: the saved address connected -> its serial, or None
+- `battery_saver(s, always=False)`: Battery Saver on if the Pixel came off power since the last look (the user, 2026-12-22)
 - `tick()`
+- `saver_tick(s)`
 - `install()`
 - `uninstall()`
 

@@ -1032,6 +1032,18 @@
   "4 lines, cut on the list\tWelcome to Centerville Commun...": [
    true,
    "Welcome to Centerville Community Park North Entrance"
+  ],
+  "a lone digit's line not read\tWater Fountain at JFK Airport Terminal 7": [
+   true,
+   "Water Fountain at JFK Airport Terminal"
+  ],
+  "a lone digit's line not read, another gift\tTWA Historic uniforms": [
+   false,
+   "Water Fountain at JFK Airport Terminal"
+  ],
+  "no city line\tSF Association for The Blind": [
+   false,
+   null
   ]
  },
  "gift.same_name": {

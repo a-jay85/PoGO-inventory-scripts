@@ -1354,9 +1354,11 @@ def title_block(t, lines, left=False):
         return None, None  # t is the second line of a title, or the city's 'States'
     if any(0 < t[1] - u[1] < 0.035 and u[0] <= x(t) <= u[0] + u[2] for u in lines):
         return None, None  # the same, under one line OCR ran across both cards ('Olive My Love, Olive My Directional Bike Route at')
+    # The preview's lines are ~0.02 apart. OCR drops a line that is one lone digit ('Water Fountain at / JFK Airport
+    # Terminal / 7', Pixel 2026-12-23: a 0.040 gap to the city), so there one missing line doesn't end the block
     block, y = [t], t[1]
     for u in col:
-        if 0 < u[1] - y < 0.035:
+        if 0 < u[1] - y < (0.05 if left else 0.035):
             block.append(u)
             y = u[1]
     # A title can hold a comma too ('Cable Car/ Bleachers | Section, 144', 'Toyota Fan Zone Mini | Park, Bleachers

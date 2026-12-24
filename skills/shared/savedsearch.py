@@ -120,6 +120,12 @@ def results(texts=None):
     raise Stop("the search didn't come back with a count")
 
 
+# seconds a tap on a shortcut gets to close the panel. The game counts every shortcut's search as the panel opens, and a
+# tap in that time runs only once it's done: 6-10 s on a slow Pixel. At 3 s the script called it missed, cleared the
+# search that then ran, and opened the panel (and the counting) again, 3 times over (/cleantrades, PvpC1, 2026-12-24)
+TAP_LATE = 12
+
+
 def run_shortcut(name, suffix=""):
     """tap a saved search, then add suffix to its end. -> the count, or None if this account has no such shortcut"""
     for attempt in range(3):
@@ -136,13 +142,14 @@ def run_shortcut(name, suffix=""):
             return 0
         search.click(x, y - 0.055, bounds)  # the round button above the label
         long_press = lambda texts: any("MANAGE FAVORITE" in ui.norm(u[4]) for u in texts)
-        _, texts, _, bounds = base.settle(look, lambda v: long_press(v[1]) or not ui.search_panel(v[1]), timeout=3)
+        _, texts, _, bounds = base.settle(look, lambda v: long_press(v[1]) or not ui.search_panel(v[1]), timeout=TAP_LATE)
+        base.proof("shortcut-tap", not ui.search_panel(texts), name)
         if long_press(texts):  # the tap landed as a long press
             log(f"{name}: the shortcut tap was a long press: again")
             base.tap_x(bounds)  # the box's X
             time.sleep(1.0)
             continue
-        if ui.search_panel(texts):  # 3 s on, the panel is still up: the tap never landed (Pixel, the first search after
+        if ui.search_panel(texts):  # still up after all that: the tap never landed (Pixel, the first search after
             base.tap_missed("saved search")
             log(f"{name}: the shortcut tap didn't take: again")  # the sign-in check, 2026-11-06 and 2026-11-12)
             continue  # panel() looks again before the next tap: a late tap that ran the search gets cleared first

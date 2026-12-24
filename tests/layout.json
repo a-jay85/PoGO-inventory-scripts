@@ -3038,6 +3038,7 @@
    "HERE",
    "PIECE_MAX",
    "Stop",
+   "TAP_LATE",
    "TRANSFER",
    "UNTAGGED_ONLY",
    "append",

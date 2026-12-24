@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""/gift: send San Francisco gifts to every friend who can take one, the most useful first.
+"""/gift: send gifts to every friend who can take one, the most useful first.
 
   python3 gift.py [--limit N]                       the iPhone
   POGO_PHONE=android python3 gift.py [--limit N]    the Android phone
@@ -31,14 +31,14 @@ A WAIT or SENT friend who is no longer close to a level-up loses the tag, and ke
 the friend list's small hearts: one clearly still close is left alone, any other has their page opened, and its hearts
 decide. A friend whose tag came off is then sent to and opened like anyone else. Hearts that don't read, or a level
 below WATCH_FROM (the script never tags those), keep the tag.
-Only gifts from San Francisco are sent (the city line under the title), or from anywhere in California on an account in
-CALIFORNIA. Never one with "lion", "tree" or "rock" in its title, and never with a sticker. When a phone has none left it stops; the other phone carries on. At the end the iPhone quits iPhone Mirroring and the Pixel locks.
+Gifts from any city are sent (the user, 2026-12-23; until then California only), except NEVER's: Chicago, Raleigh and
+North Carolina are kept for sending by hand (the city line under the title). Never one with "lion", "tree" or "rock" in its title, and never with a sticker. When a phone has none left it stops; the other phone carries on. At the end the iPhone quits iPhone Mirroring and the Pixel locks.
 Log and captures go in runs/<time>-<phone>/.
 
 --limit N: at most N gifts per phone. --dry-run still taps the phone.
 Whose account it is is read once at the start: off the ME tab if the way to the friend list passes it, else under our
 picture on the friend list (no search on), else from the ME tab, tapped. Which tab is open comes from the dark line
-under it, which the red GPS banner doesn't hide. An unread account sends San Francisco gifts only. Each gift is
+under it, which the red GPS banner doesn't hide. Each gift is
 judged by the title and city on its own card, wherever it sits in the list. The preview must read the same before SEND.
 Nicknames hold 12 characters: the space goes first, then letters off the end. One it can't type or read back is left
 alone, and the log says to tag it by hand.
@@ -83,15 +83,11 @@ from base import Stop, keep_capture
 import session, pages, settings
 from search import amp, nudge_bar
 
-CITY = settings.S["gift_city"].upper()  # the only gifts sent: the rest (Chicago, North Carolina ...) are kept for sending by hand
-KEEP = re.compile(r"\b(lion|tree|(?<!mission )rock)", re.I)  # San Francisco gifts that are kept anyway (Lions, Trees, Rocky too; Mission Rock is sent)
-CALIFORNIA = set(settings.S["whole_state"])  # these accounts send any home-state gift (California). The rest send CITY gifts only
-STATE = [n.upper() for n in settings.S["home_state"]]  # the home state's names on a city line ("CALIFORNIA", "CA")
+KEEP = re.compile(r"\b(lion|tree|(?<!mission )rock)", re.I)  # titles that are kept, whatever the city (Lions, Trees, Rocky too; Mission Rock is sent)
 GIFT_WAIT = set(settings.S["gift_wait"])  # these accounts still tag WAIT and SENT, but send a WAIT friend a gift too.
 # An unread account holds back, as before
-whole_state = False  # this phone's, picked once the friend list shows whose account it is
 trainer = None  # this phone's account, read by whose(). None: unread, so no "iii" memory
-NEVER = ("CHICAGO", "RALEIGH", "NORTH CAROLINA")  # cities never sent
+NEVER = ("CHICAGO", "RALEIGH", "NORTH CAROLINA")  # never sent: kept for sending by hand
 FIRST = "!?&!$&!WAIT&!OPEN&interactable&!EGG&"  # iii: no gift from me yet, not played with today
 THEN = "!WAIT&!OPEN&!interactable&!EGG&"  # lll: played with me today / opened my gift
 # (on a GIFT_WAIT account both go without their "!WAIT&": wait_ok())
@@ -1373,17 +1369,18 @@ def title_block(t, lines, left=False):
     return None, None
 
 
-def in_california(city):
-    """the state is the city line's second part: 'Fremont, CA, United' or 'Fremont, California,' (OCR: 'Califomia')"""
-    parts = [p.strip() for p in city.upper().split(",")]
-    said = lambda p: any(p == n or (len(n) > 4 and p.startswith(n[:5])) for n in STATE)  # (5 letters: OCR's 'Califomia')
-    return len(parts) > 1 and said(parts[1]) and not any(n in parts[0] for n in NEVER)
+def never_sent(city):
+    """the city line is one of NEVER's, a letter or two misread too ('Chlcago', 'North Caroiina'), or is in NC"""
+    parts = [re.sub(r"[^A-Z ]", "", p).strip() for p in re.split(r"[,.]", city.upper())]
+    like = lambda p, n: difflib.SequenceMatcher(None, p, n).ratio() >= (0.9 if " " in n else 0.8)  # (South Carolina: 0.86)
+    return any(n in p or like(p, n) for p in parts for n in NEVER) or any(p in ("NC", "N C") for p in parts[1:])
 
 
 def ours(title, city):
+    """a gift we may send: any city but NEVER's. A city line that didn't read (no comma) is never sent"""
     if not title or KEEP.search(title):
         return False
-    return city.upper().startswith(CITY) or (whole_state and in_california(city))
+    return "," in city and not never_sent(city)
 
 
 def near(a, b):
@@ -1442,7 +1439,7 @@ restarted_game = False  # this run restarted a Pixel game that took no SEND taps
 
 
 def send_gift():
-    """from the friend page: picker -> one of our two gifts -> SEND. Raises OutOfGifts when neither is there"""
+    """from the friend page: picker -> the first gift we may send (ours) -> SEND. Raises OutOfGifts when there's none"""
     global restarted_game, pill
     global picker_drags, picker_kept
     t = send_gift_label()
@@ -2064,10 +2061,9 @@ def tap_me():
 
 
 def whose():
-    """from the friend list: our trainer name -> trainer, and which gifts this account sends (San Francisco only when
-    it can't be read). First what the way here read (the ME tab, seen_me), then the name under our picture on the
-    friend list, and last the ME tab, tapped"""
-    global whole_state, trainer
+    """from the friend list: our trainer name -> trainer (None when it can't be read). First what the way here read (the ME tab,
+    seen_me), then the name under our picture on the friend list, and last the ME tab, tapped"""
+    global trainer
     me, how = seen["me"], "the ME tab on the way"
     if ui.gift_banner(texts):  # a friend's banner hides the tabs: wait for it to go (base.banner_gone)
         base.banner_gone()
@@ -2076,8 +2072,7 @@ def whose():
         me, how = list_name(), "under our picture"
     if not me and tap_me():
         how = "the ME tab"
-        # the name can show a moment after the tab (2026-10-27: one look 0.7 s in read none, so a HashTagAJay
-        # run went San Francisco only)
+        # the name can show a moment after the tab (2026-10-27: one look 0.7 s in read none)
         me = base.settle(lambda: (look(), my_name(ON_ME))[1], lambda n: n is not None, timeout=2 * LAG)
         if not me:
             keep_capture("whose")
@@ -2088,9 +2083,7 @@ def whose():
         log(f"  the ME tab didn't open: {[u[4] for u in texts if u[1] < 0.3]}")
         to_list()
     trainer = me
-    whole_state = me in CALIFORNIA
-    log(f"account {me or 'unread'}{' (' + how + ')' if me else ''}: "
-        f"{settings.S['home_state'][0] if whole_state else settings.S['gift_city']} gifts only")
+    log(f"account {me or 'unread'}{' (' + how + ')' if me else ''}")
 
 
 def today():

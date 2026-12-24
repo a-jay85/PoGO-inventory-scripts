@@ -214,7 +214,10 @@ GIFTS = [("Mission Walk", "San Francisco, California,"), ("Mission Walk", "San F
          ("Hydrant", "Raleigh, NC, United"), ("Mural", "Fremont, CA, United"), ("Mural", "Fremont, California,"), ("Mural", "Fremont, Califomia,"),
          ("Park", "Reno, NV, United"), ("Park", "Toronto, Canada"), ("Park", "Charlotte, North Carolina,"), ("Sea Lion", "San Francisco, CA, United"),
          ("Sea Lion", "Oakland, CA, United"), ("Tree", "Oakland, California,"), ("Mission Rock", "San Francisco, CA, United"), ("Rocky", "Fremont, CA, United"),
-         ("Olive My Love, Olive My Heart", "San Francisco, CA, United"), ("Mural", "California"), ("Mural", "")]
+         ("Olive My Love, Olive My Heart", "San Francisco, CA, United"), ("Mural", "California"), ("Mural", ""),
+         ("NY © You!", "New York, United States"), ("Voice of Tomorrow", "New York, NY, United"), ("Mural", "Chlcago, IL, United"),
+         ("Mural", "Chicago. IL, United"), ("Mural", "Charlotte, NC, United"), ("Mural", "Durham, North Caroiina,"),
+         ("Mural", "Charleston, South Carolina,"), ("Mural", "Ralelgh, NC, United")]
 PREVIEWS = {  # the gift preview's lines, and (after the tab) the title the gift list read
     "2 lines\tMission Walk": texts((0.37, "Greetings from"), (0.39, "Mission Walk"), (0.41, "San Francisco, CA, United"),
                                   (0.43, "States"), (0.51, "TrainerOne")),
@@ -742,10 +745,8 @@ def answers():
     out["mega.form_of"] = {n: answer(mega.form_of, n) for n in NICKS}
     out["trade.km"] = {s: answer(lambda s: trade.km(SimpleNamespace(texts=[box(.4, .56, s)])), s) for s in DISTANCES}
     out["mega.badge"] = {k: answer(lambda ts: (lambda b: b and b[4])(mega.badge(ts)), ts) for k, ts in BADGES.items()}
-    for whole_state in (False, True):
-        gift.whole_state = whole_state
-        out[f"gift.ours, whole_state {whole_state}"] = {f"{t} | {c}": answer(gift.ours, t, c) for t, c in GIFTS}
-    out["gift.preview_ok, whole_state True"] = {k: answer(preview, ts, k.split("\t")[1]) for k, ts in PREVIEWS.items()}
+    out["gift.ours"] = {f"{t} | {c}": answer(gift.ours, t, c) for t, c in GIFTS}
+    out["gift.preview_ok"] = {k: answer(preview, ts, k.split("\t")[1]) for k, ts in PREVIEWS.items()}
     out["gift.page_name, page_nickname"] = {k: answer(friend_top, ts) for k, ts in FRIEND_TOPS.items()}
     out["gift.ends_query"] = {f"{g}\t{q}": answer(lambda g, q: gift.ends_query(gift.box_end(box(.1, .2, g)), q), g, q)
                               for g, q in BOX_ENDS}
@@ -761,7 +762,6 @@ def answers():
                                for n, left in ((5, 50), (4, 45), (2, 23), (1, 21), (45, 45), (27, 27), (0, 1), (3, 5))}
     out["gift.whole"] = {f"{g}\t{q}": answer(lambda g, q: gift.whole(box(.1, .2, g), q), g, q)
                          for g, q in BOX_ENDS + [("&", "giftable&UK:Spain:Germany&"), ("& X", "giftable&UK:Spain:Germany&")]}
-    gift.whole_state = False
     return json.loads(json.dumps(out))  # (tuples -> lists, as the file has them)
 
 

@@ -69,16 +69,13 @@ def settings():
     print("Storage size: on the Pokémon screen, the second number at the top (like 1234/9500: type 9500).")
     storage = {taker: int(ask(f"  {taker}'s storage size", ok=number)),
                giver: int(ask(f"  {giver}'s storage size", ok=number))}
-    city = ask("The city your gifts come from (the city line on a gift, like San Francisco)")
-    state = ask("Its state or region, the full name (like California)")
+    state = ask("The state or region you play in, the full name (like California)")
     short = ask("Its short name (like CA)", "")
-    whole = pick("Which accounts send gifts from anywhere in that state, not only that city?",
-                 ["main", "second", "both", "none"], "none")
     plus = pick("Which account is a GO Plus+ paired with?", ["main", "second", "none"], "none")
-    names = {"main": [taker], "second": [giver], "both": [taker, giver], "none": []}
-    mine = {"giver": giver, "taker": taker, "storage": storage, "gift_city": city,
-            "home_state": [state] + ([short] if short else []), "whole_state": names[whole], "gift_wait": [],
-            "goplus_for": (names[plus] or [""])[0]}
+    names = {"main": taker, "second": giver, "none": ""}
+    mine = {"giver": giver, "taker": taker, "storage": storage,
+            "home_state": [state] + ([short] if short else []), "gift_wait": [],
+            "goplus_for": names[plus]}
     write(SETTINGS, json.dumps(mine, indent=2, ensure_ascii=False) + "\n")
     return taker, giver
 

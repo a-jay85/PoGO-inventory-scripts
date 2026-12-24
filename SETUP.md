@@ -8,7 +8,7 @@ Open Terminal and paste:
 
     curl -fsSL https://raw.githubusercontent.com/a-jay85/PoGO-inventory-scripts/main/setup.sh | bash
 
-It installs everything below (it asks for your Mac password once, for Homebrew), puts the scripts in `~/PoGO-inventory-scripts`, asks for your trainer names, gift city and phone, and helps you connect the phone. At the end it runs `pogo.py doctor`, which says what's still missing. Run it again any time: it skips what's done, and never writes over your files.
+It installs everything below (it asks for your Mac password once, for Homebrew), puts the scripts in `~/PoGO-inventory-scripts`, asks for your trainer names, home state and phone, and helps you connect the phone. At the end it runs `pogo.py doctor`, which says what's still missing. Run it again any time: it skips what's done, and never writes over your files.
 
 If the questions don't take your typing, download it first and run it: `curl -fsSLO https://raw.githubusercontent.com/a-jay85/PoGO-inventory-scripts/main/setup.sh && bash setup.sh`.
 

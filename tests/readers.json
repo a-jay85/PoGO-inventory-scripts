@@ -934,45 +934,33 @@
   "!?&!$&!WAIT&!OPEN&interactable&!EGG&mo&\tmo": false,
   "!?&!$&!WAIT&!OPEN&interactable&!EGG&m›\tmo": true
  },
- "gift.ours, whole_state False": {
+ "gift.ours": {
   "Hydrant | Raleigh, NC, United": false,
   "Mission Rock | San Francisco, CA, United": true,
   "Mission Walk | San Francisco, CA, United": true,
   "Mission Walk | San Francisco, California,": true,
   "Mural | ": false,
   "Mural | California": false,
+  "Mural | Charleston, South Carolina,": true,
+  "Mural | Charlotte, NC, United": false,
   "Mural | Chicago, IL, United States": false,
-  "Mural | Fremont, CA, United": false,
-  "Mural | Fremont, Califomia,": false,
-  "Mural | Fremont, California,": false,
-  "Olive My Love, Olive My Heart | San Francisco, CA, United": true,
-  "Park | Charlotte, North Carolina,": false,
-  "Park | Reno, NV, United": false,
-  "Park | Toronto, Canada": false,
-  "Rocky | Fremont, CA, United": false,
-  "Sea Lion | Oakland, CA, United": false,
-  "Sea Lion | San Francisco, CA, United": false,
-  "Tree | Oakland, California,": false
- },
- "gift.ours, whole_state True": {
-  "Hydrant | Raleigh, NC, United": false,
-  "Mission Rock | San Francisco, CA, United": true,
-  "Mission Walk | San Francisco, CA, United": true,
-  "Mission Walk | San Francisco, California,": true,
-  "Mural | ": false,
-  "Mural | California": false,
-  "Mural | Chicago, IL, United States": false,
+  "Mural | Chicago. IL, United": false,
+  "Mural | Chlcago, IL, United": false,
+  "Mural | Durham, North Caroiina,": false,
   "Mural | Fremont, CA, United": true,
   "Mural | Fremont, Califomia,": true,
   "Mural | Fremont, California,": true,
+  "Mural | Ralelgh, NC, United": false,
+  "NY © You! | New York, United States": true,
   "Olive My Love, Olive My Heart | San Francisco, CA, United": true,
   "Park | Charlotte, North Carolina,": false,
-  "Park | Reno, NV, United": false,
-  "Park | Toronto, Canada": false,
+  "Park | Reno, NV, United": true,
+  "Park | Toronto, Canada": true,
   "Rocky | Fremont, CA, United": false,
   "Sea Lion | Oakland, CA, United": false,
   "Sea Lion | San Francisco, CA, United": false,
-  "Tree | Oakland, California,": false
+  "Tree | Oakland, California,": false,
+  "Voice of Tomorrow | New York, NY, United": true
  },
  "gift.page_name, page_nickname": {
   "name not drawn yet": [
@@ -1004,7 +992,7 @@
    ""
   ]
  },
- "gift.preview_ok, whole_state True": {
+ "gift.preview_ok": {
   "2 lines\tMission Walk": [
    true,
    "Mission Walk"

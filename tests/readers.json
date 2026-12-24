@@ -1034,6 +1034,18 @@
    true,
    "Welcome to Centerville Community Park North Entrance"
   ],
+  "a heart the list dropped\tNY You!": [
+   true,
+   "NY © You!"
+  ],
+  "a heart the list dropped, another gift\tVoice of Tomorrow": [
+   false,
+   "NY © You!"
+  ],
+  "a heart the list read as a letter\tNY V You!": [
+   true,
+   "NY © You!"
+  ],
   "a lone digit's line not read\tWater Fountain at JFK Airport Terminal 7": [
    true,
    "Water Fountain at JFK Airport Terminal"

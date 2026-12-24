@@ -1388,7 +1388,19 @@ def ours(title, city):
 
 
 def near(a, b):
-    return difflib.SequenceMatcher(None, a.lower(), b.lower()).ratio() >= 0.9  # (a letter misread: 'Lot Al')
+    # An emoji reads as a symbol, as a lone letter or not at all, a new one each look: 'NY (heart) You!' was 'NY You!' and
+    # 'NY V You!' on the list, 'NY © You!' on the preview, which stopped the run (iPhone 2026-12-24). So a word with no
+    # letter or digit goes, and with it a lone letter in its spot on the other side.
+    def sign(w):
+        return not re.search(r"\w", w)
+
+    a, b = a.lower().split(), b.lower().split()
+    if len(a) == len(b):
+        pairs = [(x, y) for x, y in zip(a, b)
+                 if not (sign(x) and (sign(y) or len(y) == 1 and y.isalpha()) or sign(y) and len(x) == 1 and x.isalpha())]
+        a, b = [x for x, _ in pairs] or a, [y for _, y in pairs] or b
+    a, b = (" ".join(w for w in s if not sign(w)) or " ".join(s) for s in (a, b))
+    return difflib.SequenceMatcher(None, a, b).ratio() >= 0.9  # (a letter misread: 'Lot Al')
 
 
 def picker_cards():

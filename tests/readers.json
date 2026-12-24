@@ -2,6 +2,7 @@
  "base.candy": {
   "X and Y, name over MEGA ENERGY": "CHARMANDER",
   "candy icon read as a dot": "MINIOR",
+  "candy label not read": null,
   "energy number missing": "DRATINI",
   "mega one line, X form": "CHARMANDER",
   "mega wrapped": "DRATINI",
@@ -1756,6 +1757,7 @@
  "pagefacts.candy_xl": {
   "X and Y, name over MEGA ENERGY": 626,
   "candy icon read as a dot": 11,
+  "candy label not read": null,
   "energy number missing": null,
   "mega one line, X form": 12,
   "mega wrapped": 539,
@@ -1780,6 +1782,9 @@
    "CHARIZARD Y": 1234
   },
   "candy icon read as a dot": {},
+  "candy label not read": {
+   "ALTARIA": 9110
+  },
   "energy number missing": {},
   "mega one line, X form": {
    "CHARIZARD X": 1200
@@ -5452,6 +5457,16 @@
    "RT"
   ]
  },
+ "taps.dust_owned": {
+  "X and Y, name over MEGA ENERGY": 12746517,
+  "candy icon read as a dot": 12785917,
+  "candy label not read": 12552692,
+  "energy number missing": 123456,
+  "mega one line, X form": 123456,
+  "mega wrapped": 123456,
+  "no mega": 123456,
+  "primal": 123456
+ },
  "taps.owned": {
   "X and Y, name over MEGA ENERGY": [
    12746517,
@@ -5461,6 +5476,7 @@
    12785917,
    144
   ],
+  "candy label not read": "raises Pass",
   "energy number missing": [
    123456,
    2814

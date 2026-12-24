@@ -679,6 +679,10 @@ CANDY_ROWS = {  # the detail page's candy rows, at the Pixel's heights (a Dratin
         (0.078, 0.655, 0.267, 0.026, "12,785,917"), (0.148, 0.683, 0.163, 0.014, "STARDUST"),
         (0.438, 0.656, 0.138, 0.02, "• 144"), (0.424, 0.681, 0.227, 0.016, "MINIOR CANDY"),
         (0.808, 0.658, 0.059, 0.018, "• 11"), (0.704, 0.683, 0.271, 0.013, "MINIOR CANDY XL")],
+    "candy label not read": [  # Swablu's page after its power-up, Pixel 2026-12-24: only the Stardust counts there
+        (0.142, 0.645, 0.263, 0.028, "12,552,692"), (0.212, 0.674, 0.158, 0.014, "STARDUST"),
+        (0.227, 0.724, 0.123, 0.02, "2,855"), (0.635, 0.647, 0.128, 0.02, "9,817"),
+        (0.645, 0.724, 0.118, 0.022, "9,110"), (0.537, 0.751, 0.34, 0.011, "ALTARIA MEGA ENERGY")],
     "X and Y, name over MEGA ENERGY": [  # a Charizard page off the Pixel, 2026-11-27: neither energy read
         (0.058, 0.735, 0.258, 0.025, "12,746,517"), (0.123, 0.763, 0.163, 0.015, "STARDUST"),
         (0.424, 0.737, 0.138, 0.022, "1,900"), (0.394, 0.764, 0.217, 0.011, "CHARMANDER"),
@@ -711,6 +715,7 @@ def answers():
     out["pagefacts.mega_energy"] = {k: answer(pagefacts.mega_energy, ts) for k, ts in CANDY_ROWS.items()}
     out["pagefacts.candy_xl"] = {k: answer(pagefacts.candy_xl, ts) for k, ts in CANDY_ROWS.items()}
     out["taps.owned"] = {k: answer(taps.owned, ts) for k, ts in CANDY_ROWS.items()}
+    out["taps.dust_owned"] = {k: answer(taps.dust_owned, ts) for k, ts in CANDY_ROWS.items()}
     out["base.candy"] = {k: answer(base.candy, ts) for k, ts in CANDY_ROWS.items()}
     for name, fn in PAIRED.items():
         out[name] = {f"{g}\t{q}": answer(fn, g, q) for g, q in PAIRS}

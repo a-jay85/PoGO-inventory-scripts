@@ -1621,10 +1621,12 @@ def remember_counts(texts, xl=None):
     doesn't read is left as it was. xl: a count already read sharper (the door's close look)"""
     import taps, pagefacts  # here: taps imports base
     family = candy(texts)
-    try:
-        dust, have = taps.owned(texts)
+    dust = have = None
+    try:  # (each on its own: a candy label that didn't read keeps the Stardust)
+        dust = taps.dust_owned(texts)
+        have = taps.owned(texts)[1]
     except Exception:  # (taps.Pass: the row didn't read)
-        dust = have = None
+        pass
     xl = pagefacts.candy_xl(texts) if xl is None else xl
     pokedb.counts_seen(family, candy=have, xl=xl, energy=pagefacts.mega_energy(texts), dust=dust)
 

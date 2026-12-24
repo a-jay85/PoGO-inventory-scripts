@@ -901,6 +901,7 @@ Shared taps: the swipe to the next Pokémon, SELECT ALL, an exact search, the St
 - `num(s)`
 - `row_of(texts, button, tol=0.015, past=True, middle=True)`: the texts on a button's row, left to right: its cost ('EVOLVE 25', 'MEGA EVOLVE 40', 'PURIFY 5,000 50')
 - `costs(texts)`: -> (stardust owned, candy owned, purify dust cost, purify candy cost) off the detail page
+- `dust_owned(texts)`: the Stardust owned off the detail page, whatever the candy next to it reads (Swablu's 'SWABLU CANDY' label didn't read after its power-up, and cleantrades stopped with …
 - `owned(texts)`: -> (stardust owned, candy owned) off the detail page
 - `purify(info, species=None)`: PURIFY once, YES once, wait for the animation to finish
 

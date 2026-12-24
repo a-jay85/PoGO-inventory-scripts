@@ -36,10 +36,14 @@ When only 0-100km ones are left on both, they're traded with each other, the spe
 for another day. At most 99 trades a day (one is left for a special trade by hand), counted in .state.json;
 --done N says N were already made today. --limit N: at most N trades this run (default 48).
 When HashTagAJay has no #GIV left to trade (0-100km and 100+km both out) and CyrillJan still has some, HashTagAJay
-offers its Leftovers search instead (rules.LEFTOVERS, the user 2026-12-22), with the same plans. First everything in its
+offers its Leftovers search instead (rules.LEFTOVERS, the user 2026-12-22). First everything in its
 saved searches PvpC1 and PvpC2 gets the PvpC tag, and Need XLs 2XL (kept for a Friendship Friday): a tag takes it out
 of Leftovers, so none of those is traded away (rules.BEFORE_LEFTOVERS). If that
-tagging fails the run stops and nothing from Leftovers is offered. Not on a Friendship Friday, in an event, or with one phone.
+tagging fails the run stops and nothing from Leftovers is offered. When Leftovers is out too, HashTagAJay offers its
+Pokémon tagged Transfer that were never traded (TRANSFERS, the user 2026-12-24): a trade pays more Candy than a
+transfer. These two piles go by distance, for the most Candy and Candy XL (the user, 2026-12-24): first the pairs 100+
+km apart of both piles (4 Candy, 1 Candy XL), then the ones surely 10+ km apart (3 Candy), then the rest (2 Candy).
+STAGES has the order. Neither pile is used on a Friendship Friday, in an event, or with one phone.
 Fridays are Friendship Fridays: every trade gives 2 Candy XL and double the lucky odds, so a Friday run trades only
 the ones tagged 2XL, on both phones. The rules above stay, with #2xl in place of giv, and each search keeps only
 families its account is short of Candy XL of: under 360, or for a Team Future/Ideal line (its #1 non-mega raid
@@ -162,7 +166,7 @@ def set_piles(tags, tags_a=None, ios=rules.TAKER, android=rules.GIVER):
     The 2XL pile leaves out families its account is at its Candy XL bar of (capped: XL_CAP, or a team line's own
     bar), so a family that reaches it mid-run stops being offered: it goes with LEAVE_OUT, where each bar doesn't
     show it (TAIL_A: the Pixel's end)"""
-    global NEAR_I, FAR_I, NEAR_A, FAR_A, RICH_I, RICH_A, PLANS, TAIL_A
+    global NEAR_I, FAR_I, NEAR_A, FAR_A, RICH_I, RICH_A, PLANS, PARTS, TAIL_A
     tags_a = tags_a or tags
     TAIL_A = LEAVE_OUT + capped(tags_a, android)
     NEAR_I, FAR_I = (f"{tags}{LEAVE_OUT}{capped(tags, ios)}&distance{d}" for d in ("0-100", "100-"))
@@ -179,6 +183,13 @@ def set_piles(tags, tags_a=None, ios=rules.TAKER, android=rules.GIVER):
              (RICH_I, NEAR_A, "0-100km with 0-100km, {ios}'s 2,500+ candy"),
              (NEAR_I, RICH_A, "0-100km with 0-100km, {android}'s 2,500+ candy"),
              (NEAR_I, NEAR_A, "0-100km with 0-100km")]  # no far-apart bonus: the 100+km ones are kept for another day
+    # PLANS by how far apart the pair is, for STAGES. far: also when neither account needs the candy (a far pair pays a
+    # Candy XL). mid: one caught 0-10 km from here and one 20-100 km are 10+ km from each other, whatever the direction
+    at = lambda q, d: q.replace("distance0-100", f"distance{d}")
+    PARTS = {"far": PLANS[:6] + [(NEAR_I, FAR_A, "far apart"), (FAR_I, NEAR_A, "far apart")],
+             "mid": [(at(NEAR_I, "20-100"), at(NEAR_A, "0-10"), "10+ km apart"),
+                     (at(NEAR_I, "0-10"), at(NEAR_A, "20-100"), "10+ km apart")],
+             "near": PLANS[6:]}
 
 
 # A lucky-trade event (the user, 2026-11-24): while one is on, CyrillJan's #Reroll pile goes to HashTagAJay, for
@@ -191,6 +202,9 @@ def set_piles(tags, tags_a=None, ios=rules.TAKER, android=rules.GIVER):
 # on whichever phone that account is (sort_accounts)
 NOT_SPECIAL = "".join(f"&!{t}" for t in ("shadow", "shiny", "background", "costume", "gigantamax",
                                          "legendary", "mythical", "ultrabeast"))
+# HashTagAJay's last pile, once GIV and Leftovers are out (the user, 2026-12-24). No 100% ones (rules.ALWAYS_KEEP; the
+# rule book never tags a 98% or 100% one Transfer, and no search finds just the 98% ones)
+TRANSFERS = f"#{rules.TRANSFER}&!traded&!4*" + NOT_SPECIAL
 EVENTS = [(datetime.datetime(2026, 11, 24, 10, 0), datetime.datetime(2026, 11, 30, 20, 0),
            {rules.TAKER: "#Old&age366-730" + NOT_SPECIAL, rules.GIVER: "#Reroll"})]
 
@@ -229,8 +243,8 @@ def giv_out(p, specials):
 
 
 def use_leftovers(phones, specials):
-    """HashTagAJay is out of GIV and the other account isn't: rules.BEFORE_LEFTOVERS get their tags, then its pile is Leftovers.
-    -> True once set up (both phones out of the trade), False when there's nothing to swap for"""
+    """HashTagAJay is out of GIV and the other account isn't: rules.BEFORE_LEFTOVERS get their tags, so STAGES can start.
+    -> True once tagged (both phones out of the trade), False when there's nothing to swap for"""
     taker = next(p for p in phones if p.account == rules.TAKER)
     giver = next(p for p in phones if p is not taker)
     if not giv_out(taker, specials) or giv_out(giver, specials):
@@ -242,10 +256,23 @@ def use_leftovers(phones, specials):
     log(f"{taker.name}: tagged {n}, none left without its tag")
     taker.ran = None  # the storage typed searches of its own
     specials["sorted"] = [name for name in specials.get("sorted", []) if name != taker.name]
-    # !traded: one just got in a trade can be a catch of this week, untagged, and it can't be traded again
-    tags = {taker.name: rules.LEFTOVERS + "&!traded", giver.name: "giv"}
-    set_piles(tags["ios"], tags_a=tags["android"], ios=phones[0].account, android=phones[1].account)
     return True
+
+
+# after GIV: (HashTagAJay's pile, which PARTS of the plans), best paid first. A far Transfer one comes before a near
+# Leftovers one, or the near one uses up a GIV of CyrillJan's that the far one could go with
+STAGES = [(name, part) for part in ("far", "mid", "near") for name in ("Leftovers", "Transfer")]
+
+
+def use_stage(phones, specials, stage):
+    """the searches and plans of one of STAGES from now on. No tap: both phones can stay in the picker"""
+    name, part = stage
+    # !traded: one just got in a trade can be a catch of this week, untagged, and it can't be traded again
+    q = {"Leftovers": rules.LEFTOVERS + "&!traded", "Transfer": TRANSFERS}[name]
+    ios, android = (q if p.account == rules.TAKER else "giv" for p in phones)
+    set_piles(ios, tags_a=android, ios=phones[0].account, android=phones[1].account)
+    specials["part"] = part
+    log(f"trading {rules.TAKER}'s {name} for {rules.GIVER}'s GIV, {part} pairs")
 
 
 def mode():
@@ -1467,12 +1494,12 @@ def pick(p, q, specials):
 
 
 def plan(phones, specials):
-    """the first of PLANS with Pokémon left on both phones, its top ones picked -> (iPhone search, Android search, why,
-    [iPhone's, Android's]). A phone that picked while the other's search came up empty puts its pick back, and the next
+    """the first of PLANS (from STAGES on: of its PARTS) with Pokémon left on both phones, its top ones picked
+    -> (iPhone search, Android search, why, [iPhone's, Android's]). A phone that picked while the other's search came up empty puts its pick back, and the next
     plan goes on. A count can only go down (a trade takes one off a pile, and the candy it gives can push a species off a
     needy search), so a search read empty is never run again: left remembers them, {phone: {search: how many}}"""
     left = specials.setdefault("left", {p.name: {} for p in phones})
-    for qi, qa, why in PLANS:
+    for qi, qa, why in PARTS[specials["part"]] if specials.get("part") else PLANS:
         qs = (qi, qa)
         if any(left[p.name].get(q, 1) < 1 for p, q in zip(phones, qs)):
             continue
@@ -1944,7 +1971,7 @@ def main():
         now = RUN_MODE = mode()
         made, n, specials, expired, fresh = made_today(), 0, {}, 0, False
         special = 0
-        rehearsed, in_picker, leftovers = 0, False, False
+        rehearsed, in_picker, stages = 0, False, None
         log(f"{made} trades made today so far, {PER_DAY} a day; this run: at most {a.limit}")
         while n < a.limit and (not a.rehearse or rehearsed < a.rehearse):
             if mode() != now:
@@ -1999,9 +2026,10 @@ def main():
             if got == "rehearsed":
                 rehearsed, fresh = rehearsed + 1, True  # the next round backs both out of this one first
                 continue
-            if not got and now == "giv" and not leftovers and use_leftovers(phones, specials):
-                leftovers = True
-                log(f"trading {rules.TAKER}'s Leftovers for {rules.GIVER}'s GIV")
+            if not got and now == "giv" and stages is None and use_leftovers(phones, specials):
+                stages = list(STAGES)
+            if not got and stages:
+                use_stage(phones, specials, stages.pop(0))
                 continue
             if not got:
                 log(f"no {'2XL ' if friday else ''}pairs left (the 100+km ones are kept for another day): done")

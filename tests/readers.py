@@ -233,6 +233,12 @@ PREVIEWS = {  # the gift preview's lines, and (after the tab) the title the gift
     "a lone digit's line not read, another gift\tTWA Historic uniforms": texts(
         (0.38, "Greetings from"), (0.397, "Water Fountain at"), (0.416, "JFK Airport Terminal"),
         (0.456, "New York, United States")),
+    "a heart the list dropped\tNY You!": texts(  # (iPhone 2026-12-24)
+        (0.38, "Greetings from"), (0.397, "NY © You!"), (0.43, "New York, United States"), (0.501, "TrainerOne")),
+    "a heart the list read as a letter\tNY V You!": texts(
+        (0.38, "Greetings from"), (0.397, "NY © You!"), (0.43, "New York, United States"), (0.501, "TrainerOne")),
+    "a heart the list dropped, another gift\tVoice of Tomorrow": texts(
+        (0.38, "Greetings from"), (0.397, "NY © You!"), (0.43, "New York, United States"), (0.501, "TrainerOne")),
     "no city line\tSF Association for The Blind": texts(
         (0.38, "Greetings from"), (0.397, "SF Association for The"), (0.416, "Blind"), (0.501, "TrainerOne")),
 }

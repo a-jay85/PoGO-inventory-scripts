@@ -9,7 +9,7 @@ import base
 from base import Stop, Skip, log, keep_capture, go, look, wait_for
 import search
 import pvp
-from taps import Pass, press, exact, owned, low_button
+from taps import Pass, press, exact, owned, dust_owned, low_button
 
 
 class Unsure(Pass):
@@ -278,7 +278,7 @@ def dust_now(texts):
     """the Stardust owned, or None while the page still draws after a power-up: look again. (Its Pass read as 'no power-up'
     on ones just powered up, then lost their page: 9 in one run, Pixel 2026-12-18)"""
     try:
-        return owned(texts)[0]
+        return dust_owned(texts)
     except Pass:
         return None
 
@@ -383,6 +383,10 @@ def power_up(info, texts, levels=None, known=None):
             # this power-up's cost instead (iPhone 2026-11-23, leftovers stopped 30 s on a Charmander already CP518)
             log(f"  the GPS banner hides the CP: the Stardust fell by {total:,}, so it's CP{after}")
             last_cp = after
+            if os.environ.get("POGO_PROVE") == "banner-power-up":  # a fresh look: the page's next cost is the new level's
+                want = {round(dust_at(target) * r) for r in DUST_RATE + (SHADOW_RATE,)}
+                now = base.settle(lambda: page_cost(look()[1]), lambda c: c in want, 5)
+                base.proof("banner-power-up", now in want, f"next power-up {now} dust, level {target}")
             return n
     keep_capture("powerup")
     raise Stop(f"the power-up to CP{after} didn't show in 30s")

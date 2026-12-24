@@ -358,8 +358,9 @@ def costs(texts):
     return have_dust, have_candy, dust, cnd
 
 
-def owned(texts):
-    """-> (stardust owned, candy owned) off the detail page"""
+def dust_owned(texts):
+    """the Stardust owned off the detail page, whatever the candy next to it reads (Swablu's 'SWABLU CANDY' label didn't
+    read after its power-up, and cleantrades stopped with the Stardust read right: Pixel 2026-12-24)"""
     dust_l = [t for t in texts if ui.is_word(t[4], "STARDUST")]
     if len(dust_l) != 1:
         raise Pass("can't find the STARDUST label")
@@ -368,6 +369,14 @@ def owned(texts):
     if not up:
         raise Pass("can't read the Stardust owned")
     dust_n = max(up, key=lambda t: t[1])
+    if (dust := num(dust_n[4])) is None:
+        raise Pass(f"can't read the Stardust owned: {dust_n[4]!r}")
+    return dust
+
+
+def owned(texts):
+    """-> (stardust owned, candy owned) off the detail page"""
+    have_dust = dust_owned(texts)
     # candy owned: the number above the 'X CANDY' label. The label can wrap ('PHANTUMP' / 'CANDY'), and a family
     # that can mega evolve puts candy top right, with Candy XL and mega energy in a second row
     xl = lambda l: any(ui.norm(u[4]) == "XL" and 0 < u[1] - l[1] < 0.025 and u[0] < l[0] + l[2] and l[0] < u[0] + u[2]
@@ -380,10 +389,7 @@ def owned(texts):
           and ui.count_text(t[4]) is not None]  # (the candy icon can read as a '•' before it)
     if len(up) != 1:
         raise Pass(f"can't read the candy owned: {[t[4] for t in up]}")
-    have_dust, have_candy = num(dust_n[4]), ui.count_text(up[0][4])
-    if None in (have_dust, have_candy):
-        raise Pass(f"can't read the Stardust or candy owned: {dust_n[4]!r} {up[0][4]!r}")
-    return have_dust, have_candy
+    return have_dust, ui.count_text(up[0][4])
 
 
 def purify(info, species=None):

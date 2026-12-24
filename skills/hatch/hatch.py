@@ -60,7 +60,7 @@ def save_hatched(texts):
     Stardust tells (pokedb.by_dust, the user 2026-12-04). Can't tell: nothing saved"""
     if not pokedb.account():
         try:
-            dust = taps.owned(texts)[0]
+            dust = taps.dust_owned(texts)
         except taps.Pass:
             dust = None
         who = pokedb.by_dust(dust)

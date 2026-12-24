@@ -227,6 +227,14 @@ PREVIEWS = {  # the gift preview's lines, and (after the tab) the title the gift
     "4 lines, another gift\tWelcome to Fremont Hub": texts(
         (0.37, "Greetings from"), (0.39, "Welcome to"), (0.41, "Centerville"), (0.43, "Community Park"),
         (0.45, "North Entrance"), (0.47, "Fremont, California,"), (0.49, "United States")),
+    "a lone digit's line not read\tWater Fountain at JFK Airport Terminal 7": texts(  # (Pixel 2026-12-23)
+        (0.38, "Greetings from"), (0.397, "Water Fountain at"), (0.416, "JFK Airport Terminal"),
+        (0.456, "New York, United States")),
+    "a lone digit's line not read, another gift\tTWA Historic uniforms": texts(
+        (0.38, "Greetings from"), (0.397, "Water Fountain at"), (0.416, "JFK Airport Terminal"),
+        (0.456, "New York, United States")),
+    "no city line\tSF Association for The Blind": texts(
+        (0.38, "Greetings from"), (0.397, "SF Association for The"), (0.416, "Blind"), (0.501, "TrainerOne")),
 }
 NICKS = ["98 AD C* X", "93 D PsyS* Y", "GGB X", "Mewtwo", "100", "OpenGiftOnCD", "Max", "X", ""]
 BADGES = {k: texts((0.69, v)) for k, v in {"days": "5 DAYS", "1 day": "1 DAY", "left": "07:59 left",

@@ -7238,6 +7238,14 @@
   "y&Icostume&legendary": "y&lcostume&legendary",
   "•215&!hisui&dynamax&!gigantamax": "•2l5&lhlsul&dynamax&lglgantamax"
  },
+ "trade.stale_search": {
+  "a search read as one word with its X": "giftable&!?&!$&!OPEN&interactable&!EGG&cgk",
+  "a search, its X apart": "giftable&interactable&",
+  "the ME tab's badge row": null,
+  "the ME tab's badge row, a number": null,
+  "the box, empty": null,
+  "the name looked for": null
+ },
  "trades.strict": {
   "\t#GIV&!legendary&!mythical&!ultrabeasts&!gigantamax&!#IVC&!#PvpC&,876-877,884-887,899,901,904,906-911,915-945,948-950,955-956,960-962,968,971-975,977-980,982-983,999-1000,1011-1013,1019": [
    false,

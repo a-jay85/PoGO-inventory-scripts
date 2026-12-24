@@ -2032,6 +2032,11 @@ One phone for /trade, run as its own process: trade.py starts one for the iPhone
 - `tag_shortcuts(pairs)`: savedsearch.tag_shortcuts from the map, every search a must
 - `main()`
 
+## skills/trade/probe_stages.py
+probe: HashTagAJay's GIV searches read 0, and STAGES starts at PROBE_STAGE
+
+- `fake(p, q)`
+
 ## skills/trade/trade.py
 /trade: local trades between the user's two accounts, regular trades only
 

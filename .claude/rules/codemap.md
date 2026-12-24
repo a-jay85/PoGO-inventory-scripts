@@ -105,6 +105,7 @@ Before writing a helper, grep `skills/MAP.md` (every function, its arguments and
 
 ## skills/trade
 - `skills/trade/phone.py`: One phone for /trade, run as its own process: trade.py starts one for the iPhone and one for the Android phone
+- `skills/trade/probe_stages.py`: probe: HashTagAJay's GIV searches read 0, and STAGES starts at PROBE_STAGE
 - `skills/trade/trade.py`: /trade: local trades between the user's two accounts, regular trades only
 
 ## repo root

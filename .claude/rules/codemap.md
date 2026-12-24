@@ -41,7 +41,7 @@ Before writing a helper, grep `skills/MAP.md` (every function, its arguments and
 - `skills/shared/savedsearch.py`: The search list's saved searches: read their labels, run one, add to it, type a long search, and tag everything a search finds (tag_pile: long press, SELECT ALL, tag)
 - `skills/shared/search.py`: In-game searches and list walking, shared by /ivc and /pvpc's fallen-out step
 - `skills/shared/session.py`: A run's phone from start to end
-- `skills/shared/settings.py`: Each player's own names, from ~/.config/pogo/settings.json: their two accounts, the gift city and the home state
+- `skills/shared/settings.py`: Each player's own names, from ~/.config/pogo/settings.json: their two accounts and the home state
 - `skills/shared/setup.py`: Asks a friend for their names and phone, and writes their files: the last part of setup.sh (SETUP.md)
 - `skills/shared/speedtest.py`: Go through a step's motions on the phone and time them, changing nothing: for speed work, where the logic isn't what's tested (the user, 2026-11-17)
 - `skills/shared/tagsheet.py`: Shared reads and taps: a search typed until the bar reads back exactly, who's on the detail page (name, CP, HP, weight, height), its tag chips, the caught date at the …
@@ -71,7 +71,7 @@ Before writing a helper, grep `skills/MAP.md` (every function, its arguments and
 - `skills/evo/evo.py`: Evolve every free trade evolution tagged Evo, as fast as the game lets it
 
 ## skills/gift
-- `skills/gift/gift.py`: /gift: send San Francisco gifts to every friend who can take one, the most useful first
+- `skills/gift/gift.py`: /gift: send gifts to every friend who can take one, the most useful first
 
 ## skills/goplus
 - `skills/goplus/goplus.py`: Connect the GO Plus+: tap its Poké Ball at the top right of the map

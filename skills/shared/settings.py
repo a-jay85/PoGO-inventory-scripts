@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Each player's own names, from ~/.config/pogo/settings.json: their two accounts, the gift city and the home state.
+"""Each player's own names, from ~/.config/pogo/settings.json: their two accounts and the home state.
 A key left out keeps the repo owner's value, so a friend's file holds only what's different. Standard library only:
 rules.py reads it. POGO_SETTINGS points at another file (a test's).
 
@@ -10,10 +10,8 @@ Keys:
   giver        the account whose Tradeable pile is judged for the taker; it gets the free trade evolutions' XP
   taker        the completionist account: Luckydex, 100% copies, the roster
   storage      each account's storage limit: which one is signed in, read off the Pokémon screen's header
-  gift_city    the only gifts /gift sends (the city line under a gift's title starts with it)
-  home_state   the state's names on a city line or a catch place ("California", "CA"). A catch place there counts as
+  home_state   the state's names on a catch place ("California", "CA"). A catch place there counts as
                near (under 100 km) in the trade rules
-  whole_state  accounts that send any home-state gift, not only gift_city's
   gift_wait    accounts that send a gift to a friend tagged WAIT too
   goplus_for   the account the GO Plus+ is paired with
 """
@@ -24,12 +22,11 @@ DEFAULTS = {
     "giver": "CyrillJan",
     "taker": "HashTagAJay",
     "storage": {"HashTagAJay": 12900, "CyrillJan": 7875},
-    "gift_city": "San Francisco",
     "home_state": ["California", "CA"],
-    "whole_state": ["HashTagAJay"],
     "gift_wait": ["HashTagAJay"],
     "goplus_for": "CyrillJan",
 }
+RETIRED = {"gift_city", "whole_state"}  # /gift sends any city since 2026-12-23. An older file may still have these
 
 
 def load(path=PATH):
@@ -41,6 +38,7 @@ def load(path=PATH):
         mine = {}
     except ValueError as e:
         sys.exit(f"{path} isn't JSON: {e}")
+    mine = {k: v for k, v in mine.items() if k not in RETIRED}
     unknown = sorted(set(mine) - set(DEFAULTS))
     if unknown:
         sys.exit(f"{path} has keys settings.py doesn't know: {', '.join(unknown)} (known: {', '.join(DEFAULTS)})")

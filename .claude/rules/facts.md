@@ -7,7 +7,7 @@ This file has no `paths:`, so it loads in every session. It holds what many scri
 - HashTagAJay (`rules.TAKER`) is the completionist account: Luckydex, ★100%, the roster. Its pile (saved search Leftovers) is judged for CyrillJan or the user's wife's account.
 - CyrillJan (`rules.GIVER`) wants good PvE Pokémon and Candy XL. It has no Luckydex, ★100% or roster. Its pile (saved search Tradeable) is judged for HashTagAJay. Free trade evolutions are for its XP (`rules.EVO_FOR`).
 - `~/.config/pogo/accounts.json` says which Google account is which trainer (`skills/shared/account.py`).
-- A friend's own names (their two accounts, storage limits, gift city, home state, GO Plus+ account) go in `~/.config/pogo/settings.json` (`skills/shared/settings.py`; `python3 skills/shared/settings.py init` writes one). A key left out keeps the user's value. Code reads the names through `rules.GIVER`, `rules.TAKER`, `home.TRAINERS` and `settings.S`, never a typed name.
+- A friend's own names (their two accounts, storage limits, home state, GO Plus+ account) go in `~/.config/pogo/settings.json` (`skills/shared/settings.py`; `python3 skills/shared/settings.py init` writes one). A key left out keeps the user's value. Code reads the names through `rules.GIVER`, `rules.TAKER`, `home.TRAINERS` and `settings.S`, never a typed name.
 
 ## Tags (names in `skills/shared/rules.py`)
 

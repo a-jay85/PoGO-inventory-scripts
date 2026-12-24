@@ -587,6 +587,21 @@ FRIEND_TOPS = {
 }
 
 
+STALE_BARS = {  # the row under the friend list's tabs, searching for TrainerOne
+    "a search, its X apart": [box(.1, .225, "giftable&interactable&"), box(.84, .225, "X")],
+    "a search read as one word with its X": [box(.1, .225, "giftable&!?&!$&!OPEN&interactable&!EGG&cgk")],
+    "the name looked for": [box(.1, .225, "TrainerOne&"), box(.84, .225, "X")],
+    "the ME tab's badge row": [box(.1, .2, "& 96 AD")],
+    "the ME tab's badge row, a number": [box(.1, .2, "& 100")],
+    "the box, empty": [box(.1, .225, "TRAINER NICKNAME"), box(.84, .225, "X")],
+}
+
+
+def stale(ts):
+    hit = trade.stale_search(SimpleNamespace(friend="TrainerOne", find=lambda f: [t for t in ts if f(t)]))
+    return hit and hit[4]
+
+
 def friend_top(ts):
     gift.texts = ts
     return [gift.page_name(), gift.page_nickname()[0]]
@@ -772,6 +787,7 @@ def answers():
         out["gift.ours" + (", --in-state" if gift.IN_STATE else "")] = {f"{t} | {c}": answer(gift.ours, t, c) for t, c in GIFTS}
     out["gift.preview_ok"] = {k: answer(preview, ts, k.split("\t")[1]) for k, ts in PREVIEWS.items()}
     out["gift.page_name, page_nickname"] = {k: answer(friend_top, ts) for k, ts in FRIEND_TOPS.items()}
+    out["trade.stale_search"] = {k: answer(stale, ts) for k, ts in STALE_BARS.items()}
     out["gift.ends_query"] = {f"{g}\t{q}": answer(lambda g, q: gift.ends_query(gift.box_end(box(.1, .2, g)), q), g, q)
                               for g, q in BOX_ENDS}
     out["gift.full_box"] = {f"{g}\t{q}": answer(lambda g, q: gift.full_box((.079, .207, .828, .025, g), q), g, q)

@@ -745,7 +745,8 @@ def answers():
     out["mega.form_of"] = {n: answer(mega.form_of, n) for n in NICKS}
     out["trade.km"] = {s: answer(lambda s: trade.km(SimpleNamespace(texts=[box(.4, .56, s)])), s) for s in DISTANCES}
     out["mega.badge"] = {k: answer(lambda ts: (lambda b: b and b[4])(mega.badge(ts)), ts) for k, ts in BADGES.items()}
-    out["gift.ours"] = {f"{t} | {c}": answer(gift.ours, t, c) for t, c in GIFTS}
+    for gift.IN_STATE in (True, False):
+        out["gift.ours" + (", --in-state" if gift.IN_STATE else "")] = {f"{t} | {c}": answer(gift.ours, t, c) for t, c in GIFTS}
     out["gift.preview_ok"] = {k: answer(preview, ts, k.split("\t")[1]) for k, ts in PREVIEWS.items()}
     out["gift.page_name, page_nickname"] = {k: answer(friend_top, ts) for k, ts in FRIEND_TOPS.items()}
     out["gift.ends_query"] = {f"{g}\t{q}": answer(lambda g, q: gift.ends_query(gift.box_end(box(.1, .2, g)), q), g, q)

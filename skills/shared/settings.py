@@ -10,8 +10,8 @@ Keys:
   giver        the account whose Tradeable pile is judged for the taker; it gets the free trade evolutions' XP
   taker        the completionist account: Luckydex, 100% copies, the roster
   storage      each account's storage limit: which one is signed in, read off the Pokémon screen's header
-  home_state   the state's names on a catch place ("California", "CA"). A catch place there counts as
-               near (under 100 km) in the trade rules
+  home_state   the state's names on a city line or a catch place ("California", "CA"). A catch place there counts
+               as near (under 100 km) in the trade rules, and /gift --in-state sends only its gifts
   gift_wait    accounts that send a gift to a friend tagged WAIT too
   goplus_for   the account the GO Plus+ is paired with
 """

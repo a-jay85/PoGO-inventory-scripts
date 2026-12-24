@@ -6,6 +6,7 @@
   POGO_PHONE=both python3 gift.py [--limit N]       both phones at once
   [POGO_PHONE=android] python3 gift.py look                           what the script reads now; taps nothing
   [POGO_PHONE=android] python3 gift.py open [--limit N]   only the open pass, any time of day
+  add --in-state: hold every gift from outside the home state, send only the rest.
   add --dry-run: everything but SEND, OPEN and the nickname's OK.
   add --dry-run --walk: a speed test that works after every gift is sent: each friend's page, always its friendship screen, no gift list.
 
@@ -31,8 +32,8 @@ A WAIT or SENT friend who is no longer close to a level-up loses the tag, and ke
 the friend list's small hearts: one clearly still close is left alone, any other has their page opened, and its hearts
 decide. A friend whose tag came off is then sent to and opened like anyone else. Hearts that don't read, or a level
 below WATCH_FROM (the script never tags those), keep the tag.
-Gifts from any city are sent (the user, 2026-12-23; until then California only), except NEVER's: Chicago, Raleigh and
-North Carolina are kept for sending by hand (the city line under the title). Never one with "lion", "tree" or "rock" in its title, and never with a sticker. When a phone has none left it stops; the other phone carries on. At the end the iPhone quits iPhone Mirroring and the Pixel locks.
+Gifts from any city are sent (the user, 2026-12-23). --in-state holds every gift from outside the home state
+(settings.py's home_state, California), by the city line under the title. Never one with "lion", "tree" or "rock" in its title, and never with a sticker. When a phone has none left it stops; the other phone carries on. At the end the iPhone quits iPhone Mirroring and the Pixel locks.
 Log and captures go in runs/<time>-<phone>/.
 
 --limit N: at most N gifts per phone. --dry-run still taps the phone.
@@ -87,7 +88,7 @@ KEEP = re.compile(r"\b(lion|tree|(?<!mission )rock)", re.I)  # titles that are k
 GIFT_WAIT = set(settings.S["gift_wait"])  # these accounts still tag WAIT and SENT, but send a WAIT friend a gift too.
 # An unread account holds back, as before
 trainer = None  # this phone's account, read by whose(). None: unread, so no "iii" memory
-NEVER = ("CHICAGO", "RALEIGH", "NORTH CAROLINA")  # never sent: kept for sending by hand
+STATE = [n.upper() for n in settings.S["home_state"]]  # the home state's names on a city line ("CALIFORNIA", "CA")
 FIRST = "!?&!$&!WAIT&!OPEN&interactable&!EGG&"  # iii: no gift from me yet, not played with today
 THEN = "!WAIT&!OPEN&!interactable&!EGG&"  # lll: played with me today / opened my gift
 # (on a GIFT_WAIT account both go without their "!WAIT&": wait_ok())
@@ -134,6 +135,7 @@ HEART_NEAR = {2: 0.75, 3: 0.9, 4: 0.9, 5: 0.9}  # by hearts full: open the frien
 # (2026-11-07 layout, iPhone). 4th/5th heart: 8 to go read 97%, 20 read 67%, 74 read 18%. Forever bar: 18 read 80%, 56 read 38%
 PHONE = "android" if ui.ANDROID else "ios"
 DRY = False  # --dry-run: everything but SEND and the nickname box's OK
+IN_STATE = False  # --in-state: gifts from outside the home state are held
 WALK = False  # --walk: a speed test on friends already gifted (see main)
 typed = ""  # the last search typed: the box shows its end ('ea', 'mo')
 LAG = 1 if ui.ANDROID else 2.5  # iPhone Mirroring now and then freezes for several seconds: wait longer there
@@ -1369,18 +1371,18 @@ def title_block(t, lines, left=False):
     return None, None
 
 
-def never_sent(city):
-    """the city line is one of NEVER's, a letter or two misread too ('Chlcago', 'North Caroiina'), or is in NC"""
-    parts = [re.sub(r"[^A-Z ]", "", p).strip() for p in re.split(r"[,.]", city.upper())]
-    like = lambda p, n: difflib.SequenceMatcher(None, p, n).ratio() >= (0.9 if " " in n else 0.8)  # (South Carolina: 0.86)
-    return any(n in p or like(p, n) for p in parts for n in NEVER) or any(p in ("NC", "N C") for p in parts[1:])
+def in_home_state(city):
+    """the state is the city line's second part: 'Fremont, CA, United' or 'Fremont, California,' (OCR: 'Califomia')"""
+    parts = [p.strip() for p in city.upper().split(",")]
+    return len(parts) > 1 and any(parts[1] == n or (len(n) > 4 and parts[1].startswith(n[:5])) for n in STATE)
 
 
 def ours(title, city):
-    """a gift we may send: any city but NEVER's. A city line that didn't read (no comma) is never sent"""
+    """a gift we may send: any city, or with --in-state only the home state's. A city line that didn't read (no comma)
+    is never sent"""
     if not title or KEEP.search(title):
         return False
-    return "," in city and not never_sent(city)
+    return in_home_state(city) if IN_STATE else "," in city
 
 
 def near(a, b):
@@ -2083,7 +2085,8 @@ def whose():
         log(f"  the ME tab didn't open: {[u[4] for u in texts if u[1] < 0.3]}")
         to_list()
     trainer = me
-    log(f"account {me or 'unread'}{' (' + how + ')' if me else ''}")
+    log(f"account {me or 'unread'}{' (' + how + ')' if me else ''}: "
+        f"{settings.S['home_state'][0] + ' gifts only' if IN_STATE else 'gifts from any city'}")
 
 
 def today():
@@ -2715,8 +2718,8 @@ def open_searches(limit, anytime=False):
 def one_phone(a):
     ui.CAP = f"/tmp/gift_{PHONE}.png"
     base.new_run_dir(os.path.join(HERE, "runs"), suffix=PHONE)
-    global DRY, WALK
-    DRY, WALK = a.dry_run, a.walk
+    global DRY, WALK, IN_STATE
+    DRY, WALK, IN_STATE = a.dry_run, a.walk, a.in_state
     if a.cmd == "look":
         s = look()
         print(f"{PHONE}: {s}  rows: {rows() if s == 'friends' else '-'}  arrow: {arrow()}  gift sort: {sorted_gift()}")
@@ -2789,6 +2792,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", nargs="?", default="run", choices=("run", "look", "open"))
     ap.add_argument("--limit", type=int, default=1000, help="at most N gifts sent, and N opened, per phone this run")
+    ap.add_argument("--in-state", action="store_true", help="hold every gift from outside the home state")
     ap.add_argument("--dry-run", action="store_true", help="everything but SEND, OPEN and the nickname's OK")
     ap.add_argument("--walk", action="store_true", help="speed test, with --dry-run: friends already gifted too; "
                     "opens each one's page and friendship screen as for a gift, never the gift list")
@@ -2803,6 +2807,7 @@ def main():
         env = dict(os.environ, POGO_PHONE=phone)
         cmd = [sys.executable, os.path.realpath(__file__), a.cmd, "--limit", str(a.limit)]
         cmd += ["--dry-run"] if a.dry_run else []
+        cmd += ["--in-state"] if a.in_state else []
         cmd += ["--walk"] if a.walk else []
         procs.append(subprocess.Popen(cmd, env=env))
     codes = [p.wait() for p in procs]

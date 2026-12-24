@@ -2041,7 +2041,8 @@ One phone for /trade, run as its own process: trade.py starts one for the iPhone
 - `event_now()`: the lucky-trade event on now: {account: its pile}, or None
 - `plain_piles(ios=rules.TAKER, android=rules.GIVER)`: a day with no Friendship Friday: the event's piles while one is on, else GIV on both
 - `giv_out(p, specials)`: has this phone no GIV one left to trade, 0-100km or 100+km? Both phones are in the picker (plan found no pair)
-- `use_leftovers(phones, specials)`: HashTagAJay is out of GIV and the other account isn't: rules.BEFORE_LEFTOVERS get their tags, then its pile is Leftovers
+- `use_leftovers(phones, specials)`: HashTagAJay is out of GIV and the other account isn't: rules.BEFORE_LEFTOVERS get their tags, so STAGES can start
+- `use_stage(phones, specials, stage)`: the searches and plans of one of STAGES from now on
 - `mode()`: what a run may trade now: "friday", "event" or "giv"
 - `friendship_friday()`: a Friday, and no confirm screen read today's regular cost: Niantic skips one now and then (2026-11-13, GO Wild Area week: 100 Stardust on a Friday)
 - `class Expired`: the game canceled the trade before both confirmed: nothing traded, the round can start over
@@ -2124,7 +2125,7 @@ One phone for /trade, run as its own process: trade.py starts one for the iPhone
 - `made_today()`
 - `set_made(n)`
 - `pick(p, q, specials)`: q's results on, sorted newest first, the top one picked, all without waiting for the other phone
-- `plan(phones, specials)`: the first of PLANS with Pokémon left on both phones, its top ones picked -> (iPhone search, Android search, why, [iPhone's, Android's])
+- `plan(phones, specials)`: the first of PLANS (from STAGES on: of its PARTS) with Pokémon left on both phones, its top ones picked -> (iPhone search, Android search, why, [iPhone's, Android's])
 - `trade_once(ios, android, specials, fresh=False, rehearse=False)`: one trade. specials: what the run remembers between trades (special trades left, phones already sorted). fresh: the last round failed, so both phones back out to the …
 - `finish(phones, again)`: each phone on its own: wait out the animation, note its result screen showed, close it, and (again: another trade comes next) tap LOCAL TRADE right away
 - `restart(phones)`: force-close and open the game on both, then wait until each is past the loading screens (trade.py restart)

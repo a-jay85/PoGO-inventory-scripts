@@ -1446,8 +1446,8 @@ Evolve every free trade evolution tagged Evo, as fast as the game lets it
 - `leveled_up()`: on a friend's page: its hearts say they're clearly far from a watched level-up, so a WAIT or SENT tag is out of date
 - `meter()`: -> friendship points to the next level when that level is the 3rd, 4th or 5th heart or the Forever bar, else None (a level-up there doesn't matter)
 - `title_block(t, lines, left=False)`: t and the lines under it in the same column (centred in the picker, left-aligned on the preview) -> (title, city), when t starts a gift's title
-- `never_sent(city)`: the city line is one of NEVER's, a letter or two misread too ('Chlcago', 'North Caroiina'), or is in NC
-- `ours(title, city)`: a gift we may send: any city but NEVER's
+- `in_home_state(city)`: the state is the city line's second part: 'Fremont, CA, United' or 'Fremont, California,' (OCR: 'Califomia')
+- `ours(title, city)`: a gift we may send: any city, or with --in-state only the home state's
 - `near(a, b)`
 - `picker_cards()`: the gift list's cards on screen, in its order (row by row, left then right) -> [(title, city, its first line)]
 - `preview_ok(title)`: the preview reads 'Greetings from' / the title / the city

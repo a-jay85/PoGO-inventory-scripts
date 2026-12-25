@@ -38,7 +38,8 @@ for another day. At most 99 trades a day (one is left for a special trade by han
 When HashTagAJay has no #GIV left to trade (0-100km and 100+km both out) and CyrillJan still has some, HashTagAJay
 offers its Leftovers search instead (rules.LEFTOVERS, the user 2026-12-22). First everything in its
 saved searches PvpC1 and PvpC2 gets the PvpC tag, and Need XLs 2XL (kept for a Friendship Friday): a tag takes it out
-of Leftovers, so none of those is traded away (rules.BEFORE_LEFTOVERS). If that
+of Leftovers, so none of those is traded away (rules.BEFORE_LEFTOVERS). Then it opens the Leftovers whose IVs could be
+good for PvP and tags PvpC each one whose exact IVs make a Pvp name (pvpfirst.py, the user 2026-12-24). If any of that
 tagging fails the run stops and nothing from Leftovers is offered. When Leftovers is out too, HashTagAJay offers its
 Pokémon tagged Transfer that were never traded (TRANSFERS, the user 2026-12-24): a trade pays more Candy than a
 transfer. These two piles go by distance, for the most Candy and Candy XL (the user, 2026-12-24): first the pairs 100+
@@ -83,7 +84,7 @@ from base import Stop, log
 from search import amp, amp_as_8, bar_y, count_read, dex_list, dex_outside
 from home import main_menu, map_or_blank, profile as me_tab
 from session import TROUBLE
-import home, popups, pages, rules, pokedb, pvp
+import home, popups, pages, rules, pokedb, pvp, pvpfirst
 
 STATE = os.path.join(HERE, ".state.json")
 PER_DAY = 99  # the game allows 100: one is kept for a special trade made by hand
@@ -252,7 +253,9 @@ def use_leftovers(phones, specials):
     log(f"{taker.account} has no GIV left: tagging {', '.join(f'{s} {t}' for s, t in rules.BEFORE_LEFTOVERS)}, then Leftovers")
     both(lambda p: to_friend(p, ours=True), *[(p,) for p in phones])
     to_map(taker)
-    n = taker.call(op="tag_shortcuts", pairs=rules.BEFORE_LEFTOVERS)["n"]
+    # then the ones PvpC1 and PvpC2 miss, by their exact IVs (the user, 2026-12-24)
+    n = taker.call(op="tag_shortcuts", pairs=rules.BEFORE_LEFTOVERS,
+                   pvp=rules.LEFTOVERS + "&!traded&!purified" + pvpfirst.narrow())["n"]
     log(f"{taker.name}: tagged {n}, none left without its tag")
     taker.ran = None  # the storage typed searches of its own
     specials["sorted"] = [name for name in specials.get("sorted", []) if name != taker.name]

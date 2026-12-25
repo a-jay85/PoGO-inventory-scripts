@@ -665,6 +665,19 @@ The game master (PokeMiners', built by gamedata.py, ids are its form names like 
 - `to_sid(name)`: a species id from what a person types: the id itself, an old PvPoke id (meditite, stunfisk_galarian), or a name in any case (meditite -> MEDITITE_NORMAL)
 - `test()`: every name make_name gives must read back (name_slots) as the ranks it was made from
 
+## skills/shared/pvpfirst.py
+PvpC first: in a search of 0-2* Pokémon, tag PvpC the ones whose exact IVs are worth a look by /pvpc
+
+- `iv_class(v)`: the class a stat IV is searched by: 0, 1-5, 6-10, 11-14, 15
+- `passes(term, ivs)`
+- `fails(slot)`: (form, cap) -> which TERMS some top 100 IV set of 0-2* there fails
+- `misfits()`: [the dex numbers each of TERMS would wrongly leave out], from every form's rank tables (all cores, ~15 s), kept until the game master changes
+- `narrow()`: the terms to add to a search of 0-2* ones (from '&'), so it leaves out only what can't be PvP-worthy
+- `worthy(sp, ivs, cp, hp)`: the Pvp name these exact IVs make in some form of sp, at its level now, or None
+- `passed_before(name, cp)`: every one of this name and CP the database saw this week has its IVs read, and none is worthy: no need to open
+- `read_open(info, texts, cp)`: the open page's species and exact IVs: the database's if it has them, else the appraisal's -> (species list, IVs)
+- `tag_worthy(query, tag='PvpC')`: from the Pokémon list: type query (narrow() is in it) and tag every PvP-worthy one it finds
+
 ## skills/shared/raidteams.py
 The raid team rule (the user, 2026-11-17): a Pokémon on its holder's own team of 6 against some 4★+ raid boss, at its real level and IVs (Team Available), or with every …
 
@@ -2029,7 +2042,7 @@ One phone for /trade, run as its own process: trade.py starts one for the iPhone
 - `stale_guard(act, *args)`: act, unless a pause for the user changed the screen under it
 - `ready()`: the phone ready to be seen
 - `restart()`
-- `tag_shortcuts(pairs)`: savedsearch.tag_shortcuts from the map, every search a must
+- `tag_shortcuts(pairs, pvp=None)`: savedsearch.tag_shortcuts from the map, every search a must
 - `main()`
 
 ## skills/trade/trade.py

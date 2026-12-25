@@ -2934,6 +2934,31 @@
   ],
   "runs": []
  },
+ "skills/shared/pvpfirst.py": {
+  "copies": {},
+  "names": [
+   "CACHE",
+   "Counter",
+   "DAYS",
+   "MAX_SUM",
+   "MAX_UNREAD",
+   "Skip",
+   "Stop",
+   "TERMS",
+   "_ivs",
+   "fails",
+   "iv_class",
+   "log",
+   "misfits",
+   "narrow",
+   "passed_before",
+   "passes",
+   "read_open",
+   "tag_worthy",
+   "worthy"
+  ],
+  "runs": []
+ },
  "skills/shared/raidteams.py": {
   "copies": {},
   "names": [

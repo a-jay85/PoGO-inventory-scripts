@@ -473,10 +473,15 @@ def ocr(path):
         tabs = banner_tabs(path, out)
         if not any(t[1] < 0.15 and re.search(r"\(\d", t[4]) for t in out):
             # (only the middle: across the whole width the banner's own '(11)' reads on the count's line)
-            for t in under_gps_banner(path, 0.25, 0.06, 0.75, 0.13):
-                m = re.search(r"\(\d[\d,]*\)", t[4])
-                if m and t[1] > 0.095 and not re.search(r"sign|found", t[4], re.I):
-                    count.append(t[:4] + (m.group(0),))
+            # (then the count's own line alone: with the banner's words in the crop, a faint '(1)' under them was lost, and
+            # /cleantrades stopped on "the search didn't come back with a count", Pixel 2026-12-25)
+            for crop in ((0.25, 0.06, 0.75, 0.13), (0.38, 0.1, 0.62, 0.125)):
+                for t in under_gps_banner(path, *crop):
+                    m = re.search(r"\(\d[\d,]*\)", t[4])
+                    if m and t[1] > 0.095 and not re.search(r"sign|found", t[4], re.I):
+                        count.append(t[:4] + (m.group(0),))
+                if count:
+                    break
         out = out + tabs + count
     elif kind == "unknown" and gps_banner() and "DONE" in {norm(t[4]) for t in out}:
         # the tag sheet with the banner over its whole title and only 2 '•' rows read: unknown for 15 s, and pvpc

@@ -36,7 +36,7 @@ Signed in as HashTagAJay (the pile goes to CyrillJan or the user's wife's accoun
   vs some 4-star+ boss, Master League top 20. CyrillJan's Reroll, only for a 100 HashTagAJay still needs (the user,
   2026-11-20): on the ideal team or HashTagAJay's top 6 only as a mega doesn't count, nor a family HashTagAJay has 5 100s
   of. HashTagAJay's Reroll for a raid reason, only while the line could make one of CyrillJan's Team Potentials (the user,
-  2026-11-22: tradeable.no_team_b), and one in only as a mega only till CyrillJan has a 100 of it (tradeable.cyrill_has_100).
+  2026-11-22: tradeable.no_team_b) or needs a move not in GO yet (2026-12-25: tradeable.future_moves), and one in only as a mega only till CyrillJan has a 100 of it (tradeable.cyrill_has_100).
   HashTagAJay's Reroll too for a line that could make one of CyrillJan's own Team Potentials, IVs rolled new by the
   trade (the user, 2026-11-23: tradeable.cyrill_potentials).
   GIV at level 26+ both ways (was XLX, the user 2026-11-19): hashtag_species()). On HashTagAJay's pile, only while

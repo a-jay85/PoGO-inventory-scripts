@@ -2114,6 +2114,7 @@ One phone for /trade, run as its own process: trade.py starts one for the iPhone
 - `edits(a, b)`: how many letters added, dropped or changed turn a into b
 - `near_bar(p, q)`: a bar the OCR garbled ('giv,xl&distanceo-1i0&conntcandy' for the Pixel's then giv,xlx&distance0-100&countcandy0-2499) still shows q when the '-' puts it in q's pile and, …
 - `shown(p, q)`: the picker shows q's results: -> how many, 0 too (None: not yet)
+- `kept(p, q)`: shown(), or the picker opened with the start of a long search in the bar: the iPhone shows its end only right after the typing (2026-12-24: Leftovers was typed again …
 - `type_search(p, q)`: a search that isn't saved: empty the bar, type it, Return
 - `blank_list(p, n)`: the search says n: is the list blank? (0, or a count and no tiles once they've had a moment to show)
 - `rerun_empty(p, q)`: q came back blank: an A and a delete make sure the game really ran it (a search read empty is never run again) -> how many it found

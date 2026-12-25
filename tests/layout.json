@@ -3858,6 +3858,7 @@
    "in_bar",
    "in_trade",
    "is_leftovers",
+   "kept",
    "km",
    "label",
    "load_step",

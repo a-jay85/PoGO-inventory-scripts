@@ -1057,6 +1057,19 @@ def shown(p, q):
     return None
 
 
+def kept(p, q):
+    """shown(), or the picker opened with the start of a long search in the bar: the iPhone shows its end only right after
+    the typing (2026-12-24: Leftovers was typed again every trade, 15 s). Only for the search this run typed last
+    (p.ran): the near and far ones of a pile start the same. -> how many, or None"""
+    n = shown(p, q)
+    if n is None and p.screen == "picker" and not label(p, "FAVORITE"):
+        got = [same_l(re.sub(r"[\s<]", "", ui.search_text(t))).lstrip("<") for t in p.texts if t[1] < 0.24]
+        want = same_l(q)
+        if any(len(g) >= 22 and edits(g, want[:len(g)]) <= 2 for g in got):
+            return results(p)
+    return n
+
+
 def type_search(p, q):
     """a search that isn't saved: empty the bar, type it, Return. -> how many it found"""
     y = bar_y(p.android)  # (0.18 on both tapped the top edge of the iPhone's bar: the panel stayed shut, 2026-12-16)
@@ -1132,11 +1145,12 @@ def search_for(p, q):
     p.now()
     n = None
     if p.ran == q:  # a picker just up can still be drawing the list under the kept search: look again for a moment
-        n = shown(p, q)
+        n = kept(p, q)
         if n is None:
-            n = base.settle(lambda: (p.look(), shown(p, q))[1], lambda v: v is not None, timeout=2)
+            n = base.settle(lambda: (p.look(), kept(p, q))[1], lambda v: v is not None, timeout=2)
     fresh = n is None
     if n is None:
+        p.ran = None  # (a typing that stops halfway leaves another search on)
         n = type_search(p, q)
     if fresh and blank_list(p, n):
         n = rerun_empty(p, q)

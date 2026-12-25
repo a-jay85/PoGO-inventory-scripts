@@ -61,7 +61,9 @@ def judge(who, texts, ivs, raws, far):
     no = lambda why, dex=None: {"trade": False, "tag": None, "why": why, "dex": dex, "hp": hp}
     if not cp or not hp:
         return no("CP or HP not read")
-    sids = base.narrow(ui.species_for(name, []), ivs, cp, hp)  # (no type line on this screen: move names aren't types)
+    # (the gender icon after the name can read as a letter or digit: 'Bounsweet 9', iPhone 2026-12-24)
+    named = ui.species_for(name or "", []) or ui.species_for(re.sub(r"\s+\S$", "", name or ""), [])
+    sids = base.narrow(named, ivs, cp, hp)  # (no type line on this screen: move names aren't types)
     if len(sids) != 1:
         return no(f"species not sure: {name!r} could be {sids}")
     sid = sids[0]

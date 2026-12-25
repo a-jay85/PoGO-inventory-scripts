@@ -525,6 +525,8 @@ PAGES = {
     "trade: sort menu": texts((0.6, "RECENT"), (0.65, "COMBAT POWER")),
     "trade: lobby": texts((0.1, "TrainerOne"), (0.2, "ME LV. 50"), (0.5, "Waiting for TrainerOne to select")),
     "trade: Pokémon list": texts((0.08, "POKÉMON"), (0.2, "SPECIAL TRADES REMAINING: 1")),
+    "trade: Pokémon list, 2 results": texts((0.08, "POKÉMON"), (0.12, "Q(2)"), (0.16, "< Q !4*&!3*&!#&!favorite&!shiny"),
+        (0.4, "CP 147"), (0.41, "CP618")),
     "trade: picked": texts((0.3, "CP 434 > "), (0.9, "NEXT")),
     "trade: result": texts((0.6, "STARDUST"), (0.65, "POWER UP")),
     "a friend's Remote Trade finished": texts((0.33, "TrainerOne completed the"), (0.37, "Lucky Remote Trade!")),

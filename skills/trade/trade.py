@@ -35,16 +35,15 @@ most, so it goes where the candy is needed (under 2,500): PLANS, first one with 
 When only 0-100km ones are left on both, they're traded with each other, the species with 2,500+ candy first. Then it stops, and the 100+km ones are kept
 for another day. At most 99 trades a day (one is left for a special trade by hand), counted in .state.json;
 --done N says N were already made today. --limit N: at most N trades this run (default 48).
-When HashTagAJay has no #GIV left to trade (0-100km and 100+km both out) and CyrillJan still has some, HashTagAJay
-offers its Leftovers search instead (rules.LEFTOVERS, the user 2026-12-22). First everything in its
-saved searches PvpC1 and PvpC2 gets the PvpC tag, and Need XLs 2XL (kept for a Friendship Friday): a tag takes it out
-of Leftovers, so none of those is traded away (rules.BEFORE_LEFTOVERS). Then it opens the Leftovers whose IVs could be
-good for PvP and tags PvpC each one whose exact IVs make a Pvp name (pvpfirst.py, the user 2026-12-24). If any of that
-tagging fails the run stops and nothing from Leftovers is offered. When Leftovers is out too, HashTagAJay offers its
-Pokémon tagged Transfer that were never traded (TRANSFERS, the user 2026-12-24): a trade pays more Candy than a
-transfer. These two piles go by distance, for the most Candy and Candy XL (the user, 2026-12-24): first the pairs 100+
-km apart of both piles (4 Candy, 1 Candy XL), then the ones surely 10+ km apart (3 Candy), then the rest (2 Candy).
-STAGES has the order. Neither pile is used on a Friendship Friday, in an event, or with one phone.
+When HashTagAJay has no #GIV left to trade (0-100km and 100+km both out) and CyrillJan still has some, HashTagAJay's
+Leftovers saved search goes through the door (the user, 2026-12-24: phone.py's door_leftovers): PvpC1 and PvpC2 get
+PvpC, then each one left is opened and gets its final tag, as leftovers.py gives it (GIV, Reroll, PvpC, 2XL,
+Transfer...). About 10-20 s each. An untagged Leftovers one is never offered: the door wasn't sure of it, or it was
+caught since. The new GIV ones are traded first. With those out too, HashTagAJay offers its Pokémon tagged Transfer
+that were never traded (TRANSFERS, the user 2026-12-24): a trade pays more Candy than a transfer. They go by distance,
+for the most Candy and Candy XL (the user, 2026-12-24): first the pairs 100+ km apart (4 Candy, 1 Candy XL), then the
+ones surely 10+ km apart (3 Candy), then the rest (2 Candy): STAGES.
+None of this happens on a Friendship Friday, in an event, or with one phone.
 Fridays are Friendship Fridays: every trade gives 2 Candy XL and double the lucky odds, so a Friday run trades only
 the ones tagged 2XL, on both phones. The rules above stay, with #2xl in place of giv, and each search keeps only
 families its account is short of Candy XL of: under 360, or for a Team Future/Ideal line (its #1 non-mega raid
@@ -84,7 +83,7 @@ from base import Stop, log
 from search import amp, amp_as_8, bar_y, count_read, dex_list, dex_outside
 from home import main_menu, map_or_blank, profile as me_tab
 from session import TROUBLE
-import home, popups, pages, rules, pokedb, pvp, pvpfirst
+import home, popups, pages, rules, pokedb, pvp
 
 STATE = os.path.join(HERE, ".state.json")
 PER_DAY = 99  # the game allows 100: one is kept for a special trade made by hand
@@ -203,7 +202,7 @@ def set_piles(tags, tags_a=None, ios=rules.TAKER, android=rules.GIVER):
 # on whichever phone that account is (sort_accounts)
 NOT_SPECIAL = "".join(f"&!{t}" for t in ("shadow", "shiny", "background", "costume", "gigantamax",
                                          "legendary", "mythical", "ultrabeast"))
-# HashTagAJay's last pile, once GIV and Leftovers are out (the user, 2026-12-24). No 100% ones (rules.ALWAYS_KEEP; the
+# HashTagAJay's last pile, once GIV is out (the user, 2026-12-24). No 100% ones (rules.ALWAYS_KEEP; the
 # rule book never tags a 98% or 100% one Transfer, and no search finds just the 98% ones)
 TRANSFERS = f"#{rules.TRANSFER}&!traded&!4*" + NOT_SPECIAL
 EVENTS = [(datetime.datetime(2026, 11, 24, 10, 0), datetime.datetime(2026, 11, 30, 20, 0),
@@ -244,38 +243,33 @@ def giv_out(p, specials):
 
 
 def use_leftovers(phones, specials):
-    """HashTagAJay is out of GIV and the other account isn't: rules.BEFORE_LEFTOVERS get their tags, so STAGES can start.
-    -> True once tagged (both phones out of the trade), False when there's nothing to swap for"""
+    """HashTagAJay is out of GIV and the other account isn't: its Leftovers go through the door for their tags, so STAGES
+    can start. -> True once done (both phones out of the trade), False when there's nothing to swap for"""
     taker = next(p for p in phones if p.account == rules.TAKER)
     giver = next(p for p in phones if p is not taker)
     if not giv_out(taker, specials) or giv_out(giver, specials):
         return False
-    log(f"{taker.account} has no GIV left: tagging {', '.join(f'{s} {t}' for s, t in rules.BEFORE_LEFTOVERS)}, then Leftovers")
+    log(f"{taker.account} has no GIV left: its Leftovers go through the door for their tags")
     both(lambda p: to_friend(p, ours=True), *[(p,) for p in phones])
     to_map(taker)
-    # then the ones PvpC1 and PvpC2 miss, by their exact IVs (the user, 2026-12-24)
-    n = taker.call(op="tag_shortcuts", pairs=rules.BEFORE_LEFTOVERS,
-                   pvp=rules.LEFTOVERS + "&!traded&!purified" + pvpfirst.narrow())["n"]
-    log(f"{taker.name}: tagged {n}, none left without its tag")
+    tags = taker.call(op="door_leftovers", who=taker.account)["tags"]
+    log(f"{taker.name}: the door's tags: {tags}")
+    if tags.get("GIV"):  # its GIV searches aren't empty any more
+        specials["left"][taker.name] = {}
     taker.ran = None  # the storage typed searches of its own
     specials["sorted"] = [name for name in specials.get("sorted", []) if name != taker.name]
     return True
 
 
-# after GIV: (HashTagAJay's pile, which PARTS of the plans), best paid first. A far Transfer one comes before a near
-# Leftovers one, or the near one uses up a GIV of CyrillJan's that the far one could go with
-STAGES = [(name, part) for part in ("far", "mid", "near") for name in ("Leftovers", "Transfer")]
+STAGES = ("far", "mid", "near")  # after GIV: which PARTS of the plans HashTagAJay's Transfer pile goes by, best paid first
 
 
-def use_stage(phones, specials, stage):
+def use_stage(phones, specials, part):
     """the searches and plans of one of STAGES from now on. No tap: both phones can stay in the picker"""
-    name, part = stage
-    # !traded: one just got in a trade can be a catch of this week, untagged, and it can't be traded again
-    q = {"Leftovers": rules.LEFTOVERS + "&!traded", "Transfer": TRANSFERS}[name]
-    ios, android = (q if p.account == rules.TAKER else "giv" for p in phones)
+    ios, android = (TRANSFERS if p.account == rules.TAKER else "giv" for p in phones)
     set_piles(ios, tags_a=android, ios=phones[0].account, android=phones[1].account)
     specials["part"] = part
-    log(f"trading {rules.TAKER}'s {name} for {rules.GIVER}'s GIV, {part} pairs")
+    log(f"trading {rules.TAKER}'s Transfer for {rules.GIVER}'s GIV, {part} pairs")
 
 
 def mode():
@@ -2033,6 +2027,7 @@ def main():
                 continue
             if not got and now == "giv" and stages is None and use_leftovers(phones, specials):
                 stages = list(STAGES)
+                continue  # the door's new GIV ones first
             if not got and stages:
                 use_stage(phones, specials, stages.pop(0))
                 continue

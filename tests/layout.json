@@ -2934,31 +2934,6 @@
   ],
   "runs": []
  },
- "skills/shared/pvpfirst.py": {
-  "copies": {},
-  "names": [
-   "CACHE",
-   "Counter",
-   "DAYS",
-   "MAX_SUM",
-   "MAX_UNREAD",
-   "Skip",
-   "Stop",
-   "TERMS",
-   "_ivs",
-   "fails",
-   "iv_class",
-   "log",
-   "misfits",
-   "narrow",
-   "passed_before",
-   "passes",
-   "read_open",
-   "tag_worthy",
-   "worthy"
-  ],
-  "runs": []
- },
  "skills/shared/raidteams.py": {
   "copies": {},
   "names": [
@@ -2984,7 +2959,6 @@
   "names": [
    "ALWAYS_KEEP",
    "BABIES",
-   "BEFORE_LEFTOVERS",
    "BULK_GUARD",
    "BY_HAND",
    "CLEAN",
@@ -3002,7 +2976,6 @@
    "HARD_CANDY",
    "HARD_EGGS",
    "HARD_TO_FARM",
-   "LEFTOVERS",
    "LUCKY_CANDY",
    "LUCKY_YEAR",
    "LUCKY_YEARS",
@@ -3761,15 +3734,16 @@
  "skills/trade/phone.py": {
   "copies": {},
   "names": [
+   "Counter",
    "HERE",
    "NAME",
+   "door_leftovers",
    "last",
    "look",
    "main",
    "ready",
    "restart",
    "stale_guard",
-   "tag_shortcuts",
    "tap"
   ],
   "runs": []

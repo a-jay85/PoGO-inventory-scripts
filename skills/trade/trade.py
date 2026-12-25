@@ -36,15 +36,16 @@ When only 0-100km ones are left on both, they're traded with each other, the spe
 for another day. At most 99 trades a day (one is left for a special trade by hand), counted in .state.json;
 --done N says N were already made today. --limit N: at most N trades this run (default 48).
 When HashTagAJay has no #GIV left to trade (0-100km and 100+km both out) and CyrillJan still has some, HashTagAJay
-offers its Leftovers search instead (rules.LEFTOVERS, the user 2026-12-22). First everything in its
-saved searches PvpC1 and PvpC2 gets the PvpC tag, and Need XLs 2XL (kept for a Friendship Friday): a tag takes it out
-of Leftovers, so none of those is traded away (rules.BEFORE_LEFTOVERS). Then it opens the Leftovers whose IVs could be
-good for PvP and tags PvpC each one whose exact IVs make a Pvp name (pvpfirst.py, the user 2026-12-24). If any of that
-tagging fails the run stops and nothing from Leftovers is offered. When Leftovers is out too, HashTagAJay offers its
-Pokémon tagged Transfer that were never traded (TRANSFERS, the user 2026-12-24): a trade pays more Candy than a
-transfer. These two piles go by distance, for the most Candy and Candy XL (the user, 2026-12-24): first the pairs 100+
-km apart of both piles (4 Candy, 1 Candy XL), then the ones surely 10+ km apart (3 Candy), then the rest (2 Candy).
-STAGES has the order. Neither pile is used on a Friendship Friday, in an event, or with one phone.
+offers its Leftovers search instead (leftover.QUERY, the user 2026-12-22). First everything in its saved searches PvpC1
+and PvpC2 gets the PvpC tag. Then each Leftovers one is judged when it's picked (the user, 2026-12-24): the appraise
+button on the picked Pokémon's screen shows its IVs, and the rule book gives its tag (leftover.py). Transfer or GIV:
+it's traded. Any other tag: it goes back, and the next one is picked. A trade can't tag, so those tags wait in
+.state.json and go on together when the run ends (or before the next Leftovers). One it isn't sure of is passed over
+too, with no tag. When Leftovers is out too, HashTagAJay offers its Pokémon tagged Transfer that were never traded
+(TRANSFERS, the user 2026-12-24): a trade pays more Candy than a transfer. These two piles go by distance, for the most
+Candy and Candy XL (the user, 2026-12-24): first the pairs 100+ km apart of both piles (4 Candy, 1 Candy XL), then the
+ones surely 10+ km apart (3 Candy), then the rest (2 Candy). STAGES has the order.
+None of this happens on a Friendship Friday, in an event, or with one phone.
 Fridays are Friendship Fridays: every trade gives 2 Candy XL and double the lucky odds, so a Friday run trades only
 the ones tagged 2XL, on both phones. The rules above stay, with #2xl in place of giv, and each search keeps only
 families its account is short of Candy XL of: under 360, or for a Team Future/Ideal line (its #1 non-mega raid
@@ -84,7 +85,7 @@ from base import Stop, log
 from search import amp, amp_as_8, bar_y, count_read, dex_list, dex_outside
 from home import main_menu, map_or_blank, profile as me_tab
 from session import TROUBLE
-import home, popups, pages, rules, pokedb, pvp, pvpfirst
+import home, popups, pages, rules, pokedb, pvp, leftover
 
 STATE = os.path.join(HERE, ".state.json")
 PER_DAY = 99  # the game allows 100: one is kept for a special trade made by hand
@@ -244,22 +245,29 @@ def giv_out(p, specials):
 
 
 def use_leftovers(phones, specials):
-    """HashTagAJay is out of GIV and the other account isn't: rules.BEFORE_LEFTOVERS get their tags, so STAGES can start.
-    -> True once tagged (both phones out of the trade), False when there's nothing to swap for"""
+    """HashTagAJay is out of GIV and the other account isn't: PvpC1 and PvpC2 (and tags an earlier run left waiting) get
+    their tags, so STAGES can start. -> True once tagged (both phones out of the trade), False when there's nothing to
+    swap for"""
     taker = next(p for p in phones if p.account == rules.TAKER)
     giver = next(p for p in phones if p is not taker)
     if not giv_out(taker, specials) or giv_out(giver, specials):
         return False
-    log(f"{taker.account} has no GIV left: tagging {', '.join(f'{s} {t}' for s, t in rules.BEFORE_LEFTOVERS)}, then Leftovers")
+    log(f"{taker.account} has no GIV left: tagging {', '.join(f'{s} {t}' for s, t in rules.PVPC_SHORTCUTS)}, then Leftovers")
     both(lambda p: to_friend(p, ours=True), *[(p,) for p in phones])
-    to_map(taker)
-    # then the ones PvpC1 and PvpC2 miss, by their exact IVs (the user, 2026-12-24)
-    n = taker.call(op="tag_shortcuts", pairs=rules.BEFORE_LEFTOVERS,
-                   pvp=rules.LEFTOVERS + "&!traded&!purified" + pvpfirst.narrow())["n"]
-    log(f"{taker.name}: tagged {n}, none left without its tag")
+    put_tags(taker)
     taker.ran = None  # the storage typed searches of its own
     specials["sorted"] = [name for name in specials.get("sorted", []) if name != taker.name]
     return True
+
+
+def put_tags(taker, shortcuts=True):
+    """HashTagAJay's phone, on the friend page: out to the storage for the tags waiting in .state.json (to_tag).
+    shortcuts: PvpC1's and PvpC2's too"""
+    found = state().get("to_tag", [])
+    to_map(taker)
+    n = taker.call(op="leftovers", who=taker.account, found=found, shortcuts=shortcuts)["n"]
+    base.write_json(STATE, {**state(), "to_tag": []})
+    log(f"{taker.name}: tagged {n}")
 
 
 # after GIV: (HashTagAJay's pile, which PARTS of the plans), best paid first. A far Transfer one comes before a near
@@ -270,8 +278,7 @@ STAGES = [(name, part) for part in ("far", "mid", "near") for name in ("Leftover
 def use_stage(phones, specials, stage):
     """the searches and plans of one of STAGES from now on. No tap: both phones can stay in the picker"""
     name, part = stage
-    # !traded: one just got in a trade can be a catch of this week, untagged, and it can't be traded again
-    q = {"Leftovers": rules.LEFTOVERS + "&!traded", "Transfer": TRANSFERS}[name]
+    q = {"Leftovers": leftover.QUERY, "Transfer": TRANSFERS}[name]
     ios, android = (q if p.account == rules.TAKER else "giv" for p in phones)
     set_piles(ios, tags_a=android, ios=phones[0].account, android=phones[1].account)
     specials["part"] = part
@@ -302,6 +309,7 @@ COST, COST_READS = REGULAR_COST, REGULAR_READS  # this run's (main() switches th
 FRIDAY_COST, FRIDAY_READS = 80, {"80", "180"}  # 20% off on Fridays. (The iPhone reads the Stardust icon as a 1: 180)
 OK_WARNINGS = ("MAX MOVE LEVELS WILL BE RESET", "MEGA LEVEL WILL BE RESET")  # (mega level: user OK, 2026-11-07); trade warnings tapped YES; any other one stops the run
 X_BUTTON = (0.5, 0.935)  # the round X at the bottom middle (gift, result, friend page, picker)
+APPRAISE_BUTTON = (0.867, 0.934)  # on the picked Pokémon, bottom right (iPhone, 2026-12-22; no text on it to read)
 SORT_BUTTON = (0.838, 0.937)
 TAPS = 9  # how many times to tap LOCAL TRADE before stopping: 5 s, then 10 s apart (~85 s in all)
 HALF_MADE = ("warning", "confirm")  # a pick is made: right after LOCAL TRADE, a trade left from before
@@ -994,7 +1002,7 @@ def in_bar(p, q):
 def whole_other(p, g, q):
     """the bar read g is the whole of another of this phone's searches than q"""
     col = 0 if p.name == "ios" else 1
-    for s in {plan[col] for plan in PLANS} - {q}:
+    for s in {plan[col] for plan in PLANS} - {q, without_cps(q)}:
         w = same_l(amp(s)).replace("-", "").lstrip("#")
         if amp_as_8(g, w) == w:
             return True
@@ -1036,7 +1044,7 @@ def near_bar(p, q):
             part = w[-k:] if col == 0 else w[:k]  # the iPhone shows a long search's end, the Pixel its start
             best = min(best, edits(amp_as_8(got, part), part))
         return best
-    others = {plan[col] for plan in PLANS} - {q}
+    others = {plan[col] for plan in PLANS} - {q, without_cps(q)}
     others = [far(s) for s in others if pile(same_l(s)) == pile(got)]
     d = far(q)
     return d <= max(3, len(got) // 8) and all(o >= d + 2 for o in others)
@@ -1047,6 +1055,19 @@ def shown(p, q):
     if p.screen == "picker" and not label(p, "FAVORITE") and in_bar(p, q):
         return results(p)
     return None
+
+
+def kept(p, q):
+    """shown(), or the picker opened with the start of a long search in the bar: the iPhone shows its end only right after
+    the typing (2026-12-24: Leftovers was typed again every trade, 15 s). Only for the search this run typed last
+    (p.ran): the near and far ones of a pile start the same. -> how many, or None"""
+    n = shown(p, q)
+    if n is None and p.screen == "picker" and not label(p, "FAVORITE"):
+        got = [same_l(re.sub(r"[\s<]", "", ui.search_text(t))).lstrip("<") for t in p.texts if t[1] < 0.24]
+        want = same_l(q)
+        if any(len(g) >= 22 and edits(g, want[:len(g)]) <= 2 for g in got):
+            return results(p)
+    return n
 
 
 def type_search(p, q):
@@ -1124,11 +1145,12 @@ def search_for(p, q):
     p.now()
     n = None
     if p.ran == q:  # a picker just up can still be drawing the list under the kept search: look again for a moment
-        n = shown(p, q)
+        n = kept(p, q)
         if n is None:
-            n = base.settle(lambda: (p.look(), shown(p, q))[1], lambda v: v is not None, timeout=2)
+            n = base.settle(lambda: (p.look(), kept(p, q))[1], lambda v: v is not None, timeout=2)
     fresh = n is None
     if n is None:
+        p.ran = None  # (a typing that stops halfway leaves another search on)
         n = type_search(p, q)
     if fresh and blank_list(p, n):
         n = rerun_empty(p, q)
@@ -1199,8 +1221,8 @@ def tile(p, i=0):
     return order[i]
 
 
-def choose(p, i=0):
-    """tile i -> its screen -> NEXT (-> YES on a known warning) -> the confirm screen. -> its name"""
+def open_tile(p, i=0):
+    """tile i -> its screen, with NEXT under it (p.pick: what it says). -> its name"""
     for attempt in range(3):  # a tap on a list that's still settling can do nothing: tap again
         try:
             t = tile(p, i)
@@ -1225,6 +1247,18 @@ def choose(p, i=0):
     log(f"{p.name}: {name.strip()} {cp.split('>')[0].strip()}")
     m = re.search(r"\d+", cp)
     p.pick = (name.strip(), int(m.group()) if m else None, i)  # (special_sides looks it up in pokedb)
+    return name.strip()
+
+
+def choose(p, i=0):
+    """tile i -> its screen -> NEXT -> the confirm screen. -> its name"""
+    open_tile(p, i)
+    return press_next(p)
+
+
+def press_next(p):
+    """the picked Pokémon's screen -> NEXT (-> YES on a known warning) -> the confirm screen. -> its name"""
+    name = p.pick[0]
     for attempt in range(3):
         nxt = label(p, "NEXT")
         if not nxt and attempt and p.screen in ("select", "detail"):
@@ -1247,8 +1281,91 @@ def choose(p, i=0):
         if s == "lobby" and not picked_card(p):  # the lobby draws our picked card a moment after it shows (11-10)
             s = base.settle(p.look, lambda s: s != "lobby" or picked_card(p), timeout=4)
         if s == "confirm" or s == "lobby" and picked_card(p):
-            return name.strip()  # (lobby: picked, waiting for the other side to pick)
+            return name  # (lobby: picked, waiting for the other side to pick)
     raise Stop(f"{p.name}: NEXT didn't lead to the confirm screen: {p.summary()}")
+
+
+def is_leftovers(p, q):
+    """does q offer HashTagAJay's Leftovers? Those are judged one by one before a trade (choose_leftover)"""
+    return p.account == rules.TAKER and leftover.QUERY in q
+
+
+def without_passed(q, passed):
+    """q with the CPs already passed over left out, where neither phone's bar shows it (LEAVE_OUT's place)"""
+    return q.replace(LEAVE_OUT, "".join(f"&!cp{c}" for c in sorted(passed)) + LEAVE_OUT, 1)
+
+
+def without_cps(q):
+    """without_passed undone: the search as it is in PLANS"""
+    return re.sub(r"&!cp\d+", "", q)
+
+
+def appraised(p, q):
+    """the picked Pokémon's appraisal, and what leftover.judge says of it. Ends on its screen again, NEXT showing"""
+    # its screen can still be sliding in: CP and HP have to read
+    base.settle(lambda: p.look() == "select" and all(leftover.page(p.texts)[1:3]), bool, timeout=3)
+    texts = p.texts
+    for attempt in range(2):
+        p.tap(*APPRAISE_BUTTON)
+        out = p.call(op="appraise", who=p.account, texts=texts, far="distance100-" in q)
+        if out["bars"]:
+            break
+        if p.look() != "select":  # it opened, but its bars didn't read
+            break
+        p.missed("appraise button")
+    base.proof("trade-appraise", out["bars"], out["why"])
+    for _ in range(5):
+        # (its screen's words can show through behind the bars: those have to be gone too)
+        if base.settle(lambda: p.look() == "select" and ui.bars(p.path, p.texts)[0] is None, bool, timeout=1.5):
+            return out
+        p.tap(0.5, 0.6)  # anywhere closes the appraisal. On the screen under it there's only the Pokémon there
+    p.keep("appraisal")
+    raise Stop(f"{p.name}: the appraisal didn't close: {p.summary()}")
+
+
+def choose_leftover(p, q, specials, i=0):
+    """pick Leftovers from tile i on until one is judged one to trade: that one goes on to the confirm screen. One that
+    gets another tag is noted for put_tags, and like a not sure one it's passed over by its CP from now on: skipped
+    while it's among the tiles, and left out of the search once they run out. -> (how many the last search found, the
+    name picked, or None: none left)"""
+    passed = specials.setdefault("passed", {f["cp"] for f in state().get("to_tag", [])})
+    fine = specials.setdefault("fine", set())  # judged already, but its trade fell through: no second appraisal
+    n = None
+    while True:
+        try:
+            t = tile(p, i)
+        except Stop:  # no tile i: a new search leaves out the ones passed over
+            typed = without_passed(q, passed)
+            if (typed == p.ran and i) or len(typed) > 1300:
+                log(f"{p.name}: no more Leftovers to judge ({len(passed)} CPs passed over this run)")
+                return 0, None
+            if typed == p.ran and n is not None:
+                raise  # just searched, and still no tile to read
+            n, i = search_for(p, typed), 0
+            if not n:
+                return 0, None
+            continue
+        cp = int(re.sub(r"\D", "", t[4]))
+        if cp in passed:
+            i += 1
+            continue
+        name = open_tile(p, i)
+        cp = p.pick[1]
+        if cp and cp not in passed and (name, cp) not in fine:
+            out = appraised(p, q)
+            log(f"{p.name}: {name} CP {cp}: {out['why']}")
+            specials["judged"] = specials.get("judged", 0) + 1
+            if out["trade"]:
+                fine.add((name, cp))
+            elif out["tag"]:
+                base.write_json(STATE, {**state(), "to_tag": state().get("to_tag", []) + [
+                    {"cp": cp, "hp": out["hp"], "dex": out["dex"], "tag": out["tag"]}]})
+        if (name, cp) in fine:
+            return n, press_next(p)
+        passed.add(cp or int(re.sub(r"\D", "", t[4])))
+        p.tap(0.5, 0.932)  # the Pokémon button at the bottom: back to the list, search kept
+        p.wait("picker", timeout=10)
+        i += 1
 
 
 def picked_card(p):
@@ -1478,10 +1595,10 @@ def set_made(n):
 def pick(p, q, specials):
     """q's results on, sorted newest first, the top one picked, all without waiting for the other phone.
     -> (how many q found, the name picked, None when it found none)"""
-    n = search_for(p, q)
+    n = search_for(p, p.ran if is_leftovers(p, q) and p.ran and without_cps(p.ran) == q else q)
     if not n:
         return n, None
-    i = specials.get("skip", {}).get(f"{p.name}|{q}", 0)  # the top ones a special trade skipped this run
+    i = 0 if is_leftovers(p, q) else specials.get("skip", {}).get(f"{p.name}|{q}", 0)  # the top ones a special trade skipped this run
     if n <= i:
         log(f"{p.name}: all {n} of this search are special trades: none left")
         return 0, None
@@ -1495,6 +1612,9 @@ def pick(p, q, specials):
     elif ui.sort_arrow(p.path, right_most=True) != "down":
         sort_recent(p)
     p.search = q
+    if is_leftovers(p, q):
+        again, name = choose_leftover(p, q, specials)
+        return n if again is None else again, name
     return n, choose(p, i)
 
 
@@ -1588,6 +1708,8 @@ def trade_once(ios, android, specials, fresh=False, rehearse=False):
                 reads = both(check_confirm, *[(p,) for p in phones])
         except SpecialCost as e:
             sides, why = special_sides(phones)
+            specials.setdefault("passed", set()).update(
+                p.pick[1] for p in sides if is_leftovers(p, p.search) and p.pick[1])
             raise SpecialPair(f"{e}: {got[0]} <-> {got[1]}. {why}",
                               [(p.name, p.search, p.pick[2]) for p in sides], tuple(got))
         last = specials.pop("special_pair", None)
@@ -1607,7 +1729,12 @@ def trade_once(ios, android, specials, fresh=False, rehearse=False):
         log(f"{got[0]} and {got[1]} were caught only {d} km apart: Android tries its next one")
         android.tap(0.5, 0.932)  # change Pokémon: back to the list, search kept
         android.wait("picker", timeout=10)
-        got[1] = choose(android, android.pick[2] + 1)
+        if is_leftovers(android, android.search):
+            got[1] = choose_leftover(android, android.search, specials, android.pick[2] + 1)[1]
+            if not got[1]:
+                raise Stop(f"{android.name}: no Leftovers one caught {MIN_KM}+ km away left: nothing confirmed")
+        else:
+            got[1] = choose(android, android.pick[2] + 1)
     if rehearse:
         log(f"rehearsal: {got[0]} <-> {got[1]}, {d:,.1f} km, read OK: no CONFIRM")
         return "rehearsed"
@@ -2015,7 +2142,9 @@ def main():
                 fresh = True  # the next round backs both out of this confirm screen first
                 continue
             except Expired as e:
-                expired += 1
+                # (a round that judged new Leftovers got further: the trade can run out of time while many are passed over)
+                judged = specials.pop("judged", 0)
+                expired = 1 if judged and not isinstance(e, ServiceDown) else expired + 1
                 if expired > 3:
                     raise Stop(f"{e}, {expired} times in a row")
                 log(f"{e}: backing out to the friend page, then trying again")
@@ -2042,6 +2171,7 @@ def main():
                 break
             set_made(made_today() + 1)  # counted once both have confirmed: a missed result screen never undercounts
             n += 1
+            specials["fine"] = set()  # the judged one is gone: another with its name and CP is judged for itself
             names, d, candy = got
             log(f"trade {made_today()} today: {names[0]} (iPhone) <-> {names[1]} (Android), {d:,.1f} km, {candy} candy")
             try:
@@ -2059,6 +2189,10 @@ def main():
             # it, nothing confirmed. (2026-11-15: left open, its late 'expired' box stopped /cleantrades on the iPhone,
             # which read the picker as its own Pokémon list)
             both(lambda p: to_friend(p, ours=True), *[(p,) for p in phones])
+        if state().get("to_tag"):  # the Leftovers judged in the trades: their tags go on now
+            taker = next(p for p in phones if p.account == rules.TAKER)
+            to_friend(taker, ours=True)
+            put_tags(taker, shortcuts=False)
         log(f"{n} trades this run, {made_today()} today")
     except Stop as e:
         log(f"STOPPED: {stop_line(e, down)}")

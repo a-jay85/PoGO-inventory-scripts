@@ -190,9 +190,6 @@ SAVED = {GIVER: {CLEAN: ("traded", "!3*", "!4*", "!favorite", "!#"),
 LEFTOVERS = ("!4*&!3*&!#&!favorite&!shiny&!lucky&!shadow&!legendary&!mythical&!ultrabeasts&!pvp&age0-7&!xxl"
              "&!gigantamax")
 PVPC_SHORTCUTS = (("PvpC1", "PvpC"), ("PvpC2", "PvpC"))  # (saved search, the tag its Pokémon get)
-# what gets its tag before /trade offers Leftovers: a tag takes it out of that pile (the user, 2026-12-22). Need XLs isn't
-# in cleantrades.py's list: a 2XL there would keep leftovers.py's door from giving a better tag (GIV, Reroll)
-BEFORE_LEFTOVERS = (*PVPC_SHORTCUTS, ("Need XLs", "2XL"))
 
 
 def held(tags, among):

@@ -36,7 +36,6 @@ Before writing a helper, grep `skills/MAP.md` (every function, its arguments and
 - `skills/shared/popups.py`: Boxes the game pops up over any screen, by itself or left over from another script, that one safe tap closes
 - `skills/shared/powerup.py`: Powering one Pokémon up: its level from the page and the dialog, and the cheap jumps to the next Candy XL tier
 - `skills/shared/pvp.py`: The game master (PokeMiners', built by gamedata.py, ids are its form names like RAICHU_ALOLA): base stats, CP and HP, the level from IVs, CP and HP (level_of), …
-- `skills/shared/pvpfirst.py`: PvpC first: in a search of 0-2* Pokémon, tag PvpC the ones whose exact IVs are worth a look by /pvpc
 - `skills/shared/raidteams.py`: The raid team rule (the user, 2026-11-17): a Pokémon on its holder's own team of 6 against some 4★+ raid boss, at its real level and IVs (Team Available), or with every …
 - `skills/shared/rules.py`: Tag names, rule numbers and species lists that skills and verdict.py (the rule book) use: one copy, here
 - `skills/shared/savedsearch.py`: The search list's saved searches: read their labels, run one, add to it, type a long search, and tag everything a search finds (tag_pile: long press, SELECT ALL, tag)
@@ -105,6 +104,7 @@ Before writing a helper, grep `skills/MAP.md` (every function, its arguments and
 - `skills/roster/sigmoves.py`: Signature moves not in GO yet (the user, 2026-11-19: future-proofing counts mainline moves too): a damaging move (not Z, not Max) that only one family learns in the main …
 
 ## skills/trade
+- `skills/trade/leftover.py`: Judge one of HashTagAJay's Leftovers inside an open trade (the user, 2026-12-24): is it one to trade, or does it get a tag instead? The picked Pokémon's screen has its …
 - `skills/trade/phone.py`: One phone for /trade, run as its own process: trade.py starts one for the iPhone and one for the Android phone
 - `skills/trade/trade.py`: /trade: local trades between the user's two accounts, regular trades only
 

@@ -81,14 +81,14 @@ def trade_lobby(texts):
 def trade_picker(texts):
     """the trade's Pokémon list: only a POKÉMON header (storage has TAGS and EGGS tabs beside it). The SPECIAL TRADES
     REMAINING line shows only while no search is on: the picker keeps the last search between trades. A pile search can
-    leave fewer than 3 tiles, or none: then the distance search in the bar vouches for it. (The iPhone can read the
-    header POKÉMONI)"""
+    leave fewer than 3 tiles, or none: then the distance search in the bar vouches for it, or the count over it, '(2)'
+    (Leftovers, whose start has no distance: iPhone, 2026-12-24). (The iPhone can read the header POKÉMONI)"""
     raw, w, j = [ui.up(t) for t in texts], words(texts), ui.joined(texts)
     # (storage's tabs can all read with an I: 'TAGSI POKÉMONI EGGSI', Pixel 2026-11-20. ui.tab takes that)
     return "SPECIAL TRADES REMAINING" in j or bool(w & {"POKMON", "POKMONI"}) and not (
         ui.tab(texts, "TAGS") or ui.tab(texts, "EGGS")) and (
         sum(bool(re.fullmatch(r"CP\s*\d+", r.replace("С", "C"))) for r in raw) >= 3 or "FAVORITE" in w
-        or "DISTANCE" in j or "COUNTCANDY" in j)
+        or "DISTANCE" in j or "COUNTCANDY" in j or any(re.fullmatch(r"[QO0]?\s*\(\d+\)", r) for r in raw))
 
 
 def trade_select(texts):

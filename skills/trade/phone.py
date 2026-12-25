@@ -15,10 +15,11 @@ Reads one JSON request a line on stdin, answers one JSON line on stdout:
   {"op": "search", "q"}             type q into the open search panel's bar -> {"ok"}: the bar reads q
   {"op": "who"}                     -> {"who"}: the trainer signed in, off the profile (ends on its ME tab)
   {"op": "switch", "to"}            Pixel only: sign in as that trainer (account.switch) -> {"who"}
-  {"op": "tag_shortcuts", "pairs"}  [[saved search, tag], ...]: tag everything in each, from the map -> {"n": {saved
-                                    search: how many}}. An error if one is missing. Ends on the profile's ME tab.
-                                    "pvp": a search whose PvP-worthy ones get PvpC next, by their exact IVs
-                                    (pvpfirst.tag_worthy) -> its counts under "PvP check"
+  {"op": "leftovers", "who", "found"}  tag everything in PvpC1 and PvpC2 PvpC, then found's own tags on
+                                    (leftover.tag_found), from the map -> {"n": {saved search or tag: how many}}.
+                                    Ends on the profile's ME tab. "shortcuts" false: only found's
+  {"op": "appraise", "who", "texts", "far"}  the appraisal is opening over a picked Pokémon whose screen read texts:
+                                    its bars, and what to do with it (leftover.judge's answer)
   {"op": "restart"}                 force-close Pokémon GO and open it again (doesn't wait for it to load;
                                     Android: waits until it's in front)
   {"op": "start", "run_dir"}        open Pokémon GO if it isn't, and wait until it's loaded -> {"screen"}
@@ -36,7 +37,7 @@ HERE = os.path.dirname(os.path.realpath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "shared"))
 import ui
 import base
-import home, search, session, popups, pvpfirst, savedsearch
+import home, search, session, popups, rules, savedsearch, leftover
 
 popups.HANDS_OFF.update({"trade box", "manage favorite"})  # trade.py handles these itself (an expired trade: a new round)
 
@@ -99,16 +100,33 @@ def restart():
     home.iphone_open()
 
 
-def tag_shortcuts(pairs, pvp=None):
-    """savedsearch.tag_shortcuts from the map, every search a must. tag_pile checks each search comes back empty after,
-    so a return means none is left untagged. pvp: then this search's PvP-worthy ones get PvpC (pvpfirst.tag_worthy)"""
+def leftovers(who, found, shortcuts):
+    """the tags /trade's Leftovers need, from the map: everything in PvpC1 and PvpC2 (the user, 2026-12-22), and the ones
+    judged in a trade -> {saved search or tag: how many}"""
+    if shortcuts and (missing := leftover.warm(who)):
+        raise base.Stop(f"can't judge Leftovers: {missing}")
     home.start()
     search.to_search_list()
-    out = savedsearch.tag_shortcuts(pairs, must=True)
-    if pvp:
-        out["PvP check"] = pvpfirst.tag_worthy(pvp)
+    out = savedsearch.tag_shortcuts(rules.PVPC_SHORTCUTS, must=True) if shortcuts else {}
+    out.update(leftover.tag_found(found))
     home.trainer(fast=False, close=False)  # out of the storage, to a screen trade.py's to_friend knows
     return out
+
+
+def appraise(who, texts, far):
+    """the bars of the appraisal opening on the screen, two reads that agree, then leftover.judge"""
+    reads = []
+
+    def read():
+        now = look()
+        reads.append(ui.bars(now["path"], now["texts"]))
+        return reads[-1]
+
+    base.settle(read, lambda r: r[0] is not None and len(reads) > 1 and reads[-2][0] == r[0], timeout=8, gap=0.2)
+    if reads[-1][0] is None or len(reads) < 2 or reads[-2][0] != reads[-1][0]:
+        base.keep_capture("trade-bars")
+        return {"trade": False, "tag": None, "why": f"bars not read: {reads[-1][1]}", "bars": False}
+    return {**leftover.judge(who, texts, *reads[-1], far), "bars": True}
 
 
 def main():
@@ -157,8 +175,10 @@ def main():
             elif op == "switch":
                 import account  # (here: only a run whose phones share one account needs it)
                 out = {"who": account.switch(req["to"])}
-            elif op == "tag_shortcuts":
-                out = {"n": tag_shortcuts(req["pairs"], req.get("pvp"))}
+            elif op == "leftovers":
+                out = {"n": leftovers(req["who"], req["found"], req.get("shortcuts", True))}
+            elif op == "appraise":
+                out = appraise(req["who"], [tuple(t) for t in req["texts"]], req["far"])
             elif op == "ready":
                 ready()
             elif op == "restart":

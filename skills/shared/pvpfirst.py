@@ -118,7 +118,7 @@ def tag_worthy(query, tag="PvpC"):
     unchecked one for a checked one. -> {"found", "opened", "tagged", "unread"} counts"""
     # here: savedsearch imports base
     import savedsearch
-    n = Counter()
+    n, seen, passed = Counter(), set(), set()  # seen: the opened ones (base.who), passed: the tiles passed_before
     for again in (False, True):
         found = savedsearch.long_search(query)
         n["found"] = n["found"] or found or 0
@@ -131,6 +131,7 @@ def tag_worthy(query, tag="PvpC"):
             info, texts, _ = base.open_checked(i, name, c)
             cp = info["cp"] or c
             n["opened"] += 1
+            seen.add(base.who(info))
             try:
                 sp, ivs = read_open(info, texts, cp)
                 why = worthy(sp, ivs, cp, info["hp"])
@@ -148,9 +149,16 @@ def tag_worthy(query, tag="PvpC"):
             failed[name, c] -= 1
             return bool(why)
 
-        search.walk_list(visit, want=lambda name, c: not passed_before(name, c), expect=found)
+        def want(name, c):
+            if (name, c) not in passed and passed_before(name, c):
+                passed.add((name, c))
+            return (name, c) not in passed
+
+        search.walk_list(visit, want=want, expect=found)
         left = +failed
-        if not left:
+        # a misread tile opens another one and fails, but its own Pokémon got its turn: all of them seen, none missing
+        # (iPhone 2026-12-24: 'Vanillite CP447' was Bergmite CP267, all 45 were opened, and a needless second walk)
+        if not left or len(seen) + len(passed) >= n["found"]:
             break
         if again:
             raise Stop(f"{sum(left.values())} Pokémon couldn't be checked for PvP")

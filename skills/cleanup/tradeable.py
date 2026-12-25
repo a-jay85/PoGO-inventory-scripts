@@ -716,6 +716,7 @@ def hashtag_species(m):
         4-star raid's or higher (real_boss; #2-#6 was GIV, the user 2026-11-19), or PvPoke's Master League top REROLL_ML
         (each with the earlier stages that evolve into it). The two raid reasons (the ideal team, the top PVE_TOP) only
         while some copy of the line could still make one of CyrillJan's Team Potentials (no_team_b: its newest whole count).
+        Not asked of a Team Future pick that needs a move not in GO yet (future_moves: that count knows today's moves only)
         One that's in only as a Mega counts only till CyrillJan has a 100 of it (cyrill_has_100: one Mega is enough)
         Also a line that could make one of CyrillJan's own Team Potentials (cyrill_potentials: a trade rolls new IVs, so the
         species decides, the user 2026-11-23), even when it's in no DialgaDex top; one in only as a Mega, only till
@@ -748,7 +749,8 @@ def hashtag_species(m):
     count_f, gone = no_team_b(m)
     has_100 = cyrill_has_100(m)
     plain = strong_lines(m, megas=False)
-    add("Reroll", {s: r for s, r in strong_lines(m).items() if " on the ideal team " not in r
+    future = future_moves(m)
+    add("Reroll", {s: r for s, r in strong_lines(m).items() if " on the ideal team " not in r or r.split()[2] in future
                    or (not gone(s) and (s in plain or not has_100(r.split()[2])))})
     enough = lambda s, mega_only: f"{GIVER} has a 100" if mega_only and has_100(s) else None
     add("Reroll", {s: r for s, r in pve(m, enough, real=True)[0].items() if not gone(s)})  # (it has the earlier stages)
@@ -796,6 +798,16 @@ def no_team_b(m):
         xs = [x for x in m.down(sid) if x in b50]
         return bool(xs) and all(b50[x] is None for x in xs)
     return raidteams.path_of(GIVER), gone
+
+
+def future_moves(m):
+    """-> {sid}: on Team Future as itself (not as a mega), but not on Team Ideal: it needs a signature move not in GO yet
+    (Revavroom's Spin Out). CyrillJan's Team Potentials are counted with today's moves, so no_team_b can't rule these
+    out: a strong-line Reroll whatever it says (the user, 2026-12-25)"""
+    sys.path.append(os.path.join(HERE, "..", "roster"))
+    import roster
+    today = roster.ideal_firsts(roster.COUNTERS, megas=False)
+    return {s for s in roster.ideal_firsts(megas=False) if s in m.by and s not in today}
 
 
 def cyrill_potentials(m):

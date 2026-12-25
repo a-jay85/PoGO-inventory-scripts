@@ -2021,6 +2021,16 @@ Signature moves not in GO yet (the user, 2026-11-19: future-proofing counts main
 - `build(moves, learnsets, dex, gm)`: -> [{num, forme, type, move}]: every learner of every signature move GO doesn't have
 - `main()`
 
+## skills/trade/leftover.py
+Judge one of HashTagAJay's Leftovers inside an open trade (the user, 2026-12-24): is it one to trade, or does it get a tag instead? The picked Pokémon's screen has its …
+
+- `page(texts)`: the picked Pokémon's screen -> (name, CP, HP, catch date), None for what didn't read
+- `warm(who)`: load the rule book's species lists now, not at the first pick (a few seconds)
+- `gym_top20(who, sid, cp, ivs)`: is it top 20 of its gym species? From the database's list
+- `judge(who, texts, ivs, raws, far)`: texts: its screen in the trade
+- `tag_query(found)`: the search that finds these again in the storage
+- `tag_found(found)`: put the tags on (from the storage's list)
+
 ## skills/trade/phone.py
 One phone for /trade, run as its own process: trade.py starts one for the iPhone and one for the Android phone
 
@@ -2029,7 +2039,8 @@ One phone for /trade, run as its own process: trade.py starts one for the iPhone
 - `stale_guard(act, *args)`: act, unless a pause for the user changed the screen under it
 - `ready()`: the phone ready to be seen
 - `restart()`
-- `door_leftovers(who)`: every Leftovers one gets its final tag at the door, as leftovers.py gives it, from the map (the user, 2026-12-24) -> {tag: how many the door gave}. One it isn't sure of …
+- `leftovers(who, found, shortcuts)`: the tags /trade's Leftovers need, from the map: everything in PvpC1 and PvpC2 (the user, 2026-12-22), and the ones judged in a trade -> {saved search or tag: how many}
+- `appraise(who, texts, far)`: the bars of the appraisal opening on the screen, two reads that agree, then leftover.judge
 - `main()`
 
 ## skills/trade/trade.py
@@ -2042,8 +2053,9 @@ One phone for /trade, run as its own process: trade.py starts one for the iPhone
 - `event_now()`: the lucky-trade event on now: {account: its pile}, or None
 - `plain_piles(ios=rules.TAKER, android=rules.GIVER)`: a day with no Friendship Friday: the event's piles while one is on, else GIV on both
 - `giv_out(p, specials)`: has this phone no GIV one left to trade, 0-100km or 100+km? Both phones are in the picker (plan found no pair)
-- `use_leftovers(phones, specials)`: HashTagAJay is out of GIV and the other account isn't: its Leftovers go through the door for their tags, so STAGES can start
-- `use_stage(phones, specials, part)`: the searches and plans of one of STAGES from now on
+- `use_leftovers(phones, specials)`: HashTagAJay is out of GIV and the other account isn't: PvpC1 and PvpC2 (and tags an earlier run left waiting) get their tags, so STAGES can start
+- `put_tags(taker, shortcuts=True)`: HashTagAJay's phone, on the friend page: out to the storage for the tags waiting in .state.json (to_tag)
+- `use_stage(phones, specials, stage)`: the searches and plans of one of STAGES from now on
 - `mode()`: what a run may trade now: "friday", "event" or "giv"
 - `friendship_friday()`: a Friday, and no confirm screen read today's regular cost: Niantic skips one now and then (2026-11-13, GO Wild Area week: 100 Stardust on a Friday)
 - `class Expired`: the game canceled the trade before both confirmed: nothing traded, the round can start over
@@ -2109,7 +2121,14 @@ One phone for /trade, run as its own process: trade.py starts one for the iPhone
 - `sorted_recent(path)`: the sort button already shows Recent (the clock) with the arrow down: newest first, nothing to set
 - `sort_recent(p)`: Recent, newest first
 - `tile(p, i=0)`: the results' i-th tile in reading order (0: top left): its CP line
-- `choose(p, i=0)`: tile i -> its screen -> NEXT (-> YES on a known warning) -> the confirm screen
+- `open_tile(p, i=0)`: tile i -> its screen, with NEXT under it (p.pick: what it says)
+- `choose(p, i=0)`: tile i -> its screen -> NEXT -> the confirm screen
+- `press_next(p)`: the picked Pokémon's screen -> NEXT (-> YES on a known warning) -> the confirm screen
+- `is_leftovers(p, q)`: does q offer HashTagAJay's Leftovers? Those are judged one by one before a trade (choose_leftover)
+- `without_passed(q, passed)`: q with the CPs already passed over left out, where neither phone's bar shows it (LEAVE_OUT's place)
+- `without_cps(q)`: without_passed undone: the search as it is in PLANS
+- `appraised(p, q)`: the picked Pokémon's appraisal, and what leftover.judge says of it
+- `choose_leftover(p, q, specials, i=0)`: pick Leftovers from tile i on until one is judged one to trade: that one goes on to the confirm screen
 - `picked_card(p)`: the lobby shows the Pokémon we picked: its card's CP range (CP 417 - 470)
 - `warning(p)`: 'Are you sure you want to trade this Pokémon?' plus the reasons: YES only if every reason is a known one
 - `cost_ok(p, cost=None, reads=None)`: -> (ok, what was read)

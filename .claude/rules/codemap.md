@@ -104,6 +104,7 @@ Before writing a helper, grep `skills/MAP.md` (every function, its arguments and
 - `skills/roster/sigmoves.py`: Signature moves not in GO yet (the user, 2026-11-19: future-proofing counts mainline moves too): a damaging move (not Z, not Max) that only one family learns in the main …
 
 ## skills/trade
+- `skills/trade/leftover.py`: Judge one of HashTagAJay's Leftovers inside an open trade (the user, 2026-12-24): is it one to trade, or does it get a tag instead? The picked Pokémon's screen has its …
 - `skills/trade/phone.py`: One phone for /trade, run as its own process: trade.py starts one for the iPhone and one for the Android phone
 - `skills/trade/trade.py`: /trade: local trades between the user's two accounts, regular trades only
 

@@ -13,6 +13,7 @@
 //   helper key <name> [cmd]                     one key: a-z 0-9 space + delete return; "cmd" holds command
 //   helper type <text> <shift_ms> <hold_ms> <gap_ms>  type text (US layout), one Shift over a run of shifted keys
 import AppKit
+import ObjectiveC
 import Vision
 
 let args = CommandLine.arguments
@@ -182,8 +183,26 @@ func onCPU(_ req: VNRequest) {
 // such line is read again from a 3x crop of its own box; a line the crop reads upside down too is read from the
 // crop turned over (then Vision's turn is the right way up). A line no read gets right way up is dropped: a missing
 // line looks again, a turned one was trusted
+// Since 2026-12-26 that is the backup: noFlip() stops most turns before they happen
 // (on stderr, so the run's log shows each one: the scripts read only stdout)
 func note(_ s: String) { FileHandle.standardError.write((s + "\n").data(using: .utf8)!) }
+
+// Vision has no setting for "every line is the right way up". Inside, its reader (Apple's private TextRecognition
+// framework) guesses each line's way up, then turns a line over with rotate180 before reading it. Here that step does
+// nothing, in this process only, so the line is read as it stands. 300 kept pngs, 2026-12-25: 39 upside-down lines ->
+// 2 (the ♀ sign and a stray 'N>'), 59 more lines read, 1 of 5,029 good lines worse. A macOS update can rename the
+// step: then this says so once and changes nothing, and the lines are read again as before.
+// POGO_OCR_FLIP=1 leaves the step on (to compare)
+func noFlip() {
+    if ProcessInfo.processInfo.environment["POGO_OCR_FLIP"] != nil { return }
+    dlopen("/System/Library/PrivateFrameworks/TextRecognition.framework/TextRecognition", RTLD_NOW)
+    guard let c = objc_getClass("CRMutableDetectedLineRegion") as? AnyClass,
+          let m = class_getInstanceMethod(c, NSSelectorFromString("rotate180")),
+          let t = method_getTypeEncoding(m), String(cString: t) == "v16@0:8"  // takes nothing, gives nothing back
+    else { return note("ocr: Vision's rotate180 step isn't there (a macOS update?): lines may read upside down, and are read again") }
+    let nothing: @convention(block) (AnyObject) -> Void = { _ in }
+    method_setImplementation(m, imp_implementationWithBlock(nothing))
+}
 
 func upsideDown(_ o: VNRecognizedTextObservation) -> Bool { o.topRight.x < o.topLeft.x }
 
@@ -342,12 +361,14 @@ case "win":
     }
     exit(1)
 case "ocr":
+    noFlip()
     for l in ocr(args[2]) { print(l) }
 case "ocrd":
     // the same, kept running: one png path per line in, its lines out, then "." alone. Starting a helper
     // and Vision for each read cost ~1 s more than the read itself. Each read in its own autorelease pool: with
     // no run loop nothing else drains one, and every read's images stayed (~2 MB a read: 2.4 GB in one iPhone
     // run, while both phones ran, 2026-11-26). With the pool it stays at ~170 MB
+    noFlip()
     setvbuf(stdout, nil, _IOLBF, 0)
     while let path = readLine() {
         autoreleasepool {

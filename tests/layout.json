@@ -3850,6 +3850,7 @@
    "classify",
    "cmd_look",
    "confirm",
+   "confirm_again",
    "confirm_label",
    "cooldown",
    "cost_ok",

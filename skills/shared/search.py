@@ -129,9 +129,28 @@ def walk_list(visit, limit=10 ** 9, stop=None, odd=None, passed=None, want=None,
     passed, seen = Counter(passed), set()  # seen: CPs. At the bottom the list bounces and OCR reads names differently
     stale, done, skips = 0, 0, 0
     dragged_at_end = False
+    dragged, opened = False, 0  # a drag since the last visit, and the Pokémon those drags opened
+
+    def on_list():
+        """wait for the list. A drag can land as a tap and open a tile, and the page can come up a look late: the look
+        right after the drag still saw the list, the next one the page (Shinx, Pixel 2026-12-26: /ivc stopped). So
+        until the next visit, a page is backed out of. -> the look with the list"""
+        nonlocal opened, dragged_at_end
+        while True:
+            seen = wait_for("list", *(("detail", "gym") if dragged else ()))
+            if seen[0] == "list":
+                return seen
+            opened += 1
+            if opened > MAX_OPENED:
+                raise Stop(f"dragging down the list opened a Pokémon {opened} times")
+            log("the scroll opened a Pokémon: backing out")
+            back_to_list()
+            base.proof("drag-opened", base.look()[0] == "list")
+            dragged_at_end = False  # that drag moved nothing
+
     full = None  # started on the full Pokémon list (start_search's results), not a tag's list
     while done < limit:
-        _, texts, path, bounds = wait_for("list")
+        _, texts, path, bounds = on_list()
         if leave_multiselect(texts, bounds):  # a drag held too long at the list's end reads as a long press
             continue
         now_full = ui.full_list(texts)
@@ -150,7 +169,7 @@ def walk_list(visit, limit=10 ** 9, stop=None, odd=None, passed=None, want=None,
                 break
         if list_emptied(ts, texts, done, expect):  # it may still be drawing after a page closed: look again first
             def relook():
-                _, t, p, _ = wait_for("list")
+                _, t, p, _ = on_list()
                 return read_tiles(t, p, odd), t
             ts, texts = base.settle(relook, lambda r: bool(r[0]), timeout=1.5, gap=0.2)
             empty = list_emptied(ts, texts, done, expect)
@@ -162,7 +181,7 @@ def walk_list(visit, limit=10 ** 9, stop=None, odd=None, passed=None, want=None,
         if not pick and list_ended(ts):  # the list may still be drawing after a page closed: look again first
             # (Pixel 2026-11-22: 'end of list' after 15 of 156 Bagons on one read; a rerun went on from the 16th)
             def reread():
-                _, t, p, _ = wait_for("list")
+                _, t, p, _ = on_list()
                 return read_tiles(t, p, odd)
             if not list_ended(base.settle(reread, lambda r: not list_ended(r), timeout=1.5, gap=0.2)):
                 log("  more rows came in on a second look: the list hadn't ended")
@@ -178,10 +197,9 @@ def walk_list(visit, limit=10 ** 9, stop=None, odd=None, passed=None, want=None,
             global scrolled
             scrolled = True
             scroll(bounds, "drag")
-            screen, texts, _, _ = wait_for("list", "detail", "gym")
-            if screen in ("detail", "gym"):  # the drag landed as a tap and opened a tile: back out and drag again
-                log("the scroll opened a Pokémon: backing out")
-                back_to_list()
+            dragged, were = True, opened
+            texts = on_list()[1]
+            if opened > were:  # the drag landed as a tap and opened a tile: drag again
                 continue
             stale = 0 if {t[1] for t in ui.tiles(texts)} - before else stale + 1
             dragged_at_end = dragged_at_end and stale > 0  # new tiles: a later end gets its own drag
@@ -193,6 +211,7 @@ def walk_list(visit, limit=10 ** 9, stop=None, odd=None, passed=None, want=None,
         if stop and stop(n):
             log(f"  {n!r}: past what's wanted, done with this list")
             return
+        dragged, opened = False, 0
         try:
             gone = visit(i, n, c)
             skips = stale = 0
@@ -1485,7 +1504,7 @@ def run_search(q, iv_only=False, edit=False, enough=None):
     return read_results(q, path, texts, bounds, iv_only, enough=enough)
 
 
-MAX_OPENED = 3  # one list read's swipes that opened a Pokémon, backed out of: more is a Stop
+MAX_OPENED = 3  # one list read's swipes (walk_list: in a row) that opened a Pokémon, backed out of: more is a Stop
 BUBBLES = set()  # (name, cp) of every tile read in this run that showed a lucky's gold bubbles
 
 

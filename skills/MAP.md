@@ -2085,7 +2085,7 @@ One phone for /trade, run as its own process: trade.py starts one for the iPhone
   - `tap_text(self, t, dy=0.0)`
   - `type(self, text)`
   - `key(self, name)`
-  - `wait(self, *screens, timeout=10)`
+  - `wait(self, *screens, timeout=10, each=None)`: look until the screen is one of screens
   - `expired(self)`
   - `restart(self)`
   - `start(self)`: Pokémon GO open and loaded, from wherever the phone is (closed too)
@@ -2146,6 +2146,7 @@ One phone for /trade, run as its own process: trade.py starts one for the iPhone
 - `special_sides(phones)`: the phones whose pick makes the confirm screen's trade special, and why
 - `look_past_lobby(p)`: a look on the confirm screen
 - `confirm(p)`: CONFIRM once. Once it lands the button reads CANCEL in the same spot: only tap again while it says CONFIRM
+- `confirm_again(p)`: a wait for the result screen, after CONFIRM landed: the game can take it back by itself
 - `today()`
 - `state()`
 - `made_today()`

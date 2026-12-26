@@ -394,6 +394,7 @@ class Phone:
         self.fresh = False  # nothing tapped, typed or keyed since the last look
         self.landed = None  # when this phone's last result screen showed
         self.cooled = False  # a "Trade cooldown" box was kept as a capture this run
+        self.reconfirmed = False  # the game took this trade's CONFIRM back, and it was tapped again (confirm_again)
         self.ran = None  # the search this run last put on. A long one left from before can look like another in the bar
 
     def call(self, **req):
@@ -466,13 +467,16 @@ class Phone:
     def key(self, name):
         self.send(op="key", name=name)
 
-    def wait(self, *screens, timeout=10):
+    def wait(self, *screens, timeout=10, each=None):
+        """look until the screen is one of screens. each: called with the phone after every look that isn't"""
         end = time.time() + timeout
         grace = end + 30  # a blank loading screen (the server is slow) holds the timeout off, this long at most
         held = paused_so_far()
         while True:
             if self.look() in screens:
                 return self.screen
+            if each:
+                each(self)
             now = paused_so_far()  # the iPhone paused for the user: either phone may be waiting on it, and neither timed out
             end, grace, held = end + max(0.0, now - held), grace + max(0.0, now - held), now
             if self.screen in ("expired", "range"):
@@ -1571,6 +1575,26 @@ def confirm(p):
     raise Stop(f"{p.name}: CONFIRM wouldn't take")
 
 
+def confirm_again(p):
+    """a wait for the result screen, after CONFIRM landed: the game can take it back by itself. (Pixel, 2026-12-26:
+    both phones tapped at once, the button read CANCEL, and as the iPhone's CONFIRMED came in it turned back to
+    CONFIRM, with 'CANCELED' over it. The trade hung until the run stopped.) Two looks that both say CONFIRM, still at
+    a regular cost: tap it again"""
+    def undone():
+        t = confirm_label(p.texts) if p.screen == "confirm" else None
+        return bool(t) and ui.is_word(t[4], "CONFIRM")
+    if not undone():
+        return
+    time.sleep(0.5)  # (the button may still be turning over)
+    p.look()
+    if not undone() or not cost_ok(p)[0]:
+        return
+    log(f"{p.name}: the game took the CONFIRM back: tapping it again")
+    p.keep("confirm-undone")
+    confirm(p)
+    p.reconfirmed = True
+
+
 # ---------- the day's count ----------
 
 def today():
@@ -1760,7 +1784,7 @@ def finish(phones, again):
         held = paused_so_far()
         try:
             try:
-                shown = p.wait("result", "expired", timeout=45)
+                shown = p.wait("result", "expired", timeout=45, each=confirm_again)
             except Expired:
                 raise
             except Stop:
@@ -1779,6 +1803,9 @@ def finish(phones, again):
                 return
             p.landed = time.time()
             log(f"{p.name}: result screen showed")
+            if p.reconfirmed:
+                p.reconfirmed = False
+                base.proof("reconfirm", p.screen == "result", p.name)
             for _ in range(3):
                 p.tap(*X_BUTTON)
                 for _ in range(5):
@@ -1970,7 +1997,7 @@ def solo_once(p, specials, rehearse=False):
         return "rehearsed"
     confirm(p)
     log(f"{p.name}: CONFIRM tapped, waiting for {name} to confirm")
-    p.wait("result", timeout=HUMAN)  # (they back out: the game's box raises Expired, nothing traded)
+    p.wait("result", timeout=HUMAN, each=confirm_again)  # (they back out: the game's box raises Expired, nothing traded)
     p.live = False
     for _ in range(3):
         p.tap(*X_BUTTON)

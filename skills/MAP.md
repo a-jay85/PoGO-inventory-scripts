@@ -540,7 +540,7 @@ A memory of each account's Pokémon, built from what the scripts already read
 Boxes the game pops up over any screen, by itself or left over from another script, that one safe tap closes
 
 - `trade_box(texts)`: a trade's info box, with OK: 'range' ('... is out of range for trading') or 'expired' (a trade left open too long, the other side left, or the trading service lost it)
-- `trade_ok(texts)`: the trade box's OK. The iPhone's "This trade with ... has expired." and "... is out of range" boxes: OCR can miss their white-on-green OK, which sits just under the …
+- `trade_ok(texts)`: the trade box's OK. OCR can miss its white-on-green word (both phones): it sits just under the message's last line then
 - `trade_limit(texts)`: the account has made the game's 100 trades today: the Pixel's "<trainer> has reached the daily trading limit for today." box (its OK), or the iPhone's "Daily trading …
 - `trade_limit_ok(texts)`: the daily trading limit box's OK (Pixel), or None
 - `manage_favorite(texts)`: the Manage Favorite Search box (a saved-search tap that landed as a long press): its round X

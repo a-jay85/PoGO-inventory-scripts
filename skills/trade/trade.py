@@ -688,22 +688,26 @@ def to_friend(p, ours=False):
             log(f"{p.name}: on {name}'s page, not {p.friend or 'the friend list'}: closing it")
             p.tap(*X_BUTTON)
         elif s in ("exit", "expired", "range"):
-            button = label(p, "CANCEL" if s == "exit" else "OK")
-            if not button and s != "exit" and (at := popups.trade_ok(p.texts)):  # (OCR can miss the iPhone's green OK)
-                p.tap(*at)
-                time.sleep(1)
-                continue
-            if not button and s == "expired" and p.find(lambda t: "TRY AGAIN LATER" in ui.up(t)
-                                                           or "ERROR FETCHING" in ui.up(t)):
+            if s == "exit":
+                button = label(p, "CANCEL")
+                at = ui.center(button) if button else None
+            else:
+                at = popups.trade_ok(p.texts)  # (OCR can miss the green OK: its spot under the message then)
+            if not at and s == "expired" and p.find(lambda t: "TRY AGAIN LATER" in ui.up(t)
+                                                       or "ERROR FETCHING" in ui.up(t)):
                 # 2026-11-08 iPhone: "Trading service temporarily unavailable. Try again later." can be a pink toast
                 # with no OK over the trade screen. 2026-11-17 iPhone: so can "Error fetching trade status", over the
                 # confirm screen. Each fades by itself: look again, then back out of what's under it
                 time.sleep(1)
                 continue
-            if not button:
+            if not at:
                 raise Stop(f"{p.name}: {s} dialog without its button: {p.summary()}")
-            p.tap_text(button)
-            if not ours and p.find(lambda t: "UNAVAILABLE" in ui.up(t)):
+            down = p.find(lambda t: "UNAVAILABLE" in ui.up(t))
+            p.tap(*at)
+            if s != "exit" and os.environ.get("POGO_PROVE") == "trade-ok":
+                time.sleep(1.5)
+                base.proof("trade-ok", p.look() not in ("expired", "range"), f"{p.name}: {p.screen}")
+            if not ours and down:
                 raise ServiceDown(f"{p.name}: the trading service is down")
         elif s == "leave":
             if yes := pages.leave_trade_yes(p.texts):  # (the Pixel never reads YES: its spot then)

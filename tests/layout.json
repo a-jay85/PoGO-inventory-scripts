@@ -2751,6 +2751,8 @@
    "SAFETY_TO_OK",
    "SAFE_WORDS",
    "SAVE_TO_X",
+   "TRADE_LINES",
+   "TRADE_TO_OK",
    "WALK_X",
    "badge_card",
    "battery_saver",

@@ -481,6 +481,14 @@ POPUPS = {
         (0.256, 0.481, 0.488, 0.022, "This trade was canceled."), (0.463, 0.562, 0.074, 0.02, "OK")],
     "trade expired, iPhone, OK not read": texts((0.45, "This trade with TrainerOne has expired.")),
     "out of range": texts((0.45, "TrainerTwo is out of range for trading."), (0.55, "OK")),
+    "out of range on two lines, OK not read (Pixel, 2026-12-27)": [
+        (0.064, 0.0382, 0.0739, 0.0157, "2:37"), (0.1866, 0.4343, 0.6316, 0.0271, "TrainerTwo is out of range for"),
+        (0.4165, 0.4625, 0.1625, 0.0284, "trading.")],
+    "trading service down, a box on two lines, OK not read (Pixel, 2026-12-17)": [
+        (0.235, 0.438, 0.53, 0.018, "Trading service temporarily"),
+        (0.235, 0.465, 0.53, 0.025, "unavailable. Try again later.")],
+    "trading service down, a toast on one line: no OK": texts(
+        (0.503, "Trading service temporarily unavailable. Try again later.")),
     "trading service down": texts((0.45, "Trading service temporarily unavailable"), (0.55, "OK")),
     "manage favorite": texts((0.3, "Manage Favorite Search"), (0.5, "Edit")),
     "exit": texts((0.45, "Do you want to exit Pokémon GO?"), (0.55, "CANCEL"), (0.6, "YES")),

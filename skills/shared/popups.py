@@ -51,16 +51,31 @@ def trade_box(texts):
     return None
 
 
+TRADE_LINES = 0.065  # two lines of a trade box's message are at most this far apart (0.058 at most; its OK is 0.077+ down)
+TRADE_TO_OK = 0.089  # the middle of a trade box's OK, this far under the top of its message's last line (every kept
+# png with the OK read, both phones: 0.085-0.089. The green button is about 0.06 tall)
+
+
 def trade_ok(texts):
-    """the trade box's OK. The iPhone's "This trade with ... has expired." and "... is out of range" boxes: OCR can
-    miss their white-on-green OK, which sits just under the message (on the Android, "expired." gets a line of its own)"""
+    """the trade box's OK. OCR can miss its white-on-green word (both phones): it sits just under the message's last
+    line then. The last one: 'HashTagAJay is out of range for / trading.' runs over two, and a tap measured from the
+    first went just above the button, 40 times (Pixel, 2026-12-27). 'Trading service temporarily / unavailable. Try
+    again later.' on two lines is a box too (Pixel, 2026-12-17: waited on 60 s as if it were the toast). On one line
+    it's a toast with no OK: None"""
     if not trade_box(texts):
         return None
     ok = ui.label(texts, "OK")
     if ok:
         return ui.center(ok)
-    msg = [t for t in texts if "EXPIRED" in ui.up(t) or "OUT OF RANGE" in ui.up(t) or "CANCELED" in ui.up(t)]
-    return (0.5, max(t[1] for t in msg) + 0.077) if msg else None
+    down = sorted((t for t in texts if ui.up(t).startswith("UNAVAILABLE")), key=lambda t: t[1])
+    msg = [t for t in texts if any(w in ui.up(t) for w in ("EXPIRED", "OUT OF RANGE", "CANCELED"))] or down[:1]
+    if not msg:
+        return None
+    last = max(t[1] for t in msg)
+    for t in sorted(texts, key=lambda t: t[1]):
+        if last < t[1] <= last + TRADE_LINES and abs(ui.center(t)[0] - 0.5) < 0.1:
+            last = t[1]
+    return 0.5, last + TRADE_TO_OK
 
 
 def trade_limit(texts):

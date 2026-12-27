@@ -2041,6 +2041,11 @@
    0.5,
    0.565
   ],
+  "out of range on two lines, OK not read (Pixel, 2026-12-27)": [
+   "trade box",
+   0.5,
+   0.551
+  ],
   "party done": [
    "party done",
    0.5,
@@ -2095,7 +2100,7 @@
   "trade expired, iPhone, OK not read": [
    "trade box",
    0.5,
-   0.527
+   0.539
   ],
   "trade warning YES": null,
   "trading service down": [
@@ -2103,6 +2108,12 @@
    0.5,
    0.565
   ],
+  "trading service down, a box on two lines, OK not read (Pixel, 2026-12-17)": [
+   "trade box",
+   0.5,
+   0.554
+  ],
+  "trading service down, a toast on one line: no OK": null,
   "weekly invite": [
    "challenge",
    0.5,

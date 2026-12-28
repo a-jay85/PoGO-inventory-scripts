@@ -33,7 +33,13 @@ is on, and closes its result screen and taps LOCAL TRADE again as soon as its re
 Each account gets a trade's candy for the Pokémon it sends. A far-apart pair (one 0-100km, one 100+km) gives the
 most, so it goes where the candy is needed (under 2,500): PLANS, first one with Pokémon left on both phones wins.
 When only 0-100km ones are left on both, they're traded with each other, the species with 2,500+ candy first. Then it stops, and the 100+km ones are kept
-for another day. At most 99 trades a day (one is left for a special trade by hand), counted in .state.json;
+for another day.
+On a trip (away(): the Mac's clock isn't on home's time, settings.py's home_tz) the two distances swap: the ones caught
+800+ km from here, around home, stand in for the 0-100km ones, and the ones caught 0-799 km from here for the 100+km
+ones (the user, 2026-12-28: a run in the East stopped after one trade, with 87 East ones and about 900 San Francisco
+ones left). So every far pair uses up a home one, home ones are traded with each other last, and two caught on the
+trip never are: those go home, for far pairs there.
+At most 99 trades a day (one is left for a special trade by hand), counted in .state.json;
 --done N says N were already made today. --limit N: at most N trades this run (default 48).
 When HashTagAJay has no #GIV left to trade (0-100km and 100+km both out) and CyrillJan still has some, HashTagAJay
 offers its Leftovers search instead (leftover.QUERY, the user 2026-12-22). First everything in its saved searches PvpC1
@@ -73,7 +79,7 @@ with no game restart; after 4 failures in a row it stops. If the special trades 
 When the game says an account has reached its daily trading limit (trades with other friends count too), the run
 ends there, done for the day.
 """
-import argparse, datetime, json, os, random, re, shutil, statistics, subprocess, sys, time
+import argparse, datetime, json, os, random, re, shutil, statistics, subprocess, sys, time, zoneinfo
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image
 
@@ -85,7 +91,7 @@ from base import Stop, log
 from search import amp, amp_as_8, bar_y, count_read, dex_list, dex_outside
 from home import main_menu, map_or_blank, profile as me_tab
 from session import TROUBLE
-import home, popups, pages, rules, pokedb, pvp, leftover
+import home, popups, pages, rules, pokedb, pvp, leftover, settings
 
 STATE = os.path.join(HERE, ".state.json")
 PER_DAY = 99  # the game allows 100: one is kept for a special trade made by hand
@@ -153,6 +159,27 @@ def needy(q):
     return q + NEED + tail
 
 
+HOME_KM = 800  # on a trip, caught this far from here counts as caught at home (the nearest other time zone's cities are)
+TRIP = False  # main() and solo_main() set it (away()) before the piles
+
+
+def away():
+    """on a trip? The Mac's clock isn't on home's time (settings.py's home_tz). A trip inside home's time zone doesn't
+    show"""
+    tz = settings.S["home_tz"]
+    now = datetime.datetime.now().astimezone()
+    return bool(tz) and now.utcoffset() != now.astimezone(zoneinfo.ZoneInfo(tz)).utcoffset()
+
+
+def set_trip():
+    """TRIP, for this run's searches: before set_piles or plain_piles"""
+    global TRIP
+    TRIP = away()
+    if TRIP:
+        log(f"on a trip (not on {settings.S['home_tz']} time): the ones caught {HOME_KM}+ km from here go first, "
+            f"two caught under {HOME_KM} km from here aren't traded with each other")
+
+
 def set_piles(tags, tags_a=None, ios=rules.TAKER, android=rules.GIVER):
     """what this run trades: each phone's two piles, typed, favorites and purified ones left out (LEAVE_OUT), and PLANS. tags: the iPhone's pile, tags_a the Android's (None: the same). NEAR_I, FAR_I and NEAR_A, FAR_A: 0-100 km
     and 100+ km. RICH_I, RICH_A: the 0-100km ones of species this account has 2,500+ candy of.
@@ -163,6 +190,7 @@ def set_piles(tags, tags_a=None, ios=rules.TAKER, android=rules.GIVER):
     PLANS: (iPhone search, Android search, why: {ios} and {android} are the phones' accounts), in order: the first
     with Pokémon left on both phones is traded. Each account gets candy for the one it sends, so a needy search keeps
     the far-apart bonus for species that account needs.
+    On a TRIP, NEAR_* are the ones caught around home (HOME_KM+ from here) and FAR_* the ones caught this side of that.
     0-100km with 0-100km trades the 2,500+ candy ones first: the needy 0-100km ones are kept for a far-apart pair later.
     ios, android: each phone's account (sort_accounts; one-phone mode keeps these defaults, as plain_piles does).
     The 2XL pile leaves out families its account is at its Candy XL bar of (capped: XL_CAP, or a team line's own
@@ -171,25 +199,29 @@ def set_piles(tags, tags_a=None, ios=rules.TAKER, android=rules.GIVER):
     global NEAR_I, FAR_I, NEAR_A, FAR_A, RICH_I, RICH_A, PLANS, PARTS, TAIL_A
     tags_a = tags_a or tags
     TAIL_A = LEAVE_OUT + capped(tags_a, android)
-    NEAR_I, FAR_I = (f"{tags}{LEAVE_OUT}{capped(tags, ios)}&distance{d}" for d in ("0-100", "100-"))
-    NEAR_A, FAR_A = f"{tags_a}&distance0-100", f"{tags_a}&distance100-"
+    near, far = (f"{HOME_KM}-", f"0-{HOME_KM - 1}") if TRIP else ("0-100", "100-")
+    same = "home with home" if TRIP else "0-100km with 0-100km"
+    NEAR_I, FAR_I = (f"{tags}{LEAVE_OUT}{capped(tags, ios)}&distance{d}" for d in (near, far))
+    NEAR_A, FAR_A = f"{tags_a}&distance{near}", f"{tags_a}&distance{far}"
     if len(f"{tags_a}&distance100-&c") > BAR_A:  # the Pixel's bar would show the pile alone: the distance goes first
-        NEAR_A, FAR_A = f"distance0-100&{tags_a}", f"distance100-&{tags_a}"
+        NEAR_A, FAR_A = f"distance{near}&{tags_a}", f"distance{far}&{tags_a}"
     NEAR_A, FAR_A = NEAR_A + TAIL_A, FAR_A + TAIL_A
     RICH_I = NEAR_I + "&countcandy2500-"
-    RICH_A = f"distance0-100&countcandy2500-&{tags_a}{TAIL_A}"
+    RICH_A = f"distance{near}&countcandy2500-&{tags_a}{TAIL_A}"
     PLANS = [(needy(NEAR_I), needy(FAR_A), "both need the candy"), (needy(FAR_I), needy(NEAR_A), "both need the candy"),
              (needy(NEAR_I), FAR_A, "{ios} needs the candy"), (needy(FAR_I), NEAR_A, "{ios} needs the candy"),
              (NEAR_I, needy(FAR_A), "{android} needs the candy"), (FAR_I, needy(NEAR_A), "{android} needs the candy"),
-             (RICH_I, RICH_A, "0-100km with 0-100km, both 2,500+ candy"),
-             (RICH_I, NEAR_A, "0-100km with 0-100km, {ios}'s 2,500+ candy"),
-             (NEAR_I, RICH_A, "0-100km with 0-100km, {android}'s 2,500+ candy"),
-             (NEAR_I, NEAR_A, "0-100km with 0-100km")]  # no far-apart bonus: the 100+km ones are kept for another day
+             (RICH_I, RICH_A, f"{same}, both 2,500+ candy"),
+             (RICH_I, NEAR_A, same + ", {ios}'s 2,500+ candy"),
+             (NEAR_I, RICH_A, same + ", {android}'s 2,500+ candy"),
+             (NEAR_I, NEAR_A, same)]  # no far-apart bonus: the 100+km ones are kept for another day
     # PLANS by how far apart the pair is, for STAGES. far: also when neither account needs the candy (a far pair pays a
-    # Candy XL). mid: one caught 0-10 km from here and one 20-100 km are 10+ km from each other, whatever the direction
+    # Candy XL). mid: one caught 0-10 km from here and one 20-100 km are 10+ km from each other, whatever the direction.
+    # On a TRIP no search tells how far apart two home ones are: no mid
     at = lambda q, d: q.replace("distance0-100", f"distance{d}")
     PARTS = {"far": PLANS[:6] + [(NEAR_I, FAR_A, "far apart"), (FAR_I, NEAR_A, "far apart")],
-             "mid": [(at(NEAR_I, "20-100"), at(NEAR_A, "0-10"), "10+ km apart"),
+             "mid": [] if TRIP else [
+                     (at(NEAR_I, "20-100"), at(NEAR_A, "0-10"), "10+ km apart"),
                      (at(NEAR_I, "0-10"), at(NEAR_A, "20-100"), "10+ km apart")],
              "near": PLANS[6:]}
 
@@ -1724,7 +1756,7 @@ def trade_once(ios, android, specials, fresh=False, rehearse=False):
         return None  # both phones are left in the picker: nothing picked, nothing to undo
     qi, qa, why, got = picked
     log(f"pair: {why.format(ios=ios.account, android=android.account)}")
-    far = FAR_I == qi.replace(NEED, "") or FAR_A == qa.replace(NEED, "")  # 0-100km with 0-100km: any distance goes
+    far = FAR_I == qi.replace(NEED, "") or FAR_A == qa.replace(NEED, "")  # two near ones: any distance goes
     for skip in range(SKIPS + 1):
         try:
             reads = both(check_confirm, *[(p,) for p in phones])
@@ -2031,6 +2063,7 @@ def solo_main(a, name, android):
         log(f"{p.name}: Pokémon GO up, on {p.start()}")
         if a.done is not None:
             set_made(a.done)
+        set_trip()
         friday = friendship_friday()
         if friday:
             set_piles("#2xl")
@@ -2124,6 +2157,7 @@ def main():
         sort_accounts(ios, android)
         if a.done is not None:
             set_made(a.done)
+        set_trip()
         friday = friendship_friday()
         if friday:
             set_piles("#2xl", ios=ios.account, android=android.account)
@@ -2197,7 +2231,8 @@ def main():
                 use_stage(phones, specials, stages.pop(0))
                 continue
             if not got:
-                log(f"no {'2XL ' if friday else ''}pairs left (the 100+km ones are kept for another day): done")
+                log(f"no {'2XL ' if friday else ''}pairs left (the {'ones caught on this trip' if TRIP else '100+km ones'} are "
+                    "kept for another day): done")
                 in_picker = True  # trade_once leaves both in the open trade's picker
                 break
             set_made(made_today() + 1)  # counted once both have confirmed: a missed result screen never undercounts

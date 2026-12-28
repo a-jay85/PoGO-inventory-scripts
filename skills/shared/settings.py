@@ -12,6 +12,8 @@ Keys:
   storage      each account's storage limit: which one is signed in, read off the Pokémon screen's header
   home_state   the state's names on a city line or a catch place ("California", "CA"). A catch place there counts
                as near (under 100 km) in the trade rules, and /gift --in-state sends only its gifts
+  home_tz      the time zone at home ("America/Los_Angeles"). /trade takes any other clock time on the Mac as being on
+               a trip. "" (or left out of a file that sets home_state): never on a trip
   gift_wait    accounts that send a gift to a friend tagged WAIT too
   goplus_for   the account the GO Plus+ is paired with
 """
@@ -23,6 +25,7 @@ DEFAULTS = {
     "taker": "HashTagAJay",
     "storage": {"HashTagAJay": 12900, "CyrillJan": 7875},
     "home_state": ["California", "CA"],
+    "home_tz": "America/Los_Angeles",
     "gift_wait": ["HashTagAJay"],
     "goplus_for": "CyrillJan",
 }
@@ -43,6 +46,8 @@ def load(path=PATH):
     if unknown:
         sys.exit(f"{path} has keys settings.py doesn't know: {', '.join(unknown)} (known: {', '.join(DEFAULTS)})")
     got = {**DEFAULTS, **mine}
+    if "home_state" in mine and "home_tz" not in mine:
+        got["home_tz"] = ""  # another state, its time zone not given: the owner's would read as a trip every day
     if got["giver"] == got["taker"]:
         sys.exit(f"{path}: giver and taker are both {got['giver']}")
     if set(got["storage"]) != {got["giver"], got["taker"]}:

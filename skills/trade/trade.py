@@ -1347,7 +1347,7 @@ def appraised(p, q):
     texts = p.texts
     for attempt in range(2):
         p.tap(*APPRAISE_BUTTON)
-        out = p.call(op="appraise", who=p.account, texts=texts, far="distance100-" in q)
+        out = p.call(op="appraise", who=p.account, texts=texts, far=bool(re.search(rf"distance(100|{HOME_KM})-", q)))
         if out["bars"]:
             break
         if p.look() != "select":  # it opened, but its bars didn't read

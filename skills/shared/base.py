@@ -838,6 +838,16 @@ def type_text(text):
     time.sleep(0.05)
 
 
+def type_name(text):
+    """type a nickname into its emptied box. The Pixel's autocorrect changes names typed the plain way
+    (android.type_name)"""
+    if not ui.ANDROID:
+        return type_text(text)
+    front(planned=True)
+    ui.android.type_name(text)
+    time.sleep(0.05)
+
+
 def scroll(bounds, how, up=False):
     """one screenful-ish down (or up) the list, from a random spot in the middle of the window"""
     front(planned=True)
@@ -1528,7 +1538,11 @@ def field_text():
 
 
 def leave_rename(button, name=None, same=same_name):
-    """after typing, the first tap only ends editing: tap again until the dialog closes"""
+    """after typing, the first tap only ends editing: tap again until the dialog closes. The Pixel's keyboard hides
+    CANCEL (the stop then named CANCEL, not the name that didn't take, 2026-12-29): Back hides only the keyboard"""
+    if button == "CANCEL" and ui.ANDROID and home.keyboard_up():
+        ui.android.key("back")
+        proof("cancel-keyboard", not settle(home.keyboard_up, lambda up: not up, timeout=2))
     for attempt in range(3):
         got = field_text() if name is not None else None
         if name is not None and not same(got, name):
@@ -1559,9 +1573,9 @@ def do_rename(name, same=same_name):
             key("a", cmd=True)
             key("delete")
             time.sleep(short_wait(0.15))  # typing straight after cmd+a once dropped the first letter
-            type_text(name)
+            type_name(name)
             got = settle(field_text, lambda g: same(g, name), timeout=1.5)
-            if same(got, name):  # the typing itself is exact keycodes; only the reading is fuzzy
+            if proof("type-name", same(got, name), repr(got)):  # the reading is fuzzy, the typing isn't
                 break
             log(f"  field shows {got!r}, wanted {name!r}" + (", retyping" if attempt == 0 else ""))
         else:

@@ -624,12 +624,18 @@ def hold_drag(p1, p2):
 KEYCODES = {"delete": 67, "return": 66, " ": 62, "back": 4, "home": 3}
 
 
-def type_text(text, lo=35, hi=80):
-    """the whole text in one adb call: 'input text' per word, a space key between words.
-    (lo, hi: the Mac's key timing, not needed here: input text never drops a shift)"""
+def typeable(text):
+    """text, or NotReady when 'input text' can't type one of its characters"""
     bad = [c for c in text if not (c.isascii() and c.isprintable()) or c in "%'\"\\`"]
     if bad:
         raise NotReady(f"can't type {bad[0]!r}")
+    return text
+
+
+def type_text(text, lo=35, hi=80):
+    """the whole text in one adb call: 'input text' per word, a space key between words.
+    (lo, hi: the Mac's key timing, not needed here: input text never drops a shift)"""
+    typeable(text)
     steps = []
     for i, word in enumerate(text.split(" ")):
         if i:
@@ -637,6 +643,20 @@ def type_text(text, lo=35, hi=80):
         if word:
             steps.append(f"input text {shlex.quote(word)}")
     shell("; ".join(steps))
+
+
+def type_name(text):
+    """a nickname, typed so the keyboard's autocorrect can't change it. A word followed by a space or a + got
+    corrected to one the keyboard had learned, the same way each time: 'L14 ' to 'GL14', 'G46+' to 'GV46' (/pvpc
+    stopped, 2026-12-29). Typing slower or moving the cursor after the word didn't stop it. So the last piece goes
+    first and each one before it at the start of the box: nothing is ever typed right after a word (15 of 15).
+    The box must be empty"""
+    steps = []
+    for piece in reversed(re.findall(r"[A-Za-z0-9]+|[^A-Za-z0-9]", text)):
+        if steps:
+            steps.append("input keyevent KEYCODE_MOVE_HOME")
+        steps.append("input keyevent 62" if piece == " " else f"input text {shlex.quote(typeable(piece))}")
+    shell("; ".join(steps + ["input keyevent KEYCODE_MOVE_END"]))
 
 
 def key(name, cmd=False):

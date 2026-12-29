@@ -1981,7 +1981,9 @@
    "to_px",
    "to_row",
    "touched_mid_run",
+   "type_name",
    "type_text",
+   "typeable",
    "veiled"
   ],
   "runs": []
@@ -2153,6 +2155,7 @@
    "trainer_of",
    "tries",
    "type_line",
+   "type_name",
    "type_text",
    "user_active",
    "wait_for",

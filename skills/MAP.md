@@ -2067,6 +2067,7 @@ One phone for /trade, run as its own process: trade.py starts one for the iPhone
 - `friendship_friday()`: a Friday, and no confirm screen read today's regular cost: Niantic skips one now and then (2026-11-13, GO Wild Area week: 100 Stardust on a Friday)
 - `class Expired`: the game canceled the trade before both confirmed: nothing traded, the round can start over
 - `class ServiceDown`: the trading server failed ("Trading service temporarily unavailable"): the round starts over
+- `class Unanswered`: the trading server never answered a CONFIRM: the tap landed (the round buttons at the top went grey), and the button never turned to CANCEL (iPhone, 2026-12-28, 21 s and …
 - `class OutOfRange`: "... is out of range for trading" after LOCAL TRADE, with the phones side by side: nothing traded
 - `class NoFriday`: a Friday run's confirm screen shows the regular cost: no Friendship Friday this week
 - `class DayChanged`: midnight or an event's start or end came mid-round: the confirm screen shows the new day's cost (11-27, 00:00:18: a Thursday round's confirm showed Friday's 80)
@@ -2158,6 +2159,7 @@ One phone for /trade, run as its own process: trade.py starts one for the iPhone
 - `trade_once(ios, android, specials, fresh=False, rehearse=False)`: one trade. specials: what the run remembers between trades (special trades left, phones already sorted). fresh: the last round failed, so both phones back out to the …
 - `finish(phones, again)`: each phone on its own: wait out the animation, note its result screen showed, close it, and (again: another trade comes next) tap LOCAL TRADE right away
 - `restart(phones)`: force-close and open the game on both, then wait until each is past the loading screens (trade.py restart)
+- `service_down(phones, e, restarts, specials)`: the trading service failed (e): restart the game on every phone, for the round to start over (the user, 2026-12-29)
 - `reload(p)`: force-close and open the game on this phone, then wait until it's past the loading screens
 - `load_step(p)`: one step out of a box or an egg hatching as the game loads (phone.py's step)
 - `loaded(p)`: wait until the game is past its loading screens

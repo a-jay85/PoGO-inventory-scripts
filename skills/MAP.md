@@ -95,7 +95,9 @@ Android phone for the /pvpc and /ivc scripts
 - `slide()`: (dx, dy) phone pixels a tap's finger moves while it's down: 0-3 each way, never both 0
 - `drag(p1, p2, ms, hold=None)`: finger down, slide, pause, lift: the pause stops the list sliding on after the finger lifts
 - `hold_drag(p1, p2)`: press, hold a moment, then slide (Mac points of the latest capture, through to_px)
+- `typeable(text)`: text, or NotReady when 'input text' can't type one of its characters
 - `type_text(text, lo=35, hi=80)`: the whole text in one adb call: 'input text' per word, a space key between words
+- `type_name(text)`: a nickname, typed so the keyboard's autocorrect can't change it
 - `key(name, cmd=False)`
 - `act(cmd, *a)`: stand-in for the Mac helper's commands: same arguments, Mac points in, adb out
 
@@ -149,6 +151,7 @@ The shared tapper: screen reading, taps, timing, run folders and logging, and th
 - `go(target, *screens)`: a tap that moves to another screen: if it doesn't land, tap again (never used for tick boxes)
 - `key(name, cmd=False)`
 - `type_text(text)`
+- `type_name(text)`: type a nickname into its emptied box
 - `scroll(bounds, how, up=False)`: one screenful-ish down (or up) the list, from a random spot in the middle of the window
 - `is_tag(t, name)`
 - `appraise()`: -> (verdict name or NOPE)

@@ -1757,7 +1757,7 @@ def rename(tag, old, listed, new=None):
     time.sleep(0.6)
     base.key("a", cmd=True)
     base.key("delete")
-    base.type_text(new)
+    base.type_name(new)
     time.sleep(0.6)
     if ui.ANDROID:
         ok = strip_ok()  # (looked for once, it went unread and the keyboard kept the dialog's OK and CANCEL hidden:

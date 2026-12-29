@@ -74,8 +74,10 @@ Log and captures go in runs/<time>/.
 Keep both phones on and both games open. A long pause on the iPhone during a trade can let the game's trade timer run
 out: that round starts over. Trades made by hand aren't counted: pass --done N. Two runs of the default 48 come to 96.
 The picker keeps the last search: when the bar already shows the one it wants, it isn't typed again.
-A failing trading service or an expired trade backs both phones out to the friend page and starts the round over,
-with no game restart; after 4 failures in a row it stops. If the special trades left go down during a run, it stops.
+A failing trading service (its box, or a CONFIRM it never answers) restarts the game on both phones and starts the
+round over (the user, 2026-12-29); it stops when that comes RESTARTS + 1 times with no trade in between. An expired
+trade only backs both phones out to the friend page and starts the round over; after 4 in a row it stops. If the
+special trades left go down during a run, it stops.
 When the game says an account has reached its daily trading limit (trades with other friends count too), the run
 ends there, done for the day.
 """
@@ -96,6 +98,7 @@ import home, popups, pages, rules, pokedb, pvp, leftover, settings
 STATE = os.path.join(HERE, ".state.json")
 PER_DAY = 99  # the game allows 100: one is kept for a special trade made by hand
 DOWN_S = 600  # a stop this soon after the trading service failed is put down to the server
+RESTARTS = 2  # restarts of the game for a failing trading service, with no trade in between, before a run stops
 PER_RUN = 48  # a run makes at most this many (--limit): two runs (96) stay under PER_DAY, one leaves trades for other friends
 NEED = "&countcandy0-2499"  # typed after a pile: only species this account has under 2,500 candy of
 BAR_A = 30  # the Pixel's bar shows about this many characters of a long search, from its start
@@ -355,6 +358,12 @@ class Expired(Stop):
 
 class ServiceDown(Expired):
     """the trading server failed ("Trading service temporarily unavailable"): the round starts over"""
+
+
+class Unanswered(ServiceDown):
+    """the trading server never answered a CONFIRM: the tap landed (the round buttons at the top went grey), and the
+    button never turned to CANCEL (iPhone, 2026-12-28, 21 s and 6 taps, 2 minutes after "Trading service temporarily
+    unavailable"). This trade didn't go through, even when the other phone confirmed"""
 
 
 class OutOfRange(Expired):
@@ -1608,7 +1617,7 @@ def confirm(p):
                 return
         else:
             p.missed("CONFIRM")
-    raise Stop(f"{p.name}: CONFIRM wouldn't take")
+    raise Unanswered(f"{p.name}: the trading service never answered CONFIRM")
 
 
 def confirm_again(p):
@@ -1855,7 +1864,7 @@ def finish(phones, again):
             if again:
                 to_friend(p)
                 tap_local(p)
-        except Lost:
+        except (Lost, Unanswered):
             raise
         except Expired as e:  # the trade went through: the next round sorts this phone out
             log(f"{e}: the next round starts from here")
@@ -1864,11 +1873,25 @@ def finish(phones, again):
 
 def restart(phones):
     """force-close and open the game on both, then wait until each is past the loading screens (trade.py restart)"""
+    both(reload, *[(p,) for p in phones])
+    log("both phones restarted" if len(phones) > 1 else f"{phones[0].name}: restarted")
+
+
+def service_down(phones, e, restarts, specials):
+    """the trading service failed (e): restart the game on every phone, for the round to start over (the user,
+    2026-12-29). restarts: how many were done since the last trade. -> restarts + 1. Stops the run past RESTARTS"""
+    if restarts >= RESTARTS:
+        raise Stop(f"{e}, and {RESTARTS} restarts of the game didn't help")
+    log(f"{e}: restarting the game ({restarts + 1} of {RESTARTS}), then trying again")
     for p in phones:
-        p.restart()
-    for p in phones:
-        loaded(p)
-    log("both phones restarted")
+        p.keep("service")
+    try:
+        restart(phones)
+    except Lost as lost:  # (Mirroring went while the game was loading)
+        log(str(lost))
+        reconnect(phones)
+    specials.pop("sorted", None)  # a fresh game: each picker's sort is checked again
+    return restarts + 1
 
 
 def reload(p):
@@ -2071,7 +2094,7 @@ def solo_main(a, name, android):
             log("Friendship Friday: only the ones tagged 2XL")
         else:
             log(f"trading {plain_piles()}")
-        n, rehearsed, specials, expired = 0, 0, {}, 0
+        n, rehearsed, specials, expired, restarts = 0, 0, {}, 0, 0
         log(f"one phone ({p.name}): trades with whoever sends a local trade request; "
             f"{made_today()} trades made today so far, this run at most {a.limit}")
         while n < a.limit and (not a.rehearse or rehearsed < a.rehearse):
@@ -2092,11 +2115,13 @@ def solo_main(a, name, android):
                 set_made(max(made_today(), PER_DAY))
                 break
             except Expired as e:
+                if isinstance(e, ServiceDown) and not isinstance(e, Lost):
+                    down = time.time()
+                    restarts = service_down([p], e, restarts, specials)
+                    continue
                 expired += 1
                 if expired > 3:
                     raise Stop(f"{e}, {expired} times in a row")
-                if isinstance(e, ServiceDown) and not isinstance(e, Lost):
-                    down = time.time()
                 log(f"{e}: nothing traded. Looking for the next request")
                 to_friend(p, ours=True)
                 continue
@@ -2114,6 +2139,7 @@ def solo_main(a, name, android):
                 break
             set_made(made_today() + 1)  # (the day's count is kept for both accounts together: a trade with anyone counts)
             n += 1
+            restarts = down = 0  # a trade went through: the service is back
             friend, ours, d, candy = got
             log(f"trade {made_today()} today: {ours} to {friend}, {d if d is not None else '?'} km, {candy} candy")
         log(f"{n} trades this run, {made_today()} today")
@@ -2167,7 +2193,7 @@ def main():
             log(f"trading {plain_piles(ios.account, android.account)}")
         now = RUN_MODE = mode()
         made, n, specials, expired, fresh = made_today(), 0, {}, 0, False
-        special = 0
+        special = restarts = 0
         rehearsed, in_picker, stages = 0, False, None
         log(f"{made} trades made today so far, {PER_DAY} a day; this run: at most {a.limit}")
         while n < a.limit and (not a.rehearse or rehearsed < a.rehearse):
@@ -2209,12 +2235,15 @@ def main():
             except Expired as e:
                 # (a round that judged new Leftovers got further: the trade can run out of time while many are passed over)
                 judged = specials.pop("judged", 0)
+                if isinstance(e, ServiceDown) and not isinstance(e, Lost):
+                    down = time.time()
+                    restarts = service_down(phones, e, restarts, specials)
+                    fresh = True
+                    continue
                 expired = 1 if judged and not isinstance(e, ServiceDown) else expired + 1
                 if expired > 3:
                     raise Stop(f"{e}, {expired} times in a row")
                 log(f"{e}: backing out to the friend page, then trying again")
-                if isinstance(e, ServiceDown) and not isinstance(e, Lost):
-                    down = time.time()
                 if isinstance(e, Lost):
                     reconnect(phones)
                 if isinstance(e, Rejoined):
@@ -2222,6 +2251,8 @@ def main():
                 fresh = True
                 continue
             expired, fresh = 0, False
+            if restarts:  # the round after a restart got to the confirm screen, or past it
+                base.proof("service-restart", bool(got), str(got))
             if got == "rehearsed":
                 rehearsed, fresh = rehearsed + 1, True  # the next round backs both out of this one first
                 continue
@@ -2250,6 +2281,13 @@ def main():
                 log(f"{e}: the trade went through")
                 reconnect(phones)
                 fresh = True
+            except Unanswered as e:  # the game took a CONFIRM back, and the service never took it again. The trade
+                # stays counted: the day's count may be one over, never under
+                down = time.time()
+                restarts = service_down(phones, e, restarts, specials)
+                fresh = True
+            else:
+                restarts = down = 0  # a trade went through: the service is back
         if rehearsed or in_picker:
             # the last rehearsal is still on the confirm screen, or no pairs left with both in the trade's picker: leave
             # it, nothing confirmed. (2026-11-15: left open, its late 'expired' box stopped /cleantrades on the iPhone,

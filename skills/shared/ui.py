@@ -361,19 +361,32 @@ def gps_banner():
 
 def gps_banner_solid():
     """the last read (this thread's) had the solid red 'Failed to detect location. (12)' banner: taller than the
-    'GPS signal not found' one, and nothing under it reads (the friend page's name, the friend list's tabs and
+    'GPS signal not found' one, and nothing under it reads by itself (the friend page's name, the friend list's tabs and
     count: 3 friends skipped, then 6 scrolls read as unknown, Pixel 2026-11-26). session.gps_blip takes it off"""
     return getattr(_banner, "solid", False)
+
+
+def solid_ink(im):
+    """the dark text under the solid 'Failed to detect location' banner, black on white. The banner lets 1% through: a
+    letter under it is 1 or 2 of 255 darker in red and blue than the banner. The banner's own white words are lighter,
+    so they go white. The count read as nothing on 16 looks, '(44)' this way (leftovers, Pixel 2026-12-30)"""
+    from PIL import ImageChops
+    im = im.convert("RGB")
+    red = max(im.getcolors(im.width * im.height))[1]  # the banner's own colour: most of the crop
+    r, _, b = im.split()
+    ink = [c.point([max(0, min(255, (at - v) * 60)) for v in range(256)]) for c, at in ((r, red[0]), (b, red[2]))]
+    return ImageChops.invert(ImageChops.add(*ink))
 
 
 def under_gps_banner(path, x0, y0, x1, y1):
     """the text under the GPS banner in the box x0,y0-x1,y1 (screen fractions), as ocr() gives it: the box in grey,
     stretched to full contrast, at 3x. The friend list's '(35)' under FRIENDS read this way, and not at all from the
-    plain png (Pixel, 2026-11-22)"""
+    plain png (Pixel, 2026-11-22). Under the solid banner: solid_ink"""
     from PIL import ImageOps
     im = Image.open(path)
     W, H = im.size
-    c = ImageOps.autocontrast(ImageOps.grayscale(im.crop((int(W * x0), int(H * y0), int(W * x1), int(H * y1)))), cutoff=2)
+    c = im.crop((int(W * x0), int(H * y0), int(W * x1), int(H * y1)))
+    c = solid_ink(c) if gps_banner_solid() else ImageOps.autocontrast(ImageOps.grayscale(c), cutoff=2)
     out = f"/tmp/pogo-banner-{os.getpid()}-{threading.get_ident()}.png"
     c.resize((c.width * 3, c.height * 3), Image.LANCZOS).save(out, compress_level=1)
     found = []

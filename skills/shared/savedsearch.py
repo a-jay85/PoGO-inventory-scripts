@@ -111,6 +111,8 @@ def results(texts=None):
         if not ui.search_panel(texts) and ui.classify(texts) == "list":
             n = search.result_count(texts)
             if n is not None:
+                if ui.gps_banner_solid():  # (read from under it, ui.solid_ink)
+                    base.proof("solid-count", True, str(n))
                 return n
             if not ui.tiles(texts) and n is None:
                 if not settled_tiles():

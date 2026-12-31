@@ -961,6 +961,7 @@ Screen reader + tap planner for every script, and the readers under the red GPS 
 - `ocr_lines(path)`: the helper's OCR lines for a png
 - `gps_banner()`: the last read (this thread's) had the red 'GPS signal not found' banner, which ocr_once drops
 - `gps_banner_solid()`: the last read (this thread's) had the solid red 'Failed to detect location
+- `solid_ink(im)`: the dark text under the solid 'Failed to detect location' banner, black on white
 - `under_gps_banner(path, x0, y0, x1, y1)`: the text under the GPS banner in the box x0,y0-x1,y1 (screen fractions), as ocr() gives it: the box in grey, stretched to full contrast, at 3x
 - `ocr_once(path)`: the png's text, less the game's red 'GPS signal not found
 - `ocr_2x(path)`: OCR a 2x copy: it reads white on green (a GIV chip, YES) and upside-down lines the 1x read misses

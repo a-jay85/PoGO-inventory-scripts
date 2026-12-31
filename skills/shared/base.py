@@ -410,7 +410,7 @@ def wait_for(*screens, timeout=10, capture=True, look=None, poll=None, catch=Tru
     pause = poll_gap(0.12) if poll is None else poll
     began = time.time()
     end, last, nudges, cards, held = began + timeout, "?", 0, 0, None
-    banner, page, no_hp = False, None, False
+    banner, page, no_hp, late = False, None, False, False
     while True:
         try:
             screen, texts, path, bounds = see()
@@ -425,12 +425,19 @@ def wait_for(*screens, timeout=10, capture=True, look=None, poll=None, catch=Tru
                     time.sleep(poll_gap(0.3))  # still blank, or only its title: its words and X are fading in
                 end = max(end, time.time() + 3)
                 continue
-            if ui.gps_banner_solid() and session.unbanner():
-                end = max(end, time.time() + 3)  # the solid GPS banner hid the screen's top: it's off, look again
+            tried = time.time()
+            if ui.gps_banner_solid() and (session.unbanner() or time.time() - tried > 1):
+                # the solid GPS banner hid the screen's top: it's off, look again. Tried and stayed too: the try took
+                # ~14 s, so this look is old and the time is up. The nickname box had closed meanwhile, the wait never
+                # looked again, and pvpc stopped on "wanted ('rename',), screen is detail" (Pixel 2026-12-30)
+                late = late or time.time() >= end  # this try used up the wait's time
+                end = max(end, time.time() + 3)
                 continue
             if screen in screens:
                 if no_hp:
                     proof("no-hp", True, screen)
+                if late:
+                    proof("banner-late", True, screen)
                 return screen, texts, path, bounds
             # a box over the screen (an 'evolve?' box from a late tap, a friend card, a trade's late 'expired'):
             # popups.py closes it, and the wait goes on
@@ -491,6 +498,8 @@ def wait_for(*screens, timeout=10, capture=True, look=None, poll=None, catch=Tru
         if time.time() >= end:
             break
         time.sleep(pause)
+    if late:
+        proof("banner-late", False, last)
     if capture:
         if ui.tap_at and began - 5 < ui.tap_at <= began:  # the wait was for this tap's screen
             tap_missed("wait for " + " or ".join(screens))

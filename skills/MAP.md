@@ -577,6 +577,7 @@ Boxes the game pops up over any screen, by itself or left over from another scri
 - `stop_photos(texts)`: a PokéStop's photo page: its name across the top left, its photo in the middle, '2 PHOTOS' bottom right and the round X bottom middle
 - `safe_button(texts)`: a button that only leaves (SAFE_WORDS), read as the whole text and nothing more ('No
 - `which(texts)`: the box up on this screen -> (name, (fx, fy), log line, wait), or None
+- `over_any(texts)`: a box that can come up over any screen, in any loop, while the screen under it still reads as itself: Android's battery saver, 'You're going too fast!' or a 'Weather …
 - `once_more(hist, name, texts, kind, did)`: note one more time `name` was left or closed
 - `clear(texts, bounds)`: close the box up on this screen, if one is
 

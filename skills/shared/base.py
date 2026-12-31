@@ -243,8 +243,8 @@ def look(where=None, remember=True):
     """capture and OCR the screen. -> (screen, texts, path, bounds). where(path, texts): the screen's name (default
     ui.classify, the storage screens; home.where and dex.where know more). remember: keep it for ui.plan() (/gift
     never taps a named button, so it skips that). Each look's capture and OCR seconds go to RUN_DIR/steps.txt.
-    Android's battery saver box and the game's 'You're going too fast!' are closed here (popups.battery_saver,
-    popups.passenger), and the screen looked at again"""
+    A box that comes up over any screen (Android's battery saver, 'You're going too fast!', a Weather warning) is
+    closed here (popups.over_any), and the screen looked at again"""
     t0 = time.time()
     path, bounds = ui.capture()
     t1 = time.time()
@@ -253,7 +253,7 @@ def look(where=None, remember=True):
     # Android's own battery saver box at 10% can come up over any screen, in any loop: close it here, once for all
     # of them, and look again (Pixel 2026-11-26: over a detail page, back_to_top read None 12 times and stopped)
     # 'You're going too fast!' does the same in a moving car (Pixel 2026-12-30: the same stop, on Bunnelby)
-    if (popups.battery_saver(texts) or popups.passenger(texts)) and popups.clear(texts, bounds):
+    if popups.over_any(texts) and popups.clear(texts, bounds):
         return look(where, remember)
     if remember:
         ui.remember(path, texts, bounds)
@@ -443,7 +443,7 @@ def wait_for(*screens, timeout=10, capture=True, look=None, poll=None, catch=Tru
             # popups.py closes it, and the wait goes on
             # Android's own boxes sit over a screen that still reads as itself (the battery saver box over the list,
             # Pixel 2026-11-18: four tiles lost, then no empty search bar)
-            if (screen == "unknown" or popups.battery_saver(texts)) and popups.clear(texts, bounds):
+            if (screen == "unknown" or popups.over_any(texts)) and popups.clear(texts, bounds):
                 end = max(end, time.time() + 3)
                 continue
             # a whole screen another script owns (a trade's waiting screen after a stray tap on TRADE, a gym...):

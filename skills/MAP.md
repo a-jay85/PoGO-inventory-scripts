@@ -972,6 +972,7 @@ Screen reader + tap planner for every script, and the readers under the red GPS 
 - `trainer_words(path, texts)`: a ME / FRIENDS / SOCIAL tab word at the top
 - `tab_line(path, lines=TAB_LINES, rows=TAB_LINE_Y, shade=300)`: the tab with the dark line under it (lines: TAB_LINES or STORAGE_LINES), from the picture alone, or None
 - `solid_tabs(path, texts)`: the storage's three tab words under the solid 'Failed to detect location' banner, which no crop reads: placed where they always are, only when the open tab's line shows …
+- `tab_ink(path)`: TAGS and EGGS both have letters under the solid banner (solid_ink), in the part of each word that the banner's own words don't cover
 - `banner_tabs(path, texts, pokemon=False, tabs=STORAGE_TABS)`: tabs: (word, what of it reads, crop) each
 - `orphan_names(texts)`: a list's text lower than a CP label could hide under the search bar (y 0.38+), above the round buttons, that is no CP label and no tile name under one, 2+ in one row, …
 - `size_lost(texts)`: the units ('kg', 'm') whose value didn't read while the other's value or a WEIGHT / HEIGHT label did (the size row is on screen)

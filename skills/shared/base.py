@@ -2018,7 +2018,10 @@ def to_tags_tab():
         if x_taps < 2:
             x_taps += 1
             log("  a tag's list: its X, back to the Tags tab")
+            hidden = ui.gps_banner_solid()  # (then ui.tab_ink told it from the full list)
             tap_x(bounds, fuzz=0.006, rest=short_wait(0.8))
+            if hidden:
+                proof("solid-tag-list", settle(lambda: look()[0], lambda s: s == "tag-tab", 4) == "tag-tab")
             search.off_map()  # (the full list with its header misread: there this X closes the Pokémon screen)
             continue
         scroll(bounds, "drag", up=True)

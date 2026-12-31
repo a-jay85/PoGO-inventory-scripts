@@ -2008,7 +2008,10 @@ def to_tags_tab():
             continue
         words = ui.Words(texts)
         if ui.full_list(texts):  # unfiltered list: pulling down here would close the Pokémon screen
+            hidden = ui.gps_banner_solid()  # (then the tap goes through the banner, ui.solid_tabs)
             go("TAGS", "tag-tab")
+            if hidden:
+                proof("solid-tabs", look()[0] == "tag-tab")
             return
         if ui.gps_banner() and session.unbanner(solid=False):
             continue  # the banner can hide the full list's tabs too: its X would close the whole Pokémon screen

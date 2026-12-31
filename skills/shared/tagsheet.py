@@ -89,7 +89,9 @@ def bar_view(got, q):
 
 def ios_start(q):
     """iPhone: a long search shows only its end, after Return too. Open the bar, put the cursor at the start
-    (cmd+Left) and read that, then Return again (the same search)"""
+    (cmd+Left) and read that, then Return again (the same search). A Return on a bar whose text didn't change never
+    closes the panel, a 2nd one neither (iPhone 2026-12-31: 6 of 6, and /trade stopped on 'didn't come back with a
+    count'): an A and a delete first (search.nudge_bar). -> False when the search isn't on the list any more"""
     bounds = look()[3]
     search.click(0.45, search.BAR_Y, bounds, gap=search.BAR_GAP)
     for _ in range(10):
@@ -97,19 +99,27 @@ def ios_start(q):
         if ui.search_panel(ui.ocr(ui.capture()[0])):
             break
     else:
-        return
+        return True  # (the panel never opened: the list still shows the search)
     base.key("left", cmd=True)
     for _ in range(6):
         time.sleep(0.3)
         got, _ = search.panel_text()
         if strict(got, q) and _views[-1][0] in ("start", "all"):
             break
+    if not search.nudge_bar(q):  # it emptied the bar
+        return False
     base.key("return")
+    closed = False
     for _ in range(16):
         time.sleep(0.25)
         texts = look()[1]
         if not ui.search_panel(texts) and ui.classify(texts) == "list":
-            return
+            closed = True
+            break
+    base.proof("start-return", closed)
+    if not closed:
+        log("the panel didn't close after Return")
+    return closed
 
 
 def search_exact(q, gap_ok=False, edit=False, live=False):
@@ -243,8 +253,7 @@ def _search_exact(q, Q, gap_ok, edit, live):
         if enough():
             return texts
         if not ui.ANDROID and "start" not in got and got.get("end"):
-            ios_start(q)  # (costs about 10 s)
-            if enough():
+            if ios_start(q) and enough():  # (costs about 10 s)
                 return texts
         log(f"only part of {q!r} read back ({got}): typing it again")
     keep_capture("search")

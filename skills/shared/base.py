@@ -1442,6 +1442,26 @@ def set_tags(on=(), off=(), only=False):
         pokedb.tagged(OPENED.get("who"), tags)
 
 
+SOLID_STARS_KEPT = 10  # pictures of an unread star under the solid banner a run keeps
+solid_stars = []  # the ones this run saved
+
+
+def keep_solid_star(path):
+    """the star didn't read under the solid 'Failed to detect location' banner: save the top of the phone's own
+    screenshot (path, ui.android.sharp) in the run folder. An empty star shows through as an outline, a gold one hasn't
+    been seen there yet (2026-12-31), so ui.star_filled can't tell them apart until one of these is a favorite. -> the
+    picture's path, None once SOLID_STARS_KEPT are saved"""
+    if len(solid_stars) >= SOLID_STARS_KEPT:
+        return None
+    os.makedirs(RUN_DIR, exist_ok=True)
+    dst = os.path.join(RUN_DIR, f"star-solid-{time.strftime('%H%M%S')}.png")
+    im = ui.Image.open(path)
+    im.crop((0, 0, im.width, int(im.height * 0.2))).save(dst)
+    solid_stars.append(dst)
+    log(f"  the solid location banner hides the star: saved {os.path.basename(dst)}")
+    return dst
+
+
 def star_look(why):
     """on the open detail page: -> (a favorite or not, None when the star can't be told; the star's spot; the screen's
     bounds). The red 'GPS signal not found' banner can sit on the CP and tint the star, so neither reads (5 skips in a
@@ -1454,6 +1474,8 @@ def star_look(why):
             path = ui.android.sharp()
             texts = ui.ocr(path)
             filled, spot = ui.star_filled(path, texts), ui.star_spot(texts)
+            if filled is None and ui.gps_banner_solid():
+                keep_solid_star(path)
         if filled is not None or attempt or not (ui.gps_banner() and session.unbanner(solid=False)):
             break
     return filled, spot, bounds

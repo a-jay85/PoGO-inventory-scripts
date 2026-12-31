@@ -848,13 +848,16 @@ def to_friend(p, ours=False):
 
 
 def to_map(p):
-    """from the friend page out to the map: each screen's X"""
+    """from the friend page out to the map: each screen's X. An egg can hatch on the way: its 'Oh?' waits for a tap, and
+    its Pokémon's page for an X (load_step; iPhone 2026-12-31)"""
     def step():
         if p.look() in ("friend", "friends", "profile", "gift", "mainmenu", "storage"):
             p.tap(*X_BUTTON)
             time.sleep(1.2)
+        elif p.screen in ("unknown", "detail"):
+            load_step(p)
         return p.screen
-    if base.settle(step, lambda s: s == "map", timeout=20) != "map":
+    if base.settle(step, lambda s: s == "map", timeout=60) != "map":  # (a few eggs can hatch in a row)
         raise Stop(f"{p.name}: couldn't get to the map: {p.summary()}")
 
 
@@ -971,11 +974,13 @@ def open_trade(phones):
     both(to_picker, *[(p,) for p in phones])
 
 
-def to_picker(p):
+def to_picker(p, picked=False):
+    """the lobby -> the Pokémon list. picked: p's own pick goes back, also from the confirm screen. That one is up as
+    soon as the other phone opens a tile, and stays up when that phone puts its last Leftovers one back (2026-12-31)"""
     before = None
     for _ in range(6):
         s = p.now()
-        if s == before and s in ("sortmenu", "lobby"):
+        if s == before and (s in ("sortmenu", "lobby") or picked and s == "confirm"):
             p.missed("RECENT" if s == "sortmenu" else "lobby Pokemon button")
         before = s
         if s == "picker":
@@ -983,7 +988,7 @@ def to_picker(p):
         if s == "sortmenu":
             if recent := label(p, "RECENT"):  # closes it (sort_recent fixes the order later). Not read: look again
                 p.tap_text(recent)
-        elif s == "lobby":
+        elif s == "lobby" or picked and s == "confirm":
             p.tap(0.5, 0.932)  # the Pokémon button at the bottom
         else:
             break
@@ -1712,7 +1717,10 @@ def plan(phones, specials):
         for p, name in zip(phones, names):
             if name:
                 log(f"{p.name}: the other phone has none of this pair: putting {name} back")
-                to_picker(p)
+                was = p.now()
+                to_picker(p, picked=True)
+                if was == "confirm":
+                    base.proof("put-back", p.look() == "picker", f"{p.name}: from {was} to {p.screen}")
     return None
 
 

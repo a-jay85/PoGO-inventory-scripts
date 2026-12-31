@@ -535,6 +535,8 @@ PAGES = {
     "trade: Pokémon list": texts((0.08, "POKÉMON"), (0.2, "SPECIAL TRADES REMAINING: 1")),
     "trade: Pokémon list, 2 results": texts((0.08, "POKÉMON"), (0.12, "Q(2)"), (0.16, "< Q !4*&!3*&!#&!favorite&!shiny"),
         (0.4, "CP 147"), (0.41, "CP618")),
+    "trade: Pokémon list, no results, the count's icon read 'a'": texts((0.08, "POKÉMON"), (0.115, "a (0)"),
+        (0.16, "Q !4*&!3*&!#&!favorite&!shiny&!lucky")),
     "trade: picked": texts((0.3, "CP 434 > "), (0.9, "NEXT")),
     "trade: result": texts((0.6, "STARDUST"), (0.65, "POWER UP")),
     "a friend's Remote Trade finished": texts((0.33, "TrainerOne completed the"), (0.37, "Lucky Remote Trade!")),

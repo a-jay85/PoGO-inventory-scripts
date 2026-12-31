@@ -22,6 +22,7 @@ import re, sys, time
 import ui
 import base
 import popups  # once_more: the same 'keeps coming back' rule as its boxes
+import search
 
 EXIT_DOOR = (0.09, 0.115)  # the trade's exit door, top left: leave the trade
 SCREEN_MIDDLE = (0.5, 0.6)  # a tap anywhere on a full-screen card that waits for one (iPhone 2026-12-01: under the words)
@@ -82,13 +83,15 @@ def trade_picker(texts):
     """the trade's Pokémon list: only a POKÉMON header (storage has TAGS and EGGS tabs beside it). The SPECIAL TRADES
     REMAINING line shows only while no search is on: the picker keeps the last search between trades. A pile search can
     leave fewer than 3 tiles, or none: then the distance search in the bar vouches for it, or the count over it, '(2)'
-    (Leftovers, whose start has no distance: iPhone, 2026-12-24). (The iPhone can read the header POKÉMONI)"""
+    (Leftovers, whose start has no distance: iPhone, 2026-12-24). That count is read by search.count_read, which knows
+    the icon's misreads: a copy of its pattern here didn't know 'a (0)', and /trade stopped (iPhone, 2026-12-31).
+    (The iPhone can read the header POKÉMONI)"""
     raw, w, j = [ui.up(t) for t in texts], words(texts), ui.joined(texts)
     # (storage's tabs can all read with an I: 'TAGSI POKÉMONI EGGSI', Pixel 2026-11-20. ui.tab takes that)
     return "SPECIAL TRADES REMAINING" in j or bool(w & {"POKMON", "POKMONI"}) and not (
         ui.tab(texts, "TAGS") or ui.tab(texts, "EGGS")) and (
         sum(bool(re.fullmatch(r"CP\s*\d+", r.replace("С", "C"))) for r in raw) >= 3 or "FAVORITE" in w
-        or "DISTANCE" in j or "COUNTCANDY" in j or any(re.fullmatch(r"[QO0]?\s*\(\d+\)", r) for r in raw))
+        or "DISTANCE" in j or "COUNTCANDY" in j or search.count_read(texts)[0] is not None)
 
 
 def trade_select(texts):

@@ -969,7 +969,8 @@ Screen reader + tap planner for every script, and the readers under the red GPS 
 - `ocr(path)`: the png's text. A list with more tile CPs than names read: once more from a 2x copy, kept if it finds more tiles. A list with no TAGS or EGGS tab read: at 2x, kept if …
 - `trainer_tab(path, texts)`: which profile tab is open (ME, FRIENDS or SOCIAL), by the dark line under it, or None
 - `trainer_words(path, texts)`: a ME / FRIENDS / SOCIAL tab word at the top
-- `tab_line(path)`: the tab with the dark line under it (TAB_LINES), from the picture alone, or None
+- `tab_line(path, lines=TAB_LINES, rows=TAB_LINE_Y, shade=300)`: the tab with the dark line under it (lines: TAB_LINES or STORAGE_LINES), from the picture alone, or None
+- `solid_tabs(path, texts)`: the storage's three tab words under the solid 'Failed to detect location' banner, which no crop reads: placed where they always are, only when the open tab's line shows …
 - `banner_tabs(path, texts, pokemon=False, tabs=STORAGE_TABS)`: tabs: (word, what of it reads, crop) each
 - `orphan_names(texts)`: a list's text lower than a CP label could hide under the search bar (y 0.38+), above the round buttons, that is no CP label and no tile name under one, 2+ in one row, …
 - `size_lost(texts)`: the units ('kg', 'm') whose value didn't read while the other's value or a WEIGHT / HEIGHT label did (the size row is on screen)

@@ -466,11 +466,11 @@ def ocr(path):
     if kind in ("unknown", "tag-tab") and gps_banner() and any("HAVE THIS TAG" in norm(t[4]) for t in out):
         # the Tags tab under the banner: its header row didn't read, so POKÉMON had no box to tap (ivc stopped on
         # 'found 0 matches for POKMON on tag-tab'), and with 2 tag rows read the screen was unknown (Pixel 2026-11-24)
-        tabs = banner_tabs(path, out, pokemon=True)
+        tabs = banner_tabs(path, out, pokemon=True) or solid_tabs(path, out)
         out = out + tabs
         kind = classify(out)
     elif (kind == "list" or eggs_page) and gps_banner():
-        tabs = banner_tabs(path, out)
+        tabs = banner_tabs(path, out) or solid_tabs(path, out)
         if not any(t[1] < 0.15 and re.search(r"\(\d", t[4]) for t in out):
             # (only the middle: across the whole width the banner's own '(11)' reads on the count's line)
             # (then the count's own line alone: with the banner's words in the crop, a faint '(1)' under them was lost, and
@@ -557,20 +557,38 @@ def trainer_words(path, texts):
     return gps_banner() and bool(banner_tabs(path, texts, tabs=TRAINER_TABS))
 
 
-def tab_line(path):
-    """the tab with the dark line under it (TAB_LINES), from the picture alone, or None"""
+def tab_line(path, lines=TAB_LINES, rows=TAB_LINE_Y, shade=300):
+    """the tab with the dark line under it (lines: TAB_LINES or STORAGE_LINES), from the picture alone, or None.
+    rows: where to look for it. shade: r + g + b under this is dark"""
     im = Image.open(path).convert("RGB")
     w, h = im.size
-    dark = lambda p: sum(p) < 300 and max(p) - min(p) < 80  # (the line is dark grey; the banner's red isn't)
-    for y in range(int(h * TAB_LINE_Y[0]), int(h * TAB_LINE_Y[1]) + 1):
+    dark = lambda p: sum(p) < shade and max(p) - min(p) < 80  # (the line is dark grey; the banner's red isn't)
+    for y in range(int(h * rows[0]), int(h * rows[1]) + 1):
         fill = {}
-        for name, (x0, x1) in TAB_LINES.items():
+        for name, (x0, x1) in lines.items():
             xs = range(int(w * x0), int(w * x1))
             fill[name] = sum(dark(im.getpixel((x, y))) for x in xs) / len(xs)
         on = [n for n, f in fill.items() if f >= TAB_LINE_FILL]
         if len(on) == 1 and all(f < 1 / 6 for n, f in fill.items() if n != on[0]):
             return on[0]
     return None
+
+
+# the same line on the storage screens, two rows at y 0.128, just under the solid GPS banner. A tag's list has none
+STORAGE_LINES = {"TAGS": (0.12, 0.28), "POKÉMON": (0.42, 0.58), "EGGS": (0.71, 0.87)}
+STORAGE_LINE_Y = (0.122, 0.134)
+STORAGE_BOXES = ((0.153, 0.090, 0.103, 0.017, "TAGS"), (0.400, 0.088, 0.197, 0.020, "POKÉMON"),
+                 (0.741, 0.090, 0.100, 0.017, "EGGS"))  # where the three words are on the Pixel (clean reads)
+
+
+def solid_tabs(path, texts):
+    """the storage's three tab words under the solid 'Failed to detect location' banner, which no crop reads: placed
+    where they always are, only when the open tab's line shows under the banner. Location on for a moment doesn't
+    always take that banner off. The full list then read as a tag's list, and its X closed the whole Pokémon screen
+    (32 of 33 such X taps in the logs; leftovers stopped on it, Pixel 2026-12-30)"""
+    if not gps_banner_solid() or full_list(texts) or not tab_line(path, STORAGE_LINES, STORAGE_LINE_Y, 390):
+        return []
+    return list(STORAGE_BOXES)
 
 
 def banner_tabs(path, texts, pokemon=False, tabs=STORAGE_TABS):

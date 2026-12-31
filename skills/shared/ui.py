@@ -587,7 +587,8 @@ def tab_line(path, lines=TAB_LINES, rows=TAB_LINE_Y, shade=300):
     return None
 
 
-# the same line on the storage screens, two rows at y 0.128, just under the solid GPS banner. A tag's list has none
+# the same line on the storage screens, two rows at y 0.128, just under the solid GPS banner. A tag's list has it too,
+# in the middle, under the tag's name (tab_ink tells them apart)
 STORAGE_LINES = {"TAGS": (0.12, 0.28), "POKÉMON": (0.42, 0.58), "EGGS": (0.71, 0.87)}
 STORAGE_LINE_Y = (0.122, 0.134)
 STORAGE_BOXES = ((0.153, 0.090, 0.103, 0.017, "TAGS"), (0.400, 0.088, 0.197, 0.020, "POKÉMON"),
@@ -596,12 +597,27 @@ STORAGE_BOXES = ((0.153, 0.090, 0.103, 0.017, "TAGS"), (0.400, 0.088, 0.197, 0.0
 
 def solid_tabs(path, texts):
     """the storage's three tab words under the solid 'Failed to detect location' banner, which no crop reads: placed
-    where they always are, only when the open tab's line shows under the banner. Location on for a moment doesn't
-    always take that banner off. The full list then read as a tag's list, and its X closed the whole Pokémon screen
-    (32 of 33 such X taps in the logs; leftovers stopped on it, Pixel 2026-12-30)"""
-    if not gps_banner_solid() or full_list(texts) or not tab_line(path, STORAGE_LINES, STORAGE_LINE_Y, 390):
+    where they always are, only when the open tab's line shows under the banner and TAGS and EGGS have ink under it
+    (tab_ink). Location on for a moment doesn't always take that banner off. The full list then read as a tag's list,
+    and its X closed the whole Pokémon screen (32 of 33 such X taps in the logs; leftovers stopped on it, Pixel
+    2026-12-30)"""
+    if not gps_banner_solid() or full_list(texts) or not tab_line(path, STORAGE_LINES, STORAGE_LINE_Y, 390) \
+            or not tab_ink(path):
         return []
     return list(STORAGE_BOXES)
+
+
+def tab_ink(path):
+    """TAGS and EGGS both have letters under the solid banner (solid_ink), in the part of each word that the banner's own
+    words don't cover. A tag's list has the same line under its name, and nothing at its sides: the line alone took
+    #IVC's list for the full one, and TAGS was tapped 3 times on nothing (ivc, Pixel 2026-12-30). Ink there: 0.023
+    and more on the full list's pngs, 0 on the tag's list"""
+    im = Image.open(path)
+    w, h = im.size
+    ink = solid_ink(im.crop((0, int(h * 0.088), w, int(h * 0.109)))).convert("L")
+    dark = lambda x0, x1: sum(ink.crop((int(w * x0), 0, int(w * x1), ink.height)).histogram()[:128]) \
+        / ((int(w * x1) - int(w * x0)) * ink.height)
+    return dark(0.153, 0.205) > 0.01 and dark(0.79, 0.841) > 0.01
 
 
 def banner_tabs(path, texts, pokemon=False, tabs=STORAGE_TABS):

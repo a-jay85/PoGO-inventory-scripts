@@ -186,6 +186,7 @@ The shared tapper: screen reading, taps, timing, run folders and logging, and th
 - `back_out_of_tags(T, ticks)`: a tick wouldn't take after every try (seen on the iPhone 2026-11-05: taps lost for a while, then fine again)
 - `set_tick(T, v, name, ticks)`: row T of the open tag sheet (one Pokémon or a whole search's), showing: tap until its tick reads v
 - `set_tags(on=(), off=(), only=False)`: tick the on tags and untick the off ones, leave the rest
+- `keep_solid_star(path)`: the star didn't read under the solid 'Failed to detect location' banner: save the top of the phone's own screenshot (path, ui.android.sharp) in the run folder
 - `star_look(why)`: on the open detail page: -> (a favorite or not, None when the star can't be told; the star's spot; the screen's bounds)
 - `star_now()`: on the open detail page: -> (a favorite or not, None when the star can't be told; the star's spot; the screen's bounds)
 - `set_star(on)`: favorite (on) or not

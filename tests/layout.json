@@ -2028,6 +2028,7 @@
    "SCROLLED_DUST",
    "SHEET_SETTLE",
    "SIZE_CARDS",
+   "SOLID_STARS_KEPT",
    "STALE_SETTLE",
    "STOP_MARK",
    "Skip",
@@ -2079,6 +2080,7 @@
    "ivs_by_hp",
    "just_seen",
    "keep_capture",
+   "keep_solid_star",
    "key",
    "last_tap",
    "learn_ivs",
@@ -2130,6 +2132,7 @@
    "size_record",
    "size_title",
    "slots_of",
+   "solid_stars",
    "species_from_candy",
    "star_look",
    "star_now",
@@ -2169,6 +2172,7 @@
    "skills/pvpc/runs",
    "skills/pvpc/runs/<time>",
    "skills/pvpc/runs/<time>/log.txt",
+   "skills/pvpc/runs/<time>/star-solid-<time>.png",
    "skills/pvpc/runs/<time>/steps.txt"
   ]
  },

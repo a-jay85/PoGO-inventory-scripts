@@ -1292,17 +1292,17 @@ def start_search(q, check=None, edit=False, nudges=2, live=False):
             raise Stop(f"search bar never showed {q!r}")
     shot = SHOT[:] if done is not None and SHOT[1] is done else None  # the look that saw the panel close, if
     # nothing looked since: the tick box is read off it, with no new look (~0.5 s a search, Pixel)
+    if shot and base.popups.passenger(shot[1]):  # 'You're going too fast!' came up over the results: its green read
+        shot = None  # as a tick 3 times, and the run stopped (iPhone on a plane, 2026-12-31). base.look closes it
     for attempt in range(3):  # SHOW EVOLUTIONARY LINE would pull in the whole family
         if shot:
             (path, texts, bounds), shot = shot, None
             ticked = ui.evo_ticked(path, texts)
             if ticked is None:  # the tick box not drawn yet on that look: a new one, as before
-                path, bounds = ui.capture()
-                texts = ui.ocr(path)
+                _, texts, path, bounds = base.look()
                 ticked = ui.evo_ticked(path, texts)
         else:
-            path, bounds = ui.capture()
-            texts = ui.ocr(path)
+            _, texts, path, bounds = base.look()
             ticked = ui.evo_ticked(path, texts)
         if not ticked:
             break

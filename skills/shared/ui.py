@@ -488,7 +488,11 @@ def ocr(path):
             # (only the middle: across the whole width the banner's own '(11)' reads on the count's line)
             # (then the count's own line alone: with the banner's words in the crop, a faint '(1)' under them was lost, and
             # /cleantrades stopped on "the search didn't come back with a count", Pixel 2026-12-25)
-            for crop in ((0.25, 0.06, 0.75, 0.13), (0.38, 0.1, 0.62, 0.125)):
+            # (under the solid banner only that line: the wide crop takes in pieces of TAGS, POKÉMON and EGGS, which read
+            # upside down on every look, 49 log lines in one pvpc run. On 111 kept pngs it found no count the narrow
+            # one missed, Pixel 2026-12-30)
+            solid = gps_banner_solid()
+            for crop in ((0.25, 0.06, 0.75, 0.13), (0.38, 0.1, 0.62, 0.125))[solid:]:
                 for t in under_gps_banner(path, *crop):
                     m = re.search(r"\(\d[\d,]*\)", t[4])
                     if m and t[1] > 0.095 and not re.search(r"sign|found", t[4], re.I):

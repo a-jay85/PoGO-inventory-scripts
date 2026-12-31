@@ -8,7 +8,7 @@ It runs tradeable.py tag's and cleantrades.py's searches in their order, over th
 (CLEAN_TRADES, TRADEABLE below, read 2026-11-04; check them with skills/cleanup/savedsearches.py). A term this file
 doesn't know stops it.
 """
-import datetime, itertools, os, re, sys
+import datetime, itertools, multiprocessing, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.environ.pop("POGO_PHONE", None)
@@ -103,7 +103,7 @@ def term(t, f, tags=()):
         return within(t, pvp.SPECIES[f.sids[0]]["dex"])
     if m := re.fullmatch(r"cp([\d-]+)", t):
         return within(m[1], pvp.cp(pvp.SPECIES[f.sids[0]]["baseStats"], f.ivs, min(f.levels)))
-    raise SystemExit(f"tests/taggers.py doesn't know the search term {t!r}")
+    raise LookupError(f"tests/taggers.py doesn't know the search term {t!r}")  # (a SystemExit hangs the pool)
 
 
 def fits(search, f, tags=()):
@@ -161,10 +161,10 @@ def transfer_searches(who):
     return {name: part + rest for name, part, rest in built}
 
 
-def grid():
-    """made-up Pokémon: every species, with none, one or two of the odd facts, across the facts the searches look at"""
+def grid(sids):
+    """made-up Pokémon: each of these species, with none, one or two of the odd facts, across the facts the searches look at"""
     for sid, n, size, caught, gender, (xl, candy), level, far, iv in itertools.product(
-            SIDS, range(1 + len(FLAGS) + len(FLAGS) * (len(FLAGS) - 1) // 2), ("", "xs", "xxs", "xxl"), DATES,
+            sids, range(1 + len(FLAGS) + len(FLAGS) * (len(FLAGS) - 1) // 2), ("", "xs", "xxs", "xxl"), DATES,
             ("male", "female"), ((100, 2000), (400, 100), (400, 2000), (1000, 2000)), (20, 30), (False, True), (30, 40)):
         on = ([()] + [(x,) for x in FLAGS] + list(itertools.combinations(FLAGS, 2)))[n]
         for traded in (False, True):
@@ -173,23 +173,14 @@ def grid():
                         **{k: True for k in on})
 
 
-def main():
-    missing = [s for s in SIDS if s not in pvp.SPECIES]
-    if missing:
-        sys.exit(f"not in pvp.SPECIES: {missing}")
-    gym = {pvp.SPECIES[s]["dex"] for s in GYM_DEFENDERS}
-    bad = []
-    if gym != set(rules.GYM_DEX):
-        bad.append(f"rules.GYM_DEX {sorted(rules.GYM_DEX)} isn't ivc.GYM_DEFENDERS {sorted(gym)}")
-    safe = rules.NEVER_TRADE.lower()
-    bad += [f"rules.NEVER_TRADE lets {t} through" for t in ("xxl", "shiny", "traded", "shadow", "favorite", "4*", "3*", "#")
-            if f"!{t}" not in safe]
-    count = tagged = 0
-    transfer = {(who, name): q for who in (TAKER, GIVER) for name, q in transfer_searches(who).items()}
-    print("transfersearch:", sorted(transfer))
+def check(job):
+    """one species' made-up Pokémon, on its own core -> (the differences, how many Pokémon, how many tags, {(who, name):
+    how many a Transfer search found}). job: (the species, transfer_searches' answers for both accounts)"""
+    sid, transfer = job
+    bad, count, tagged = [], 0, 0
     found = dict.fromkeys(transfer, 0)
     listed = {k: ts.search.dexes_of(q) for k, q in transfer.items()}  # (a species not listed: no need to try it)
-    for base in grid():
+    for base in grid([sid]):
         count += 1
         f = v.replace(base, account=GIVER)
         for name, who, got in (("tradeable", GIVER, tradeable_bulk(f)),
@@ -217,6 +208,32 @@ def main():
             want = v.final_tag(v.replace(g, pvp_judged=True), TABLES[v.TO[who]], today=TODAY)
             if want.kind != "tag" or want.tags != (rules.TRANSFER,) or want.star or want.purify or want.name:
                 bad.append(f"transfersearch {who} {name}: finds it, the rule book says {want.kind} {want.tags} ({want.why}): {g}")
+    return bad, count, tagged, found
+
+
+def main():
+    missing = [s for s in SIDS if s not in pvp.SPECIES]
+    if missing:
+        sys.exit(f"not in pvp.SPECIES: {missing}")
+    gym = {pvp.SPECIES[s]["dex"] for s in GYM_DEFENDERS}
+    bad = []
+    if gym != set(rules.GYM_DEX):
+        bad.append(f"rules.GYM_DEX {sorted(rules.GYM_DEX)} isn't ivc.GYM_DEFENDERS {sorted(gym)}")
+    safe = rules.NEVER_TRADE.lower()
+    bad += [f"rules.NEVER_TRADE lets {t} through" for t in ("xxl", "shiny", "traded", "shadow", "favorite", "4*", "3*", "#")
+            if f"!{t}" not in safe]
+    transfer = {(who, name): q for who in (TAKER, GIVER) for name, q in transfer_searches(who).items()}
+    print("transfersearch:", sorted(transfer))
+    found, count, tagged = dict.fromkeys(transfer, 0), 0, 0
+    # split by species over the cores: 162 s on one core, most of each merge's wait (2026-12-31). Two cores stay free.
+    # imap keeps SIDS' order, so the differences print in the same order as on one core
+    with multiprocessing.Pool(max(1, min(len(SIDS), (os.cpu_count() or 1) - 2))) as pool:
+        for bad1, count1, tagged1, found1 in pool.imap(check, [(sid, transfer) for sid in SIDS]):
+            bad += bad1
+            count += count1
+            tagged += tagged1
+            for k, n in found1.items():
+                found[k] += n
     bad += [f"transfersearch {who} {name}: finds none of the made-up Pokémon, so nothing was checked"
             for (who, name), n in found.items() if not n]
     if bad:

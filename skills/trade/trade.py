@@ -896,13 +896,14 @@ def to_friend(p, ours=False):
 
 
 def to_map(p):
-    """from the friend page out to the map: each screen's X. An egg can hatch on the way: its 'Oh?' waits for a tap, and
-    its Pokémon's page for an X (load_step; iPhone 2026-12-31)"""
+    """from the friend page out to the map: each screen's X. An egg can hatch on the way: its 'Oh?' waits for a tap
+    (load_step), and its Pokémon's page for an X. That page reads as 'result', the same page a trade ends on (iPhone
+    2026-12-31: a hatched Pichu's stayed up 60 s, and the run stopped)"""
     def step():
-        if p.look() in ("friend", "friends", "profile", "gift", "mainmenu", "storage"):
+        if p.look() in ("friend", "friends", "profile", "gift", "result", "mainmenu", "storage"):
             p.tap(*X_BUTTON)
             time.sleep(1.2)
-        elif p.screen in ("unknown", "detail"):
+        elif p.screen == "unknown":
             load_step(p)
         return p.screen
     if base.settle(step, lambda s: s == "map", timeout=60) != "map":  # (a few eggs can hatch in a row)
@@ -2031,8 +2032,7 @@ def find_request(p):
             return name
         log(f"{p.name}: no local trade request on the friend list (look {i + 1} of {TRIES})")
         if i < TRIES - 1:
-            p.tap(*X_BUTTON)  # out to the map; the next to_friend opens the list again
-            p.wait("map", timeout=8)
+            to_map(p)  # the next to_friend opens the list again (an egg can hatch here too)
     return None
 
 

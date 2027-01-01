@@ -387,7 +387,7 @@ def menu_counts(menu, texts, path):
         x0, y0, x1, y1 = max(0.0, cx - 0.17), t[1] - 0.05, cx, t[1] - 0.002
         crop = im.crop((int(x0 * W), int(y0 * H), int(x1 * W), int(y1 * H)))
         crop.resize((crop.width * 2, crop.height * 2)).save("/tmp/gymfeed_menu_count.png")
-        nums = [m for c in ui.ocr("/tmp/gymfeed_menu_count.png") for m in [re.fullmatch(r"[xX×]?\s*(\d{1,4})", c[4].strip())] if m]
+        nums = [m for c in ui.ocr_part("/tmp/gymfeed_menu_count.png") for m in [re.fullmatch(r"[xX×]?\s*(\d{1,4})", c[4].strip())] if m]
         if len(nums) == 1:
             out[kind] = (int(nums[0].group(1)), spot)
     return out

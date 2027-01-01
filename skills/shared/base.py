@@ -233,7 +233,7 @@ def zoomed_badge(path, texts):
     for zoom, invert in ((3, False), (6, True)):  # (a bright background needs the second one)
         big = gray.resize((gray.width * zoom, gray.height * zoom), Image.LANCZOS)
         (ImageOps.invert(ImageOps.autocontrast(big)) if invert else big).save(ZOOM)
-        for t in ui.ocr(ZOOM):
+        for t in ui.ocr_part(ZOOM):
             if letters(t[4]) in BADGES:
                 return [(0.85, y - 0.035, 0.1, 0.015, t[4])]
     return []

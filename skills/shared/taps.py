@@ -283,7 +283,7 @@ def top_select_all(path):
     with Image.open(path) as im:
         w, h = im.size
         im.convert("RGB").crop((0, int(y0 * h), w, int(y1 * h))).save(ZOOM_TOP)
-    got = [(x, y0 + y * (y1 - y0), bw, bh * (y1 - y0), t) for x, y, bw, bh, t in ui.ocr(ZOOM_TOP)
+    got = [(x, y0 + y * (y1 - y0), bw, bh * (y1 - y0), t) for x, y, bw, bh, t in ui.ocr_part(ZOOM_TOP)
            if t.strip() == "SELECT ALL"]
     if got:
         log("SELECT ALL read again from the top band")

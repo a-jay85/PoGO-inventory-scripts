@@ -545,6 +545,17 @@ def ocr(path):
     return out
 
 
+def ocr_part(path):
+    """ocr() of a crop or a zoom of one. gps_banner() keeps what the whole screen's read said: a crop has no banner in
+    it, so its read cleared the flag. The size badge's zoom did that on every XL page, and a power-up that took was
+    never seen under the banner (cleantrades stopped on an XL Minun already CP1414, Pixel 2027-01-01)"""
+    up, solid = gps_banner(), gps_banner_solid()
+    try:
+        return ocr(path)
+    finally:
+        _banner.up, _banner.solid = up, solid
+
+
 STORAGE_TABS = (("TAGS", "TAGS", (0.0, 0.05, 0.5, 0.13)), ("EGGS", "EGGS", (0.55, 0.05, 1.0, 0.13)))
 # the trainer screens' ME / FRIENDS / SOCIAL: FRIENDS sits right under the banner's words and never reads, and SOCIAL
 # reads only as its end glued to them ('ound. (11) °CIAL'). Wider crops lost ME or 'CIAL' (Pixel /gift, 2026-11-25)

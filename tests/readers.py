@@ -418,6 +418,19 @@ STORAGE_COUNTS = {k: [(0.39, y, 0.2, 0.02, t)] for k, y, t in (  # home.count_of
     ("limit's last digit lost", 0.104, "3745/375"), ("lower down the page", 0.3, "3750/3750"), ("no count", 0.1, "ITEMS"))}
 
 
+_PILE = trade.TRANSFERS + trade.LEAVE_OUT
+EMPTY_IN = {  # trade.known_empty: ({search: count read}, a search)
+    "the same": ({"giv&distance0-100": 0}, "giv&distance0-100"), "not read": ({}, "giv&distance0-100"),
+    "its plain one": ({"giv&distance100-": 0}, "giv&distance100-&countcandy0-2499"),
+    "only its needy one": ({"giv&distance100-&countcandy0-2499": 0}, "giv&distance100-"),
+    "the whole pile": ({f"{_PILE}&distance0-99999": 0}, f"distance0-10&countcandy2500-&{_PILE}"),
+    "far too": ({f"{_PILE}&distance0-99999": 0}, f"{_PILE}&distance100-"),
+    "the whole pile has some": ({f"{_PILE}&distance0-99999": 3}, f"{_PILE}&distance0-100"),
+    "another pile": ({f"{_PILE}&distance0-99999": 0}, "giv&distance0-100"),
+    "mid in near": ({"giv&distance0-100": 0}, "giv&distance20-100"), "near not in far": ({"giv&distance100-": 0}, "giv&distance20-100"),
+}
+
+
 CAUGHT_READ = {  # pagefacts.caught_read: the page's lower rows after a drag, heights as read on the Pixel
     "at the bottom": _caught_box(rows=[(0.829, "SWAP BUDDIES")]),
     "a drag short, date on screen": _caught_box(date_y=0.87),
@@ -806,6 +819,7 @@ def answers():
         out["gift.ours" + (", --in-state" if gift.IN_STATE else "")] = {f"{t} | {c}": answer(gift.ours, t, c) for t, c in GIFTS}
     out["gift.preview_ok"] = {k: answer(preview, ts, k.split("\t")[1]) for k, ts in PREVIEWS.items()}
     out["gift.page_name, page_nickname"] = {k: answer(friend_top, ts) for k, ts in FRIEND_TOPS.items()}
+    out["trade.known_empty"] = {k: answer(trade.known_empty, *v) for k, v in EMPTY_IN.items()}
     out["trade.stale_search"] = {k: answer(stale, ts) for k, ts in STALE_BARS.items()}
     out["gift.ends_query"] = {f"{g}\t{q}": answer(lambda g, q: gift.ends_query(gift.box_end(box(.1, .2, g)), q), g, q)
                               for g, q in BOX_ENDS}

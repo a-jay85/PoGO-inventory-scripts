@@ -4,7 +4,7 @@ a tag instead? The picked Pokémon's screen has its name, CP, HP and catch date,
 the picker's search the rest (QUERY), and the Pokémon database the Candy counts. ../shared/verdict.py gives the tag, as
 leftovers.py's door does. No taps here: trade.py picks and appraises, phone.py reads the bars and calls judge().
 """
-import datetime, os, re, sys
+import dataclasses, datetime, os, re, sys
 
 HERE = os.path.dirname(os.path.realpath(__file__))
 for d in ("shared", "cleanup", "ivc"):
@@ -74,13 +74,17 @@ def judge(who, texts, ivs, raws, far):
         return no(str(e), dex)
     n = pokedb.candies(who).get(pvp.candy_family(sid)) or {}
     xl = n.get("xl")
-    v = verdict.final_tag(verdict.Facts(
+    facts = verdict.Facts(
         account=who, sids=sids, iv_sum=sum(ivs), ivs=tuple(ivs), traded=False, caught=caught, age="new", size="",
         candy=n.get("candy"), xl=xl, candy_xl=None if xl is None else 0 if xl < rules.XL_CAP else rules.XL_CAP,
         levels=pvp.levels_for(sid, ivs, cp, hp) or None, far=far, gym_top20=gym_top20(who, sid, cp, ivs),
         pvp_judged=door.was_pvp_cleared(who, sids, ivs),
-        raid_team=raidteams.on_team(who, sids, False, cp, hp, iv_sum=sum(ivs))),
-        verdict.tables(verdict.TO[who]))
+        raid_team=raidteams.on_team(who, sids, False, cp, hp, iv_sum=sum(ivs)))
+    v = verdict.final_tag(facts, verdict.tables(verdict.TO[who]))
+    if v.kind == "tag" and v.tags == ("GIV",):  # the rule book checks only a Transfer for PvP IVs, and a trade loses a
+        pvp_v = verdict.pvp_first(facts, dataclasses.replace(v, tags=("Transfer",)))  # GIV's too (PvpC1 and PvpC2 are
+        if pvp_v.tags != ("Transfer",):  # tagged at the run's end, after the trades)
+            v = pvp_v
     why = f"{'/'.join(map(str, ivs))}, {v.kind} {'+'.join(v.tags)}: {v.why}"
     if v.kind == "tag" and len(v.tags) == 1 and not v.name:
         if v.tags[0] in TRADED:

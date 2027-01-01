@@ -2056,7 +2056,7 @@ One phone for /trade, run as its own process: trade.py starts one for the iPhone
 - `stale_guard(act, *args)`: act, unless a pause for the user changed the screen under it
 - `ready()`: the phone ready to be seen
 - `restart()`
-- `leftovers(who, found, shortcuts)`: the tags /trade's Leftovers need, from the map: everything in PvpC1 and PvpC2 (the user, 2026-12-22), and the ones judged in a trade -> {saved search or tag: how many}
+- `leftovers(who, found, shortcuts)`: the tags /trade's Leftovers need, from the map at the run's end: with shortcuts everything in PvpC1 and PvpC2 (the user, 2026-12-22), and the ones judged in a trade -> …
 - `appraise(who, texts, far)`: the bars of the appraisal opening on the screen, two reads that agree, then leftover.judge
 - `main()`
 
@@ -2072,8 +2072,12 @@ One phone for /trade, run as its own process: trade.py starts one for the iPhone
 - `event_now()`: the lucky-trade event on now: {account: its pile}, or None
 - `plain_piles(ios=rules.TAKER, android=rules.GIVER)`: a day with no Friendship Friday: the event's piles while one is on, else GIV on both
 - `giv_out(p, specials)`: has this phone no GIV one left to trade, 0-100km or 100+km? Both phones are in the picker (plan found no pair)
-- `use_leftovers(phones, specials)`: HashTagAJay is out of GIV and the other account isn't: PvpC1 and PvpC2 (and tags an earlier run left waiting) get their tags, so STAGES can start
-- `put_tags(taker, shortcuts=True)`: HashTagAJay's phone, on the friend page: out to the storage for the tags waiting in .state.json (to_tag)
+- `wide(p, q)`: pile q's search with every distance, no candy part: a 0 means none of its other searches finds one
+- `span(term)`: a range term -> (its word, lowest, highest): 'distance0-100', 'distance100-' (up to ANYWHERE), 'countcandy2500-'
+- `inside(q, other)`: does everything q finds show in other's results too? Yes when each of other's '&' terms is in q, as it is or as a narrower range
+- `known_empty(left, q)`: left: {search: how many} this phone read
+- `use_leftovers(phones, specials)`: HashTagAJay is out of GIV and the other account isn't: which of its two other piles has any? Both phones stay in the picker
+- `put_tags(taker, shortcuts)`: the run's end, HashTagAJay's phone on the friend page: out to the storage for the tags waiting in .state.json (to_tag)
 - `use_stage(phones, specials, stage)`: the searches and plans of one of STAGES from now on
 - `mode()`: what a run may trade now: "friday", "event" or "giv"
 - `friendship_friday()`: a Friday, and no confirm screen read today's regular cost: Niantic skips one now and then (2026-11-13, GO Wild Area week: 100 Stardust on a Friday)

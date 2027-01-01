@@ -23,8 +23,9 @@ gold. It leaves the timer as it is.
 - If no flick moves (3 tries) or the page goes away, it goes back to the gym view and taps for the rest: each
   Pokémon, right-most first, lower if nothing new opens (a back-row one shows only a bit).
   On its page, a heart less than 1/3 full (GOLDEN_UNDER, by the height of its pink) gets one Golden Razz first (the
-  user, 2026-12-22). Then it picks a berry from the berry menu (FEEDABLE: Razz, Nanab, Pinap, each down to a floor;
-  never Silver Pinap), taps the floating berry each time it floats again (2.6-3.6 s after a tap) until it stays gone for 2 s (full for now: the
+  user, 2026-12-22). Then it feeds the first of FEEDABLE the bag can spare (Razz, Nanab, Pinap, each down to a floor;
+  never Silver Pinap). The berry fed last stays picked on the next Pokémon, so the berry menu only opens when the one
+  floating is another kind, or a bag count isn't known yet (the user, 2026-12-31). It taps the floating berry each time it floats again (2.6-3.6 s after a tap) until it stays gone for 2 s (full for now: the
   game takes 10 per Pokémon per 30 min; a picture is kept), then the round X back to the gym view. No berry to spare: the run ends. It looks again right before each
   tap: a tap with no berry there hits the faint Pokémon behind and jumps to its page. If the page did change, feeding
   stops (a picture is kept) and that one gets its turn later.
@@ -71,7 +72,6 @@ BERRY_MENU = (0.12, 0.90)  # the round berry button at its lower left: opens the
 OFF_MENU = (0.5, 0.30)  # a tap above the BERRIES menu shuts it with nothing picked
 # the berries fed, in this order, and how many of each to leave in the bag. Silver Pinap: never. Golden Razz: only the
 # one a low heart gets first (GOLDEN).
-# The page opens on Razz for each Pokémon, so the kind is picked from the menu each time
 FEEDABLE = {"RAZZ": 1, "NANAB": 1, "PINAP": 30}
 GOLDEN = {"GOLDEN": 0}  # the kind a low heart gets first, down to its last one
 GOLDEN_UNDER = 1 / 3  # a heart filled less than this (the pink's height) gets one Golden Razz first
@@ -106,9 +106,7 @@ FLICK_TO = 0.12  # x the flick goes to (left: the next one)
 FLICK_MS, FLICK_HOLD = 120, 30
 FLICK_TRIES = 3  # flicks that stay on the same page before the taps take over
 GYM_SIZE = 6  # the most a gym holds. The CP labels can't count them: 4 labels, 5+ Pokémon on 2026-11-06
-BERRY_SHARE = 0.03  # a floating Razz fills 7-22 % of BERRY_BOX with warm or green pixels and 24-32 % with magenta;
-# no berry is 0 % of each (both phones, 2026-11-08). The Pixel's berry is darker: a test for bright colour missed it
-BERRY_BOX = (0.36, 0.72, 0.64, 0.88)
+BERRY_BOX = (0.36, 0.72, 0.64, 0.88)  # where the floating berry is looked at to tell its kind (berry_kind)
 # the quick tap: right as the berry floats back in, if it sits in the middle, where BERRY taps. A tap on a berry not
 # there yet lands on the Pokémon round it, and that one's page opens. Magenta or yellow fills 38-72 % of MID_BOX with
 # a berry, 0-17 % of each SIDE_BOX. With none: Metagross 19-21 % (its sides 27 %), Empoleon's feet 6 % (sides 16 %).
@@ -269,20 +267,6 @@ def page_heart(path):
     return found[0] if len(found) == 1 else None
 
 
-def berry_colours(path):
-    """-> (share of warm or green pixels, share of magenta ones) in BERRY_BOX, where the berry floats. The gym floor
-    behind is blue-grey"""
-    from PIL import Image
-    im = Image.open(path).convert("RGB")
-    W, H = im.size
-    x0, y0, x1, y1 = BERRY_BOX
-    c = im.crop((int(x0 * W), int(y0 * H), int(x1 * W), int(y1 * H))).resize((60, 70))
-    px = [c.getpixel((x, y)) for y in range(70) for x in range(60)]
-    warm = sum(1 for r, g, b in px if (r - b > 30 or g - b > 30) and max(r, g, b) > 60)
-    magenta = sum(1 for r, g, b in px if r - g > 40 and b - g > 20)
-    return warm / len(px), magenta / len(px)
-
-
 def berry_up(path):
     """a berry floats on this gym Pokémon's page, where BERRY taps: it's hungry (berry_centred). Colour in a box
     alone read floors and feet as berries: Empoleon's yellow feet, 14 taps counted, 2 fed (2026-11-23); Mission Creek
@@ -338,10 +322,38 @@ def quick_berry(gone):
     return base.settle(read, lambda t: t is not None, timeout=FULL_WAIT, gap=QUICK_GAP)
 
 
-def razz_up(path):
-    """the berry floating is a Razz: magenta, where Nanab, Pinap and Golden Razz are yellow"""
-    warm, magenta = berry_colours(path)
-    return magenta >= BERRY_SHARE and magenta >= warm / 3
+def berry_kind(im, span=(0.0, 1.0)):
+    """the kind of berry floating on im (rows span[0]..span[1] of a capture): RAZZ (magenta, green leaves), NANAB (pink,
+    yellow stem), PINAP (yellow, green leaves), GOLDEN (orange), or None: no berry, one half in, or not sure. On
+    344 saved pictures (both phones, 2026-12-06 to 12-31) it never named a wrong kind: 10 with the berry half in, or
+    gone, read None"""
+    import colorsys
+    W, H = im.size
+    x0, y0, x1, y1 = BERRY_BOX
+    row = lambda y: min(H, max(0, round((y - span[0]) / (span[1] - span[0]) * H)))
+    c = im.convert("RGB").crop((int(x0 * W), row(y0), int(x1 * W), row(y1))).resize((60, 70))
+    n = dict.fromkeys(("pink", "orange", "yellow", "green"), 0)
+    for y in range(70):
+        for x in range(60):
+            h, s, v = colorsys.rgb_to_hsv(*(k / 255 for k in c.getpixel((x, y))))
+            h *= 360
+            if s < 0.3 or v < 0.3:
+                continue
+            hue = "pink" if h >= 285 or h < 8 else "orange" if h < 42 else "yellow" if h < 66 else "green" if h < 170 else None
+            if hue:
+                n[hue] += 1
+    pink, orange, yellow, green = (n[k] / 4200 for k in ("pink", "orange", "yellow", "green"))
+    if orange >= 0.1:
+        return "GOLDEN"
+    if orange >= 0.05:
+        return None
+    if pink >= 0.18 and yellow < 0.02 and green >= 0.03:
+        return "RAZZ"
+    if pink >= 0.12 and yellow >= 0.035 and green < 0.05:
+        return "NANAB"
+    if pink < 0.03 and yellow >= 0.08 and green >= 0.1:
+        return "PINAP"
+    return None
 
 
 def berry_menu(texts):
@@ -812,7 +824,7 @@ def into_gym():
 
 out_of_berries = False  # set when no FEEDABLE kind has more than its floor: the run ends
 spent = set()  # kinds fed down to their floor this run: not picked again
-razz_seen = None  # the Razz in the bag as last read this run. None: not read yet
+bag = {}  # kind -> how many are in the bag: as the menu last said, less what was fed since. Empty: not read yet
 
 
 def tap_to(spot, bounds, want, then):
@@ -835,17 +847,44 @@ def menu_tap(spot, bounds):
     return tap_to(spot, bounds, "feed", "berrymenu")
 
 
+def to_feed(kinds):
+    """by the bag counts known: the first of `kinds` with more than its floor. None: none to spare. "?": a count that
+    decides it isn't known"""
+    for kind, floor in kinds.items():
+        if kind in spent:
+            continue
+        if bag.get(kind) is None:
+            return "?"
+        if bag[kind] > floor:
+            return kind
+    return None
+
+
 def choose(kinds=FEEDABLE):
-    """on a gym Pokémon's page: the BERRIES menu, the first of `kinds` with more than its floor picked
+    """on a gym Pokémon's page: the first of `kinds` with more than its floor picked. The menu opens only if another
+    berry floats, or a count isn't known (4.5-8 s saved per Pokémon)
     -> (kind, its count), "full": the berry button is grey and opens no menu (a "very happy" Pokémon, iPhone
     2026-11-23: the run stopped on 'wanted berrymenu, screen is feed'), or None: none to spare (the menu shut again,
     out_of_berries set if FEEDABLE has none)"""
-    global out_of_berries, razz_seen
-    # the page opens on Razz. With the bag's Razz known (read in the menu earlier this run, less what was fed since)
-    # and a magenta berry floating: no menu, 4.5 s saved per Pokémon. A Golden Razz is yellow
+    global out_of_berries
+    from PIL import Image
+    want = to_feed(kinds)
+    if want is None:
+        if kinds is not FEEDABLE:
+            return None
+        want = "?"  # the run would end: the menu says if more came in since (Razz 1 -> 3 in 30 s, iPhone, 2026-12-31)
     _, texts, path, bounds = look()
-    if kinds is FEEDABLE and razz_seen is not None and "RAZZ" not in spent and razz_seen > FEEDABLE["RAZZ"] and razz_up(path):
-        return "RAZZ", razz_seen
+    if want != "?":
+        def read():
+            screen, _, path, _ = look()
+            return berry_kind(Image.open(path)) if screen == "feed" else None
+        floats = berry_kind(Image.open(path)) or base.settle(read, lambda k: k is not None, timeout=1, gap=0.1)
+        if floats == want:
+            keep_capture(f"kept-{want}")
+            log(f"    {want} is still picked: no menu")
+            base.proof("gymfeed-kept", True)
+            return want, bag[want]
+        log(f"    {floats or 'no berry read'} floats, {want} is next: menu")
     try:
         tap_to(BERRY_MENU, bounds, "berrymenu", "feed")
     except base.Lost:
@@ -857,9 +896,9 @@ def choose(kinds=FEEDABLE):
     _, (_, texts, path, bounds) = base.steady(lambda s: counts(s[1]), tries=7, gap=0.4, look=look, whole=True,
                                               last=True)
     menu = menu_counts(berry_menu(texts), texts, path)
-    bag = {k: c for k, (c, _) in menu.items()}
+    bag.clear()
+    bag.update({k: c for k, (c, _) in menu.items()})
     log("    bag: " + ", ".join(f"{k} {c}" for k, c in bag.items()))
-    razz_seen = bag.get("RAZZ")
     for kind, floor in kinds.items():
         count, spot = menu.get(kind, (None, None))
         if count is not None and count > floor and kind not in spent:
@@ -941,7 +980,7 @@ def feed(kind, have, left, me):
     """on `me`'s page with `kind` picked (`have` in the bag): tap the berry while one floats, the bag keeps more than
     its floor and fewer than `left` are fed -> (berries fed, why it stopped: "full", "floor", "limit", "stuck",
     "moved": another Pokémon's page, or "unread": the page never read as the page again). Each tap on a floating berry counts as one fed"""
-    global razz_seen, last_berry
+    global last_berry
     floor = {**FEEDABLE, **GOLDEN}[kind]
     spare = min(have - floor, left)
     fed, start, why, backs, quick = 0, time.time(), "limit", [], 0
@@ -996,8 +1035,7 @@ def feed(kind, have, left, me):
         why = "floor"
     if why == "floor":
         spent.add(kind)
-    if kind == "RAZZ":
-        razz_seen = have - fed
+    bag[kind] = have - fed
     log(f"    {kind}: {fed} taps in {time.time() - start:.0f}s ({quick} quick), {why}"
         + (f" (berry back {min(backs):.1f}-{max(backs):.1f}s after a tap)" if backs else ""))
     return fed, why

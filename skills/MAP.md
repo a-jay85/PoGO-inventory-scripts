@@ -2254,6 +2254,7 @@ Run a phone script quietly: no output while it runs, a short summary when it end
 - `summary(stamp)`: the alarm lines (a traceback shows as its exception line only), then the last few lines
 - `wait(stamp)`
 - `newest()`
+- `new_stamp()`: this run's name, the time to the second, with its log made so no other run takes it
 - `main(argv)`
 
 ## merge_gate.py

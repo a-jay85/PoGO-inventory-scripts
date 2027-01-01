@@ -213,6 +213,18 @@ def newest():
     return logs[-1][:-4]
 
 
+def new_stamp():
+    """this run's name, the time to the second, with its log made so no other run takes it. Two runs started in the same
+    second (one a phone) shared a log and a .json, and the last to end wrote over the other's (2026-12-31)"""
+    while True:
+        stamp = time.strftime("%Y%m%d-%H%M%S")
+        try:
+            open(os.path.join(DIR, stamp + ".log"), "x").close()
+            return stamp
+        except FileExistsError:
+            time.sleep(0.1)
+
+
 def main(argv):
     if not argv or argv[0] in ("-h", "--help"):
         sys.exit(__doc__)
@@ -229,7 +241,7 @@ def main(argv):
         parse_prove(argv[1])  # (a bad one stops here, before the run starts)
         prove, argv = argv[:2], argv[2:]
     os.makedirs(DIR, exist_ok=True)
-    stamp = time.strftime("%Y%m%d-%H%M%S")
+    stamp = new_stamp()
     subprocess.Popen([sys.executable, os.path.realpath(__file__), "--run", stamp] + prove + argv,
                      start_new_session=True, stdin=subprocess.DEVNULL,
                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

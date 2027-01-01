@@ -528,6 +528,8 @@ def x_button(bounds):
         texts = ui.ocr(ui.capture()[0])
         if whole_count(texts):
             break  # 'POKÉMON 7816/7825' is back
+    if ui.gps_banner():
+        base.proof("clear-count", whole_count(texts), "the whole list's count read under the GPS banner")
     for n in range(2):
         up = open_panel(bounds)
         base.proof("bar-tap", up and n == 0, "the first tap on the bar opened the panel")

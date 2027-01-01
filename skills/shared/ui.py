@@ -494,7 +494,9 @@ def ocr(path):
             solid = gps_banner_solid()
             for crop in ((0.25, 0.06, 0.75, 0.13), (0.38, 0.1, 0.62, 0.125))[solid:]:
                 for t in under_gps_banner(path, *crop):
-                    m = re.search(r"\(\d[\d,]*\)", t[4])
+                    # ('8557/8575', the whole list's count, with no search on: search.x_button waits for it, and every
+                    # clear of a search took 12 s on the Pixel with the banner up, 2026-12-31)
+                    m = re.search(r"\(\d[\d,]*\)", t[4]) or re.fullmatch(r"\d[\d,]*\s*/\s*\d[\d,]{2,}", t[4].strip())
                     if m and t[1] > 0.095 and not re.search(r"sign|found", t[4], re.I):
                         count.append(t[:4] + (m.group(0),))
                 if count:

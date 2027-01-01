@@ -1567,12 +1567,11 @@ Feed berries to the Pokémon in the gyms you're defending, from the gym badge li
 - `is_heart(p)`: a pixel of the pink motivation heart over a gym Pokémon (iPhone, a red gym, 2026-11-23: about 245,95,125)
 - `hearts(path)`: the gym view's pink hearts, one over each Pokémon -> [(cx, the heart's bottom y)], left to right
 - `page_heart(path)`: the big heart on a gym Pokémon's page -> how full it is, 0.0-1.0 (the height of its pink over the heart's), or None: no heart read
-- `berry_colours(path)`: -> (share of warm or green pixels, share of magenta ones) in BERRY_BOX, where the berry floats
 - `berry_up(path)`: a berry floats on this gym Pokémon's page, where BERRY taps: it's hungry (berry_centred)
 - `berry_share(im, box, span=(0.0, 1.0))`: the share of box (capture fractions) in a berry's colours, magenta or warm, on im, which shows the capture's rows span[0]..span[1]
 - `berry_centred(im, span=(0.0, 1.0))`: a berry sits right where BERRY taps: its colours fill MID_SHARE of MID_BOX, and SIDE_GAP more than either SIDE_BOX, and TAP_SHARE of TAP_BOX. A pink or yellow Pokémon …
 - `quick_berry(gone)`: quick looks at the berry's rows alone (no OCR) for FULL_WAIT s, until a berry sits in the middle -> when the look that saw it began, or None
-- `razz_up(path)`: the berry floating is a Razz: magenta, where Nanab, Pinap and Golden Razz are yellow
+- `berry_kind(im, span=(0.0, 1.0))`: the kind of berry floating on im (rows span[0]..span[1] of a capture): RAZZ (magenta, green leaves), NANAB (pink, yellow stem), PINAP (yellow, green leaves), GOLDEN …
 - `berry_menu(texts)`: the BERRIES menu -> {kind: (count or None: not read, where to tap its berry)}. kinds: RAZZ NANAB PINAP GOLDEN SILVER, from the names under the berries ('GOLDEN RAZZ' / …
 - `menu_counts(menu, texts, path)`: berry_menu() with each count it missed read again from a close crop of path
 - `like(a, b, enough)`
@@ -1603,7 +1602,8 @@ Feed berries to the Pokémon in the gyms you're defending, from the gym badge li
 - `into_gym()`: a badge open -> "gym" once in its gym view
 - `tap_to(spot, bounds, want, then)`: a tap that should bring `want` from the `then` screen, again while `then` stays: the iPhone loses a tap now and then (NANAB in the menu, the berry button: two runs …
 - `menu_tap(spot, bounds)`: a tap in the BERRIES menu that shuts it: a berry, or above it
-- `choose(kinds=FEEDABLE)`: on a gym Pokémon's page: the BERRIES menu, the first of `kinds` with more than its floor picked -> (kind, its count), "full": the berry button is grey and opens no menu …
+- `to_feed(kinds)`: by the bag counts known: the first of `kinds` with more than its floor
+- `choose(kinds=FEEDABLE)`: on a gym Pokémon's page: the first of `kinds` with more than its floor picked
 - `moved(screen, texts, me)`: a page that reads as a gym Pokémon's, with another name than me's
 - `badge_over(texts)`: 'BADGE PROGRESS' shows: the gym's badge floats over the name ('EnANTOn', 'Em LANT eort 10', '‹LANT': Oracle Park's badge)
 - `same_chars(a, b, strict=False)`: the same letters and digits in another order: OCR read the nickname '84 H' as 'H ₺8' for 8 s, and its feeding stopped (2026-11-23)

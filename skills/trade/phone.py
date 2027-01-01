@@ -15,9 +15,10 @@ Reads one JSON request a line on stdin, answers one JSON line on stdout:
   {"op": "search", "q"}             type q into the open search panel's bar -> {"ok"}: the bar reads q
   {"op": "who"}                     -> {"who"}: the trainer signed in, off the profile (ends on its ME tab)
   {"op": "switch", "to"}            Pixel only: sign in as that trainer (account.switch) -> {"who"}
-  {"op": "leftovers", "who", "found"}  tag everything in PvpC1 and PvpC2 PvpC, then found's own tags on
+  {"op": "leftovers", "who", "found", "shortcuts"}  tag everything in PvpC1 and PvpC2 PvpC, then found's own tags on
                                     (leftover.tag_found), from the map -> {"n": {saved search or tag: how many}}.
                                     Ends on the profile's ME tab. "shortcuts" false: only found's
+  {"op": "warm", "who"}             load the rule book before the first Leftovers is judged. No taps
   {"op": "appraise", "who", "texts", "far"}  the appraisal is opening over a picked Pokémon whose screen read texts:
                                     its bars, and what to do with it (leftover.judge's answer)
   {"op": "restart"}                 force-close Pokémon GO and open it again (doesn't wait for it to load;
@@ -101,10 +102,8 @@ def restart():
 
 
 def leftovers(who, found, shortcuts):
-    """the tags /trade's Leftovers need, from the map: everything in PvpC1 and PvpC2 (the user, 2026-12-22), and the ones
-    judged in a trade -> {saved search or tag: how many}"""
-    if shortcuts and (missing := leftover.warm(who)):
-        raise base.Stop(f"can't judge Leftovers: {missing}")
+    """the tags /trade's Leftovers need, from the map at the run's end: with shortcuts everything in PvpC1 and PvpC2 (the
+    user, 2026-12-22), and the ones judged in a trade -> {saved search or tag: how many}"""
     home.start()
     search.to_search_list()
     out = savedsearch.tag_shortcuts(rules.PVPC_SHORTCUTS, must=True) if shortcuts else {}
@@ -176,7 +175,10 @@ def main():
                 import account  # (here: only a run whose phones share one account needs it)
                 out = {"who": account.switch(req["to"])}
             elif op == "leftovers":
-                out = {"n": leftovers(req["who"], req["found"], req.get("shortcuts", True))}
+                out = {"n": leftovers(req["who"], req["found"], req["shortcuts"])}
+            elif op == "warm":
+                if missing := leftover.warm(req["who"]):
+                    raise base.Stop(f"can't judge Leftovers: {missing}")
             elif op == "appraise":
                 out = appraise(req["who"], [tuple(t) for t in req["texts"]], req["far"])
             elif op == "ready":

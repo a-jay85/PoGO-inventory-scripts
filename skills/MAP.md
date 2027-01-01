@@ -2120,6 +2120,7 @@ One phone for /trade, run as its own process: trade.py starts one for the iPhone
 - `friend_name(p)`: the name at the top left of a friend page
 - `same_name(a, b)`: two reads of a trainer name: OCR can put a space in one ('Hash TagAJay')
 - `label(p, name)`
+- `tap_friends(p)`: the profile's FRIENDS tab: under its word, as every tab tap, else its spot
 - `own_leftover(p)`: a half-made trade with the other account, at a regular cost: one a stopped run of this script left (2026-11-09: a stop with the iPhone on a detail page left the Pixel on …
 - `stale_search(p)`: the friend list's bar holding a search other than the friend's name (the row under the tabs, with its X): its text line, or None
 - `to_friend(p, ours=False)`: ours: this run's own round failed, so a half-made trade is left too (nothing is ever confirmed on the way out)

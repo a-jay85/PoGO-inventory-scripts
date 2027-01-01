@@ -412,6 +412,25 @@ def _caught_box(label="CAUGHT IN THE WILD", date="11/3/2026", date_y=0.735, rows
     return [(0.1, y, 0.5, 0.02, t) for y, t in rows]
 
 
+STORAGE_COUNTS = {k: [(0.39, y, 0.2, 0.02, t)] for k, y, t in (  # home.count_of: a storage page's 'HAVE / LIMIT'
+    ("items", 0.128, "5587 /6400"), ("pokemon", 0.126, "13489 /13500"), ("commas", 0.104, "8,557 / 8,575"),
+    ("full", 0.104, "3750/3750"), ("over", 0.104, "3762/3750"), ("the EGGS tab", 0.128, "11/12"),
+    ("limit's last digit lost", 0.104, "3745/375"), ("lower down the page", 0.3, "3750/3750"), ("no count", 0.1, "ITEMS"))}
+
+
+_PILE = trade.TRANSFERS + trade.LEAVE_OUT
+EMPTY_IN = {  # trade.known_empty: ({search: count read}, a search)
+    "the same": ({"giv&distance0-100": 0}, "giv&distance0-100"), "not read": ({}, "giv&distance0-100"),
+    "its plain one": ({"giv&distance100-": 0}, "giv&distance100-&countcandy0-2499"),
+    "only its needy one": ({"giv&distance100-&countcandy0-2499": 0}, "giv&distance100-"),
+    "the whole pile": ({f"{_PILE}&distance0-99999": 0}, f"distance0-10&countcandy2500-&{_PILE}"),
+    "far too": ({f"{_PILE}&distance0-99999": 0}, f"{_PILE}&distance100-"),
+    "the whole pile has some": ({f"{_PILE}&distance0-99999": 3}, f"{_PILE}&distance0-100"),
+    "another pile": ({f"{_PILE}&distance0-99999": 0}, "giv&distance0-100"),
+    "mid in near": ({"giv&distance0-100": 0}, "giv&distance20-100"), "near not in far": ({"giv&distance100-": 0}, "giv&distance20-100"),
+}
+
+
 CAUGHT_READ = {  # pagefacts.caught_read: the page's lower rows after a drag, heights as read on the Pixel
     "at the bottom": _caught_box(rows=[(0.829, "SWAP BUDDIES")]),
     "a drag short, date on screen": _caught_box(date_y=0.87),
@@ -535,6 +554,8 @@ PAGES = {
     "trade: Pokémon list": texts((0.08, "POKÉMON"), (0.2, "SPECIAL TRADES REMAINING: 1")),
     "trade: Pokémon list, 2 results": texts((0.08, "POKÉMON"), (0.12, "Q(2)"), (0.16, "< Q !4*&!3*&!#&!favorite&!shiny"),
         (0.4, "CP 147"), (0.41, "CP618")),
+    "trade: Pokémon list, no results, the count's icon read 'a'": texts((0.08, "POKÉMON"), (0.115, "a (0)"),
+        (0.16, "Q !4*&!3*&!#&!favorite&!shiny&!lucky")),
     "trade: picked": texts((0.3, "CP 434 > "), (0.9, "NEXT")),
     "trade: result": texts((0.6, "STARDUST"), (0.65, "POWER UP")),
     "a friend's Remote Trade finished": texts((0.33, "TrainerOne completed the"), (0.37, "Lucky Remote Trade!")),
@@ -766,6 +787,7 @@ def answers():
                          for k, ts in SHEETS.items()}
     out["ui.tiles"] = {k: answer(lambda ts: [t[:2] for t in ui.tiles(ts)], ts) for k, ts in LISTS.items()}
     out["search.grid_tiles"] = {k: answer(places, v) for k, v in GRIDS.items()}
+    out["home.count_of"] = {k: answer(home.count_of, v) for k, v in STORAGE_COUNTS.items()}
     out["pagefacts.caught_read"] = {k: answer(pagefacts.caught_read, v) for k, v in CAUGHT_READ.items()}
     out["tagsheet.same_at_top"] = {k: answer(tagsheet.same_at_top, *v) for k, v in AT_TOP.items()}
     out["tagsheet.sheet_count"] = {k: answer(tagsheet.sheet_count, [(0.1 + i * 0.2, 0.08, 0.15, 0.02, t) for i, t in
@@ -797,6 +819,7 @@ def answers():
         out["gift.ours" + (", --in-state" if gift.IN_STATE else "")] = {f"{t} | {c}": answer(gift.ours, t, c) for t, c in GIFTS}
     out["gift.preview_ok"] = {k: answer(preview, ts, k.split("\t")[1]) for k, ts in PREVIEWS.items()}
     out["gift.page_name, page_nickname"] = {k: answer(friend_top, ts) for k, ts in FRIEND_TOPS.items()}
+    out["trade.known_empty"] = {k: answer(trade.known_empty, *v) for k, v in EMPTY_IN.items()}
     out["trade.stale_search"] = {k: answer(stale, ts) for k, ts in STALE_BARS.items()}
     out["gift.ends_query"] = {f"{g}\t{q}": answer(lambda g, q: gift.ends_query(gift.box_end(box(.1, .2, g)), q), g, q)
                               for g, q in BOX_ENDS}

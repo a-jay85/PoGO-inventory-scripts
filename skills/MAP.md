@@ -409,6 +409,8 @@ Start from anywhere: every script calls start() first, so the phone can be on an
 - `by_storage(limit)`: the trainer a storage limit belongs to, or None if it can't be either's
 - `forget_storage()`: the account is changing
 - `storage_limit(texts)`: the Pokémon screens' header count 'N / LIMIT' (TAGS / POKÉMON / EGGS showing) -> LIMIT, or None
+- `count_of(texts)`: a storage page's own count at the top, 'HAVE / LIMIT' (the Pokémon screen's or the Items page's) -> (have, limit), or None
+- `storage_count(timeout=6)`: the count on the storage page that's open now (count_of), the same in two looks running, or None: not read
 - `close_profile(texts, bounds)`: -> True after closing a friend's page or the profile (any of its tabs) with its X. /trade and /gift can end on a friend's page (the iPhone has no Back key: its X, then …
 - `profile(texts)`: the profile's ME tab
 - `clipped_names(texts, below)`: OCR can drop the last letters of a name that's all there ('HashTagAJa' for HashTagAJay, iPhone, 2026-11-10, on the profile under a gift banner and on /gift's ME tab; …
@@ -1525,6 +1527,9 @@ Connect the GO Plus+: tap its Poké Ball at the top right of the map
 - `under_banner(path, fx, fy)`: a friend's banner over the off ball's top -> the middle y (fraction) of the ball's blue bottom still showing under the banner's box, or None: the ball isn't there, or …
 - `aim(got)`: -> (fx, fy, bounds, under): where to tap the off ball, from a look taken right before the tap
 - `connect()`: on the map: the ball off -> tapped, and on
+- `open_items()`: from the map to the Items page: the Poké Ball, then ITEMS. -> True once the menu is gone
+- `full_storages()`: from the map: read the Pokémon storage's count and the Item Bag's, and back to the map
+- `disconnect()`: on the map: the ball on -> tapped, and off
 - `script(only_look)`
 - `main()`
 
@@ -2052,7 +2057,7 @@ One phone for /trade, run as its own process: trade.py starts one for the iPhone
 - `stale_guard(act, *args)`: act, unless a pause for the user changed the screen under it
 - `ready()`: the phone ready to be seen
 - `restart()`
-- `leftovers(who, found, shortcuts)`: the tags /trade's Leftovers need, from the map: everything in PvpC1 and PvpC2 (the user, 2026-12-22), and the ones judged in a trade -> {saved search or tag: how many}
+- `leftovers(who, found, shortcuts)`: the tags /trade's Leftovers need, from the map at the run's end: with shortcuts everything in PvpC1 and PvpC2 (the user, 2026-12-22), and the ones judged in a trade -> …
 - `appraise(who, texts, far)`: the bars of the appraisal opening on the screen, two reads that agree, then leftover.judge
 - `main()`
 
@@ -2068,8 +2073,12 @@ One phone for /trade, run as its own process: trade.py starts one for the iPhone
 - `event_now()`: the lucky-trade event on now: {account: its pile}, or None
 - `plain_piles(ios=rules.TAKER, android=rules.GIVER)`: a day with no Friendship Friday: the event's piles while one is on, else GIV on both
 - `giv_out(p, specials)`: has this phone no GIV one left to trade, 0-100km or 100+km? Both phones are in the picker (plan found no pair)
-- `use_leftovers(phones, specials)`: HashTagAJay is out of GIV and the other account isn't: PvpC1 and PvpC2 (and tags an earlier run left waiting) get their tags, so STAGES can start
-- `put_tags(taker, shortcuts=True)`: HashTagAJay's phone, on the friend page: out to the storage for the tags waiting in .state.json (to_tag)
+- `wide(p, q)`: pile q's search with every distance, no candy part: a 0 means none of its other searches finds one
+- `span(term)`: a range term -> (its word, lowest, highest): 'distance0-100', 'distance100-' (up to ANYWHERE), 'countcandy2500-'
+- `inside(q, other)`: does everything q finds show in other's results too? Yes when each of other's '&' terms is in q, as it is or as a narrower range
+- `known_empty(left, q)`: left: {search: how many} this phone read
+- `use_leftovers(phones, specials)`: HashTagAJay is out of GIV and the other account isn't: which of its two other piles has any? Both phones stay in the picker
+- `put_tags(taker, shortcuts)`: the run's end, HashTagAJay's phone on the friend page: out to the storage for the tags waiting in .state.json (to_tag)
 - `use_stage(phones, specials, stage)`: the searches and plans of one of STAGES from now on
 - `mode()`: what a run may trade now: "friday", "event" or "giv"
 - `friendship_friday()`: a Friday, and no confirm screen read today's regular cost: Niantic skips one now and then (2026-11-13, GO Wild Area week: 100 Stardust on a Friday)
@@ -2114,12 +2123,12 @@ One phone for /trade, run as its own process: trade.py starts one for the iPhone
 - `own_leftover(p)`: a half-made trade with the other account, at a regular cost: one a stopped run of this script left (2026-11-09: a stop with the iPhone on a detail page left the Pixel on …
 - `stale_search(p)`: the friend list's bar holding a search other than the friend's name (the row under the tabs, with its X): its text line, or None
 - `to_friend(p, ours=False)`: ours: this run's own round failed, so a half-made trade is left too (nothing is ever confirmed on the way out)
-- `to_map(p)`: from the friend page out to the map: each screen's X
+- `to_map(p)`: from the friend page out to the map: each screen's X. An egg can hatch on the way: its 'Oh?' waits for a tap, and its Pokémon's page for an X (load_step; iPhone …
 - `in_trade(p, *more, timeout=20)`: wait for the open trade's screens (or one of more)
 - `tap_local(p)`: LOCAL TRADE on this phone, as soon as it's on the friend page
 - `cooldown(p)`: the seconds the "Trade cooldown: 0:xx" box in the middle of the friend page says are left, or None when it isn't there
 - `open_trade(phones)`: LOCAL TRADE on both
-- `to_picker(p)`
+- `to_picker(p, picked=False)`: the lobby -> the Pokémon list
 - `specials_left(p)`
 - `bar(p)`
 - `results(p)`: the picker's 'Q (7)' count, or None (the shared reader: Q read as 9, (0) as (O))

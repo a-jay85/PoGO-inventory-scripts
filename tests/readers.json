@@ -1158,6 +1158,32 @@
   ],
   "two letters wrong": []
  },
+ "home.count_of": {
+  "commas": [
+   8557,
+   8575
+  ],
+  "full": [
+   3750,
+   3750
+  ],
+  "items": [
+   5587,
+   6400
+  ],
+  "limit's last digit lost": null,
+  "lower down the page": null,
+  "no count": null,
+  "over": [
+   3762,
+   3750
+  ],
+  "pokemon": [
+   13489,
+   13500
+  ],
+  "the EGGS tab": null
+ },
  "home.top_hit": {
   "GO read as CO (2026-12-03)": "POKEMON GO",
   "HOME": "POKMON HOME",
@@ -1943,6 +1969,13 @@
    ]
   ],
   "trade: Pokémon list, 2 results": [
+   "trade: Pokémon list",
+   [
+    0.5,
+    0.937
+   ]
+  ],
+  "trade: Pokémon list, no results, the count's icon read 'a'": [
    "trade: Pokémon list",
    [
     0.5,
@@ -6426,6 +6459,18 @@
   "4.125.4 km": 4125.4,
   "87.3 km": 87.3,
   "no number": null
+ },
+ "trade.known_empty": {
+  "another pile": false,
+  "far too": true,
+  "its plain one": true,
+  "mid in near": true,
+  "near not in far": false,
+  "not read": false,
+  "only its needy one": false,
+  "the same": true,
+  "the whole pile": true,
+  "the whole pile has some": false
  },
  "trade.pile": {
   "": null,

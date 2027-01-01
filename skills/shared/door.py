@@ -25,7 +25,7 @@ from dataclasses import replace
 
 HERE = os.path.dirname(os.path.realpath(__file__))
 sys.path.insert(0, HERE)
-import ui, base, search, home, pagefacts, pokedb, raidteams, colorform
+import ui, base, search, home, pagefacts, pokedb, pvp, raidteams, colorform
 import rules
 from rules import GYM_DEX, XL_CAP, UNDER_360_XL
 from base import Stop, log
@@ -799,8 +799,8 @@ def add_to_list(e):
 
 
 def lucky_key(account, sp, ivs):
-    """by dex: /pvpc may read two forms where /ivc read one"""
-    return [account, sorted({vd.pvp.SPECIES[s]["dex"] for s in sp if s in vd.pvp.SPECIES}), list(ivs or ())]
+    """by dex: /pvpc may read two forms where /ivc read one. (pvp, not vd: /trade's Leftovers ask with no Door made)"""
+    return [account, sorted({pvp.SPECIES[s]["dex"] for s in sp if s in pvp.SPECIES}), list(ivs or ())]
 
 
 def ranked_out(account, sp, ivs):

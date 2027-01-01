@@ -661,6 +661,34 @@ def storage_limit(texts):
     return None
 
 
+def count_of(texts):
+    """a storage page's own count at the top, 'HAVE / LIMIT' (the Pokémon screen's or the Items page's) -> (have,
+    limit), or None. The EGGS tab's '11/12' isn't one (storages start at 300), nor is a read with HAVE half over LIMIT
+    again: a digit of LIMIT was lost ('3745/375'). A bag can be a little over its limit"""
+    for t in texts:
+        m = re.search(r"(?<![\d,])(\d[\d,]*)\s*/\s*(\d[\d,]*)(?![\d,])", t[4]) if t[1] < 0.15 else None
+        if m:
+            have, limit = (int(n.replace(",", "")) for n in m.groups())
+            if limit >= 300 and have <= 1.5 * limit:
+                return have, limit
+    return None
+
+
+def storage_count(timeout=6):
+    """the count on the storage page that's open now (count_of), the same in two looks running, or None: not read.
+    The GPS banner sits right over it (Pixel, 2026-12-31), so then it's read from under the banner"""
+    last = [None]
+
+    def read():
+        _, texts, path, _ = base.look()
+        got = count_of(texts)
+        if got is None and ui.gps_banner():
+            got = count_of(ui.under_gps_banner(path, 0.38, 0.1, 0.62, 0.125))
+        same, last[0] = got is not None and got == last[0], got
+        return got if same else None
+    return base.settle(read, lambda got: got is not None, timeout=timeout)
+
+
 def close_profile(texts, bounds):
     """-> True after closing a friend's page or the profile (any of its tabs) with its X. /trade and /gift can end on
     a friend's page (the iPhone has no Back key: its X, then the profile's X on the next look). A stop or a reopen can

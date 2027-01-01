@@ -296,6 +296,13 @@ def long_search(q):
     terms = sorted(dict.fromkeys(terms), key=lambda t: (t.startswith("&!"), t.startswith("&count")))  # the `&!` ones
     # last, so an empty one stops early: a count term is often what empties it (specieswise, 2026-11-25: about 45 s a
     # search with it last). No repeats. A count term works anywhere in a search: SEARCH.md, tried 2026-11-23)
+    if len(head) >= HEAD_MAX and (short := next((t for t in terms if len(t) <= HEAD_MAX), None)):  # too long to read
+        # whole (its '&' too): a shorter term goes first, and this one after it, its end checked (append). The iPhone
+        # had to scroll the bar to read such a head's start, and that worked once a session (tagsheet.ios_start,
+        # 2026-12-31: 'cp173,cp383,cp470,cp692,cp1184' in /trade's tags)
+        terms.remove(short)
+        terms.insert(0, "&" + head)
+        head = short[1:]
     while terms and len(head + terms[0]) <= HEAD_MAX:
         head += terms.pop(0)
     for again in (False, True):  # a piece that won't go in (the iPhone's check that a blank search really ran, its A

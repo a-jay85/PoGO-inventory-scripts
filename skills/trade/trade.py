@@ -42,12 +42,14 @@ trip never are: those go home, for far pairs there.
 At most 99 trades a day (one is left for a special trade by hand), counted in .state.json;
 --done N says N were already made today. --limit N: at most N trades this run (default 48).
 When HashTagAJay has no #GIV left to trade (0-100km and 100+km both out) and CyrillJan still has some, HashTagAJay
-offers its Leftovers search instead (leftover.QUERY, the user 2026-12-22). First everything in its saved searches PvpC1
-and PvpC2 gets the PvpC tag. Then each Leftovers one is judged when it's picked (the user, 2026-12-24): the appraise
+offers its Leftovers search instead (leftover.QUERY, the user 2026-12-22), right in the open picker: no trip to the map
+(the user, 2026-12-31). First each of its two piles (Leftovers, and Transfer below) is searched once whole, with no
+distance or candy part (wide). One with none is out, and none of its longer searches is typed. Each Leftovers one is
+judged when it's picked (the user, 2026-12-24): the appraise
 button on the picked Pokémon's screen shows its IVs, and the rule book gives its tag (leftover.py). Transfer or GIV:
-it's traded. Any other tag: it goes back, and the next one is picked. A trade can't tag, so those tags wait in
-.state.json and go on together when the run ends (or before the next Leftovers). One it isn't sure of is passed over
-too, with no tag. When Leftovers is out too, HashTagAJay offers its Pokémon tagged Transfer that were never traded
+it's traded, unless its IVs make a PvP name: then it's PvpC. Any other tag: it goes back, and the next one is picked. A
+trade can't tag, so those tags wait in .state.json and go on together when the run ends, with the PvpC tag for
+everything in the saved searches PvpC1 and PvpC2. One it isn't sure of is passed over too, with no tag. When Leftovers is out too, HashTagAJay offers its Pokémon tagged Transfer that were never traded
 (TRANSFERS, the user 2026-12-24): a trade pays more Candy than a transfer. These two piles go by distance, for the most
 Candy and Candy XL (the user, 2026-12-24): first the pairs 100+ km apart of both piles (4 Candy, 1 Candy XL), then the
 ones surely 10+ km apart (3 Candy), then the rest (2 Candy). STAGES has the order.
@@ -109,6 +111,8 @@ BAR_A = 30  # the Pixel's bar shows about this many characters of a long search,
 # (its bar shows a search's start): either way the part each bar shows, that tells the plans apart, stays as it was.
 # So the saved 0-100km / 100+km searches (plain, the user taps them by hand) aren't used: every search is typed
 LEAVE_OUT = "&!favorite&!purified"
+ANYWHERE = 99999  # km: farther than any two spots on Earth. Not 20040, and not left open ('distance0-'): either is
+# within 3 letters of 'distance0-100', so near_bar could take one's bar for the other's
 
 
 def capped(tags, who):
@@ -272,32 +276,65 @@ def giv_out(p, specials):
     A search read empty isn't run again; any other count can be old (a needier search traded its last one)"""
     left = specials["left"][p.name]
     for q in (NEAR_A, FAR_A) if p.android else (NEAR_I, FAR_I):
-        if left.get(q) != 0:
+        if not known_empty(left, q):
             left[q] = max(0, search_for(p, q) - specials.get("skip", {}).get(f"{p.name}|{q}", 0))
-        if left[q]:
+        if left.get(q):
             return False
     return True
 
 
+def wide(p, q):
+    """pile q's search with every distance, no candy part: a 0 means none of its other searches finds one. The distance
+    term is there because the bar's readers know a search by it (bar), at the end the phone's bar shows (set_piles)"""
+    every = f"distance0-{ANYWHERE}"
+    return f"{every}&{q}{LEAVE_OUT}" if p.android else f"{q}{LEAVE_OUT}&{every}"
+
+
+def span(term):
+    """a range term -> (its word, lowest, highest): 'distance0-100', 'distance100-' (up to ANYWHERE), 'countcandy2500-'.
+    None: not one"""
+    m = re.fullmatch(r"(distance|countcandy)(\d+)-(\d*)", term)
+    return m and (m[1], int(m[2]), int(m[3]) if m[3] else ANYWHERE if m[1] == "distance" else float("inf"))
+
+
+def inside(q, other):
+    """does everything q finds show in other's results too? Yes when each of other's '&' terms is in q, as it is or as a
+    narrower range. So other finding none means q finds none"""
+    terms = q.split("&")
+    def has(term):
+        s = span(term)
+        return term in terms or s and any(
+            t and t[0] == s[0] and s[1] <= t[1] and t[2] <= s[2] for t in map(span, terms))
+    return all(has(term) for term in other.split("&"))
+
+
+def known_empty(left, q):
+    """left: {search: how many} this phone read. Is q empty for sure: read empty, or inside a search read empty? Counts
+    only go down in a run, and one passed over (judged, or special) in a search is passed over in the ones inside it"""
+    return any(n < 1 and inside(q, other) for other, n in left.items())
+
+
 def use_leftovers(phones, specials):
-    """HashTagAJay is out of GIV and the other account isn't: PvpC1 and PvpC2 (and tags an earlier run left waiting) get
-    their tags, so STAGES can start. -> True once tagged (both phones out of the trade), False when there's nothing to
-    swap for"""
+    """HashTagAJay is out of GIV and the other account isn't: which of its two other piles has any? Both phones stay in
+    the picker. -> the STAGES worth trying, [] when there's nothing to swap for"""
     taker = next(p for p in phones if p.account == rules.TAKER)
     giver = next(p for p in phones if p is not taker)
     if not giv_out(taker, specials) or giv_out(giver, specials):
-        return False
-    log(f"{taker.account} has no GIV left: tagging {', '.join(f'{s} {t}' for s, t in rules.PVPC_SHORTCUTS)}, then Leftovers")
-    both(lambda p: to_friend(p, ours=True), *[(p,) for p in phones])
-    put_tags(taker)
-    taker.ran = None  # the storage typed searches of its own
-    specials["sorted"] = [name for name in specials.get("sorted", []) if name != taker.name]
-    return True
+        return []
+    log(f"{taker.account} has no GIV left: looking for any {' or '.join(OTHER_PILES)} first")
+    left = specials["left"][taker.name]
+    for q in OTHER_PILES.values():
+        left[wide(taker, q)] = search_for(taker, wide(taker, q))
+    stages = [s for s in STAGES if not known_empty(left, wide(taker, OTHER_PILES[s[0]]))]
+    if any(name == "Leftovers" for name, _ in stages):
+        taker.call(op="warm", who=taker.account)  # the rule book, now: a missing species list stops here
+        specials["leftovers"] = True  # the run's end tags PvpC1 and PvpC2
+    return stages
 
 
-def put_tags(taker, shortcuts=True):
-    """HashTagAJay's phone, on the friend page: out to the storage for the tags waiting in .state.json (to_tag).
-    shortcuts: PvpC1's and PvpC2's too"""
+def put_tags(taker, shortcuts):
+    """the run's end, HashTagAJay's phone on the friend page: out to the storage for the tags waiting in .state.json
+    (to_tag). shortcuts: PvpC1's and PvpC2's too"""
     found = state().get("to_tag", [])
     to_map(taker)
     n = taker.call(op="leftovers", who=taker.account, found=found, shortcuts=shortcuts)["n"]
@@ -305,15 +342,16 @@ def put_tags(taker, shortcuts=True):
     log(f"{taker.name}: tagged {n}")
 
 
+OTHER_PILES = {"Leftovers": leftover.QUERY, "Transfer": TRANSFERS}  # what HashTagAJay offers once its GIV is out
 # after GIV: (HashTagAJay's pile, which PARTS of the plans), best paid first. A far Transfer one comes before a near
 # Leftovers one, or the near one uses up a GIV of CyrillJan's that the far one could go with
-STAGES = [(name, part) for part in ("far", "mid", "near") for name in ("Leftovers", "Transfer")]
+STAGES = [(name, part) for part in ("far", "mid", "near") for name in OTHER_PILES]
 
 
 def use_stage(phones, specials, stage):
     """the searches and plans of one of STAGES from now on. No tap: both phones can stay in the picker"""
     name, part = stage
-    q = {"Leftovers": leftover.QUERY, "Transfer": TRANSFERS}[name]
+    q = OTHER_PILES[name]
     ios, android = (q if p.account == rules.TAKER else "giv" for p in phones)
     set_piles(ios, tags_a=android, ios=phones[0].account, android=phones[1].account)
     specials["part"] = part
@@ -848,13 +886,16 @@ def to_friend(p, ours=False):
 
 
 def to_map(p):
-    """from the friend page out to the map: each screen's X"""
+    """from the friend page out to the map: each screen's X. An egg can hatch on the way: its 'Oh?' waits for a tap, and
+    its Pokémon's page for an X (load_step; iPhone 2026-12-31)"""
     def step():
         if p.look() in ("friend", "friends", "profile", "gift", "mainmenu", "storage"):
             p.tap(*X_BUTTON)
             time.sleep(1.2)
+        elif p.screen in ("unknown", "detail"):
+            load_step(p)
         return p.screen
-    if base.settle(step, lambda s: s == "map", timeout=20) != "map":
+    if base.settle(step, lambda s: s == "map", timeout=60) != "map":  # (a few eggs can hatch in a row)
         raise Stop(f"{p.name}: couldn't get to the map: {p.summary()}")
 
 
@@ -971,11 +1012,13 @@ def open_trade(phones):
     both(to_picker, *[(p,) for p in phones])
 
 
-def to_picker(p):
+def to_picker(p, picked=False):
+    """the lobby -> the Pokémon list. picked: p's own pick goes back, also from the confirm screen. That one is up as
+    soon as the other phone opens a tile, and stays up when that phone puts its last Leftovers one back (2026-12-31)"""
     before = None
     for _ in range(6):
         s = p.now()
-        if s == before and s in ("sortmenu", "lobby"):
+        if s == before and (s in ("sortmenu", "lobby") or picked and s == "confirm"):
             p.missed("RECENT" if s == "sortmenu" else "lobby Pokemon button")
         before = s
         if s == "picker":
@@ -983,7 +1026,7 @@ def to_picker(p):
         if s == "sortmenu":
             if recent := label(p, "RECENT"):  # closes it (sort_recent fixes the order later). Not read: look again
                 p.tap_text(recent)
-        elif s == "lobby":
+        elif s == "lobby" or picked and s == "confirm":
             p.tap(0.5, 0.932)  # the Pokémon button at the bottom
         else:
             break
@@ -1691,11 +1734,12 @@ def plan(phones, specials):
     """the first of PLANS (from STAGES on: of its PARTS) with Pokémon left on both phones, its top ones picked
     -> (iPhone search, Android search, why, [iPhone's, Android's]). A phone that picked while the other's search came up empty puts its pick back, and the next
     plan goes on. A count can only go down (a trade takes one off a pile, and the candy it gives can push a species off a
-    needy search), so a search read empty is never run again: left remembers them, {phone: {search: how many}}"""
+    needy search), so a search read empty is never run again, nor one inside it (known_empty): left remembers them,
+    {phone: {search: how many}}"""
     left = specials.setdefault("left", {p.name: {} for p in phones})
     for qi, qa, why in PARTS[specials["part"]] if specials.get("part") else PLANS:
         qs = (qi, qa)
-        if any(left[p.name].get(q, 1) < 1 for p, q in zip(phones, qs)):
+        if any(known_empty(left[p.name], q) for p, q in zip(phones, qs)):
             continue
         if any(q not in left[p.name] for p, q in zip(phones, qs)):
             ns = both(search_for, *[(p, q) for p, q in zip(phones, qs)])
@@ -1712,7 +1756,10 @@ def plan(phones, specials):
         for p, name in zip(phones, names):
             if name:
                 log(f"{p.name}: the other phone has none of this pair: putting {name} back")
-                to_picker(p)
+                was = p.now()
+                to_picker(p, picked=True)
+                if was == "confirm":
+                    base.proof("put-back", p.look() == "picker", f"{p.name}: from {was} to {p.screen}")
     return None
 
 
@@ -2256,8 +2303,8 @@ def main():
             if got == "rehearsed":
                 rehearsed, fresh = rehearsed + 1, True  # the next round backs both out of this one first
                 continue
-            if not got and now == "giv" and stages is None and use_leftovers(phones, specials):
-                stages = list(STAGES)
+            if not got and now == "giv" and stages is None:
+                stages = use_leftovers(phones, specials)
             if not got and stages:
                 use_stage(phones, specials, stages.pop(0))
                 continue
@@ -2293,10 +2340,10 @@ def main():
             # it, nothing confirmed. (2026-11-15: left open, its late 'expired' box stopped /cleantrades on the iPhone,
             # which read the picker as its own Pokémon list)
             both(lambda p: to_friend(p, ours=True), *[(p,) for p in phones])
-        if state().get("to_tag"):  # the Leftovers judged in the trades: their tags go on now
+        if state().get("to_tag") or specials.get("leftovers"):  # the Leftovers judged in the trades: their tags go on
             taker = next(p for p in phones if p.account == rules.TAKER)
             to_friend(taker, ours=True)
-            put_tags(taker, shortcuts=False)
+            put_tags(taker, shortcuts=specials.get("leftovers", False))
         log(f"{n} trades this run, {made_today()} today")
     except Stop as e:
         log(f"STOPPED: {stop_line(e, down)}")

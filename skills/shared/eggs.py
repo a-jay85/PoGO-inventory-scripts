@@ -129,13 +129,22 @@ def to_eggs():
 
 
 def read_eggs():
-    """the Eggs tab read until its eggs show -> (eggs, bounds)"""
-    got = base.settle(lambda: look(), lambda g: eggs_tab(g[1]), timeout=5)
-    screen, texts, path, bounds = got
-    if not eggs_tab(texts):
+    """the Eggs tab read until its eggs show -> (eggs, bounds). The tab gone (a person's tap on its X sent hatch back to
+    the map, and the run stopped there and turned its timer off, Pixel 2027-01-01): opened again, once"""
+    for again in (True, False):
+        screen, texts, path, bounds = base.settle(look, lambda g: eggs_tab(g[1]), timeout=5)
+        if eggs_tab(texts):
+            if not again:
+                base.proof("eggs-again", True)
+            return eggs(path, texts), bounds
         keep_capture("eggs")
-        raise Stop(f"not on the Eggs tab: {ui.summary(texts, 100)}")
-    return eggs(path, texts), bounds
+        if not again or screen not in ("map", "mainmenu", "list", "tag-tab"):
+            break
+        ago = ui.android.touched_mid_run()
+        log(f"  the Eggs tab is gone ({screen}{f', a person touched the phone {ago:.0f}s ago' if ago is not None else ''}): "
+            "opening it again")
+        to_eggs()
+    raise Stop(f"not on the Eggs tab: {ui.summary(texts, 100)}")
 
 
 def incubate(egg, bounds):

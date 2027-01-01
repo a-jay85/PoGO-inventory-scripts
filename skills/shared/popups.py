@@ -408,6 +408,13 @@ def which(texts):
     return None
 
 
+def over_any(texts):
+    """a box that can come up over any screen, in any loop, while the screen under it still reads as itself: Android's
+    battery saver, 'You're going too fast!' or a 'Weather warning' (iPhone 2026-12-31: over the list, it ate every tap
+    on the search bar, and the run stopped). -> where its button is, or None"""
+    return battery_saver(texts) or passenger(texts) or weather(texts)
+
+
 def once_more(hist, name, texts, kind, did):
     """note one more time `name` was left or closed. Raises Stop (with a `kind` capture) when that makes more than
     MAX_AGAIN times in AGAIN_WINDOW seconds: its way out doesn't work. hist: the caller's {name: [times]}"""

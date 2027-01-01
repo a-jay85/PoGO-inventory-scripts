@@ -1158,6 +1158,32 @@
   ],
   "two letters wrong": []
  },
+ "home.count_of": {
+  "commas": [
+   8557,
+   8575
+  ],
+  "full": [
+   3750,
+   3750
+  ],
+  "items": [
+   5587,
+   6400
+  ],
+  "limit's last digit lost": null,
+  "lower down the page": null,
+  "no count": null,
+  "over": [
+   3762,
+   3750
+  ],
+  "pokemon": [
+   13489,
+   13500
+  ],
+  "the EGGS tab": null
+ },
  "home.top_hit": {
   "GO read as CO (2026-12-03)": "POKEMON GO",
   "HOME": "POKMON HOME",

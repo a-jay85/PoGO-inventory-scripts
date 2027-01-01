@@ -37,7 +37,8 @@ whose time has come.
   phone's timer too, if that phone's last run read the same account. hatch, goplus: the Pixel. An iPhone run goes through iPhone Mirroring, so the Mac must
   stay awake and unlocked for it.
 - goplus runs again 60 min after it connects (or finds it already on). HashTagAJay signed in: its
-  timer goes off, till a CyrillJan run connects again. Any other stop (no ball, didn't connect)
+  timer goes off, till a CyrillJan run connects again. The Pokémon storage or the Item Bag full: the
+  ball is tapped off and the timer goes off, with a macOS notice (the user, 2026-12-31). Any other stop (no ball, didn't connect)
   turns it off, like every stop.
 - hatch waits while the Pixel is charging (any power: the Mac's cable or a wall charger): eggs don't
   move on a charger (the user, 2026-11-22). It stays due and runs the first minute the Pixel is off

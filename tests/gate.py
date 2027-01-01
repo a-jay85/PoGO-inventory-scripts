@@ -459,6 +459,9 @@ case("tracer: the run record says where its lines go",
      json.load(open(os.path.join(watch.DIR, "20260101-000100.json"))),
      lambda r: r.get("lines") == os.path.join(watch.DIR, "20260101-000100.lines") and r.get("rc") == 0)
 
+case("watch: two runs started in the same second each get their own log", [watch.new_stamp(), watch.new_stamp()],
+     lambda x: x[0] != x[1] and all(os.path.exists(os.path.join(watch.DIR, s + ".log")) for s in x))
+
 env = watch.trace_env("20260101-000101", TR, dict(os.environ, PYTHONPATH="/somewhere"))
 case("tracer: watch.py's env keeps a PYTHONPATH there was, after the tracer's", env["PYTHONPATH"],
      lambda p: p == watch.TRACER + os.pathsep + "/somewhere")

@@ -704,6 +704,17 @@ def label(p, name):
 
 # ---------- getting to the friend page ----------
 
+def tap_friends(p):
+    """the profile's FRIENDS tab: under its word, as every tab tap, else its spot. The solid 'Failed to detect location
+    (12)' banner hides the word, and a tap there goes through the banner (Pixel 2026-12-31: 90 s on the ME tab with no
+    tap, then a stop). /gift's way to its list does the same"""
+    friends = label(p, "FRIENDS")
+    p.tap_text(friends, dy=ui.TAB_DY) if friends else p.tap(0.5, 0.1 + ui.TAB_DY)
+    if not friends and os.environ.get("POGO_PROVE") == "friends-tab":
+        time.sleep(1.5)
+        base.proof("friends-tab", p.look() == "friends", f"{p.name}: {p.screen} after a tap on the hidden tab's spot")
+
+
 def own_leftover(p):
     """a half-made trade with the other account, at a regular cost: one a stopped run of this script left (2026-11-09:
     a stop with the iPhone on a detail page left the Pixel on the confirm screen, and the next run stopped on it).
@@ -751,8 +762,8 @@ def to_friend(p, ours=False):
             if bar and p.find(lambda t: t[0] > 0.6 and t[1] > 0.25 and re.search(r"(?i)\bago\b", t[4])):
                 log(f"{p.name}: the friend list has {bar[0][4].strip()!r} searched: clearing it")
                 p.tap(0.87, bar[0][1] + bar[0][3] / 2)
-            elif friends := label(p, "FRIENDS"):  # (not read yet: the next look tries again)
-                p.tap_text(friends, dy=ui.TAB_DY)  # (under the word, as every tab tap)
+            else:
+                tap_friends(p)
         elif s == "friend":
             name = friend_name(p)
             if p.friend and not (name and same_name(name, p.friend)):
@@ -843,8 +854,7 @@ def to_friend(p, ours=False):
                     p.look()
                     base.proof("stale-search", not stale_search(p), stale[4].strip())
             elif s == "profile":
-                if friends := label(p, "FRIENDS"):  # (not read yet: the next look tries again)
-                    p.tap_text(friends, dy=ui.TAB_DY)  # (under the word, as every tab tap)
+                tap_friends(p)
             else:
                 search = label(p, "SEARCH")
                 if not search:

@@ -748,8 +748,12 @@ def type_into_panel(q, bounds, check=None):
     check(got, q): does the bar's read show q (default bar_shows). q gets its '&' (amp)"""
     check = check or bar_shows
     q = amp(q)
+    deaf, shut = 0, False
     for attempt in range(4):
         if attempt:  # the tap that opened the panel already put the cursor in the bar: a 2nd tap can lose it
+            if deaf >= 2:  # iPhone: the panel can be open with no cursor in its bar, Mirroring in front and all. One tap
+                # mostly puts it there (2026-12-31), but once 12 taps didn't and /trade stopped (2026-12-21)
+                shut = leave_panel(SHOT[1], bounds)  # (bar_ready just looked)
             click(random.uniform(0.35, 0.55), BAR_Y + random.uniform(-0.003, 0.003), bounds, gap=BAR_GAP)
             time.sleep(0.3)
             if late_keys(q, check):
@@ -757,10 +761,13 @@ def type_into_panel(q, bounds, check=None):
         if ui.ANDROID:  # adb's input text never loses keys or a shift
             time.sleep(0.4)
         elif not bar_ready():
+            deaf += 1
             if attempt:
                 base.tap_missed("search bar")
-            log("  the bar isn't taking keys: tapping it")
+            log("  the bar isn't taking keys: " + ("tapping it" if deaf < 2 else "closing the panel and opening it again"))
             continue
+        if shut:
+            base.proof("deaf-bar", True, "the bar took keys once the panel was closed and opened again")
         type_text(q)
         got, t0, mended = "", time.time(), False
         while time.time() - t0 < 5.6:

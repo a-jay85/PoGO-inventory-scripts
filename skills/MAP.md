@@ -972,6 +972,7 @@ Screen reader + tap planner for every script, and the readers under the red GPS 
 - `ocr_top(path, texts)`: OCR a 2x copy of the screen without its bottom buttons
 - `half_read_list(texts)`: CP labels on a screen no one knows, or a list with tiles still missing: a list with lines lost (ocr_top)
 - `ocr(path)`: the png's text. A list with more tile CPs than names read: once more from a 2x copy, kept if it finds more tiles. A list with no TAGS or EGGS tab read: at 2x, kept if …
+- `ocr_part(path)`: ocr() of a crop or a zoom of one
 - `trainer_tab(path, texts)`: which profile tab is open (ME, FRIENDS or SOCIAL), by the dark line under it, or None
 - `trainer_words(path, texts)`: a ME / FRIENDS / SOCIAL tab word at the top
 - `tab_line(path, lines=TAB_LINES, rows=TAB_LINE_Y, shade=300)`: the tab with the dark line under it (lines: TAB_LINES or STORAGE_LINES), from the picture alone, or None

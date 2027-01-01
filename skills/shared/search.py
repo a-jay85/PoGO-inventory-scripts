@@ -90,7 +90,7 @@ def zoom_name(im, t):
     cx, y = t[2], t[3]  # y: middle of the sprite; the name line is ~0.04 under it
     crop = im.crop((int((cx - 0.15) * W), int((y + 0.015) * H), int((cx + 0.15) * W), int((y + 0.07) * H)))
     crop.resize((crop.width * 3, crop.height * 3), Image.LANCZOS).save(ZOOM)
-    got = [x[4] for x in ui.ocr(ZOOM) if re.search(r"\w", x[4])]
+    got = [x[4] for x in ui.ocr_part(ZOOM) if re.search(r"\w", x[4])]
     return ui.tile_name(got[0]) if len(got) == 1 else None
 
 

@@ -219,7 +219,7 @@ def candy_xl_close(path, texts=None):
     tmp = ui.TMP + "_xl.png"
     crop.save(tmp)
     k = (bottom - top) / H  # back to the whole page's fractions
-    return candy_xl([(t[0], top / H + t[1] * k, t[2], t[3] * k, t[4]) for t in ui.ocr(tmp)])
+    return candy_xl([(t[0], top / H + t[1] * k, t[2], t[3] * k, t[4]) for t in ui.ocr_part(tmp)])
 
 
 def caught_read(texts):

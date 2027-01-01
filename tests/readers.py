@@ -412,6 +412,12 @@ def _caught_box(label="CAUGHT IN THE WILD", date="11/3/2026", date_y=0.735, rows
     return [(0.1, y, 0.5, 0.02, t) for y, t in rows]
 
 
+STORAGE_COUNTS = {k: [(0.39, y, 0.2, 0.02, t)] for k, y, t in (  # home.count_of: a storage page's 'HAVE / LIMIT'
+    ("items", 0.128, "5587 /6400"), ("pokemon", 0.126, "13489 /13500"), ("commas", 0.104, "8,557 / 8,575"),
+    ("full", 0.104, "3750/3750"), ("over", 0.104, "3762/3750"), ("the EGGS tab", 0.128, "11/12"),
+    ("limit's last digit lost", 0.104, "3745/375"), ("lower down the page", 0.3, "3750/3750"), ("no count", 0.1, "ITEMS"))}
+
+
 CAUGHT_READ = {  # pagefacts.caught_read: the page's lower rows after a drag, heights as read on the Pixel
     "at the bottom": _caught_box(rows=[(0.829, "SWAP BUDDIES")]),
     "a drag short, date on screen": _caught_box(date_y=0.87),
@@ -768,6 +774,7 @@ def answers():
                          for k, ts in SHEETS.items()}
     out["ui.tiles"] = {k: answer(lambda ts: [t[:2] for t in ui.tiles(ts)], ts) for k, ts in LISTS.items()}
     out["search.grid_tiles"] = {k: answer(places, v) for k, v in GRIDS.items()}
+    out["home.count_of"] = {k: answer(home.count_of, v) for k, v in STORAGE_COUNTS.items()}
     out["pagefacts.caught_read"] = {k: answer(pagefacts.caught_read, v) for k, v in CAUGHT_READ.items()}
     out["tagsheet.same_at_top"] = {k: answer(tagsheet.same_at_top, *v) for k, v in AT_TOP.items()}
     out["tagsheet.sheet_count"] = {k: answer(tagsheet.sheet_count, [(0.1 + i * 0.2, 0.08, 0.15, 0.02, t) for i, t in

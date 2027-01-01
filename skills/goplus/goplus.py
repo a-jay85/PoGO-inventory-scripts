@@ -14,7 +14,8 @@ The ball, read off the screenshot (it sits under the weather and any raid timer,
 - off: a dull ball, pinkish-grey top, blue bottom, dark navy middle.
 - connecting: the same dull ball with a white ring spinning round it (about 4 s on the Pixel).
 - on: a bright ball, red top, white bottom, green middle.
-Already on: nothing is tapped. A tap on an "on" ball disconnects it at once (no box), so the script never taps one.
+Already on: nothing is tapped. A tap on an "on" ball disconnects it at once (no box), so the script taps one only when
+a storage is full (below).
 
 It starts from any screen and goes to the map. Then: off -> one tap, and it waits for "on" (CONNECT_TIMEOUT). Not on:
 one more tap and wait (a lost tap, or a try that gave up). Still not on: it stops. A tap that opened another screen
@@ -22,6 +23,11 @@ one more tap and wait (a lost tap, or a try that gave up). Still not on: it stop
 a friend's banner over the ball's top -> it taps the bit of ball showing under it (under_banner). The ring is too
 faint over the light map to read, so it isn't used.
 --look reads the ball and says what it is. No taps beyond getting to the map.
+
+Full (the user, 2026-12-31): a GO Plus+ with nowhere to put its catches or items only runs its battery down. So
+before it connects, each run reads the Pokémon storage's count and the Item Bag's (full_storages). Either one at its
+limit: the ball is tapped off if it's on (disconnect), the goplus timer goes off, and a macOS notice says which one is
+full. Make room, then run goplus once by hand: it connects and sets the timer again. A count it can't read isn't full.
 
 The timer (skills/shared/timer.py): once the ball is on (connected, or already on), the next goplus run is set for
 AGAIN min later, so it connects again by itself. The wrong account signed in turns the timer off, so it doesn't try
@@ -45,6 +51,8 @@ AREA = (0.84, 0.05, 1.0, 0.40)  # where the ball can be: the map's right-hand ic
 AGAIN = 60  # minutes from a connect to the next timed run (the user, 2026-11-14)
 CONNECT_TIMEOUT = 15 # seconds from a tap to "on": about 6 s seen (Pixel, 2026-11-10)
 TAPS = 4  # taps in all, counting ones that opened another screen (connect)
+MENU_BALL = (0.5, 0.928)  # the map's Poké Ball: opens the main menu
+ITEMS_DY = 0.045  # from the middle of the menu's ITEMS word down to its button (Pixel, 2026-12-31)
 STRIP = 0.004  # the least of the ball (a share of the screen's height) that must show under a banner for a tap there
 kept = False  # a banner over the ball was kept as a png this run
 
@@ -241,6 +249,67 @@ def connect():
                f"paired with another phone")
 
 
+def open_items():
+    """from the map to the Items page: the Poké Ball, then ITEMS. -> True once the menu is gone"""
+    base.click(*MENU_BALL, base.look()[3])
+    texts = base.settle(lambda: base.look()[1], lambda t: ui.main_menu(t) and ui.label(t, "ITEMS"), timeout=5)
+    label = ui.label(texts, "ITEMS")
+    if not (label and ui.main_menu(texts)):
+        return False
+    time.sleep(0.5)  # (the buttons slide in)
+    _, texts, _, bounds = base.look()
+    base.tap_box(ui.label(texts, "ITEMS") or label, bounds, dy=ITEMS_DY)
+    return not ui.main_menu(base.settle(lambda: base.look()[1], lambda t: not ui.main_menu(t), timeout=5))
+
+
+def full_storages():
+    """from the map: read the Pokémon storage's count and the Item Bag's, and back to the map. -> the names of the
+    full ones. A count that doesn't read is logged and isn't full: a misread must not cut the GO Plus+ off"""
+    home.start()
+    counts = {"Pokémon storage": home.storage_count()}
+    if not counts["Pokémon storage"]:  # the header shows only '(33)' while the bar holds a search
+        search.clear_search()
+        counts["Pokémon storage"] = home.storage_count()
+    home.to_map()
+    opened = open_items()
+    counts["Item Bag"] = home.storage_count() if opened else None
+    if not counts["Item Bag"]:
+        keep_capture("nocount")
+    if opened:  # its own X: to_map's look takes the Items page for a gym list (Pixel, 2026-12-31)
+        base.tap_x(base.look()[3])
+        base.settle(lambda: home.look()[0], lambda s: s == "map", timeout=4)
+    home.to_map()
+    for name, c in counts.items():
+        log(f"  {name}: {c[0]} of {c[1]}" if c else f"  {name}: couldn't read its count, so it isn't taken as full")
+    return [name for name, c in counts.items() if c and c[0] >= c[1]]
+
+
+def disconnect():
+    """on the map: the ball on -> tapped, and off. Already off: nothing tapped. A second tap only when the ball still
+    reads on after CONNECT_TIMEOUT: a tap on an off ball would connect it again"""
+    got = find()
+    for _ in range(2):
+        if not got:
+            break
+        if got[0] == "off":
+            log("the GO Plus+ is off already: no tap")
+            return
+        fx, fy, bounds, _ = aim(got)
+        log(f"  the ball is on at ({got[1]:.3f}, {got[2]:.3f}): tapping it off")
+        base.click(fx, fy, bounds, fuzz=0.004)
+        got = base.settle(lambda: read()[0], lambda b: b is not None and b[0] == "off", timeout=CONNECT_TIMEOUT)
+        if base.proof("goplus-off", bool(got and got[0] == "off")):
+            log("disconnected the GO Plus+")
+            return
+        if got:
+            base.tap_missed("ball-off")
+        else:  # the tap opened something else
+            home.to_map()
+            got = find()
+    keep_capture("nodisconnect")
+    raise Stop("the GO Plus+ didn't disconnect: tap its ball on the map by hand, or its battery runs down")
+
+
 def script(only_look):
     if not ui.ANDROID:
         raise Stop("goplus.py is Pixel only: a tap through iPhone Mirroring never connects (POGO_PHONE=android)")
@@ -259,6 +328,12 @@ def script(only_look):
             timer.off("goplus")
             log(f"goplus timer off till a {FOR} run connects")
         raise Stop(f"the GO Plus+ only connects on {FOR} ({who} is signed in): pogo.py account {FOR}, then this")
+    if full := full_storages():
+        timer.off("goplus")  # (first: a stop below must not leave it on)
+        text = f"GO Plus+ off: the {' and the '.join(full)} {'is' if len(full) == 1 else 'are'} full"
+        log(f"{text}. Goplus timer off. Make room, then run goplus once to turn both on again")
+        timer.notify(f"{text}. Make room, then run goplus once")
+        return disconnect()
     connect()
     log(f"next goplus run in {AGAIN} min, at {timer.later('goplus', AGAIN)}")
 

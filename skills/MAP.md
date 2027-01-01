@@ -409,6 +409,8 @@ Start from anywhere: every script calls start() first, so the phone can be on an
 - `by_storage(limit)`: the trainer a storage limit belongs to, or None if it can't be either's
 - `forget_storage()`: the account is changing
 - `storage_limit(texts)`: the Pokémon screens' header count 'N / LIMIT' (TAGS / POKÉMON / EGGS showing) -> LIMIT, or None
+- `count_of(texts)`: a storage page's own count at the top, 'HAVE / LIMIT' (the Pokémon screen's or the Items page's) -> (have, limit), or None
+- `storage_count(timeout=6)`: the count on the storage page that's open now (count_of), the same in two looks running, or None: not read
 - `close_profile(texts, bounds)`: -> True after closing a friend's page or the profile (any of its tabs) with its X. /trade and /gift can end on a friend's page (the iPhone has no Back key: its X, then …
 - `profile(texts)`: the profile's ME tab
 - `clipped_names(texts, below)`: OCR can drop the last letters of a name that's all there ('HashTagAJa' for HashTagAJay, iPhone, 2026-11-10, on the profile under a gift banner and on /gift's ME tab; …
@@ -1524,6 +1526,9 @@ Connect the GO Plus+: tap its Poké Ball at the top right of the map
 - `under_banner(path, fx, fy)`: a friend's banner over the off ball's top -> the middle y (fraction) of the ball's blue bottom still showing under the banner's box, or None: the ball isn't there, or …
 - `aim(got)`: -> (fx, fy, bounds, under): where to tap the off ball, from a look taken right before the tap
 - `connect()`: on the map: the ball off -> tapped, and on
+- `open_items()`: from the map to the Items page: the Poké Ball, then ITEMS. -> True once the menu is gone
+- `full_storages()`: from the map: read the Pokémon storage's count and the Item Bag's, and back to the map
+- `disconnect()`: on the map: the ball on -> tapped, and off
 - `script(only_look)`
 - `main()`
 

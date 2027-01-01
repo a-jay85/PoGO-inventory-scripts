@@ -1448,9 +1448,8 @@ solid_stars = []  # the ones this run saved
 
 def keep_solid_star(path):
     """the star didn't read under the solid 'Failed to detect location' banner: save the top of the phone's own
-    screenshot (path, ui.android.sharp) in the run folder. An empty star shows through as an outline, a gold one hasn't
-    been seen there yet (2026-12-31), so ui.star_filled can't tell them apart until one of these is a favorite. -> the
-    picture's path, None once SOLID_STARS_KEPT are saved"""
+    screenshot (path, ui.android.sharp) in the run folder, to see why ui.solid_star couldn't tell. -> the picture's
+    path, None once SOLID_STARS_KEPT are saved"""
     if len(solid_stars) >= SOLID_STARS_KEPT:
         return None
     os.makedirs(RUN_DIR, exist_ok=True)
@@ -1474,8 +1473,10 @@ def star_look(why):
             path = ui.android.sharp()
             texts = ui.ocr(path)
             filled, spot = ui.star_filled(path, texts), ui.star_spot(texts)
-            if filled is None and ui.gps_banner_solid():
-                keep_solid_star(path)
+            if ui.gps_banner_solid():
+                proof("solid-star", filled is not None, f"favorite: {filled}")
+                if filled is None:
+                    keep_solid_star(path)
         if filled is not None or attempt or not (ui.gps_banner() and session.unbanner(solid=False)):
             break
     return filled, spot, bounds

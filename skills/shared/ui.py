@@ -14,7 +14,7 @@ Claude doesn't need screenshots, and hands back fuzzed tap spots in screenshot c
 
 With POGO_PHONE=android the screen comes from the phone's own screenshots and taps go through adb (see android.py).
 """
-import functools, json, os, random, re, shutil, subprocess, sys, tempfile, threading, time, unicodedata
+import functools, json, math, os, random, re, shutil, subprocess, sys, tempfile, threading, time, unicodedata
 from PIL import Image
 import jsonfile
 
@@ -1655,12 +1655,69 @@ def unscrolled(texts):
     return len(hp) == 1 and 0.45 < hp[0][1] < 0.56
 
 
+SOLID_STAR = (0.041, 0.0205, 0.005)  # on the Pixel: the star's outer and inner radius, and how far its middle sits
+# under ANDROID_STAR, as parts of the screen's width
+
+
+def solid_star(im, spot):
+    """the favorite star under the solid 'Failed to detect location' banner, on ui.android.sharp()'s picture: True
+    (gold), False (an outline), None (neither shape for sure). The banner lets 1% through: gold is 1-2 of 255 more red
+    and no more blue than the banner, the white outline more red and more blue (Pixel, 2027-01-01). The star toggles,
+    so the whole shape has to fit: inside, edge and the space around it"""
+    from PIL import ImageChops, ImageDraw
+    W, H = im.size
+    if W < 1000:  # a capture's own picture blurs a difference this small away
+        return None
+    R, r, low = (round(W * k) for k in SOLID_STAR)
+    cx, cy = int(spot[0] * W), int(spot[1] * H) + low
+    side = R + 12
+
+    def star(size, dx, dy):
+        mask = Image.new("1", (2 * side, 2 * side))
+        pts = []
+        for i in range(10):
+            d, turn = (r if i % 2 else R) * size, math.radians(36 * i - 90)
+            pts.append((side + dx + d * math.cos(turn), side + dy + d * math.sin(turn)))
+        ImageDraw.Draw(mask).polygon(pts, fill=1)
+        return mask
+
+    box = im.crop((cx - side, cy - side, cx + side, cy + side))
+    red, _, blue = box.split()
+    bits = lambda mask: int.from_bytes(mask.tobytes(), "big")
+    everywhere = bits(Image.new("1", box.size, 1))
+    beside = ImageChops.invert(star(1.15, 0, 0).convert("L")).convert("1")
+
+    def more(band):
+        """the pixels over the band's usual value around the star: the page behind the banner can differ beside it"""
+        seen = band.histogram(beside)
+        at = seen.index(max(seen))
+        return bits(band.point([255 * (v > at) for v in range(256)]).convert("1", dither=Image.Dither.NONE))
+
+    redder, bluer = more(red), more(blue)
+    part = lambda hit, where: (hit & where).bit_count() / max(1, where.bit_count())
+    found = set()
+    for dx in range(-6, 7, 2):
+        for dy in range(-6, 7, 2):
+            around = everywhere & ~bits(star(1.15, dx, dy))
+            whole, inner = bits(star(0.92, dx, dy)), bits(star(0.6, dx, dy))
+            edge = bits(star(0.9, dx, dy)) & ~bits(star(0.8, dx, dy))
+            if part(redder | bluer, around) > 0.2:  # (a page with a pattern shows through too: 0.10)
+                continue
+            if part(redder & ~bluer, whole) > 0.95:
+                found.add(True)
+            elif part(redder & bluer, edge) > 0.85 and part(redder | bluer, inner) < 0.05:
+                found.add(False)
+    return found.pop() if len(found) == 1 else None
+
+
 def star_filled(path, texts):
     """True if the star is filled in (favorite), False if just the outline, None if it can't tell"""
     spot = star_spot(texts)
     if not spot:
         return None
     im = Image.open(path).convert("RGB")
+    if ANDROID and gps_banner_solid():
+        return solid_star(im, ANDROID_STAR) if unscrolled(texts) else None
     W, H = im.size
     cx, cy = int(spot[0] * W), int(spot[1] * H)
     r = int(0.018 * W)

@@ -186,7 +186,7 @@ The shared tapper: screen reading, taps, timing, run folders and logging, and th
 - `back_out_of_tags(T, ticks)`: a tick wouldn't take after every try (seen on the iPhone 2026-11-05: taps lost for a while, then fine again)
 - `set_tick(T, v, name, ticks)`: row T of the open tag sheet (one Pokémon or a whole search's), showing: tap until its tick reads v
 - `set_tags(on=(), off=(), only=False)`: tick the on tags and untick the off ones, leave the rest
-- `keep_solid_star(path)`: the star didn't read under the solid 'Failed to detect location' banner: save the top of the phone's own screenshot (path, ui.android.sharp) in the run folder
+- `keep_solid_star(path)`: the star didn't read under the solid 'Failed to detect location' banner: save the top of the phone's own screenshot (path, ui.android.sharp) in the run folder, to see …
 - `star_look(why)`: on the open detail page: -> (a favorite or not, None when the star can't be told; the star's spot; the screen's bounds)
 - `star_now()`: on the open detail page: -> (a favorite or not, None when the star can't be told; the star's spot; the screen's bounds)
 - `set_star(on)`: favorite (on) or not
@@ -1053,6 +1053,7 @@ Screen reader + tap planner for every script, and the readers under the red GPS 
 - `star_guess(texts)`: the star's usual spot, for when the CP beside it can't be read (a lucky's sparkles, sun glare behind the Pokémon)
 - `star_spot(texts)`
 - `unscrolled(texts)`: the detail screen sits at the top: its HP line is where it always is
+- `solid_star(im, spot)`: the favorite star under the solid 'Failed to detect location' banner, on ui.android.sharp()'s picture: True (gold), False (an outline), None (neither shape for sure)
 - `star_filled(path, texts)`: True if the star is filled in (favorite), False if just the outline, None if it can't tell
 - `right_buttons(cs)`: the round buttons on the right
 - `appraisal_button(cs)`: the round appraisal button (a ribbon) just above the menu button on the detail screen (2026-11-09)

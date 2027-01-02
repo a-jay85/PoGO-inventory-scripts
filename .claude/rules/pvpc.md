@@ -11,4 +11,4 @@ paths:
 - Not done, by the user's choice: a 98%+ PvpC one that's bad for PvP goes PvpC → IVC and gets opened again by /ivc. If the user asks for more speed, offer to name it the IVC way inside /pvpc's open.
 - A stop "after DONE tags are [...]" on a tag that looks ticked can mean a duplicate tag name: check the Tags tab. `ui.norm` drops digits, so a temp tag named `PvpC2` reads as PvpC. Use letters. HashTagAJay's tags were never checked for duplicates.
 - A shadow raid attacker with no PvP keeper name goes to IVC, both accounts, because only /ivc checks its top IV once purified (the user, 2027-01-01).
-- Tyrogue with tied stats: the game picks the evolution by coin flip, so /pvpc asks the user (run.py's top comment).
+- Tyrogue with tied stats: the game picks the evolution by coin flip. /pvpc names it for the best one it could become, and keeps it if that ranks (the user, 2027-01-01).

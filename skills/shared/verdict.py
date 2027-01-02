@@ -53,8 +53,10 @@ can Dynamax (or evolves into one that can) gets GIV while the account holding it
 or XL_CAP + one Max Move's Candy XL or less, of the family (dmax_short, the user 2026-11-16), only for a family with a
 first place, Gigantamax counting, that the receiver could still use (the user, 2026-11-28). Else no rule, Transfer
 Before everything else (the user, 2027-01-01: what /ivc and /pvpc kept passing over):
-  one with a tag of the user's own groups (KEEP_TAGS: MEGAS, FALLEN, L35s, PVPOKE) is left as it is, star and name too
-  an untraded one an earlier judging tagged (AGAIN_TAGS: GIV, 2XL, Reroll, XLX) is judged again, and the old tag comes off
+  one with a tag of the user's own groups (KEEP_TAGS: MEGAS, FALLEN, L35s, PVPOKE, NEW RECORD) is left as it is, star and
+  name too
+  an untraded one an earlier judging tagged (AGAIN_TAGS: GIV, 2XL, Reroll, XLX) is judged again, and the old tag comes off.
+  One tagged Transfer too, traded or not
 And on the answer, last (remote_only): an untraded Unown's GIV, and an untraded red or blue Flabebe, Floette or Florges'
 Transfer (not native here), are Remote Trade + RT. Its color not read: unsure
 An untraded shadow legendary, mythical or Ultra Beast not kept: Spot Transfer (shadow_special). An untraded xxs shadow of a
@@ -126,7 +128,7 @@ TRADE_TAGS += REMOTE_TAGS
 # user, 2027-01-01)
 KEEP_TAGS = rules.KEEP_TAGS
 # an earlier judging's tag on an untraded one: it's judged again, and the new answer takes it off (the user, 2027-01-01)
-AGAIN_TAGS = ("GIV", "2XL", "Reroll", "XLX")
+AGAIN_TAGS = ("GIV", "2XL", "Reroll", "XLX", "Transfer")
 IGNORED_TAGS = ("CPD",)  # as if these tags weren't there: no rule reads them, none takes them off (the user, 2026-11-05)
 OVER_93 = 42  # a costume one at 93%+ (42 of 45) is named and a favorite (the user, 2026-11-02)
 TRADE_EVO_DEX = search.dex_numbers(TRADE_EVOS)  # evolve free once traded
@@ -231,7 +233,7 @@ def canon(t):
     """a tag as read ('GUARANTEEDLUCKY') -> its name ('GuaranteedLucky'), when it's one the rules know"""
     # letters only: the page's reader drops digits, so 2XL reads as XL
     key = lambda s: re.sub(r"[^A-Z]", "", s.upper())
-    return next((x for x in OWN_TAGS + TRADE_TAGS + KEEP_TAGS if key(x) == key(t)), t.strip())
+    return next((x for x in OWN_TAGS + TRADE_TAGS + KEEP_TAGS + AGAIN_TAGS if key(x) == key(t)), t.strip())
 
 
 def final_tag(f, t, today=None):
@@ -244,8 +246,10 @@ def final_tag(f, t, today=None):
         return Verdict("tag", (), f"your tag {', '.join(kept)}: left as it is", asis=True)
     if f.size == "xxl":  # before the rest: shiny() below hides a traded one's tags, and no other rule applies
         return xxl(f)
-    if f.traded is False and (again := [x for x in names if x in AGAIN_TAGS]):
-        v = by_rules(replace(f, other_tags=[x for x in names if x not in AGAIN_TAGS]), t, today)
+    # (a traded one's "trade it" tags come off in usual; Transfer is no such tag, so it's judged again here)
+    again = [] if f.traded is None else [x for x in names if x in AGAIN_TAGS and (not f.traded or x not in TRADE_TAGS)]
+    if again:
+        v = by_rules(replace(f, other_tags=[x for x in names if x not in again]), t, today)
         return v if v.kind == "unsure" else replace(v, off=tuple(dict.fromkeys((*v.off, *(x for x in again if x not in v.tags)))))
     return by_rules(f, t, today)
 

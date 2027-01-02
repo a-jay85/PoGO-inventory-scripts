@@ -359,9 +359,10 @@ def make_name(species, ivs, level=None, slots=None):
     if species == "EEVEE_NORMAL":
         return eevee_name(ranks)
     notes = []
-    if species in IV_BRANCH and species not in OWN_ONLY and len(tops(species, ivs)) > 1:  # a tie: the game picks one of them at random
+    if species in IV_BRANCH and species not in OWN_ONLY and len(tops(species, ivs)) > 1:  # a tie: the game picks one of them at random.
+        # The name goes by the best of them (the user, 2027-01-01)
         notes.append(f"{display(species)}'s IVs tie: it could become {', '.join(map(display, tops(species, ivs)))}; "
-                     "confirm with user")
+                     "named for its best one")
     best = {}
     for tag, r, s in ranks:
         if tag not in best or r < best[tag][0]:
@@ -725,8 +726,9 @@ def test():
                (tops("TYROGUE_NORMAL", (3, 14, 9)), ["HITMONCHAN_NORMAL"]), (tops("TYROGUE_NORMAL", (0, 1, 2)), ["HITMONTOP_NORMAL"]),
                (sorted(tops("TYROGUE_NORMAL", (12, 4, 12))), ["HITMONLEE_NORMAL", "HITMONTOP_NORMAL"]), (len(tops("TYROGUE_NORMAL", (7, 7, 7))), 3),
                (len(tops("TYROGUE_NORMAL")), 3), (make_name("TYROGUE_NORMAL", (0, 5, 15)), ("Pvp G40", [])),
-               (any("confirm" in x for x in make_name("TYROGUE_NORMAL", (11, 14, 14))[1]), True),
-               (any("confirm" in x for x in make_name("TYROGUE_NORMAL", (0, 13, 13))[1]), True)]  # best as a Hitmon
+               # a tie is named for its best one, and nobody is asked (the user, 2027-01-01)
+               (any("confirm" in x for t in ((11, 14, 14), (0, 13, 13), (13, 14, 14)) for x in make_name("TYROGUE_NORMAL", t)[1]), False),
+               (bool(make_name("TYROGUE_NORMAL", (13, 14, 14))[0]), True)]
     # the giver's bar: top 20 in a league the form is viable in. Two made-up ones, with the rankings' own best and worst
     best, weak = meta("G")[0].removesuffix("_SHADOW"), next(s for s in PLAIN if not viable(s, "G") and not viable(s, "G", True))
     sl = {("G", best): GIVER_TOP, ("U", best): GIVER_TOP + 1, ("G", weak): 1}

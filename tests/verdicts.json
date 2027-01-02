@@ -203,6 +203,100 @@
    ]
   }
  ],
+ "tag Transfer, untraded, still Transfer": [
+  "tag",
+  [
+   "Transfer"
+  ],
+  null,
+  "no rule wants it"
+ ],
+ "tag Transfer, untraded, now GIV": [
+  "tag",
+  [
+   "GIV"
+  ],
+  null,
+  "CyrillJan has 100 Candy of the family, under 348: the trade's candy",
+  {
+   "off": [
+    "Transfer"
+   ]
+  }
+ ],
+ "tag Transfer, untraded, PvP IVs": [
+  "tag",
+  [
+   "PvpC"
+  ],
+  null,
+  "Pvp L1 (else Transfer: no rule wants it)",
+  {
+   "off": [
+    "Transfer"
+   ]
+  }
+ ],
+ "tag Transfer, traded": [
+  "tag",
+  [
+   "Transfer"
+  ],
+  null,
+  "traded: can't trade again"
+ ],
+ "tag Transfer and GIV, traded": [
+  "tag",
+  [
+   "Transfer"
+  ],
+  null,
+  "traded: can't trade again",
+  {
+   "off": [
+    "GIV"
+   ]
+  }
+ ],
+ "tag Transfer, traded or not not read": [
+  "unsure",
+  [],
+  null,
+  "has your tag Transfer, traded or not not read"
+ ],
+ "tag Transfer and Evo, Evo counts": [
+  "tag",
+  [],
+  null,
+  "keeps your tag Evo",
+  {
+   "off": [
+    "Transfer"
+   ]
+  }
+ ],
+ "H tag Transfer, untraded": [
+  "tag",
+  [
+   "Transfer"
+  ],
+  null,
+  "no rule wants it"
+ ],
+ "tag NEW RECORD, left as is": [
+  "tag",
+  [],
+  null,
+  "your tag NEW RECORD: left as it is",
+  "asis"
+ ],
+ "tag NEW RECORD, its space not read": [
+  "tag",
+  [],
+  null,
+  "your tag NEW RECORD: left as it is",
+  "asis"
+ ],
  "your tag, traded or not not read": [
   "unsure",
   [],

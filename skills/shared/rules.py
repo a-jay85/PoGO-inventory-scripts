@@ -101,7 +101,7 @@ COLOR_FORMS = {422: ("SHELLOS", ("EAST_SEA", "WEST_SEA")), 423: ("GASTRODON", ("
 SF_NATIVE_FORMS = {"WEST_SEA", "YELLOW", "ORANGE", "WHITE"}
 UNOWN = 201  # never GIV: Remote Trade + RT instead (the user, 2027-01-01)
 # the user's own groups: verdict.py leaves one with any of these as it is (the user, 2027-01-01)
-KEEP_TAGS = ("MEGAS", "FALLEN", "L35s", "PVPOKE")
+KEEP_TAGS = ("MEGAS", "FALLEN", "L35s", "PVPOKE", "NEW RECORD")
 # Flabebe's line in a color not native here: Remote Trade + RT where it would get Transfer (the user, 2027-01-01)
 AWAY_DEX, AWAY_FORMS = {669, 670, 671}, {"RED", "BLUE"}
 # regional exclusives (each gives the game data's "regional" tag). PokeMiners' game master has no region field, so

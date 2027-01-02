@@ -511,7 +511,7 @@ class Door:
         size = {"XXL": "xxl", "XXS": "xxs"}.get(size, "")
         hp = ui.hp_line(texts)
         near = [ui.norm(t[4]) for t in texts if hp[1] < t[1] < hp[1] + 0.3]
-        chips = tagsheet.tag_chips_sure(texts, (*vd.OWN_TAGS, *vd.TRADE_TAGS, *vd.REMOTE_TAGS, *vd.KEEP_TAGS, *vd.IGNORED_TAGS,
+        chips = tagsheet.tag_chips_sure(texts, (*vd.OWN_TAGS, *vd.TRADE_TAGS, *vd.REMOTE_TAGS, *vd.KEEP_TAGS, *vd.AGAIN_TAGS, *vd.IGNORED_TAGS,
                                                 self.tag, self.other or ""))  # before page_bottom scrolls down
         icons = tile_icons(info)
         said = lambda k, v: self.said.get(k, v)

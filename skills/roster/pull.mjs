@@ -1,5 +1,7 @@
 // /roster: pull DialgaDex's raid counters for every boss into dialgadex-counters-<date>.json (about 4 minutes).
-//   node pull.mjs [limit]
+//   python3 dialgadex.py pull     the usual way: checks the lists and swaps them in all at once
+//   node pull.mjs [limit]         this alone
+// Writes to ~/.config/pogo/gamedata/ (POGO_GAMEDATA, or DIALGADEX_OUT for just this pull), never the repo.
 // Same numbers as a Pokédex page's counters on dialgadex.com, with its default filters (Off Types off), Elite moves
 // on, and only released attackers. Bosses: every entry, unreleased too. Bosses with the same types, stats and moves
 // (cosmetic forms) are pulled once, the others listed in `alias`. Per boss: the best moveset of each attacker
@@ -14,11 +16,14 @@
 // move of that type some Pokémon has (dialgadex-counters-sig-[pp2-]<date>.json, the user 2026-11-19).
 // Needs Playwright: it's loaded from the IBL5 checkout (PW below), its browsers from ~/Library/Caches/ms-playwright.
 import fs from 'fs';
+import os from 'os';
 import path from 'path';
 const PW = process.env.PLAYWRIGHT || '/Users/ajaynicolas/GitHub/IBL5/ibl5/node_modules/playwright/index.mjs';
 const { chromium } = await import(PW);
 const HERE = path.dirname(new URL(import.meta.url).pathname);
-const SIG = JSON.parse(fs.readFileSync(path.join(HERE, 'sigmoves.json')));
+const DIR = process.env.POGO_GAMEDATA || path.join(os.homedir(), '.config/pogo/gamedata');  // gamedata.py's DIR
+const OUT = process.env.DIALGADEX_OUT || DIR;
+const SIG = JSON.parse(fs.readFileSync([DIR, HERE].map(d => path.join(d, 'sigmoves.json')).find(f => fs.existsSync(f))));
 const limit = +(process.argv[2] || 0), DEPTH = 80;
 const t0 = Date.now();
 const log = msg => console.log(`[${((Date.now() - t0) / 1000).toFixed(0).padStart(4)}s] ${msg}`);
@@ -110,12 +115,12 @@ r.party = party;
 r.future = future;
 r.sig = mode == 'sig';
 // (a cut-down test pull gets its own name: roster.py takes the newest dialgadex-counters-<date>.json)
-const out = path.join(HERE, `dialgadex-counters-${mode == 'now' ? '' : mode + '-'}${party == 1 ? '' : `pp${party}-`}${pulled}${limit ? `-test${limit}` : ''}.json`);
+const out = path.join(OUT, `dialgadex-counters-${mode == 'now' ? '' : mode + '-'}${party == 1 ? '' : `pp${party}-`}${pulled}${limit ? `-test${limit}` : ''}.json`);
 fs.writeFileSync(out, JSON.stringify(r));
 console.log(`${r.bosses.length} bosses, ${r.attackers.length} attackers -> ${out}`);
 }
 }
-const tout = path.join(HERE, `dialgadex-types-${pulled}${limit ? `-test${limit}` : ''}.json`);
+const tout = path.join(OUT, `dialgadex-types-${pulled}${limit ? `-test${limit}` : ''}.json`);
 fs.writeFileSync(tout, JSON.stringify(types));
 console.log(`the best of each type, both Party Power settings -> ${tout}`);
 await b.close();

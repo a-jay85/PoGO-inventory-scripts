@@ -98,6 +98,7 @@ Before writing a helper, grep `skills/MAP.md` (every function, its arguments and
 - `skills/pvpc/run.py`: Unattended /pvpc: works through the PvpC-tagged list in iPhone Mirroring with no Claude
 
 ## skills/roster
+- `skills/roster/dialgadex.py`: Keep DialgaDex's raid counter lists fresh (Team Future, Team Ideal, every raid top) without anyone asking (the user, 2027-01-01)
 - `skills/roster/maxteam.py`: /maxteam: the signed-in account's Dynamax Team Available and Team Potential (the user, 2026-11-28): per type and per PokéChespin list (attack_vs, attack_of, defend_vs: …
 - `skills/roster/raidteam.py`: /raidteam: the signed-in account's best 6 raid attackers against every raid boss like a 4-star raid's or higher, released or not, two teams each (the user, 2026-11-19): …
 - `skills/roster/roster.py`: /roster: HashTagAJay's best 6 raid attackers against every raid boss, and which species a new traded copy would still help with

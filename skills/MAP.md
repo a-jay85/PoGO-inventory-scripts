@@ -1899,6 +1899,20 @@ Unattended /pvpc: works through the PvpC-tagged list in iPhone Mirroring with no
 - `main(limit, dry)`
 - `script(cmd, limit, dry)`
 
+## skills/roster/dialgadex.py
+Keep DialgaDex's raid counter lists fresh (Team Future, Team Ideal, every raid top) without anyone asking (the user, 2027-01-01)
+
+- `say(line)`
+- `site_hash()`: one hash of every file in WATCHED. Raises OSError with no network, or when one is gone
+- `dated(folder, kind)`: this list's files in folder, oldest first (a -test<n> pull isn't one)
+- `in_use(kind)`: the file the scripts read for this list now: the newest by its date, DIR's over the repo's on a tie, or None
+- `vet(folder)`: -> {list: its new file}. Raises RuntimeError when one is missing, or much shorter than the one in use
+- `pull(seen)`: every list again, into DIR. seen: the site's hash from before the pull
+- `check(force=False)`
+- `status()`
+- `install()`
+- `uninstall()`
+
 ## skills/roster/maxteam.py
 /maxteam: the signed-in account's Dynamax Team Available and Team Potential (the user, 2026-11-28): per type and per PokéChespin list (attack_vs, attack_of, defend_vs: …
 

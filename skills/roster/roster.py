@@ -2,7 +2,8 @@
 """/roster: HashTagAJay's best 6 raid attackers against every raid boss, and which species a new traded copy would
 still help with. Android only for now.
 
-  node pull.mjs                                                 the bosses' counter lists from DialgaDex (Mac)
+  python3 dialgadex.py pull                                     the bosses' counter lists from DialgaDex (Mac; a
+                                                                daily job does it when DialgaDex changes)
   POGO_PHONE=android caffeinate -dimsu python3 roster.py count [counts.json]
                                                                 count the good copies by search (taps the phone);
                                                                 with a counts.json, carry on from it
@@ -36,7 +37,7 @@ import argparse, json, os, re, sys
 HERE = os.path.dirname(os.path.realpath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "shared"))
 sys.path.insert(0, os.path.join(HERE, "..", "dex"))
-import dex, pvp
+import dex, dialgadex, pvp
 from base import Stop, log, newest, write_json
 import search, session, tagsheet
 
@@ -202,11 +203,11 @@ def boss_name(b):
     return b["name"] + ("" if b["form"] in ("Normal", "Mega") else f" ({b['form']})")
 
 
-COUNTERS = ("dialgadex-counters-[0-9]*[0-9].json", "dialgadex-counters-pp2-[0-9]*[0-9].json")  # Party Power off, 2
+COUNTERS = ("counters-", "counters-pp2-")  # Party Power off, 2
 # the same pulls with DialgaDex's "unreleased" box ticked: future megas and forms count (/ivc's strong lines)
-FUTURE = ("dialgadex-counters-future-[0-9]*[0-9].json", "dialgadex-counters-future-pp2-[0-9]*[0-9].json")
+FUTURE = ("counters-future-", "counters-future-pp2-")
 # unreleased too, and every signature move not in GO yet as strong as its type's best (sigmoves.py, the user 2026-11-19)
-SIG = ("dialgadex-counters-sig-[0-9]*[0-9].json", "dialgadex-counters-sig-pp2-[0-9]*[0-9].json")
+SIG = ("counters-sig-", "counters-sig-pp2-")
 IDEAL = COUNTERS + FUTURE + SIG  # the strong lines' pulls: today, unreleased Pokémon, unreleased moves
 # The user's team names (2026-11-22), for the #1 picks per boss (ideal_firsts):
 #   Team Future: ideal_firsts() (pulls=IDEAL): unreleased Pokémon, megas and signature moves too. /ivc's strong lines.
@@ -217,10 +218,10 @@ IDEAL = COUNTERS + FUTURE + SIG  # the strong lines' pulls: today, unreleased Po
 def load_models(pulls=COUNTERS):
     """-> the Models of pulls' newest counter files, one at a time (each file is about 4 MB). Exits first, naming
     the missing ones, if any of them has no file yet"""
-    files = [newest(HERE, c) for c in pulls]
+    files = [dialgadex.in_use(c) for c in pulls]
     if not all(files):
         sys.exit(f"no DialgaDex counters yet ({' and '.join(p for p, f in zip(pulls, files) if not f)}): "
-                 f"node {os.path.join(HERE, 'pull.mjs')}")
+                 f"python3 {os.path.join(HERE, 'dialgadex.py')} pull")
     return (Model(json.load(open(f))) for f in files)
 
 

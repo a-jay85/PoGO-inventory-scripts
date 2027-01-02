@@ -39,7 +39,7 @@ it is, never evolved. Its DOOR is xxs.py's instead of the door's: evolve along i
 then Evo, GIV or Transfer. An xxs name with no IV in it ('xxs', named before 2026-11-27) -> LEAVE, until the names
 pass names it again.
 
-DialgaDex counters (../roster/dialgadex-counters-[future-|sig-][pp2-]<date>.json) come from ../roster/pull.mjs.
+DialgaDex counters come from ../roster/dialgadex.py (roster.load_models reads them).
 """
 import difflib, json, os, re, sys
 from collections import Counter, namedtuple

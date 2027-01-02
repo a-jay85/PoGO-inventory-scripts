@@ -23,7 +23,8 @@ that takes a phone), so no caffeinate is needed in front.
 A step that stops or crashes gets healed (heal.py): a headless Claude finds why and fixes it, then
 the step runs again with only what's left. Off with --no-heal or POGO_HEAL=0, and off when a Claude
 session starts pogo.py (CLAUDECODE set: that Claude is the one watching). --heal turns it on there
-too.
+too. In the last 4 hours before midnight, /trade, /gift and /mega run again at once instead, and the heal waits
+till they're done (heal.py says how).
 
 The whole chain is checked before step 1 runs: an unknown step, a bad first word, or a PIXEL step
 with POGO_PHONE not android or both stops it with nothing done. A step that doesn't end well (stopped, crashed, usage error, even after healing)
@@ -207,8 +208,11 @@ def main(argv):
         failed = json.loads(os.environ.pop(FAILED, "") or "[]")  # [name, code] of bad steps before a heal's restart
     except ValueError:
         failed = []
+    folder_of = lambda n: os.path.dirname(STEPS[n][0])
     try:
         for i, s in enumerate(steps, 1):
+            if healing:  # the heals that waited for the trades, gifts and Megas before midnight
+                heal.settle(steps[i - 1:], failed, folder_of, last, check)
             name = s[0]
             script = STEPS[name][0]
             folder = os.path.dirname(script)
@@ -233,12 +237,14 @@ def main(argv):
             new = sorted(runs_in(folder) - before)
             if new:
                 last[folder] = new[-1]
+            if healing and not code:
+                heal.done(name)
             if code and healing:
                 os.environ[FAILED] = json.dumps(failed)  # (a restart starts pogo.py over: it keeps these)
                 phone = (step_env.get("POGO_PHONE") or "ios").lower()
                 phone = phone if phone in ("android", "both") else "ios"
                 code = heal.handle(steps, i - 1, args, code, lines, out, started,
-                                   lambda n: os.path.dirname(STEPS[n][0]), last_before, check, phone)
+                                   folder_of, last_before, check, phone)
                 os.environ.pop(FAILED, None)  # (no restart: this run keeps them itself)
                 if code == 0:
                     break  # (Claude found nothing left to do in the last step)
@@ -250,6 +256,8 @@ def main(argv):
                     break
                 if i < len(steps):
                     say(f"step {i} ({name}) ended with exit code {code}: going on with the rest")
+        if healing and code != 130 and code >= 0:  # (a run stopped on purpose heals nothing)
+            heal.settle([], failed, folder_of, last, check)
     finally:
         if chain and touched and "android" in phones(steps):  # location back on once, even with POGO_KEEP_OPEN
             gps_env = dict(os.environ, POGO_PHONE="android")

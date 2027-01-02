@@ -2247,6 +2247,9 @@ def main():
             return cmd_look(phones)
         base.new_run_dir(os.path.join(HERE, "runs"))
         if a.cmd == "restart":
+            # awake and unlocked first: opened behind a dark screen, the game stays black (2027-01-02). And what
+            # this opened, the run's end closes
+            both(lambda p: p.call(op="ready"), *[(p,) for p in phones])
             return restart(phones)
         for p in phones:  # from wherever each phone is, Pokémon GO closed too
             log(f"{p.name}: Pokémon GO up, on {p.start()}")

@@ -178,6 +178,22 @@ def android_restart(why="the game takes no taps"):
     android_launch()
 
 
+def game_restart(why):
+    """force-close the game and open it again on this phone (not loaded yet). why: the log line's reason"""
+    if ui.ANDROID:
+        return android_restart(why)
+    # iPhone, through iPhone Mirroring's own shortcuts: cmd+2 the App Switcher, cmd+1 the home screen
+    base.key("2", cmd=True)
+    time.sleep(2)
+    bounds = ui.capture()[1]
+    x1, y1 = base.to_points(0.5, 0.6, bounds)  # Pokémon GO's card, in the middle: swipe it off the top
+    x2, y2 = base.to_points(0.5, 0.05, bounds)
+    base.front()
+    ui.sh(ui.HELPER, "drag", f"{x1:.1f}", f"{y1:.1f}", f"{x2:.1f}", f"{y2:.1f}", "250")
+    time.sleep(1.5)
+    iphone_open()
+
+
 def keyboard_up():
     return "mInputShown=true" in ui.android.shell("dumpsys input_method | grep mInputShown=")
 

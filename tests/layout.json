@@ -2520,6 +2520,7 @@
    "count_of",
    "egg_kms",
    "forget_storage",
+   "game_restart",
    "hatch_timer_on",
    "hatched_at",
    "home_search",

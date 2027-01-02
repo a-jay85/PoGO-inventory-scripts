@@ -394,6 +394,7 @@ Start from anywhere: every script calls start() first, so the phone can be on an
 - `press_text(texts, bounds, word, dy=0.0)`: tap a button by its label (exit dialog's CANCEL: not a target ui.plan knows), dy under its middle
 - `android_launch()`: Pokémon GO the app in front (opened if it wasn't)
 - `android_restart(why='the game takes no taps')`: force-stop the Pixel's game and open it again, back once it's in front (not loaded yet)
+- `game_restart(why)`: force-close the game and open it again on this phone (not loaded yet)
 - `keyboard_up()`
 - `iphone_open()`: the game in front on the iPhone, wherever its icon sits (dock, any page, a folder, the App Library): iPhone Mirroring's cmd+1 goes to the home screen, its Search pill …
 - `leave_scopely(texts)`: the Scopely Explore page (the profile's EXPLORE button opens it): Back does nothing there, its 'Return to Pokémon GO' link at the top goes back to the game
@@ -2270,7 +2271,17 @@ pogo.py heals: a step that stops or crashes gets fixed, then runs again with onl
 - `chain(steps, i, args, folder_of, last)`: the run from step i on: step i with args, then the ones after it
 - `flat(steps)`
 - `restart(new, st, phone_first=None)`: pogo.py again, a fresh process: new code counts
-- `handle(steps, i, args, code, lines, out, started, folder_of, last, check, phone)`: step i (0-based) ended with code
+- `left_s()`: seconds to midnight, when a day's trades, gifts and Mega Evolutions are gone
+- `daily(step)`: a step whose work is lost at midnight (one that only looks or practices isn't)
+- `rush(steps)`: midnight is near, and one of these steps must be done by then
+- `read_lines(out, lines=())`
+- `whats_left(name, args, lines)`: a daily step's args for only what's left -> a list, or None when its --limit is used up
+- `owe(st, name, args, code, sig, end, out, phone)`: a stop to heal once nothing is in a hurry
+- `done(name)`: pogo.py: a step ended well
+- `reset_game(phones)`: close and open the game on each phone, for a stop that came back
+- `hurry(steps, i, args, code, lines, out, started, folder_of, last, phone, sig, end)`: step i stopped with midnight near: no Claude now
+- `settle(rest, failed, folder_of, last, check)`: pogo.py, before a step and at the chain's end: the heals put off for midnight, once no step left is in a hurry
+- `handle(steps, i, args, code, lines, out, started, folder_of, last, check, phone, owed=None)`: step i (0-based) ended with code
 
 ## watch.py
 Run a phone script quietly: no output while it runs, a short summary when it ends

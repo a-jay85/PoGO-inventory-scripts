@@ -191,10 +191,17 @@
   "keeps your tag Evo"
  ],
  "your tag GIV, untraded": [
-  "unsure",
-  [],
+  "tag",
+  [
+   "Transfer"
+  ],
   null,
-  "has your tag GIV"
+  "no rule wants it",
+  {
+   "off": [
+    "GIV"
+   ]
+  }
  ],
  "your tag, traded or not not read": [
   "unsure",
@@ -670,10 +677,14 @@
   "shadow: no species lists for HashTagAJay: no roster"
  ],
  "shadow legendary": [
-  "unsure",
-  [],
+  "tag",
+  [
+   "Spot Transfer"
+  ],
   null,
-  "shadow special trade: by hand"
+  "shadow legendary: can't be traded",
+  "clear",
+  "unstar"
  ],
  "shadow costume": [
   "unsure",
@@ -1120,7 +1131,7 @@
   "unsure",
   [],
   null,
-  "raid team: not in the count, and its CP could make a team"
+  "raid team: not in the count, and its IVs could make a team or not"
  ],
  "raid team: no count": [
   "tag",
@@ -2229,23 +2240,25 @@
   null,
   "hard to farm"
  ],
- "H Spinda: by hand": [
-  "unsure",
-  [],
+ "H Spinda: the normal rules": [
+  "tag",
+  [
+   "Transfer"
+  ],
   null,
-  "regional or Spinda: likely a special trade, by hand"
+  "no rule wants it"
  ],
  "H old regional: by hand": [
   "unsure",
   [],
   null,
-  "regional or Spinda: likely a special trade, by hand"
+  "regional: likely a special trade, by hand"
  ],
  "H 2016 regional: by hand": [
   "unsure",
   [],
   null,
-  "regional or Spinda: likely a special trade, by hand"
+  "regional: likely a special trade, by hand"
  ],
  "H traded regional: Transfer": [
   "tag",
@@ -2259,13 +2272,13 @@
   "unsure",
   [],
   null,
-  "regional or Spinda: likely a special trade, by hand"
+  "regional: likely a special trade, by hand"
  ],
  "H Shellos read East Sea: by hand": [
   "unsure",
   [],
   null,
-  "regional or Spinda: likely a special trade, by hand"
+  "regional: likely a special trade, by hand"
  ],
  "H Shellos read West Sea (caught here): judged": [
   "tag",
@@ -2324,6 +2337,315 @@
   ],
   null,
   "traded: can't trade again"
+ ],
+ "my tag MEGAS: as it is": [
+  "tag",
+  [],
+  null,
+  "your tag MEGAS: left as it is",
+  "asis"
+ ],
+ "my tag FALLEN, traded: as it is": [
+  "tag",
+  [],
+  null,
+  "your tag FALLEN: left as it is",
+  "asis"
+ ],
+ "my tag L35s read as LS: as it is": [
+  "tag",
+  [],
+  null,
+  "your tag L35s: left as it is",
+  "asis"
+ ],
+ "my tag PVPOKE and GIV, shiny: as it is": [
+  "tag",
+  [],
+  null,
+  "your tag PVPOKE: left as it is",
+  "asis"
+ ],
+ "my tag MEGAS, xxl: as it is": [
+  "tag",
+  [],
+  null,
+  "your tag MEGAS: left as it is",
+  "asis"
+ ],
+ "my tag MEGAS, 98%: as it is": [
+  "tag",
+  [],
+  null,
+  "your tag MEGAS: left as it is",
+  "asis"
+ ],
+ "GIV again, still GIV": [
+  "tag",
+  [
+   "GIV"
+  ],
+  null,
+  "untraded, its line has an evolution over 100 candy (else Transfer: no rule wants it)"
+ ],
+ "2XL again, now GIV": [
+  "tag",
+  [
+   "GIV"
+  ],
+  null,
+  "untraded, its line has an evolution over 100 candy (else Transfer: no rule wants it)",
+  {
+   "off": [
+    "2XL"
+   ]
+  }
+ ],
+ "GIV read as XL with GIV: both off": [
+  "tag",
+  [
+   "Transfer"
+  ],
+  null,
+  "no rule wants it",
+  {
+   "off": [
+    "GIV",
+    "2XL"
+   ]
+  }
+ ],
+ "GIV and Old: Old stays": [
+  "tag",
+  [],
+  null,
+  "keeps your tag Old",
+  {
+   "off": [
+    "GIV"
+   ]
+  }
+ ],
+ "GIV again, distance not read: unsure": [
+  "unsure",
+  [],
+  null,
+  "distance not checked"
+ ],
+ "GIV again, on a raid team": [
+  "keep",
+  [],
+  null,
+  "on a raid team: Boss A (party 1)",
+  {
+   "off": [
+    "GIV"
+   ]
+  }
+ ],
+ "GIV again, PvP IVs: PvpC": [
+  "tag",
+  [
+   "PvpC"
+  ],
+  null,
+  "Pvp L1 (else Transfer: no rule wants it)",
+  {
+   "off": [
+    "GIV"
+   ]
+  }
+ ],
+ "Unown, GIV: Remote Trade + RT": [
+  "tag",
+  [
+   "Remote Trade",
+   "RT"
+  ],
+  null,
+  "Unown: never GIV (else GIV: pattern collection)",
+  "clear",
+  "unstar"
+ ],
+ "H Unown, GIV: Remote Trade + RT": [
+  "tag",
+  [
+   "Remote Trade",
+   "RT"
+  ],
+  null,
+  "Unown: never GIV (else GIV: pattern collection)",
+  "clear",
+  "unstar"
+ ],
+ "Unown tagged GIV already: GIV off": [
+  "tag",
+  [
+   "Remote Trade",
+   "RT"
+  ],
+  null,
+  "Unown: never GIV (else GIV: pattern collection)",
+  {
+   "off": [
+    "GIV"
+   ]
+  },
+  "clear",
+  "unstar"
+ ],
+ "Unown, traded: Transfer": [
+  "tag",
+  [
+   "Transfer"
+  ],
+  null,
+  "traded: can't trade again"
+ ],
+ "Flabebe red: Remote Trade + RT": [
+  "tag",
+  [
+   "Remote Trade",
+   "RT"
+  ],
+  null,
+  "a red one: not native here (else Transfer: no rule wants it)",
+  "clear",
+  "unstar"
+ ],
+ "H Flabebe blue: Remote Trade + RT": [
+  "tag",
+  [
+   "Remote Trade",
+   "RT"
+  ],
+  null,
+  "a blue one: not native here (else Transfer: no rule wants it)",
+  "clear",
+  "unstar"
+ ],
+ "Flabebe yellow: Transfer": [
+  "tag",
+  [
+   "Transfer"
+  ],
+  null,
+  "no rule wants it"
+ ],
+ "Flabebe, color not read: unsure": [
+  "unsure",
+  [],
+  null,
+  "no rule wants it, but its flower's color not read (a red or blue one gets Remote Trade)"
+ ],
+ "Flabebe red, traded: Transfer": [
+  "tag",
+  [
+   "Transfer"
+  ],
+  null,
+  "traded: can't trade again"
+ ],
+ "Flabebe red, old: Old": [
+  "tag",
+  [
+   "Old"
+  ],
+  null,
+  "untraded, caught 515 days ago"
+ ],
+ "Florges blue: Remote Trade + RT": [
+  "tag",
+  [
+   "Remote Trade",
+   "RT"
+  ],
+  null,
+  "a blue one: not native here (else Transfer: no rule wants it)",
+  "clear",
+  "unstar"
+ ],
+ "shadow legendary, a top IV once purified: kept": [
+  "keep",
+  [],
+  null,
+  "shadow raid attacker, a top IV once purified: a favorite"
+ ],
+ "shadow legendary, purified 98%: kept": [
+  "keep",
+  [],
+  null,
+  "shadow, purified 98%: a favorite"
+ ],
+ "shadow legendary, a raid attacker, /pvpc judged: IVC": [
+  "tag",
+  [
+   "IVC"
+  ],
+  null,
+  "shadow raid attacker, no PvP keeper: /ivc checks its top IV once purified"
+ ],
+ "shadow legendary, a raid attacker, nobody checked: unsure": [
+  "unsure",
+  [],
+  null,
+  "shadow raid attacker: top 6 IV once purified? not checked"
+ ],
+ "shadow legendary, a raid attacker, checked: Spot Transfer": [
+  "tag",
+  [
+   "Spot Transfer"
+  ],
+  null,
+  "shadow legendary: can't be traded",
+  "clear",
+  "unstar"
+ ],
+ "shadow legendary, xxs: by hand": [
+  "unsure",
+  [],
+  null,
+  "shadow special trade, size xxs: by hand"
+ ],
+ "shadow legendary, shiny: by hand": [
+  "unsure",
+  [],
+  null,
+  "shiny shadow special trade: by hand"
+ ],
+ "shadow legendary, costume too: by hand": [
+  "unsure",
+  [],
+  null,
+  "shadow, costume special trade: by hand"
+ ],
+ "shadow legendary, traded not read: unsure": [
+  "unsure",
+  [],
+  null,
+  "traded or not not read"
+ ],
+ "shadow strong line, xxs: Special": [
+  "tag",
+  [
+   "Special"
+  ],
+  "xxs",
+  "xxs never traded XXS (else Transfer: shadow in a strong line: never purified): Special, the user picks"
+ ],
+ "shadow raid attacker, /pvpc judged: IVC": [
+  "tag",
+  [
+   "IVC"
+  ],
+  null,
+  "shadow raid attacker, no PvP keeper: /ivc checks its top IV once purified"
+ ],
+ "shadow raid attacker, both judged: unsure": [
+  "unsure",
+  [],
+  null,
+  "shadow raid attacker: top 6 IV once purified? not checked"
  ],
  "season: C team line, under 360 XL, 2000 Candy: 2XL": [
   "tag",
@@ -2414,5 +2736,8 @@
  "on_team: a pre-evolution, not in the count, 100": "None",
  "on_team: a pre-evolution, not in the count, under the bar": "[]",
  "on_team: 2*, a shadow: its pile had no star search": "None",
+ "on_team with the math: not in the count, over the bar": "(['Boss A (party 1)'], [('RHYHORN_NORMAL', False, 2100, 151, None, (1, 2, 3))])",
+ "on_team with the math: not in the count, under the bar": "([], [])",
+ "on_team with the math: off, by kg and m": "([], [])",
  "on_team: no count": "()"
 }

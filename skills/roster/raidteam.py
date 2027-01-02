@@ -478,6 +478,11 @@ class Count:
             if q in self.walk:
                 self.walk[q] = w
 
+    def boss_key(self, m, b, b50=False):
+        """this boss's name in teams.json "bosses" (../shared/raidmath.py looks it up too)"""
+        return (f"{boss_name(b)}{'' if b['released'] else ' (unreleased)'} (party {m.data['party']}"
+                f"{', level 50' if b50 else ''})")
+
     def teams(self, who):
         """teams.json: what ../shared/raidteams.py reads"""
         out = {"trainer": who, "counted": self.counted, "limit": self.limit, "bosses": {}, "copies": [], "bars": {},
@@ -486,8 +491,7 @@ class Count:
         self.warm_sixths()
         for m, b in self.pairs:
             for b50 in (False, True):  # Team Available today, Team Potential at level TOP
-                key = (f"{boss_name(b)}{'' if b['released'] else ' (unreleased)'} (party {m.data['party']}"
-                       f"{', level 50' if b50 else ''})")
+                key = self.boss_key(m, b, b50)
                 t = self.team(m, b, b50)
                 out["bosses"][key] = [{"attacker": attacker_name(m.A[i]), "rating": round(r, 2), "copy": k,
                                        "as": m.sid[i]} for r, k, i in t]  # (as: a pre-evolution's copy isn't it yet)

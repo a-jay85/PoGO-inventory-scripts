@@ -10,7 +10,9 @@ detail page that's still open. No Nope.
 
 Not sure = left exactly as it is (tag and name) and written to runs/not-sure.json, with why, for a rule offline.
 A search whose tiles didn't all read is typed once more (read_twice). Still short: it counts as not done, and every
-Pokémon that needs it comes out not sure.
+Pokémon that needs it comes out not sure. A short costume search of a small pile: the ones without a costume are read too
+(no_costume), so only the tile that never reads stays not sure.
+One of the user's own groups (verdict.KEEP_TAGS) only loses the source tag: its star and name stay.
 
 A gym defender's top 20 (rank_gym): before the walk the door looks for gym species in the pile, and reads the whole list
 of each one it finds, once a run (and counts its 3*+ ones, when the names don't say). sort.gym_top20, /ivc's own rule, ranks each one opened. /ivc passes its own answer.
@@ -123,6 +125,9 @@ def gym_dexes(got, want, account=None):
     return dexes
 
 
+NO_COSTUME_MAX = 90  # Door.no_costume: ~10 screens
+
+
 def read_twice(find, term):
     """find(term), typed once more when it read fewer or more tiles than the game counts: the same search read 12 of
     13 costumes, then 13 of 13 a minute later (CyrillJan 2026-11-27), and one short read left all 396 of a pile not
@@ -202,7 +207,7 @@ class Door:
         raidteams.newest(self.account)  # (logs the count's age once a run)
         if "missing" in self.tables:
             log(f"door: no species lists, those rules will say not sure ({self.tables['missing']})")
-        self.sets, self.partial = {}, set()
+        self.sets, self.partial, self.without = {}, set(), {}
         said = set(self.scope.lower().split("&"))  # '#Nope&traded': every one is traded, so no search can misread it
         if not self.source:  # a saved search's pile (tradeable.door_walk): its terms too (Leftovers: !mythical)
             said |= set(rules.SAVED.get(self.account, {}).get(tag, ()))
@@ -250,11 +255,25 @@ class Door:
                 self.partial.add(k)
             if not usable:
                 self.sets[k] = None
+            elif not ok and k == "costume":  # a costume tile that never reads (1 of 2, three runs of /pvpc, 2027-01-01)
+                rest = self.no_costume()  # left every other one not sure: the ones without a costume, read too
+                self.without[k] = {key(n, c) for n, c in rest} - set(self.sets[k])
             log(f"door: {self.scope}&{term}: {len(got)} read ({len(set(key(n, c) for n, c in got))} different), "
                 f"the game says {want}" + ("" if ok else ": only a tile read in it counts" if usable else ": not used"))
         self.rank_gym = rank_gym
         if rank_gym and (ask is None or "gym" in ask):
             self.read_gym_lists(find)
+
+    def no_costume(self):
+        """the pile's tiles without a costume, by their own search, when the costume one came out short. Only a pile
+        of NO_COSTUME_MAX or fewer: a big one's read costs more than the few left not sure -> [(name, CP)]"""
+        if not self.source:
+            return []
+        q = f"{self.scope}&!costume"
+        n = search.result_count(search.start_search(q)[1])
+        got = search.run_search(q)[0] if n and n <= NO_COSTUME_MAX else []
+        log(f"door: {q}: {len(got)} read, the game says {n}: the ones read have no costume")
+        return got
 
     def read_gym_lists(self, find):
         """one search for any gym species in the pile (usually none), then the whole list of each one there"""
@@ -365,7 +384,7 @@ class Door:
         s = self.sets.get(k)
         if s is None or isinstance(s, bool):
             return s
-        return True if tile in s else None if k in self.partial else False
+        return True if tile in s else None if k in self.partial and tile not in self.without.get(k, ()) else False
 
     def is_costume(self, tile, sp):
         """has("costume", tile), but a species with no costume (pvp.COSTUME_DEX) is never one, whatever the search
@@ -436,6 +455,8 @@ class Door:
                 return LATER
         elif "page" not in base.OPENED:
             log(f"  door: page bottom not needed ({v.kind} {'+'.join(v.tags)})")
+        if v.asis:  # the user's own group: no name typed or cleared, its star stays
+            clear, unstar, later = False, False, None
         if f.lucky and iv_top is False:
             ranked_out(self.account, sp, ivs)
         if self.tag.upper() == "PVPC" and v.kind == "tag":
@@ -490,7 +511,7 @@ class Door:
         size = {"XXL": "xxl", "XXS": "xxs"}.get(size, "")
         hp = ui.hp_line(texts)
         near = [ui.norm(t[4]) for t in texts if hp[1] < t[1] < hp[1] + 0.3]
-        chips = tagsheet.tag_chips_sure(texts, (*vd.OWN_TAGS, *vd.TRADE_TAGS, *vd.REMOTE_TAGS, *vd.IGNORED_TAGS,
+        chips = tagsheet.tag_chips_sure(texts, (*vd.OWN_TAGS, *vd.TRADE_TAGS, *vd.REMOTE_TAGS, *vd.KEEP_TAGS, *vd.IGNORED_TAGS,
                                                 self.tag, self.other or ""))  # before page_bottom scrolls down
         icons = tile_icons(info)
         said = lambda k, v: self.said.get(k, v)
@@ -510,7 +531,7 @@ class Door:
                      **self.page_facts(info, lucky, bottom=False),
                      levels=self.levels(texts, info, sp, ivs, tile_cp), gym_top20=gym_top20,
                      raid_team=raidteams.on_team(self.account, list(sp), base.is_shadow(texts), info["cp"] or tile_cp,
-                                                 info["hp"], *base.who(info)[2:], iv_sum=sum(ivs) if ivs else None),
+                                                 info["hp"], *base.who(info)[2:], iv_sum=sum(ivs) if ivs else None, ivs=ivs),
                      raid=self.has("raid", tile) if "raid" in self.sets else None,
                      iv_top=iv_top, pure_top=pure_top, pvp_judged=self.tag.upper() == "PVPC" or was_pvp_cleared(self.account, sp, ivs), ivc_judged=self.tag.upper() == "IVC",
                      other_tags=[t for t in chips
@@ -584,6 +605,11 @@ class Door:
                         break
                     reads = tagsheet.scrolled_bottom(bounds, drags=1)
                     last = reads[0] if ui.ANDROID else reads[-1]
+            if pagefacts.bottom(reads)["traded"] is None:  # the two reads disagree, or the box is cut off: one more
+                base.keep_capture("traded_unread")  # look a moment later (Hitmontop, 2027-01-01: not sure for it)
+                time.sleep(0.5)
+                reads = tagsheet.scrolled_bottom(bounds, drags=0)
+                last = reads[0] if ui.ANDROID else reads[-1]
         finally:
             tagsheet.back_to_top(me, bounds, last)
         xl = next((n for t, p in shots if (n := pagefacts.candy_xl(t)) is not None), None)

@@ -79,7 +79,7 @@ def judge(who, texts, ivs, raws, far):
         candy=n.get("candy"), xl=xl, candy_xl=None if xl is None else 0 if xl < rules.XL_CAP else rules.XL_CAP,
         levels=pvp.levels_for(sid, ivs, cp, hp) or None, far=far, gym_top20=gym_top20(who, sid, cp, ivs),
         pvp_judged=door.was_pvp_cleared(who, sids, ivs),
-        raid_team=raidteams.on_team(who, sids, False, cp, hp, iv_sum=sum(ivs)))
+        raid_team=raidteams.on_team(who, sids, False, cp, hp, iv_sum=sum(ivs), ivs=ivs))
     v = verdict.final_tag(facts, verdict.tables(verdict.TO[who]))
     if v.kind == "tag" and v.tags == ("GIV",):  # the rule book checks only a Transfer for PvP IVs, and a trade loses a
         pvp_v = verdict.pvp_first(facts, dataclasses.replace(v, tags=("Transfer",)))  # GIV's too (PvpC1 and PvpC2 are

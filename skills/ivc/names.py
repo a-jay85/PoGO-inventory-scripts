@@ -271,7 +271,9 @@ def process(i, tile_name, tile_cp, dry, later=False):
         what += " (named only if the sort keeps it)"
         name = "later"
     elif name is None:
-        if DOOR.judge(info, texts, sp, ivs, (tile_name, tile_cp), size=r["size"], raws=r["raws"]) == door.UNSURE:
+        # (pure_top False: an IV too low for a name is no top one once purified)
+        if DOOR.judge(info, texts, sp, ivs, (tile_name, tile_cp), size=r["size"], raws=r["raws"],
+                      pure_top=False) == door.UNSURE:
             name = door.UNSURE
     elif name == "->PvpC":
         retag("PvpC")

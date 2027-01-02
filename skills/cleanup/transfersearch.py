@@ -19,8 +19,8 @@ cap is under 250 is out.
 PvP IVs aren't checked (the user, 2026-12-01) but by attack: a line with a form in PvPoke's top 100 in Great, Ultra or
 Little League (pvp_meta) is out of the CP band searches, and the rest are transferred at any IVs.
 Everything else verdict.py looks at that a search can't see keeps a species out: a dex number whose forms disagree,
-gym defenders, the medal species, rules.BY_HAND on both accounts (Spinda's patterns are new dex entries for
-HashTagAJay), and on HashTagAJay a family that can Dynamax (its GIV turns on the Candy count). The rest is in the
+gym defenders, the medal species, rules.BY_HAND and Flabebe's line (a red or blue one gets Remote Trade)
+on both accounts, and on HashTagAJay a family that can Dynamax (its GIV turns on the Candy count). The rest is in the
 search's own terms, so only plain ones come in: traded or not, 0-2*, no tag or star, not shiny, lucky, shadow,
 costume, background, XXL, XXS, Gigantamax, and if untraded, not caught 300+ days ago or 100 km+ away.
 A Dynamax one comes in too: a species is in only if a Dynamax one of it gets Transfer as well (a PokéChespin first
@@ -163,7 +163,7 @@ def judged(who, dexes=None):
     """-> {dex: {sid: NO, UNDER26 or ANY_LEVEL}}: its plain ones always get Transfer at every value the search can't
     see (under level 26, or at every level up to 50 too), PvP left out (the
     searches below keep pvp_meta lines out, or hold them to high attack). Out by species: a gym defender, the medal
-    species, rules.BY_HAND (Spinda's patterns: each a new dex entry for HashTagAJay), and on HashTagAJay a family that
+    species, rules.BY_HAND, Flabebe's line (a search can't see its color), and on HashTagAJay a family that
     can Dynamax (its GIV turns on the Candy count)"""
     import verdict as vd
     import pokedb
@@ -180,7 +180,8 @@ def judged(who, dexes=None):
             continue
         if not p.get("released", True) or set(p.get("tags") or []) & set(rules.SPECIAL):
             continue
-        ok = sid not in dmax and p["dex"] not in skip and sid not in rules.BY_HAND
+        ok = sid not in dmax and p["dex"] not in skip and sid not in rules.BY_HAND \
+            and p["dex"] not in rules.AWAY_DEX
         b = bases(who, sid, t, counts, vd) if ok else []
         ok = bool(b) and always_transfer(b, t, vd, today)
         by_dex[p["dex"]][sid] = (ANY_LEVEL if always_transfer(b, t, vd, today, HIGH_LEVELS) else UNDER26) if ok else NO

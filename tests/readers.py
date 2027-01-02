@@ -771,6 +771,8 @@ def answers():
     out["pagefacts.candy_xl"] = {k: answer(pagefacts.candy_xl, ts) for k, ts in CANDY_ROWS.items()}
     out["taps.owned"] = {k: answer(taps.owned, ts) for k, ts in CANDY_ROWS.items()}
     out["taps.dust_owned"] = {k: answer(taps.dust_owned, ts) for k, ts in CANDY_ROWS.items()}
+    out["ui.is_nidoran"] = {t: answer(ui.is_nidoran, t) for t in  # (a candy row's sign, Pixel 2026-12-31)
+                            ("Nidoran", "NIDORAN&'", "NIDORANo", "NIDORAN ?", "NIDORINA", "NIDORINO", "")}
     out["base.candy"] = {k: answer(base.candy, ts) for k, ts in CANDY_ROWS.items()}
     for name, fn in PAIRED.items():
         out[name] = {f"{g}\t{q}": answer(fn, g, q) for g, q in PAIRS}

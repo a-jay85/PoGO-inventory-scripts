@@ -617,7 +617,7 @@ def plan(quiet=False):
         elif any(q not in results for q in sort.searches_for(m)):
             verdict, why = "SKIP", ["a pool search is missing: run pools again"]
         else:
-            m = with_team(m)
+            m = with_team(m, at_door=True)
             verdict, why = sort.decide(m, results)
             verdict, why = recheck(m, results, wants, verdict, why)
             verdict, why = cut_check(m, *twin_check(m, results, verdict, why))
@@ -667,19 +667,23 @@ def species_of_search():
     return out
 
 
-def with_team(m):
-    """m with raidteams.on_team's answer for the signed-in account, which sort.decide reads. No account known yet:
-    as it is (the rule is off)"""
+def with_team(m, at_door=False):
+    """m with raidteams.on_team's answer for the signed-in account, which sort.decide reads. No account known yet: as it
+    is (the rule is off). at_door: one still tagged IVC. Its name's IV sum can leave the raid team open: then no team
+    here, and the door answers it from the exact IVs (the user, 2027-01-01: it sat as LEAVE run after run)"""
     import raidteams, pokedb
     who = pokedb.account()
-    return dict(m, raid_team=raidteams.on_team(who, [m["species"]], m.get("shadow"), m["cp"], m.get("hp"),
-                                               iv_sum=sort.value(m["name"], m.get("shadow")))) if who else m
+    if not who:
+        return m
+    team = raidteams.on_team(who, [m["species"]], m.get("shadow"), m["cp"], m.get("hp"),
+                             iv_sum=sort.value(m["name"], m.get("shadow")))
+    return dict(m, raid_team=() if team is None and at_door else team)
 
 
-def judge(m, results, wants):
+def judge(m, results, wants, at_door=False):
     if any(q not in results for q in sort.searches_for(m)):
         return "SKIP", ["a pool search is missing"]
-    m = with_team(m)
+    m = with_team(m, at_door)
     verdict, why = sort.decide(m, results)
     verdict, why = recheck(m, results, wants, verdict, why)
     return cut_check(m, *twin_check(m, results, verdict, why))
@@ -881,7 +885,8 @@ def look(i, n, c, p, members):
         verdict, why = "DOOR", ["IV too low to show"]
         if not door_for(m):
             raise Skip(f"a {m['species']}: outside what the door's searches covered, next run")
-        gone = door_for(m).judge(info, texts, sp or [m["species"]], r["ivs"], (n, c), size=r["size"], raws=r["raws"])
+        gone = door_for(m).judge(info, texts, sp or [m["species"]], r["ivs"], (n, c), size=r["size"], raws=r["raws"],
+                                 pure_top=False)
     else:
         # judged by the name it would get, and named only once the name stays: most LOOKs turn out DOOR, and the
         # door's Transfer clears a name again (the user, 2026-12-07)
@@ -906,7 +911,7 @@ def look(i, n, c, p, members):
         if any(q not in results for q in sort.searches_for(m)):
             verdict, why = "LEAVE", ["named; a pool search it needs is missing: judged after the family's searches"]
         else:
-            verdict, why = judge(m, results, wants)
+            verdict, why = judge(m, results, wants, at_door=True)
             others = [x for x in load("scan.json") if plan_key(x) != key[0]]
             verdict, why = unrenamed_check(m, others, verdict, why)  # a KEEP waits for the family's other unnamed ones
         if verdict == "KEEP" and dead_keep(m, n, c):  # (the door's costume search read it as n: not named yet)
@@ -1044,7 +1049,7 @@ def act(limit, members):
                     pooled.append({k: [tuple(x) for x in v] for k, v in load("pools.json").items()})
                     pooled.append(load("counts.json") if os.path.exists(os.path.join(base.RUN_DIR, "counts.json")) else {})
                 fixed = dict(p, shadow=now["shadow"], lucky=now["lucky"], size=now["size"], dynamax=now["dynamax"])
-                verdict, why = judge(fixed, *pooled)
+                verdict, why = judge(fixed, *pooled, at_door=True)
                 log(f"  the plan had {p.get('name') or p['tile']!r} as {'shadow' if p['shadow'] else 'lucky' if p['lucky'] else 'plain'}, "
                     f"it's {'shadow' if now['shadow'] else 'lucky' if now['lucky'] else 'plain'}: judged again -> {verdict}")
                 if verdict not in ("KEEP", "DOOR"):

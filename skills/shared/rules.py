@@ -81,8 +81,9 @@ REROLL_ML = 20  # Reroll: PvPoke's Master League top this many (or evolves into 
 HARD_EGGS = ("10 km", "12 km")  # GIV: a family that hatches from these eggs (refresh keeps every one it has seen)
 HARD_TO_FARM = ("SMEARGLE_NORMAL",)  # GIV: hard to farm too
 # Leftovers: a likely special trade the user tags by hand (the user, 2026-11-16). PvPoke's "regional" tag, plus these
-# it misses, and their earlier stages. Spinda: each pattern is a new dex entry. Not SF_NATIVE
-BY_HAND = ("SPINDA_00", "SAWK_NORMAL", "SCATTERBUG_ARCHIPELAGO", "SPEWPA_ARCHIPELAGO", "VIVILLON_ARCHIPELAGO", "FLABEBE_BLUE", "FLOETTE_BLUE", "FLORGES_BLUE",
+# it misses, and their earlier stages. Not SF_NATIVE. Spinda and Flabebe's line left it 2027-01-01 (the user): judged like
+# any other, but a red or blue flower never gets Transfer (AWAY_FORMS)
+BY_HAND = ("SAWK_NORMAL", "SCATTERBUG_ARCHIPELAGO", "SPEWPA_ARCHIPELAGO", "VIVILLON_ARCHIPELAGO",
            "ORICORIO_BAILE", "ORICORIO_PAU", "ORICORIO_SENSU", "SHELLOS_EAST_SEA", "GASTRODON_EAST_SEA", "FURFROU_DANDY")
 # regionals that spawn in San Francisco, CA: judged like any other, not by hand (the user, 2026-11-19). From Pokemon GO
 # Hub's regional list (North America, the Americas, the Western Hemisphere). A form the page can't tell apart (Shellos'
@@ -98,6 +99,11 @@ COLOR_FORMS = {422: ("SHELLOS", ("EAST_SEA", "WEST_SEA")), 423: ("GASTRODON", ("
 # the forms of those caught around San Francisco (Serebii's GO pages, 2026-12-07): West Sea is west of longitude 0.
 # Flabebe: Red Europe/Middle East/Africa, Yellow the Americas, Blue Asia-Pacific, Orange and White every region
 SF_NATIVE_FORMS = {"WEST_SEA", "YELLOW", "ORANGE", "WHITE"}
+UNOWN = 201  # never GIV: Remote Trade + RT instead (the user, 2027-01-01)
+# the user's own groups: verdict.py leaves one with any of these as it is (the user, 2027-01-01)
+KEEP_TAGS = ("MEGAS", "FALLEN", "L35s", "PVPOKE")
+# Flabebe's line in a color not native here: Remote Trade + RT where it would get Transfer (the user, 2027-01-01)
+AWAY_DEX, AWAY_FORMS = {669, 670, 671}, {"RED", "BLUE"}
 # regional exclusives (each gives the game data's "regional" tag). PokeMiners' game master has no region field, so
 # this is a hand list (the user, 2026-11-27): PvPoke's "regional" tag as of 2026-11-27
 REGIONAL = ("FARFETCHD_NORMAL", "KANGASKHAN_NORMAL", "KANGASKHAN_NORMAL_MEGA", "MR_MIME_NORMAL", "TAUROS_NORMAL", "TAUROS_PALDEA_AQUA", "TAUROS_PALDEA_BLAZE",
@@ -165,7 +171,7 @@ MEDAL_KG = {"Rattata": (0.5, 10), "Magikarp": (2, 30)}  # a weight outside this 
 # have rules of their own there, so they stay out of a tag search and go through the door one by one
 GYM_DEX = (113, 143, 202, 242, 289, 977)  # ivc.GYM_DEFENDERS: the gym rule needs its top 20
 ODD = ("lucky", "costume", "background")
-TAG_SKIP = "".join(f"&!{t}" for t in (*ODD, *GYM_DEX, *sorted(MAX_FARM_DEX)))  # (Max Battle candy lines: the door)  # NO_SPECIAL leaves out the others
+TAG_SKIP = "".join(f"&!{t}" for t in (*ODD, *GYM_DEX, *sorted(MAX_FARM_DEX), UNOWN))  # (Max Battle candy lines: the door)  # NO_SPECIAL leaves out the others
 BULK_GUARD = NO_SPECIAL + TAG_SKIP
 NEVER_TRADED = {999, 1000}  # Gimmighoul, Gholdengo: can't be traded, so never lucky
 LUCKY_YEARS = (2016, 2020)  # an untraded catch from these years is lucky once traded

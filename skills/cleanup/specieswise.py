@@ -69,7 +69,8 @@ GIVER = rules.GIVER  # CyrillJan: its piles go by the steps below
 # a rule before the species ones decides these (or the user does): never in a search
 LEFT_OUT = ("&!favorite&!traded&!lucky&!shadow&!shiny&!costume&!background&!xxl&!xxs&!gigantamax"
             "&!legendary&!mythical&!ultrabeast&!age300-&!year2016-2020"
-            "&!#IVC&!#PvpC&!#Old&!#2XL&!#XLX&!#Reroll&!#GuaranteedLucky&!#RT")
+            "&!#IVC&!#PvpC&!#Old&!#2XL&!#XLX&!#Reroll&!#GuaranteedLucky&!#RT"
+            + "".join(f"&!#{t}" for t in rules.KEEP_TAGS))
 CHUNK = 700  # characters of dex numbers per search: with LEFT_OUT, well under the 1,000 a search keeps to
 TIER = 1.5  # Transfer's CP tiers: a tier's caps are at most this times its lowest (a lower cap leaves more as they are)
 CAP_TAGS = (rules.TRANSFER,)  # the tags verdict.py puts after GIV (level 26+): only CPs under level 26 go in
@@ -205,7 +206,7 @@ GIVER_STEPS = (  # (search term, the facts it leaves open: every value is tried,
 GIVER_IVS = ((0, 0, 0), (10, 10, 10), (12, 12, 12))  # 0-2*: on no raid team
 GIVER_LEFT_OUT = ("&!favorite&!traded&!lucky&!shadow&!shiny&!costume&!background&!xxl&!xxs&!gigantamax"
                   "&!legendary&!mythical&!ultrabeast")
-GIVER_OTHER_TAGS = ("IVC", "PvpC", "Old", "2XL", "XLX", "GIV", "Transfer", "Reroll", "GuaranteedLucky", "RT")
+GIVER_OTHER_TAGS = ("IVC", "PvpC", "Old", "2XL", "XLX", "GIV", "Transfer", "Reroll", "GuaranteedLucky", "RT", *rules.KEEP_TAGS)
 GIVER_CHUNK = 450
 TOP = 10 ** 5  # a Candy or Candy XL count no family reaches  # the step terms, the Candy terms and the other tags take more room than LEFT_OUT
 

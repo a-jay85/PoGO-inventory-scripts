@@ -44,7 +44,7 @@ TABLES = {  # made up
 TEAMS = {"bars": {}, "bars50": {}, "copies": []}  # a made-up raid team count: no species could make a team
 PLAN = {"tags": {"Luckydex": ["&66", "&29&female"], "Reroll": ["&111", "&74,129,924"], "GIV": []}, "2xl": ["&111-112"],
         "dmax_reroll": ["&831"], "giv_evolved": ["&76"]}  # tradeable.build_plan's answer for TABLES[TAKER]
-SIDS = ["PIDGEY_NORMAL", "MACHOP_NORMAL", "NIDORAN_FEMALE_NORMAL", "RHYHORN_NORMAL", "RHYDON_NORMAL", "GEODUDE_NORMAL", "MAGIKARP_NORMAL", "GOLEM_NORMAL", "TANDEMAUS_NORMAL", "BLISSEY_NORMAL",
+SIDS = ["PIDGEY_NORMAL", "UNOWN_A", "FLABEBE_BLUE", "MACHOP_NORMAL", "NIDORAN_FEMALE_NORMAL", "RHYHORN_NORMAL", "RHYDON_NORMAL", "GEODUDE_NORMAL", "MAGIKARP_NORMAL", "GOLEM_NORMAL", "TANDEMAUS_NORMAL", "BLISSEY_NORMAL",
         "HAUNTER_NORMAL", "MEWTWO_NORMAL", "MELTAN_NORMAL", "MEW_NORMAL", "NIHILEGO_NORMAL", "WOOLOO_NORMAL",
         "SHUCKLE_NORMAL", "PONYTA_NORMAL", "AZUMARILL_NORMAL", "SANDSHREW_NORMAL", "EXEGGUTOR_NORMAL", "EXEGGUTOR_ALOLA"]
 # Shuckle: no PvP league ranks it, so Clean Trades gives it Transfer (the rest: PvpC). Ponyta: in a CP band search.

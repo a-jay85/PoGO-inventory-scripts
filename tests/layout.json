@@ -1653,6 +1653,38 @@
    "skills/pvpc/runs/<time>/fallen.txt"
   ]
  },
+ "skills/roster/dialgadex.py": {
+  "copies": {},
+  "names": [
+   "AT",
+   "DATA",
+   "DIR",
+   "HERE",
+   "KEEP",
+   "LABEL",
+   "LISTS",
+   "LOG",
+   "MAIN",
+   "NET_TRIES",
+   "NET_WAIT",
+   "PLIST",
+   "SHRUNK",
+   "SITE",
+   "STATE",
+   "WATCHED",
+   "check",
+   "dated",
+   "in_use",
+   "install",
+   "pull",
+   "say",
+   "site_hash",
+   "status",
+   "uninstall",
+   "vet"
+  ],
+  "runs": []
+ },
  "skills/roster/maxteam.py": {
   "copies": {},
   "names": [

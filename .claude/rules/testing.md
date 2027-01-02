@@ -65,4 +65,6 @@ Rules:
 
 `python3 tests/counts.py` checks `tagsheet.group_hits` and `hits_again` (which families a count search finds) on made-up storages. Run it after any change to them. It must say "all counts right".
 
+`python3 tests/raidlists.py` checks `skills/roster/dialgadex.py` with made-up lists: a broken pull never replaces a good one. Run it after any change to it. It must say "all dialgadex cases right".
+
 `skills/cleanup/savedsearches.py` reads the saved searches off the Pixel and checks they hold the terms in `rules.SAVED`. Run it after changing one on the phone.

@@ -1,21 +1,23 @@
 #!/usr/bin/env python3
 """Signature moves not in GO yet (the user, 2026-11-19: future-proofing counts mainline moves too): a damaging move
 (not Z, not Max) that only one family learns in the main games, by Pokémon Showdown's data, and that GO's game master
-(PokeMiners', through ../shared/gamedata.py) doesn't have. Smeargle's Sketch is left out. Writes sigmoves.json beside this file: one
-row per Pokémon (dex number and Showdown form) that learns one, with the move's type.
+(PokeMiners', through ../shared/gamedata.py) doesn't have. Smeargle's Sketch is left out. Writes sigmoves.json in
+~/.config/pogo/gamedata/ (pull.mjs reads the repo's copy when there's none): one row per Pokémon (dex number and
+Showdown form) that learns one, with the move's type.
 
   python3 sigmoves.py          fetch Showdown's moves, learnsets and Pokédex, write sigmoves.json (a few seconds)
 
 pull.mjs reads sigmoves.json for its third pull (dialgadex-counters-sig-[pp2-]<date>.json): each learner gets every
-charged move of that type some Pokémon has in GO, as if the move came out as strong as the best of its type. Run this
-again when GO adds moves or a new game comes out, then node pull.mjs.
+charged move of that type some Pokémon has in GO, as if the move came out as strong as the best of its type. dialgadex.py
+runs this before each pull.
 """
 import json, os, re, sys, tempfile, urllib.request
 
 HERE = os.path.dirname(os.path.realpath(__file__))
 SRC = "https://play.pokemonshowdown.com/data/"
-OUT = os.path.join(HERE, "sigmoves.json")
 sys.path.insert(0, os.path.join(HERE, "..", "shared"))
+import gamedata, jsonfile
+OUT = os.path.join(gamedata.DIR, "sigmoves.json")
 
 
 def key(s):
@@ -69,7 +71,7 @@ def main():
     import pvp  # (after the argv check: pvp.py's own 'update' runs on import when argv[1] is 'update')
     with tempfile.TemporaryDirectory() as t:
         rows = build(fetch("moves.json", t), fetch("learnsets.json", t), fetch("pokedex.json", t), pvp.GM)
-    json.dump(rows, open(OUT, "w"), indent=0)
+    jsonfile.write(OUT, rows, indent=0)
     print(f"{len({r['move'] for r in rows})} signature moves not in GO, {len(rows)} learners -> {OUT}")
 
 

@@ -33,13 +33,17 @@ TABLES = {  # made up
     GIVER: {"to": GIVER, "why": {"RHYHORN_NORMAL": ("GIV", "PvP"),
                                  "BULBASAUR_NORMAL": ("Reroll", "Venusaur can mega")}, "lucky": {}, "evolved": {"GOLEM_NORMAL": "stage 2"},
             "no_dmax": set(), "xl_full": set(), "raid": {"RHYHORN_NORMAL", "RHYDON_NORMAL"}, "raid_self": {"RHYDON_NORMAL"}, "strong": {"DRILBUR_NORMAL"},
-            "hard": {"GIBLE_NORMAL": "10 km egg (Gible)", "SMEARGLE_NORMAL": "hard to farm"}, "by_hand": {"SPINDA_00", "TAUROS_NORMAL", "SHELLOS_EAST_SEA"},
+            "hard": {"GIBLE_NORMAL": "10 km egg (Gible)", "SMEARGLE_NORMAL": "hard to farm"}, "by_hand": {"TAUROS_NORMAL", "SHELLOS_EAST_SEA"},
             "dmax": {"WOOLOO_NORMAL": 480, "DUBWOOL_NORMAL": 480}, "dmax_top": {"DUBWOOL_NORMAL": "PokéChespin first place: ideal NORMAL defend_vs"}, "team_xl": {"BAGON_NORMAL": [1800, "SALAMENCE_NORMAL", 5], "TRAPINCH_NORMAL": None}},
 }
 
 
 TEAM_REG = {**TABLES[GIVER], "by_hand": TABLES[GIVER]["by_hand"] | {"HERACROSS_NORMAL"},
             "team_regional": {"HERACROSS_NORMAL"}}
+
+
+UNOWN_GIV = {**TABLES[TAKER], "why": {"UNOWN_A": ("GIV", "pattern collection")}}
+DIALGA = {**TABLES[TAKER], "raid": TABLES[TAKER]["raid"] | {"DIALGA_NORMAL"}}
 
 
 def cyrill(team=None, **xl):
@@ -377,7 +381,7 @@ CASES = {
     "H 10 km egg family: GIV": plain(account=TAKER, sids=["GIBLE_NORMAL"]),
     "H XLX beats the egg GIV": plain(account=TAKER, sids=["GIBLE_NORMAL"], levels=[26]),
     "H Smeargle: GIV": plain(account=TAKER, sids=["SMEARGLE_NORMAL"]),
-    "H Spinda: by hand": plain(account=TAKER, sids=["SPINDA_00"]),
+    "H Spinda: the normal rules": plain(account=TAKER, sids=["SPINDA_00"]),
     "H old regional: by hand": plain(account=TAKER, sids=["TAUROS_NORMAL"], caught=OLD),
     "H 2016 regional: by hand": plain(account=TAKER, sids=["TAUROS_NORMAL"], caught=LUCKY),
     "H traded regional: Transfer": plain(account=TAKER, sids=["TAUROS_NORMAL"], traded=True),
@@ -392,6 +396,49 @@ CASES = {
                                          {**TEAM_REG, "why": {"HERACROSS_NORMAL": ("Reroll", "strong line")}}),
     "H team regional, old: by hand": (plain(account=TAKER, sids=["HERACROSS_NORMAL"], caught=OLD), TEAM_REG),
     "H team regional, traded: Transfer": (plain(account=TAKER, sids=["HERACROSS_NORMAL"], traded=True), TEAM_REG),
+    # the user's rules for the ones /ivc and /pvpc passed over (2027-01-01)
+    # the user's own groups: left as they are, before every other rule
+    "my tag MEGAS: as it is": plain(other_tags=["MEGAS"]),
+    "my tag FALLEN, traded: as it is": plain(other_tags=["FALLEN"], traded=True),
+    "my tag L35s read as LS: as it is": plain(other_tags=["LS"]),
+    "my tag PVPOKE and GIV, shiny: as it is": plain(other_tags=["PVPOKE", "GIV"], shiny=True),
+    "my tag MEGAS, xxl: as it is": plain(other_tags=["MEGAS"], size="xxl"),
+    "my tag MEGAS, 98%: as it is": plain(other_tags=["MEGAS"], iv_sum=44),
+    # an earlier judging's tag, untraded: judged again
+    "GIV again, still GIV": plain(sids=["SNOM_NORMAL"], other_tags=["GIV"]),
+    "2XL again, now GIV": plain(sids=["SNOM_NORMAL"], other_tags=["2XL"]),
+    "GIV read as XL with GIV: both off": plain(other_tags=["GIV", "XL"]),
+    "GIV and Old: Old stays": plain(other_tags=["GIV", "Old"]),
+    "GIV again, distance not read: unsure": plain(other_tags=["GIV"], far=None),
+    "GIV again, on a raid team": plain(other_tags=["GIV"], raid_team=["Boss A (party 1)"]),
+    "GIV again, PvP IVs: PvpC": plain(other_tags=["GIV"], ivs=(0, 15, 15)),
+    # Unown: never GIV
+    "Unown, GIV: Remote Trade + RT": (plain(sids=["UNOWN_A"]), UNOWN_GIV),
+    "H Unown, GIV: Remote Trade + RT": (plain(account=TAKER, sids=["UNOWN_A"]), UNOWN_GIV),
+    "Unown tagged GIV already: GIV off": (plain(sids=["UNOWN_A"], other_tags=["GIV"]), UNOWN_GIV),
+    "Unown, traded: Transfer": (plain(sids=["UNOWN_A"], traded=True), UNOWN_GIV),
+    # Flabebe's line: red and blue aren't native here
+    "Flabebe red: Remote Trade + RT": plain(sids=["FLABEBE_BLUE"], form="RED"),
+    "H Flabebe blue: Remote Trade + RT": plain(account=TAKER, sids=["FLABEBE_BLUE"], form="BLUE"),
+    "Flabebe yellow: Transfer": plain(sids=["FLABEBE_BLUE"], form="YELLOW"),
+    "Flabebe, color not read: unsure": plain(sids=["FLABEBE_BLUE"]),
+    "Flabebe red, traded: Transfer": plain(sids=["FLABEBE_BLUE"], form="RED", traded=True),
+    "Flabebe red, old: Old": plain(sids=["FLABEBE_BLUE"], form="RED", caught=OLD),
+    "Florges blue: Remote Trade + RT": plain(sids=["FLORGES_BLUE"], form="BLUE"),
+    # an untraded shadow legendary
+    "shadow legendary, a top IV once purified: kept": plain(sids=["DIALGA_NORMAL"], shadow=True, ivs=(10, 10, 10), pure_top=True),
+    "shadow legendary, purified 98%: kept": plain(sids=["DIALGA_NORMAL"], shadow=True, ivs=(14, 13, 12), iv_sum=39),
+    "shadow legendary, a raid attacker, /pvpc judged: IVC": (plain(sids=["DIALGA_NORMAL"], shadow=True, ivs=(10, 10, 10), pvp_judged=True), DIALGA),
+    "shadow legendary, a raid attacker, nobody checked: unsure": (plain(sids=["DIALGA_NORMAL"], shadow=True, ivs=(10, 10, 10)), DIALGA),
+    "shadow legendary, a raid attacker, checked: Spot Transfer": (plain(sids=["DIALGA_NORMAL"], shadow=True, ivs=(10, 10, 10), pure_top=False), DIALGA),
+    "shadow legendary, xxs: by hand": plain(sids=["DIALGA_NORMAL"], shadow=True, ivs=(10, 10, 10), size="xxs"),
+    "shadow legendary, shiny: by hand": plain(sids=["DIALGA_NORMAL"], shadow=True, ivs=(10, 10, 10), shiny=True),
+    "shadow legendary, costume too: by hand": plain(sids=["DIALGA_NORMAL"], shadow=True, costume=True, ivs=(10, 10, 10)),
+    "shadow legendary, traded not read: unsure": plain(sids=["DIALGA_NORMAL"], shadow=True, ivs=(10, 10, 10), traded=None),
+    # other shadows
+    "shadow strong line, xxs: Special": plain(sids=["DRILBUR_NORMAL"], shadow=True, ivs=(10, 10, 10), size="xxs"),
+    "shadow raid attacker, /pvpc judged: IVC": plain(sids=["RHYHORN_NORMAL"], shadow=True, ivs=(10, 10, 10), pvp_judged=True),
+    "shadow raid attacker, both judged: unsure": plain(sids=["RHYHORN_NORMAL"], shadow=True, ivs=(10, 10, 10), pvp_judged=True, ivc_judged=True),
 }
 
 # rules.NO_TRADE_XL's season: a regular trade pays the sender no Candy XL, so its XL-only GIVs are 2XL (the user, 2026-12-01)
@@ -417,7 +464,8 @@ def answer(f, today=TODAY):
     r = v.final_tag(f, t, today)
     return [r.kind, list(r.tags), r.name, r.why] + ([{"off": list(r.off)}] if r.off else []) \
         + (["purify"] if r.purify else []) + (["star"] if r.star else []) \
-        + (["clear"] if r.clear else []) + (["unstar"] if r.unstar else [])
+        + (["clear"] if r.clear else []) + (["unstar"] if r.unstar else []) \
+        + (["asis"] if r.asis else [])
 
 
 import raidteams  # noqa: E402
@@ -537,6 +585,13 @@ def main():
     got = {k: answer(f) for k, f in CASES.items()}
     got |= {k: answer(f, SEASON) for k, f in SEASON_CASES.items()}
     got |= {f"on_team: {k}": repr(raidteams.on_team("x", *a[:6], t=TEAMS, iv_sum=(a[6:] or [None])[0])) for k, a in TEAM_CASES.items()}
+    # the math (raidmath.bosses) is asked only for one that could make a team, and its answer is the answer
+    asked = []
+    math = lambda t, *a: asked.append(a) or ["Boss A (party 1)"]
+    for k in ("not in the count, over the bar", "not in the count, under the bar", "off, by kg and m"):
+        a = TEAM_CASES[k]
+        got[f"on_team with the math: {k}"] = repr((raidteams.on_team("x", *a[:6], t=TEAMS, ivs=(1, 2, 3), math=math), asked[:]))
+        asked.clear()
     got |= {"on_team: no count": repr(raidteams.on_team(None, ["RHYHORN_NORMAL"], False, 2000, 150))}
     got = json.loads(json.dumps(got))  # (tuples -> lists, as the file has them)
     if "--record" in sys.argv:

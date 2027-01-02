@@ -17,3 +17,4 @@ paths:
 - Phone tests stay small: one page of a kind shows the answer. `150` list order moves between runs, so pin a page by age or CP.
 - Open: Mewtwo '98ADY' read not-California once (a not-California answer logs the words read, check that line). A Zamazenta page read all None once on the iPhone.
 - Not yet seen live: a GuaranteedLucky/Old tag from the fallen walk; the iPhone early stop; `back_to_top`'s left-edge drag.
+- A short costume search (1 of 2 tiles read, run after run) used to leave the whole pile not sure. A pile of 90 or fewer now also reads `&!costume` (`Door.no_costume`, 2027-01-01).

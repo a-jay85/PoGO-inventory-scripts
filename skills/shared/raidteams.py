@@ -4,9 +4,11 @@ first. The teams come from the newest whole count (`roster/raidteam.py count`, n
 however old: every script that asks logs its age in days once.
 
 A copy is found in the count by species, shadow, kg and m (a power-up changes CP and HP, never those), else by CP
-and HP. One the count doesn't have, at or over its pile's bar (the lowest CP that could make some Team Available), was caught
-or powered up after the count: not sure. Under the bar it can still make a Team Potential if its IV sum is at or over the
-pile's bars50 (the lowest IV sum that could make some Team Potential): not sure, and its IV sum unknown is not sure too.
+and HP. One the count doesn't have, at or over its pile's bar (the lowest CP that could make some Team Available), was
+caught or powered up after the count: raidmath.py does the math for that one against the count's teams, however old (the
+user, 2027-01-01), and only IVs that could go either way are still not sure. Under the bar it can still make a Team
+Potential if its IV sum is at or over the pile's bars50 (the lowest IV sum that could make some Team Potential): the math
+too, and its IV sum unknown counts as over it.
 A pre-evolution has a Team Potential bar too (grow50: a 100 Dratini is a Dragonite one evolve away, the user 2026-12-10).
 Under both it can't make a team. Nor can one whose stars the count's
 search left out (stars: its IV sum that low, its CP that low or lower). Nor can one a counted copy on no team outclasses
@@ -79,10 +81,13 @@ def potential_bars(t):
     return out
 
 
-def on_team(who, sids, shadow, cp, hp, kg=None, m=None, t=None, iv_sum=None):
+def on_team(who, sids, shadow, cp, hp, kg=None, m=None, t=None, iv_sum=None, ivs=None, math=None):
     """-> the bosses whose team it's on (a list: [] = on none), or None: not sure. () when there's no count to ask.
     t: the teams dict (default the account's newest). iv_sum: its IV sum, if known: the count's search may have left
-    its stars out (stars)"""
+    its stars out (stars). ivs: its exact IVs, if known. math: raidmath.bosses, asked for one that could make a team
+    (default: it, when the count is the account's newest. False: don't, None instead)"""
+    if math is None and t is None:
+        from raidmath import bosses as math
     t = t if t is not None else newest(who)[0] if who else None
     if t is None:
         return ()
@@ -113,7 +118,7 @@ def on_team(who, sids, shadow, cp, hp, kg=None, m=None, t=None, iv_sum=None):
     if iv_sum is not None and outclassed(sid, cp, iv_sum, mine):
         return []
     if bar is not None and cp >= bar:  # could make a Team Available
-        return None
+        return math(t, sid, shadow, cp, hp, iv_sum, ivs) if math else None
     if bar50 is not None and (iv_sum is None or iv_sum >= bar50):  # could make a Team Potential
-        return None
+        return math(t, sid, shadow, cp, hp, iv_sum, ivs) if math else None
     return []

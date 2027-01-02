@@ -23,7 +23,7 @@
 The species lists and the order here are also ../shared/verdict.py's: /ivc and /pvpc judge a Pokémon that
 isn't a keeper with them (the door, no Nope). hashtag_species() is the other side, HashTagAJay's pile (leftovers.py),
 judged for any account: Reroll, GIV, GIV (level 26+), GIV (evolved, 10/12 km eggs, Smeargle); regionals not from
-San Francisco (rules.SF_NATIVE) and Spinda by hand (its docstring has the rules). MEDALS (a light Rattata, a heavy Magikarp, by weight only: GIV for any account's medals) are the
+San Francisco (rules.SF_NATIVE) by hand (its docstring has the rules). MEDALS (a light Rattata, a heavy Magikarp, by weight only: GIV for any account's medals) are the
 door's too, on HashTagAJay.
 
 Reroll means HashTagAJay needs it. GIV means CyrillJan needs the trade's candy (the sender gets 2-4 Candy and a
@@ -728,7 +728,7 @@ def hashtag_species(m):
       cyrill_xl {sid: (CyrillJan's Candy XL of its family, when it was read)}: the Pokémon database's last read.
         cyrill_team_xl: team_xl_need for CyrillJan's 100s. The level 26+ GIV asks both (verdict.cyrill_xl_full)
       by_hand: likely special trades the user tags by hand: regionals (PvPoke's tag + rules.BY_HAND, less
-        rules.SF_NATIVE: they spawn in San Francisco) and Spinda
+        rules.SF_NATIVE: they spawn in San Francisco)
     (An Adventure Effect move would be a Reroll, but only legendaries and Ultra Beasts have one: special trades)"""
     read_f = newest_for(os.path.join("*-read", "read.json"), GIVER)  # (only its 360+ XL families: none without)
     xl_full = json.load(open(read_f))["xl_full"] if read_f else []

@@ -30,6 +30,9 @@ still be a record, 2026-12-11: a Wigglytuff and an Eelektross both set CyrillJan
 evolve only when the family has more than MAYBE_CANDY x the evolving's candy (the user, 2026-12-11), and a trade
 to HashTagAJay always.
 
+Before those (the user, 2027-01-01): an untraded shadow of a strong line gets Special (evolve it first, trade it, or both:
+the user picks), and an Unown's GIV, or the Transfer of a red or blue Flabebe, Floette or Florges, is Remote Trade + RT.
+
 Unsure (tag None: it's left as it is, IVC on, for the not-sure list): a "nothing found" answer (CyrillJan's Transfer,
 HashTagAJay's plain GIV) that rests on data not read yet (HashTagAJay's xxs page never read, a species of its line with
 no dex_records row), and a GIV for one that can't be traded (a shadow,
@@ -52,6 +55,7 @@ import pvp, evosize, rules
 TAKER, GIVER = rules.TAKER, rules.GIVER
 NAME = "xxs"
 MAYBE_CANDY = 7  # a maybe record is worth evolving for with more than this many times the evolving's candy
+AWAY = "Remote Trade + RT"  # a Plan tag: both tags, star off, its name cleared
 KEEP = "keep"  # a Plan tag: no tag, IVC off, star on, named xxs (verdict.max_kept)
 
 
@@ -64,7 +68,7 @@ def can_trade(sid, shadow):
 @dataclass
 class Plan:
     path: list  # the species to evolve into, in order (empty: no evolving)
-    tag: str  # its final tag: rules.EVO, 'Transfer', 'GIV' or KEEP (a favorite, no tag), or None: unsure, left as it is
+    tag: str  # its final tag: rules.EVO, 'Transfer', 'GIV', AWAY (two tags) or KEEP (a favorite, no tag), or None: unsure, left as it is
     name: str = None  # the nickname to give it, or None to leave it
     candy: int = 0  # what the evolving costs
     why: list = field(default_factory=list)
@@ -185,7 +189,7 @@ def first(account, sid, kg, caught, dmax, gender, t, today=None):
     import verdict
     to = verdict.TO[account]
     if to == GIVER and sid in t.get("by_hand", ()):
-        return Plan([], None, why=["unsure: regional or Spinda, likely a special trade, by hand"])
+        return Plan([], None, why=["unsure: regional, likely a special trade, by hand"])
     if caught is None:
         return Plan([], None, why=["unsure: untraded, catch date not read"])
     age = verdict.age_of(caught, today)
@@ -216,17 +220,27 @@ def first(account, sid, kg, caught, dmax, gender, t, today=None):
 
 
 def plan(account, sid, kg, m, traded, records, missing, shadow=False, gender=None, dmax=False, caught=None,
-         t=None, today=None):
+         t=None, today=None, form=None):
     """records, missing: {account: dex_records rows by dex number}, {account: the xxs page's missing numbers or None}.
     gender: 'male', 'female' or None (not read). dmax: a Dynamax or Gigantamax one. caught: the catch date read off
-    the page (None: not read). t: verdict.tables(verdict.TO[account]) (None: loaded here)"""
+    the page (None: not read). t: verdict.tables(verdict.TO[account]) (None: loaded here).
+    form: its flower's color (colorform.py; None: not read)"""
     p = None
     if not traded:
         if t is None:
             import verdict
             t = verdict.tables(verdict.TO[account])
+        if (shadow or pvp.is_shadow(sid)) and sid.removesuffix("_SHADOW") in t.get("strong", ()):
+            return Plan([], "Special", NAME, why=["a shadow in a strong line: evolve it first or trade it, the user picks"])
         p = first(account, sid, kg, caught, dmax, gender, t, today)
     p = p or judge(account, sid, kg, m, traded, records, missing, gender)
+    if not traded and not shadow and dex(sid) == rules.UNOWN and p.tag == "GIV":
+        return Plan([], AWAY, None, 0, p.why + ["Unown: never GIV"])
+    if not traded and not shadow and dex(sid) in rules.AWAY_DEX and p.tag == "Transfer":
+        if form is None:
+            return Plan(p.path, None, None, p.candy, p.why + ["unsure: its flower's color not read"])
+        if form in rules.AWAY_FORMS:
+            return Plan([], AWAY, None, 0, p.why + [f"a {form.lower()} one: not native here"])
     if p.tag == "Transfer":
         import verdict  # (a Max Battle candy line or a legendary that can Dynamax: a favorite, the user 2026-11-29)
         if got := verdict.max_kept(p.path[-1] if p.path else sid, "Transfer", dmax):
@@ -303,7 +317,7 @@ def act(account, sid, shadow, tile, ivs=None):
     """on the open detail page of an xxs one sort.decide sent to the door: plan it, evolve it along its line, then
     tag and name it. tile: (name, CP) as the walk read it. -> its final tag, or door.UNSURE (left as it is, IVC on,
     on the not-sure list)"""
-    import base, door, evolve, names, powerup, tagsheet, ui
+    import base, colorform, door, evolve, names, powerup, tagsheet, ui
     from base import log
     if not STATE:
         STATE["records"], STATE["missing"] = load()
@@ -318,8 +332,9 @@ def act(account, sid, shadow, tile, ivs=None):
     if kg is None or m is None or traded is None:
         p = Plan([], None, why=[f"unsure: read {kg} kg, {m} m, traded {traded}"])
     else:
+        icons = door.tile_icons(info)
         p = plan(account, sid, kg, m, traded, records, missing, shadow, dmax=base.dynamax(texts),
-                 caught=page.get("caught"))
+                 caught=page.get("caught"), form=colorform.form_of([sid], icons.get("shiny"), icons.get("background")))
     have = page.get("candy")
     p = afford(p, have)
     if p.tag == "Transfer":
@@ -352,7 +367,9 @@ def act(account, sid, shadow, tile, ivs=None):
         base.clear_name()
     if tag == KEEP:
         base.set_star(True)
-    base.set_tags(on=[] if tag == KEEP else [tag], off=[TAG])
+    if tag == AWAY:
+        base.set_star(False)
+    base.set_tags(on={KEEP: [], AWAY: ["Remote Trade", "RT"]}.get(tag, [tag]), off=[TAG])
     return tag
 
 
@@ -389,6 +406,18 @@ def test():
     check("chain combee, male", chain("COMBEE_NORMAL", "male"), ([], "end"))
     check("chain combee, female", chain("COMBEE_NORMAL", "female"), ([], "gender FEMALE"))
     check("traded male combee", p(TAKER, "COMBEE_NORMAL", 3.0, 0.3, True, none, unread, False, "male"), ([], "Transfer", None))
+    strong = {**no_lists, "strong": {"RALTS_NORMAL"}}
+    check("untraded shadow of a strong line: Special", p(GIVER, "RALTS_NORMAL", 3.0, 0.3, False, none, unread, True, t=strong),
+          ([], "Special", NAME))
+    flower = lambda form, traded=False: (lambda r: (r.path, r.tag, r.name))(plan(
+        GIVER, "FLORGES_BLUE", 5.0, 0.8, traded, {TAKER: {671: box(1, .1)}, GIVER: {}}, {TAKER: set(), GIVER: set()},
+        caught=datetime.date(2026, 11, 1), t=no_lists, today=day, form=form))
+    check("red Florges, nothing found: Remote Trade + RT", flower("RED"), ([], AWAY, None))
+    check("yellow Florges, nothing found: Transfer", flower("YELLOW"), ([], "Transfer", None))
+    check("Florges, color not read: unsure", flower(None), ([], None, None))
+    check("red Florges, traded: Transfer", flower("RED", True), ([], "Transfer", None))
+    check("Unown, a record: never GIV", p(GIVER, "UNOWN_A", 1.0, 0.1, False, {TAKER: {201: box(9, .9)}, GIVER: {}}, unread),
+          ([], AWAY, None))
     check("candy", path_candy("BULBASAUR_NORMAL", ["IVYSAUR_NORMAL", "VENUSAUR_NORMAL"]), 125)
     check("traded, to the end", p(GIVER, "BULBASAUR_NORMAL", 3.0, 0.3, True, none, unread),
           (["IVYSAUR_NORMAL", "VENUSAUR_NORMAL"], "Transfer", None))

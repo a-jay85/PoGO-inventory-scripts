@@ -205,6 +205,7 @@ The shared tapper: screen reading, taps, timing, run folders and logging, and th
 - `extras(texts)`: shadow, lucky and XXL/XXS badge from the detail screen
 - `candy(texts)`: the family's candy name: 'ABSOL CANDY' on one line, or the word right above CANDY (not CANDY XL)
 - `type_line(texts)`: the types under the name ('ICE / FLYING'), between the HP line and STARDUST
+- `zoomed_types(path, texts)`: texts, with the type line read again from a zoomed crop when the page's read has none
 - `can_have(sid, cp, hp)`: some IVs at some level give this exact CP and HP: a CP too high for the earlier stages rules them out
 - `narrow(sp, ivs, cp, hp)`: the species it could be, once the appraisal's IVs are known: only those where they give this CP and HP (Beldum or Metang)
 - `species_from_candy(texts, cp, hp)`: for a Pokémon whose name isn't its species (a nickname): the line from the candy name, the forms in it with the types shown, and of those the ones that can have this CP …
@@ -255,6 +256,7 @@ The door: a Pokémon /ivc, /pvpc or /ivc just found isn't a keeper gets its fina
 - `candy_owned(texts)`: the family's Candy count on this page, or None (taps.owned's read)
 - `costume_list_ok(account, look=True)`: does pvp.COSTUME_DEX still hold every costume this account owns? A search for costume ones of every other dex must read 0
 - `class Door`
+  - `no_costume(self)`: the pile's tiles without a costume, by their own search, when the costume one came out short
   - `read_gym_lists(self, find)`: one search for any gym species in the pile (usually none), then the whole list of each one there
   - `count_stars(self, dex, tiles)`: how many of a gym species are 3* or better, when its tile names don't show 20 such: one search that only gets counted
   - `splits(self)`: the pile in parts, each part's search saying what the page's bottom would (TRADED_SPLITS, AGE_SPLITS), so more Pokémon are judged off the page's top alone -> [(terms to …
@@ -672,6 +674,15 @@ The game master (PokeMiners', built by gamedata.py, ids are its form names like 
 - `to_sid(name)`: a species id from what a person types: the id itself, an old PvPoke id (meditite, stunfisk_galarian), or a name in any case (meditite -> MEDITITE_NORMAL)
 - `test()`: every name make_name gives must read back (name_slots) as the ranks it was made from
 
+## skills/shared/raidmath.py
+The raid team math for one Pokémon the count (roster/raidteam.py) doesn't have: would it be on its holder's Team Available today, or Team Potential at level 50? …
+
+- `count()`
+- `could_be(sid, cp, hp=None, iv_sum=None, ivs=None)`: [(species, level, ivs)] that give this CP (and HP, IV sum, IVs, when known)
+- `need(team, mega)`: the rating that makes this team (teams.json's 6), 0 when it has fewer than 6
+- `work(teams, sid, shadow, cp, hp, iv_sum, ivs)`
+- `bosses(teams, sid, shadow, cp, hp=None, iv_sum=None, ivs=None)`
+
 ## skills/shared/raidteams.py
 The raid team rule (the user, 2026-11-17): a Pokémon on its holder's own team of 6 against some 4★+ raid boss, at its real level and IVs (Team Available), or with every …
 
@@ -680,7 +691,7 @@ The raid team rule (the user, 2026-11-17): a Pokémon on its holder's own team o
 - `close(a, b, by)`
 - `outclassed(sid, cp, iv_sum, copies)`: some counted copy of the same species (shadow or not) on no team is at least as good as any copy with this CP and IV sum could be: as high a level or higher (this one's …
 - `potential_bars(t)`: teams dict t's Team Potential bars (species or species|shadow -> the lowest IV sum): the attackers' (bars50; an older count has none) and their pre-evolutions' (grow50: …
-- `on_team(who, sids, shadow, cp, hp, kg=None, m=None, t=None, iv_sum=None)`: -> the bosses whose team it's on (a list: [] = on none), or None: not sure
+- `on_team(who, sids, shadow, cp, hp, kg=None, m=None, t=None, iv_sum=None, ivs=None, math=None)`: -> the bosses whose team it's on (a list: [] = on none), or None: not sure
 
 ## skills/shared/rules.py
 Tag names, rule numbers and species lists that skills and verdict.py (the rule book) use: one copy, here
@@ -1076,6 +1087,8 @@ The final tag for a Pokémon that just fell short of a keeper, judged right wher
 - `tables(to)`: the species lists for judging a pile that goes to `to`, loaded once a run
 - `canon(t)`: a tag as read ('GUARANTEEDLUCKY') -> its name ('GuaranteedLucky'), when it's one the rules know
 - `final_tag(f, t, today=None)`: f: Facts. t: tables(TO[f.account]). -> Verdict
+- `by_rules(f, t, today=None)`: final_tag's answer once the user's groups, an XXL one and the tags of an earlier judging are out of the way
+- `remote_only(f, v)`: an untraded one only a far away partner wants (the user, 2027-01-01): Remote Trade + RT, star off, its name back to the default
 - `pvp_forms(f, purify=False)`: [(form, ivs, level)] to rank for PvP: a shadow as its shadow form, and (purify) as its plain form with the purified IVs (level None: purifying lifts it to 25)
 - `pvp_first(f, v)`: every Transfer is checked for PvP first (the user, 2026-12-01: about 45 with top-100 PvP IVs got Transfer and never reached /pvpc)
 - `max_farm(f, v)`: kept for Max Battle candy (the user, 2026-11-29): Power Spots farm the candy of fallen-out legendaries and other uncommon species, so those are never transferred
@@ -1088,6 +1101,8 @@ The final tag for a Pokémon that just fell short of a keeper, judged right wher
 - `candy_short(f)`: cyrill_short's Candy half: GIV under LUCKY_CANDY Candy of the family (the trade's 2-4 Candy)
 - `team_short(f, t, today=None)`: either account (the user, 2026-11-23): GIV while the account holding it has under its line's Team Future/Ideal bar of Candy XL (t['team_xl']: XL_CAP for each 100 it has …
 - `special(f, sid, kinds, strip)`: a legendary, mythical or Ultra Beast one not kept (the user, 2026-11-19): star off, name back to the default
+- `pure_unchecked(f)`: a shadow raid attacker with nobody's word on its top IV once purified
+- `shadow_special(f, t, sid, strip)`: an untraded shadow legendary, mythical or Ultra Beast not kept: Spot Transfer, star off, name back to the default (the user, 2027-01-01: it can't be traded)
 - `dmax_short(f, t, sid, today=None)`: one that can Dynamax (or evolves into one that can), but isn't a Dynamax one: GIV while the account holding it is short of that family's Candy (DMAX_CANDY or less) or …
 - `team_regional(f, t, sid, today=None)`: a regional of a Team Future/Ideal line (t['team_regional'], HashTagAJay's pile; the user, 2026-12-03): judged by the usual rules with no 2XL. If neither account needs it …
 - `two_xl(f, t, sid)`: 2XL (a Friendship Friday trade: a sure 2 Candy XL) when this account has under XL_CAP Candy XL of the family
@@ -1725,8 +1740,8 @@ Unattended /ivc: keep the best IVC Pokémon (favorite + untick IVC)
 - `plan(quiet=False)`
 - `ivc_name(n)`: a name /ivc made ('96 HD', '87/96 A* XXL'), not another app's ('15/15/14')
 - `species_of_search()`: pool search -> the species whose tiles it shows
-- `with_team(m)`: m with raidteams.on_team's answer for the signed-in account, which sort.decide reads
-- `judge(m, results, wants)`
+- `with_team(m, at_door=False)`: m with raidteams.on_team's answer for the signed-in account, which sort.decide reads
+- `judge(m, results, wants, at_door=False)`
 - `in_pool(results, sid, pool, n, c)`: is this tile on one of the family's lists for that pool (lucky, dmax), as far as they were read?
 - `fallen_candidates(scanned, results, wants)`: tiles with an /ivc name, no IVC tag, that come out DOOR for every species the search could have shown
 - `recheck_fallen(n, c)`: on its detail screen: lucky, Dynamax and size known now, so judge it again
@@ -1965,6 +1980,7 @@ Unattended /pvpc: works through the PvpC-tagged list in iPhone Mirroring with no
   - `bars50(self)`: pile -> the lowest IV sum a copy of it could make some Team Potential at (level TOP, so any CP), None: not even a 15/15/15 could
   - `state(self, who)`
   - `load(self, j)`
+  - `boss_key(self, m, b, b50=False)`: this boss's name in teams.json "bosses" (../shared/raidmath.py looks it up too)
   - `teams(self, who)`: teams.json: what ../shared/raidteams.py reads
 - `class Enough`: this tile's cap can't beat the 6th of any boss that asked: neither can the rest of the list
 - `by_cp(ts)`: the tiles' CPs go down, top to bottom (a CP not read is passed over, and so is one misread: shiny sparkles by a CP2850 read as 987, Pixel 2026-11-18)

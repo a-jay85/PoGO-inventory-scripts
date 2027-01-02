@@ -10920,6 +10920,15 @@
   "the list": false,
   "two lines": true
  },
+ "ui.is_nidoran": {
+  "": false,
+  "NIDORAN ?": true,
+  "NIDORAN&'": true,
+  "NIDORANo": true,
+  "NIDORINA": false,
+  "NIDORINO": false,
+  "Nidoran": true
+ },
  "ui.is_word": {
   "\tOK": false,
   "0K\tOK": true,

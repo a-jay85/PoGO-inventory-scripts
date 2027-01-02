@@ -1478,6 +1478,7 @@
  "skills/ivc/xxs.py": {
   "copies": {},
   "names": [
+   "AWAY",
    "GIVER",
    "HERE",
    "KEEP",
@@ -2170,7 +2171,8 @@
    "who",
    "write_json",
    "yield_to_user",
-   "zoomed_badge"
+   "zoomed_badge",
+   "zoomed_types"
   ],
   "runs": [
    "skills/pvpc/runs",
@@ -2235,6 +2237,7 @@
    "LUCKY_OUT",
    "LUCKY_OUT_DAYS",
    "NOT_SURE",
+   "NO_COSTUME_MAX",
    "OLD_DAYS",
    "PVP_OUT",
    "RAID",
@@ -2958,6 +2961,23 @@
   ],
   "runs": []
  },
+ "skills/shared/raidmath.py": {
+  "copies": {},
+  "names": [
+   "CACHE",
+   "HERE",
+   "NEAR",
+   "STATE",
+   "Stop",
+   "bosses",
+   "could_be",
+   "count",
+   "log",
+   "need",
+   "work"
+  ],
+  "runs": []
+ },
  "skills/shared/raidteams.py": {
   "copies": {},
   "names": [
@@ -2982,6 +3002,8 @@
   "copies": {},
   "names": [
    "ALWAYS_KEEP",
+   "AWAY_DEX",
+   "AWAY_FORMS",
    "BABIES",
    "BULK_GUARD",
    "BY_HAND",
@@ -3000,6 +3022,7 @@
    "HARD_CANDY",
    "HARD_EGGS",
    "HARD_TO_FARM",
+   "KEEP_TAGS",
    "LEFTOVERS",
    "LUCKY_CANDY",
    "LUCKY_YEAR",
@@ -3040,6 +3063,7 @@
    "TRANSFER_CANDY",
    "UNDER_348_CANDY",
    "UNDER_360_XL",
+   "UNOWN",
    "UNRELEASED",
    "XLX",
    "XLX_FOR",
@@ -3693,6 +3717,7 @@
  "skills/shared/verdict.py": {
   "copies": {},
   "names": [
+   "AGAIN_TAGS",
    "AGES",
    "ALWAYS_KEEP",
    "COSTLY_DEX",
@@ -3706,6 +3731,7 @@
    "GYM_DEFENDERS",
    "HERE",
    "IGNORED_TAGS",
+   "KEEP_TAGS",
    "LUCKY_YEARS",
    "MAX_FARM_DEX",
    "MEDALS",
@@ -3727,6 +3753,7 @@
    "XL_CAP",
    "_TABLES",
    "age_of",
+   "by_rules",
    "candy_short",
    "canon",
    "caught_when",
@@ -3746,9 +3773,12 @@
    "max_kept",
    "odd_one",
    "plain_evolves",
+   "pure_unchecked",
    "pvp_first",
    "pvp_forms",
+   "remote_only",
    "replace",
+   "shadow_special",
    "shadow_transfer",
    "shiny",
    "special",

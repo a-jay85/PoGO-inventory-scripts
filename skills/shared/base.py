@@ -1647,6 +1647,8 @@ def steady_detail():
             break
         prev = now
         time.sleep(poll_gap(0.15))
+    texts = zoomed_types(path, texts)
+    info["texts"] = [t[4] for t in texts]
     OPENED.setdefault("who", who(info))
     remember(info, texts)
     return info, texts, path
@@ -1787,6 +1789,23 @@ def type_line(texts):
     return set()
 
 
+def zoomed_types(path, texts):
+    """texts, with the type line read again from a zoomed crop when the page's read has none. A lone ICE is small and
+    the whole page's read loses it: Alolan Vulpix was "species unclear" run after run (Pixel, 2026-12-31). ~0.1 s"""
+    hp = ui.hp_line(texts)
+    if type_line(texts):
+        return texts
+    with Image.open(path) as im:
+        w, h = im.size
+        x0, y0, x1, y1 = box = int(0.3 * w), int((hp[1] + 0.06) * h), int(0.7 * w), min(h, int((hp[1] + 0.2) * h))
+        crop = im.convert("RGB").crop(box)
+    crop.resize((crop.width * 2, crop.height * 2), Image.LANCZOS).save(ZOOM)
+    k = (x1 - x0) / w, (y1 - y0) / h
+    found = [(x0 / w + x * k[0], y0 / h + y * k[1], tw * k[0], th * k[1], t) for x, y, tw, th, t in ui.ocr_part(ZOOM)
+             if (ws := ui.norm(t).replace("/", " ").split()) and all(a in TYPES for a in ws)]
+    return texts + found
+
+
 def can_have(sid, cp, hp):
     """some IVs at some level give this exact CP and HP: a CP too high for the earlier stages rules them out.
     cp None (it didn't read): the HP alone"""
@@ -1813,6 +1832,8 @@ def species_from_candy(texts, cp, hp):
     with the types shown, and of those the ones that can have this CP and HP. -> list of species, or Skip"""
     got = candy(texts)  # a line with a baby takes the next one's candy (Azurill: MARILL CANDY)
     lines = {pvp.kin_root(s) for s in pvp.PLAIN if ui.norm(pvp.base_name(s)) == ui.norm(got or "")}
+    if not lines and ui.is_nidoran(got):  # the sign after it reads as anything (NIDORAN&', NIDORANo): both lines, and
+        lines = {"NIDORAN_FEMALE_NORMAL", "NIDORAN_MALE_NORMAL"}  # the IVs, CP and HP pick ('Nidoran-smol', 2026-12-31)
     if not lines:
         raise Skip(f"species unclear: candy reads {got!r}")
     seen = type_line(texts)

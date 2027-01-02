@@ -28,7 +28,7 @@ to. Signed in as CyrillJan (the pile goes to HashTagAJay):
   Future/Ideal #1 pick's line wants 360 Candy XL for each 100 CyrillJan has of it, up to 5: tradeable.team_xl_need)
   > Transfer
 Signed in as HashTagAJay (the pile goes to CyrillJan or the user's wife's account, judged for any account):
-  regional (not from San Francisco) or Spinda: unsure (by hand; a Team Future/Ideal line's regional: Remote Trade + RT
+  regional (not from San Francisco): unsure (by hand; a Team Future/Ideal line's regional: Remote Trade + RT
   when only Transfer or 2XL would want it, team_regional) > GuaranteedLucky > Old > GIV (medal) > Reroll (a top Dynamax one) > 2XL > Reroll > GIV > xxs > GIV (level 26+) >
   GIV (evolved, 10/12 km egg family, Smeargle, gym defender line) > GIV (trade evolution) > GIV (far) >
   GIV (can Dynamax, account short of candy) > GIV (a Team Future/Ideal line under its bar: team_short) > Transfer
@@ -52,6 +52,14 @@ Team Potential: maxrank.gone; no count, it could). Any other Dynamax one is judg
 can Dynamax (or evolves into one that can) gets GIV while the account holding it has rules.DMAX_CANDY Candy or less,
 or XL_CAP + one Max Move's Candy XL or less, of the family (dmax_short, the user 2026-11-16), only for a family with a
 first place, Gigantamax counting, that the receiver could still use (the user, 2026-11-28). Else no rule, Transfer
+Before everything else (the user, 2027-01-01: what /ivc and /pvpc kept passing over):
+  one with a tag of the user's own groups (KEEP_TAGS: MEGAS, FALLEN, L35s, PVPOKE) is left as it is, star and name too
+  an untraded one an earlier judging tagged (AGAIN_TAGS: GIV, 2XL, Reroll, XLX) is judged again, and the old tag comes off
+And on the answer, last (remote_only): an untraded Unown's GIV, and an untraded red or blue Flabebe, Floette or Florges'
+Transfer (not native here), are Remote Trade + RT. Its color not read: unsure
+An untraded shadow legendary, mythical or Ultra Beast not kept: Spot Transfer (shadow_special). An untraded xxs shadow of a
+strong line: Special. A shadow raid attacker /pvpc judged goes to IVC, where /ivc checks its top IV once purified
+(pure_unchecked)
 Before all of them: a special trade (special(): the user, 2026-11-19), a traded one (Transfer), an untraded
 shadow, costume or background one (odd_one: the user's rules for each; a shadow's Transfer becomes GuaranteedLucky or
 Old when its catch date fits, no purify: shadow_transfer; a strong line's shadow is never purified, and gets Special
@@ -71,7 +79,7 @@ event's, there are many) gets the rules below.
 A costume one (the user, 2026-11-02): 93%+ is named and a favorite, traded or not. Else the usual rules, but if its plain
 form evolves and it can't (no Evolve button: dead_end), only as its own species: CyrillJan's raid list and 2XL go by
 its own place in DialgaDex's tops (raid_self), and no trade-evolution GIV.
-Before everything: an XXL one, traded or not, is a favorite and its trade, Transfer and IVC tags come off (xxl(), the user
+Before the rest: an XXL one, traded or not, is a favorite and its trade, Transfer and IVC tags come off (xxl(), the user
 2026-11-04: it has value in showcases). Every Transfer for an untraded one goes through transfer() last: an xxs one gets IVC instead, a trade evolution
 (free to evolve once traded) GIV, signed in as HashTagAJay only (only CyrillJan wants the XP, the user 2026-11-02).
 Then one whose family has an evolution over 100 candy (Magikarp, Snom, Noibat: rules.COSTLY_LINES) GIV, either account
@@ -114,6 +122,11 @@ TRADE_TAGS = ("GIV", "XLX", "2XL", "Reroll", "Old", "Special", "GuaranteedLucky"
 REMOTE_TAGS = ("Remote Trade", "RT")
 OWN_TAGS += REMOTE_TAGS
 TRADE_TAGS += REMOTE_TAGS
+# the user's own groups: one with any of these is left as it is, its star and name too. Only IVC / PvpC comes off (the
+# user, 2027-01-01)
+KEEP_TAGS = rules.KEEP_TAGS
+# an earlier judging's tag on an untraded one: it's judged again, and the new answer takes it off (the user, 2027-01-01)
+AGAIN_TAGS = ("GIV", "2XL", "Reroll", "XLX")
 IGNORED_TAGS = ("CPD",)  # as if these tags weren't there: no rule reads them, none takes them off (the user, 2026-11-05)
 OVER_93 = 42  # a costume one at 93%+ (42 of 45) is named and a favorite (the user, 2026-11-02)
 TRADE_EVO_DEX = search.dex_numbers(TRADE_EVOS)  # evolve free once traded
@@ -170,6 +183,7 @@ class Verdict:
     clear: bool = False  # clear its name too
     star: bool = False  # a tag answer: star on too (a shiny one)
     unstar: bool = False  # a tag answer: star off too (a special trade not kept)
+    asis: bool = False  # a tag answer: its star and name stay, whatever the caller asked (KEEP_TAGS)
 
 
 def tag(*tags, why, name=None, off=(), purify=False, clear=False, unstar=False):
@@ -217,7 +231,7 @@ def canon(t):
     """a tag as read ('GUARANTEEDLUCKY') -> its name ('GuaranteedLucky'), when it's one the rules know"""
     # letters only: the page's reader drops digits, so 2XL reads as XL
     key = lambda s: re.sub(r"[^A-Z]", "", s.upper())
-    return next((x for x in OWN_TAGS + TRADE_TAGS if key(x) == key(t)), t.strip())
+    return next((x for x in OWN_TAGS + TRADE_TAGS + KEEP_TAGS if key(x) == key(t)), t.strip())
 
 
 def final_tag(f, t, today=None):
@@ -225,13 +239,44 @@ def final_tag(f, t, today=None):
     f = replace(f, other_tags=[x for x in f.other_tags if x.strip().upper() not in IGNORED_TAGS])
     if f.sids and all(pvp.SPECIES.get(s, {}).get("dex") in rules.NO_SHINY for s in f.sids):
         f = replace(f, shiny=False)  # no shiny released: a None or True read is a misread
-    if f.size == "xxl":  # first: shiny() below hides a traded one's tags, and no other rule applies
+    names = [canon(x) for x in f.other_tags]
+    if kept := [x for x in names if x in KEEP_TAGS]:
+        return Verdict("tag", (), f"your tag {', '.join(kept)}: left as it is", asis=True)
+    if f.size == "xxl":  # before the rest: shiny() below hides a traded one's tags, and no other rule applies
         return xxl(f)
+    if f.traded is False and (again := [x for x in names if x in AGAIN_TAGS]):
+        v = by_rules(replace(f, other_tags=[x for x in names if x not in AGAIN_TAGS]), t, today)
+        return v if v.kind == "unsure" else replace(v, off=tuple(dict.fromkeys((*v.off, *(x for x in again if x not in v.tags)))))
+    return by_rules(f, t, today)
+
+
+def by_rules(f, t, today=None):
+    """final_tag's answer once the user's groups, an XXL one and the tags of an earlier judging are out of the way"""
     if not f.shiny:
-        return max_farm(f, pvp_first(f, usual(f, t, today)))
+        return remote_only(f, max_farm(f, pvp_first(f, usual(f, t, today))))
     # a traded one's tags all come off. An untraded one that already has Remote Trade or RT has what the rule gives it
     tags = [] if f.traded else [x for x in f.other_tags if canon(x) not in REMOTE_TAGS]
     return shiny(f, max_farm(f, pvp_first(f, usual(replace(f, other_tags=tags), t, today))))
+
+
+def remote_only(f, v):
+    """an untraded one only a far away partner wants (the user, 2027-01-01): Remote Trade + RT, star off, its name back
+    to the default. An Unown that would get GIV. A red or blue Flabebe, Floette or Florges (rules.AWAY_FORMS: not native
+    here) that would get Transfer; its color not read: unsure. Every other answer stays"""
+    if f.traded or v.kind != "tag" or not f.sids or len(v.tags) != 1:
+        return v
+    dexn = pvp.SPECIES[f.sids[0]]["dex"]
+    if dexn == rules.UNOWN and v.tags == ("GIV",):
+        what = "Unown: never GIV"
+    elif dexn in rules.AWAY_DEX and v.tags == ("Transfer",):
+        if f.form is None:
+            return unsure(f"{v.why}, but its flower's color not read (a red or blue one gets Remote Trade)")
+        if f.form not in rules.AWAY_FORMS:
+            return v
+        what = f"a {f.form.lower()} one: not native here"
+    else:
+        return v
+    return tag("Remote Trade", "RT", why=f"{what} (else {v.tags[0]}: {v.why})", off=v.off, clear=True, unstar=True)
 
 
 def pvp_forms(f, purify=False):
@@ -354,7 +399,7 @@ def usual(f, t, today=None):
         strip = tuple(names)
     # on the holder's own raid team (raidteams.py): a favorite, traded or not, before every Transfer and GIV
     if f.raid_team is None:
-        return unsure("raid team: not in the count, and its CP could make a team")
+        return unsure("raid team: not in the count, and its IVs could make a team or not")
     if f.raid_team:
         return Verdict("keep", (), f"on a raid team: {', '.join(f.raid_team[:3])}"
                                    f"{f' and {len(f.raid_team) - 3} more' if len(f.raid_team) > 3 else ''}", off=strip)
@@ -365,6 +410,8 @@ def usual(f, t, today=None):
     odd = [k for k in ("shadow", "lucky", "costume", "background") if getattr(f, k)]
     if f.traded is None:
         return unsure("traded or not not read")
+    if odd == ["shadow"] and not f.traded and kinds & {"legendary", "ultrabeast", "mythical"}:
+        return shadow_special(f, t, sid, strip)
     if odd and not f.traded and kinds & {"legendary", "ultrabeast", "mythical"}:
         return unsure(f"{', '.join(odd)} special trade: by hand")
     if f.costume and (v := costume_fav(f, sid, kinds, strip)):  # (before the special trades and Transfer)
@@ -402,7 +449,7 @@ def usual(f, t, today=None):
     if to == GIVER and sid in t.get("by_hand", ()) and f.form not in rules.SF_NATIVE_FORMS:
         if sid in t.get("team_regional", ()):
             return team_regional(f, t, sid, today)
-        return unsure("regional or Spinda: likely a special trade, by hand")
+        return unsure("regional: likely a special trade, by hand")
     lucky_year, old, when = caught_when(f, today)
     if lucky_year:
         return tag("GuaranteedLucky", why=f"untraded, {when}: lucky once traded")
@@ -560,6 +607,36 @@ def special(f, sid, kinds, strip):
     if sid in FUSED:
         return unsure("fused: can't be traded")
     return tag("Remote Trade", "RT", why="untraded special trade: a remote trade", clear=True, unstar=True)
+
+
+def pure_unchecked(f):
+    """a shadow raid attacker with nobody's word on its top IV once purified. /ivc checks that, so one /pvpc judges goes
+    there (the user, 2027-01-01: CyrillJan's PvP shadows, the same check). Anyone else: unsure"""
+    if f.pvp_judged and not f.ivc_judged and not f.species_only:
+        return tag("IVC", why="shadow raid attacker, no PvP keeper: /ivc checks its top IV once purified")
+    return unsure("shadow raid attacker: top 6 IV once purified? not checked")
+
+
+def shadow_special(f, t, sid, strip):
+    """an untraded shadow legendary, mythical or Ultra Beast not kept: Spot Transfer, star off, name back to the default
+    (the user, 2027-01-01: it can't be traded). Kept first, as any shadow (odd_one): 98%+ or a top IV of its line once
+    purified. A raid attacker nobody checked for that, a shiny or an xxs one: unsure"""
+    if f.shiny:
+        return unsure("shiny shadow special trade: by hand")
+    if f.ivs is None:
+        return unsure("shadow: IVs not read")
+    pure = sum(min(15, i + 2) for i in f.ivs)
+    if pure >= ALWAYS_KEEP:
+        return Verdict("keep", (), f"shadow, purified {iv_pct(pure)}%: a favorite")
+    if f.pure_top:
+        return Verdict("keep", (), "shadow raid attacker, a top IV once purified: a favorite")
+    if "missing" in t:
+        return unsure(f"shadow: no species lists for {t['to']}: {t['missing']}")
+    if sid in t["raid"] and f.pure_top is None:
+        return pure_unchecked(f)
+    if f.size is None or f.size in SIZE_NAMES:
+        return unsure(f"shadow special trade, size {f.size or 'not read'}: by hand")
+    return tag("Spot Transfer", why="shadow legendary: can't be traded", off=strip, clear=True, unstar=True)
 
 
 def dmax_short(f, t, sid, today=None):
@@ -727,11 +804,13 @@ def odd_one(f, t, sid, odd, today):
     if f.pure_top:
         return Verdict("keep", (), "shadow raid attacker, a top IV once purified: a favorite")
     if sid in t["raid"] and f.pure_top is None:
-        return unsure("shadow raid attacker: top 6 IV once purified? not checked")
+        return pure_unchecked(f)
     if sid in t.get("strong", ()):  # never purified: GuaranteedLucky or Old if it fits, else Special (the user, 2026-11-19)
         v = shadow_transfer(f, sid, "shadow in a strong line: never purified", today)
         if v.tags == ("Transfer",):
             return tag("Special", why=v.why + ": Special, never Transfer")
+        if v.tags == ("IVC",):  # (an xxs one: the user picks, evolve it first, trade it, or both. 2027-01-01)
+            return tag("Special", why=f"xxs {v.why}: Special, the user picks", name=v.name)
         return replace(v, unstar=True) if v.tags in (("GuaranteedLucky",), ("Old",)) else v
     if f.candy_xl is None:
         return unsure("shadow: Candy XL not read")

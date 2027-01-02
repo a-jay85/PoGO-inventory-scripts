@@ -86,19 +86,7 @@ def ready():
 
 
 def restart():
-    if ui.ANDROID:
-        home.android_restart(why="trade.py asked")  # (back once the game is in front: trade.loaded waits for the load)
-        return
-    # iPhone, through iPhone Mirroring's own shortcuts: cmd+2 the App Switcher, cmd+1 the home screen
-    base.key("2", cmd=True)
-    time.sleep(2)
-    bounds = ui.capture()[1]
-    x1, y1 = base.to_points(0.5, 0.6, bounds)  # Pokémon GO's card, in the middle: swipe it off the top
-    x2, y2 = base.to_points(0.5, 0.05, bounds)
-    base.front()
-    ui.sh(ui.HELPER, "drag", f"{x1:.1f}", f"{y1:.1f}", f"{x2:.1f}", f"{y2:.1f}", "250")
-    time.sleep(1.5)
-    home.iphone_open()
+    home.game_restart("trade.py asked")  # (back once the game is in front: trade.loaded waits for the load)
 
 
 def leftovers(who, found, shortcuts):

@@ -8,6 +8,12 @@ Claude watching it fixes it, and a heal's own phone test never starts another he
 A script run on its own (python3 skills/<x>/<y>.py, the gymfeed timer) never heals.
 
 When a step ends STOPPED (exit 1) or CRASHED (exit 2):
+- Near midnight (RUSH_S), with a step in DAILY (trade, gift, mega) in what's left of the chain: no Claude yet. The
+  day's trades, gifts and Mega Evolutions are gone at midnight, so getting them done comes before the fix (the user,
+  2027-01-02). A daily step runs again at once with only what's left. The same stop again: a pause, and the game closed
+  and opened (session.py restart). SWAP times: the other daily steps go first. Any other step that stops lets the steps
+  after it go on. Once the daily steps are done, or it's midnight, each of those stops gets its heal (settle()), and
+  a step that never finished runs again after it. These reruns don't count toward ROUNDS.
 - A stop only you can clear (phone in use, not plugged in, locked, the Mac locked, PIN, Screen Recording) ends the run with a note.
 - iPhone Mirroring can't reach the iPhone, early in a step: wait WAIT_S, run the step again, WAITS times at most.
 - Anything else: a headless Claude (`claude -p`, CLAUDE_HEADLESS=1) reads the output and the run folder. It fixes the
@@ -27,7 +33,7 @@ The step's output goes to the pane and to /tmp/pogo-heal/<stamp>.out, Claude's w
 it did) to <stamp>.claude.jsonl. Ctrl-C while Claude works stops it and the run.
 POGO_CLAUDE_BIN: a stand-in for `claude` (tests/heal.py). The gymfeed timer skips itself while pogo.py runs.
 """
-import collections, json, os, re, subprocess, sys, threading, time
+import collections, datetime, json, os, re, subprocess, sys, threading, time
 
 HERE = os.path.dirname(os.path.realpath(__file__))  # the repo root: the main checkout when run live
 sys.path.append(os.path.join(HERE, "skills", "shared"))
@@ -42,6 +48,20 @@ EARLY_S = 180  # a can't-reach stop this soon after the step started did nothing
 CLAUDE_S = 2 * 3600  # Claude's time for one heal
 FREE_S = 15 * 60  # wait at most this long for the phone to be free before the rerun
 TAIL = 80  # lines of output Claude gets in its prompt (the whole file is there to read)
+
+# steps whose work is lost at midnight -> what their log says for each one done (whats_left counts them)
+DAILY = {"trade": [r"\btrade \d+ today: "],
+         "gift": [r": sent .* \(\d+s\)$", r": opened their gift"],
+         "mega": [r": Mega Evolved\b"]}
+NOT_REAL = {"look", "restart", "--dry-run", "--rehearse"}  # (these do nothing that counts)
+TRADE_LIMIT = 48  # trade.py's PER_RUN, its --limit when none is given (tests/heal.py checks they agree)
+RUSH_S = 4 * 3600  # midnight is near from here on: a heal takes up to 2 hours, and the longest run took 2 h 13
+LAST_S = 90  # too close to midnight to start a step again
+LONG_S = 600  # a run this long got things done: its stop counts as a first one
+PAUSE_S, PAUSE_MAX = 30, 300  # before a try after the same stop: 30 s more each time
+SWAP = 3  # the same stop this many times in a row: the other daily steps go first
+RESET_S = 300  # the game's restart on one phone may take this long
+RETRY = ("is using the Pixel", "is using the iPhone", "Try again later")  # near midnight: tried again till it works
 
 END = re.compile(r"\b(STOPPED|CRASHED): (.*)")
 HUMAN = ("is using the Pixel", "is using the iPhone", "you're using the iPhone", "phone not connected", "PIN",
@@ -74,6 +94,8 @@ def state():
         s.setdefault(k, 0)
     s.setdefault("fixed", [])  # signatures of the stops a fix was made for
     s.setdefault("prs", [])
+    s.setdefault("owed", [])  # stops near midnight that wait for their heal
+    s.setdefault("tries", {})  # daily step -> [its last stop's signature, how many times in a row]
     return s
 
 
@@ -324,7 +346,7 @@ Its whole output: {out}
 Its run folder (log.txt, stop/crash captures): {folder}
 Earlier heals this run: {history}
 
-What heal.py already found (a lead, check it):
+{note}What heal.py already found (a lead, check it):
 {known}
 
 The last lines of its output:
@@ -572,11 +594,153 @@ def restart(new, st, phone_first=None):
     os.execve(sys.executable, [sys.executable, os.path.join(HERE, "pogo.py"), "--heal", *flat(new)], env)
 
 
+# ---------- before midnight: again right away, the heal waits ----------
+
+def left_s():
+    """seconds to midnight, when a day's trades, gifts and Mega Evolutions are gone"""
+    now = datetime.datetime.now()
+    return (datetime.datetime.combine(now.date() + datetime.timedelta(1), datetime.time()) - now).total_seconds()
+
+
+def daily(step):
+    """a step whose work is lost at midnight (one that only looks or practices isn't)"""
+    return step[0] in DAILY and not any(a.split("=")[0] in NOT_REAL for a in step[1:])
+
+
+def rush(steps):
+    """midnight is near, and one of these steps must be done by then"""
+    return LAST_S < left_s() < RUSH_S and any(daily(s) for s in steps)
+
+
+def read_lines(out, lines=()):
+    try:
+        with open(out, errors="replace") as f:
+            return f.read().splitlines() or list(lines)
+    except (OSError, TypeError):
+        return list(lines)
+
+
+def whats_left(name, args, lines):
+    """a daily step's args for only what's left -> a list, or None when its --limit is used up. The scripts skip what's
+    done on their own; only a --limit and trade's --done need care. With both phones, --limit is per phone and the
+    count is of both: it can come out low, never over"""
+    args = [x for a in args for x in (a.split("=", 1) if a.startswith("--") else [a])]
+    text = "\n".join(lines)
+    if "--done" in args and "trades made today so far" in text:  # (trade.py has saved it: again would undo the count)
+        i = args.index("--done")
+        del args[i:i + 2]
+    did = max(len(re.findall(p, text, re.M)) for p in DAILY[name])
+    limit = limit_of(args) or (TRADE_LIMIT if name == "trade" else None)
+    if not did or limit is None:
+        return args
+    if did >= limit:
+        return None
+    if "--limit" in args:
+        args[args.index("--limit") + 1] = str(limit - did)
+        return args
+    return args + ["--limit", str(limit - did)]
+
+
+def owe(st, name, args, code, sig, end, out, phone):
+    """a stop to heal once nothing is in a hurry"""
+    if sig not in st["fixed"] and not any(o["sig"] == sig and o["name"] == name for o in st["owed"]):
+        st["owed"].append({"name": name, "args": args, "code": code, "sig": sig, "end": end[:400], "out": out,
+                           "phone": phone, "again": True})
+
+
+def done(name):
+    """pogo.py: a step ended well. Its owed heals only fix the code now: nothing of it is left to run"""
+    st = state()
+    for o in st["owed"]:
+        if o["name"] == name:
+            o["again"] = False
+    st["tries"].pop(name, None)
+    keep(st)
+
+
+def reset_game(phones):
+    """close and open the game on each phone, for a stop that came back. Never in the way of the next try"""
+    for p in phones:
+        env = dict(os.environ, POGO_PHONE="android" if p == "android" else "ios")
+        env.pop("POGO_KEEP_OPEN", None)
+        try:
+            subprocess.run([sys.executable, os.path.join(HERE, "skills", "shared", "session.py"), "restart"], env=env,
+                           timeout=RESET_S)
+        except (OSError, subprocess.SubprocessError) as e:
+            say(f"couldn't restart the game on the {p}: {str(e)[:150]}")
+
+
+def hurry(steps, i, args, code, lines, out, started, folder_of, last, phone, sig, end):
+    """step i stopped with midnight near: no Claude now. A daily step runs again with what's left (never returns).
+    Any other step is left for later, so the daily ones after it get their turn -> code"""
+    st, name = state(), steps[i][0]
+    retry = CANT_REACH in end or any(w in end for w in RETRY)  # (nothing to fix: it only needs another try)
+    if not daily(steps[i]):
+        if not retry:
+            owe(st, name, args, code, sig, end, out, phone)
+            keep(st)
+            say(f"{name} stopped, and midnight is near: the steps after it go first, its heal comes after")
+        return code
+    left = whats_left(name, args, read_lines(out, lines))
+    if not retry:
+        owe(st, name, args, code, sig, end, out, phone)
+    for o in st["owed"]:
+        if o["name"] == name:  # (healed after midnight, it runs again with these)
+            o["args"], o["again"] = left or args, left is not None
+    keep(st)
+    if left is None:
+        say(f"{name} stopped, but its --limit is used up: nothing left to run")
+        if i + 1 >= len(steps):
+            return 0
+        restart(chain(steps, i + 1, steps[i + 1][1:], folder_of, last), st)
+    old, n = st["tries"].get(name, ["", 0])
+    n = n + 1 if old == sig and time.time() - started < LONG_S else 1  # (a long run got things done)
+    st["tries"][name] = [sig, n]
+    say(f"{name} stopped with {left_s() / 60:.0f} minutes to midnight: running it again now, the heal comes after. "
+        f"{end.strip()[:120]}")
+    env_phone = os.environ.get("POGO_PHONE", "").lower()
+    both = phone == "both" or (name == "trade" and env_phone not in ("android", "ios", "iphone") and phone != "android")
+    phones = phones_of("both" if both else phone)
+    new = steps[i:]
+    later = max((k for k, s in enumerate(new) if k and daily(s)), default=0)
+    if n >= SWAP and later:  # stuck: the other daily steps first, then this one again
+        say(f"the same stop {n} times: the other steps that end at midnight go first")
+        new = [*chain(new, 1, new[1][1:], folder_of, last)[:later], [name] + left, *new[later + 1:]]
+        st["tries"].pop(name)
+        restart(chain(new, 0, new[0][1:], folder_of, last), st)
+    if n > 1 or retry:
+        time.sleep(max(0, min(PAUSE_S * n, PAUSE_MAX, left_s() - LAST_S)))
+    wait_free(phones)
+    if n > 1 and not retry:
+        reset_game(phones)
+    restart(chain(new, 0, left, folder_of, last), st, phone if env_phone == "both" and phone != "both" else None)
+
+
+def settle(rest, failed, folder_of, last, check):
+    """pogo.py, before a step and at the chain's end: the heals put off for midnight, once no step left is in a hurry.
+    rest: the steps still to run. failed: pogo.py's bad steps (one that's healed comes off)"""
+    while state()["owed"] and not rush(rest):
+        st = state()
+        o = st["owed"].pop(0)
+        keep(st)
+        say(f"now the heal that waited: {o['name']}: {o['end'].strip()[:160]}")
+        bad = [o["name"], o["code"]]
+        if was := bad in failed:
+            failed.remove(bad)
+        os.environ["POGO_CHAIN_FAILED"] = json.dumps(failed)
+        code = handle([[o["name"], *o["args"]], *rest], 0, o["args"], o["code"], read_lines(o["out"]), o["out"], 0,
+                      folder_of, last, check, o["phone"], owed=o)
+        os.environ.pop("POGO_CHAIN_FAILED", None)
+        if code and was:
+            failed.append(bad)
+
+
 # ---------- one heal ----------
 
-def handle(steps, i, args, code, lines, out, started, folder_of, last, check, phone):
+def handle(steps, i, args, code, lines, out, started, folder_of, last, check, phone, owed=None):
     """step i (0-based) ended with code. Starts the run over (never returns) or -> the run's exit code.
-    last: the run folders made before step i (a `last` in the new chain becomes one of them)"""
+    last: the run folders made before step i (a `last` in the new chain becomes one of them).
+    owed: settle()'s: the stop is from before midnight, and this is its heal"""
     if code not in (1, 2):
         return code
     end = end_line(lines) or (lines[-1] if lines else "")
@@ -586,9 +750,13 @@ def handle(steps, i, args, code, lines, out, started, folder_of, last, check, ph
     st = state()
     sig = signature(lines)
     name = steps[i][0]
+    if not owed and rush(steps[i:]) and (not needs_you(end) or CANT_REACH in end or any(w in end for w in RETRY)):
+        return hurry(steps, i, args, code, lines, out, started, folder_of, last, phone, sig, end)
     if (h := needs_you(end)) and CANT_REACH not in end:
         say(f"stopped for you ({h}): {end.strip()[:160]}")
         return code
+    if not owed:
+        st["owed"] = [o for o in st["owed"] if (o["name"], o["sig"]) != (name, sig)]  # (healed right here)
     if st.get("off"):
         say(f"heal is off for this run ({st['off'][:120]}): stopping here")
         return code
@@ -611,7 +779,12 @@ def handle(steps, i, args, code, lines, out, started, folder_of, last, check, ph
     hist = "; ".join(f"fixed {x}" for x in st["fixed"]) or "none"
     now = time.localtime()
     folder = next((l.split("run folder: ", 1)[1].strip() for l in reversed(lines) if "run folder: " in l), "unknown")
-    prompt = PROMPT.format(repo=HERE, cmd=" ".join(flat(steps)), phone=phone, n=i + 1, total=len(steps),
+    note = "" if not owed else (
+        "This stop is from earlier: the steps that had to be done before midnight went first. " + (
+            "The step isn't finished.\n\n" if owed["again"] else
+            "The step ran again and finished since: only fix the code. Nothing is left to run: action \"next\" (or "
+            "\"stop\"), never \"rerun\".\n\n"))
+    prompt = PROMPT.format(note=note, repo=HERE, cmd=" ".join(flat(steps)), phone=phone, n=i + 1, total=len(steps),
                            step=" ".join([name] + args), code=code, end=end.strip(), out=out, folder=folder,
                            history=hist, tail="\n".join(lines[-TAIL:]), pid=os.getpid(), args=json.dumps(args),
                            reports=REPORTS, date=time.strftime("%Y-%m-%d", now), name=name,
@@ -622,9 +795,10 @@ def handle(steps, i, args, code, lines, out, started, folder_of, last, check, ph
     text, err = ask_claude(prompt, out[:-4] + ".claude.jsonl")
     if err:
         say(err)
-        if LIMIT.search(err):
+        if LIMIT.search(err) or (owed and err.startswith("Ctrl-C")):  # (Ctrl-C: the other heals that waited stop too)
             st["off"] = err
             keep(st)
+        if LIMIT.search(err):
             say("Claude is out of usage: heal is off for the rest of this run")
         return code
     a = answer(text)
@@ -634,6 +808,8 @@ def handle(steps, i, args, code, lines, out, started, folder_of, last, check, ph
     if (bad := check_answer(a, args, phone)):
         say(f"can't use Claude's answer ({bad}): stopping. {json.dumps(a)[:300]}")
         return code
+    if owed and not owed["again"] and a["action"] == "rerun":
+        a["action"] = "next"  # (it's done already)
     say(f"Claude: {a['action']}{' (fixed, ' + str(a.get('pr')) + ')' if a.get('fixed') else ''}: {a.get('why', '')}")
     if a.get("fixed"):
         st["fixes"] += 1

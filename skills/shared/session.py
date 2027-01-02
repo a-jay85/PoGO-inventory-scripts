@@ -24,6 +24,7 @@
   POGO_PHONE=android python3 session.py open     wake and unlock the Pixel (iPhone: open iPhone Mirroring)
   POGO_PHONE=android python3 session.py close    lock the Pixel (iPhone: quit iPhone Mirroring)
   POGO_PHONE=android python3 session.py gps      the Pixel's location on again if a run left it off
+  POGO_PHONE=android python3 session.py restart  force-close the game and open it again, then close (heal.py)
   python3 session.py busy    what's using each phone now, one short line each (touches no phone)
 """
 import fcntl, os, re, signal, subprocess, sys, threading, time, traceback
@@ -580,10 +581,13 @@ if __name__ == "__main__":
     a = sys.argv[1:]
     if a == ["busy"]:
         sys.exit(print(busy()))
-    if a not in (["open"], ["close"], ["gps"]):
+    if a not in (["open"], ["close"], ["gps"], ["restart"]):
         sys.exit(__doc__)
     base.RUN_DIR = "/tmp/pogo_session"
     try:
+        if a == ["restart"]:
+            import home  # (it imports its own copy of this file, which knows if it opened the phone: that one's main closes it)
+            home.session.main(lambda: (home.session.ready(), home.game_restart("heal.py asked")))
         gps_back() if a == ["gps"] else ready() if a == ["open"] else close()
     except Stop as e:
         sys.exit(f"STOPPED: {e}")

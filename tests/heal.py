@@ -323,5 +323,77 @@ finally:
     heal.tee, pogo.run_one = real_tee, real_run_one
 case("pogo.py in a Claude session runs a step the plain way", seen, lambda g: g == [])
 
+# ---------- before midnight: the daily steps again first, the heal after ----------
+
+real_left, heal.left_s = heal.left_s, lambda: 3600
+heal.PAUSE_S = 0
+resets = []
+heal.reset_game = resets.append
+STOP = "12:00:01 STOPPED: lost the screen at /a/b/c 42"
+SIG = heal.signature([STOP])
+saved = {k: pogo.STEPS[k] for k in ("trade", "gift", "mega")}
+step("trade", "trades made today so far\ntrade 31 today: a\ntrade 32 today: b\n" + STOP)
+step("gift", STOP)
+step("mega", "fine", code=0)
+
+
+def owed(name, again=True, sig=SIG, args=()):
+    out = heal.out_file()
+    with open(out, "w") as f:
+        f.write(STOP + "\n")
+    return {"name": name, "args": list(args), "code": 1, "sig": sig, "end": STOP, "out": out, "phone": "ios", "again": again}
+
+
+(r, n) = run(["gift", "+", "bb"], rerun)
+case("near midnight a daily step runs again at once, Claude not asked, the heal owed", (r, n, resets),
+     lambda g: g[0][0] == "restart" and g[0][1]["chain"] == ["gift", "+", "bb"] and g[1] == 0
+     and [o["name"] for o in g[0][1]["state"]["owed"]] == ["gift"] and g[0][1]["state"]["rounds"] == 0 and not g[2])
+(r, n) = run(["gift"], rerun, st=r[1]["state"])
+case("the same stop again: the game restarted first, the heal owed once", (r, n, resets),
+     lambda g: g[0][0] == "restart" and g[1] == 0 and g[2] == [["iphone"]] and len(g[0][1]["state"]["owed"]) == 1)
+(r, n) = run(["gift", "+", "bb", "+", "mega", "+", "aa"], rerun, st={"tries": {"gift": [SIG, heal.SWAP - 1]}})
+case("stuck: the other daily steps go first", r,
+     lambda g: g[0] == "restart" and g[1]["chain"] == ["bb", "+", "mega", "+", "gift", "+", "aa"])
+(r, n) = run(["trade", "--done", "30"], rerun)
+case("trade: its default limit less what's done, --done dropped", r,
+     lambda g: g[1]["chain"] == ["trade", "--limit", str(heal.TRADE_LIMIT - 2)])
+(r, n) = run(["trade", "--limit", "2", "+", "bb"], rerun)
+case("trade: the limit used up: on to the next step", r, lambda g: g[0] == "restart" and g[1]["chain"] == ["bb"])
+(r, n) = run(["gift", "--dry-run"], rerun)
+case("a dry run heals as always", (r[0], n), lambda g: g == ("restart", 1))
+
+(r, n) = run(["mega", "+", "bb"], {"action": "rerun", "fixed": True, "args": []}, st={"owed": [owed("mega")]})
+case("the daily step done: its heal now, still before midnight, never a rerun", (r, n),
+     lambda g: g[0] == ("restart", g[0][1]) and g[0][1]["chain"] == ["bb"] and g[1] == 1 and not g[0][1]["state"]["owed"])
+(r, n) = run(["mega"], {"action": "next", "fixed": True}, st={"owed": [owed("mega")]})
+case("... as the last step: the run ends well after it", (r, n), lambda g: g == (("exit", 0), 1))
+(r, n) = run(["aa", "+", "mega"], dict(rerun, args=["--limit", "3"]))
+case("another step stops with a daily one after it: that one first, then the heal and its rerun", (r, n),
+     lambda g: g[0][0] == "restart" and g[0][1]["chain"] == ["aa", "--limit", "3"] and g[1] == 1)
+case("... and its stop doesn't count as a bad end any more", json.loads(os.environ.pop(pogo.FAILED, "[]")), lambda g: g == [])
+
+step("gift", "12:00:01 STOPPED: pid 4 (x) is using the iPhone: run this after it ends")
+(r, n) = run(["gift"], rerun)
+case("the phone in use by a script: tried again, nothing to heal", (r, n),
+     lambda g: g[0][0] == "restart" and g[1] == 0 and not g[0][1]["state"]["owed"])
+step("gift", "12:00:01 STOPPED: someone touched the Pixel 4s ago, mid-run")
+case("a person on the phone: still stops", run(["gift"], rerun), lambda g: g == (("exit", 130), 0))
+step("gift", "12:00:01 STOPPED: the phone is locked")
+case("a stop only you can clear: still stops", run(["gift"], rerun), lambda g: g == (("exit", 1), 0))
+step("gift", STOP)
+for what, s in (("midnight passed", 86000), ("the afternoon", 9 * 3600), ("too close to midnight", 30)):
+    heal.left_s = lambda: s
+    (r, n) = run(["gift"], rerun, st={"owed": []})
+    case(f"{what}: heals as always", (r[0], n), lambda g: g == ("restart", 1))
+heal.left_s = real_left
+case("left_s is the time to midnight", heal.left_s(), lambda g: 0 < g <= 25 * 3600)
+pogo.STEPS.update(saved)
+with open(os.path.join(ROOT, "skills", "trade", "trade.py")) as f:
+    case("TRADE_LIMIT is trade.py's PER_RUN", f.read(), lambda g: f"\nPER_RUN = {heal.TRADE_LIMIT} " in g)
+case("the log lines counted are the scripts' own", [heal.whats_left(*a) for a in (
+    ("gift", ["--limit", "9"], ["16:22:07 android Bob (None): sent Pier 39 (12s)", "x done: 1 gifts sent, out of gifts"]),
+    ("mega", ["--limit=9"], ["15:04:23 100 CP1462: Mega Evolved for 24 energy (High)", "done: 1 Mega Evolved, 8 skipped"]))],
+     lambda g: g == [["--limit", "8"], ["--limit", "8"]])
+
 print(f"\n{'all heal cases right' if not fails else f'{fails} WRONG'}")
 sys.exit(1 if fails else 0)

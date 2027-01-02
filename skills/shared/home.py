@@ -316,10 +316,9 @@ def unstick(texts):
     path, bounds = ui.capture()
     if safe_step(texts, path, bounds):
         return False
-    if not ui.ANDROID and ui.search_panel(texts) and backs < MAX_BACKS:  # the search panel a stopped search left
-        # open (iPhone 2026-11-19: /trade stopped on it, 'don't know this screen'). Counted with the
-        # Backs, so a panel that stays ends in the Stop below. The Pixel's Back below closes it: a Return there left
-        # an empty-bar panel up 12 times and /tradeable stopped (2026-11-19)
+    if ui.search_panel(texts) and backs < MAX_BACKS:  # the search panel a stopped search left open (iPhone
+        # 2026-11-19: /trade stopped on it, 'don't know this screen'). Counted with the Backs, so a panel that stays
+        # ends in a Stop. The Pixel too: its Back does nothing here once the keyboard is down (2027-01-02)
         backs += 1  # Return did nothing with the keyboard down (iPhone 2026-11-30: 12 Returns, then /gift stopped):
         log("  the search panel is open: closing it")  # leave_panel's (x), or its < on an empty bar
         search.leave_panel(texts, bounds)
@@ -856,11 +855,8 @@ def trainer(fast=True, close=True):
             ui.android.key("back")  # (the keyboard and its own text box are up)
             time.sleep(1.0)
         elif ui.search_panel(texts):
-            if ui.ANDROID:  # an empty bar has no (x): a tap there opens the keyboard again
-                ui.android.key("back")
-            else:
-                search.close_panel(bounds)
-            time.sleep(1.0)
+            search.leave_panel(texts, bounds)  # its (x), or the < on an empty bar. Never Back: with the keyboard
+            time.sleep(1.0)  # down it does nothing (Pixel 2027-01-02: 12 Backs, then /cleantrades stopped)
         elif screen == "map":
             search.click(*ui.PROFILE_PIC, bounds)
             time.sleep(2.0)

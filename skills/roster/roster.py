@@ -22,7 +22,7 @@ species. A new traded copy of a species (never shadow) helps against a boss if i
 HashTagAJay still needs (cyrill_species). Legendary, Mythical and Ultra Beast species are never tagged (traded by hand).
 Output in runs/<time>-count/: counts.json, roster.json (for /cleanup's tradeable.py) and report.md.
 
-pull.mjs takes about 2 minutes and needs Playwright (loaded from the IBL5 checkout; PLAYWRIGHT= points elsewhere). It
+pull.mjs takes about 6 minutes and needs Playwright (loaded from the IBL5 checkout; PLAYWRIGHT= points elsewhere). It
 uses DialgaDex's own filters: best moves with Elite TMs, Off Types off, only released attackers. Bosses: every entry,
 unreleased too. Cosmetic forms with the same types, stats and moves are pulled once.
 count only searches and reads: it never changes anything in the game. It counts whoever is signed in and saves whose

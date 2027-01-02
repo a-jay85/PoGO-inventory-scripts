@@ -1,4 +1,4 @@
-// /roster: pull DialgaDex's raid counters for every boss into dialgadex-counters-<date>.json (about 4 minutes).
+// /roster: pull DialgaDex's raid counters for every boss into dialgadex-counters-<date>.json (about 6 minutes).
 //   python3 dialgadex.py pull     the usual way: checks the lists and swaps them in all at once
 //   node pull.mjs [limit]         this alone
 // Writes to ~/.config/pogo/gamedata/ (POGO_GAMEDATA, or DIALGADEX_OUT for just this pull), never the repo.

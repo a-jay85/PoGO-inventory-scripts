@@ -83,7 +83,7 @@ special trades left go down during a run, it stops.
 When the game says an account has reached its daily trading limit (trades with other friends count too), the run
 ends there, done for the day.
 """
-import argparse, datetime, json, os, random, re, shutil, statistics, subprocess, sys, time, zoneinfo
+import argparse, datetime, json, os, random, re, shutil, statistics, subprocess, sys, threading, time, zoneinfo
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image
 
@@ -381,6 +381,7 @@ RUN_MODE = None  # what this run trades (mode()), set by main(): check_confirm t
 COST, COST_READS = REGULAR_COST, REGULAR_READS  # this run's (main() switches them on a Friday). READS: all digits, still it
 FRIDAY_COST, FRIDAY_READS = 80, {"80", "180"}  # 20% off on Fridays. (The iPhone reads the Stardust icon as a 1: 180)
 OK_WARNINGS = ("MAX MOVE LEVELS WILL BE RESET", "MEGA LEVEL WILL BE RESET")  # (mega level: user OK, 2026-11-07); trade warnings tapped YES; any other one stops the run
+COST_BOX = (0.34, 0.49, 0.62, 0.55)  # where the confirm screen's Stardust cost is, with room on its right for a long one
 X_BUTTON = (0.5, 0.935)  # the round X at the bottom middle (gift, result, friend page, picker)
 APPRAISE_BUTTON = (0.867, 0.934)  # on the picked Pokémon, bottom right (iPhone, 2026-12-22; no text on it to read)
 SORT_BUTTON = (0.838, 0.937)
@@ -1508,6 +1509,18 @@ def cost_ok(p, cost=None, reads=None):
         # the Pixel's 1x read loses the white '80' on its blue box, and ui.ocr only reads at 2x there when the clock
         # doesn't read (2026-12-11: 3 regular Friday trades backed out as 'no cost read'). The 2x read of the png has it
         box = find(ui.ocr_2x(p.path))
+        if not box:
+            # both reads can miss a plain '80' (iPhone, 2027-01-01: 5 looks in a row, and the run stopped). A close crop
+            # of its box reads it. (COST_BOX goes well past the box's right end: a special trade's long number stays whole)
+            x0, y0, x1, y1 = COST_BOX
+            im = Image.open(p.path)
+            W, H = im.size
+            crop = im.crop((int(x0 * W), int(y0 * H), int(x1 * W), int(y1 * H)))
+            close = f"/tmp/pogo-trade-cost-{os.getpid()}-{threading.get_ident()}.png"  # (two phones at once: one file each)
+            crop.resize((crop.width * 3, crop.height * 3), Image.LANCZOS).save(close, compress_level=1)
+            box = find([(x0 + x * (x1 - x0), y0 + y * (y1 - y0), w * (x1 - x0), h * (y1 - y0), t)
+                        for x, y, w, h, t in ui.ocr_part(close)])
+            base.proof("trade-cost-crop", bool(box), box[4] if box else "")
     if not box:
         return False, "no cost read"
     text = box[4].strip()
